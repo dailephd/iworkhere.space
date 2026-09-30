@@ -6,10 +6,10 @@ import { ImageResizerTool } from "./ImageResizerTool";
 
 const operation = vi.hoisted(() => ({ track: vi.fn(), inspect: vi.fn(), resize: vi.fn(), format: vi.fn() }));
 vi.mock("@/module/observability", () => ({ trackEvent: operation.track }));
-vi.mock("./imageResizer.client", () => ({
-    ImageResizerError: class extends Error {},
-    inspectImageResizer: operation.inspect, resizeImage: operation.resize, readImageResizerFormat: operation.format,
+vi.mock("./imageFile.client", () => ({
+    ImageFileError: class extends Error {}, inspectImageFile: operation.inspect, readImageFileFormat: operation.format,
 }));
+vi.mock("./imageResizer.client", () => ({ resizeImage: operation.resize }));
 
 let host: HTMLDivElement;
 let root: Root;
