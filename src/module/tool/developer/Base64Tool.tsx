@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useCallback, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
@@ -22,7 +23,7 @@ const BASE64_ERROR_MESSAGE = {
 
 const EMPTY_INPUT_MESSAGE = "Enter text to convert.";
 
-export function Base64Tool({ toolId }: ToolComponentProp) {
+export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
     const [alphabet, setAlphabet] = useState<Base64Alphabet>("standard");

@@ -140,7 +140,9 @@ function decodeBase64Bytes(
 
 function bytesToText(bytes: Uint8Array): Base64TextResult {
     try {
-        return { ok: true, value: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+        // ignoreBOM keeps a decoded leading U+FEFF in the output instead of consuming it.
+        const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+        return { ok: true, value: decoder.decode(bytes) };
     } catch {
         return fail("invalid-utf8");
     }
