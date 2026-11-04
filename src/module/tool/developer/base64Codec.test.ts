@@ -263,3 +263,43 @@ describe("decodeBase64UrlUtf8", () => {
         expectFailure(decodeBase64UrlUtf8("_w", 10), "invalid-utf8");
     });
 });
+
+describe("U+FEFF byte-order mark preservation", () => {
+    // Built from a char code so tooling cannot decode an escape into a literal BOM.
+    const BOM = String.fromCharCode(0xfeff);
+
+    it.each([
+        ["leading BOM", `${BOM}x`, "77u/eA==", "77u_eA"],
+        ["BOM-only", BOM, "77u/", "77u_"],
+        ["interior BOM", `x${BOM}y`, "eO+7v3k=", "eO-7v3k"],
+    ])("round-trips %s exactly in both alphabets", (_name, text, standard, url) => {
+        expectValue(encodeBase64Utf8(text, "standard"), standard);
+        expectValue(encodeBase64Utf8(text, "url"), url);
+        expectValue(decodeBase64Utf8(standard, "standard"), text);
+        expectValue(decodeBase64Utf8(url, "url"), text);
+        expectValue(decodeBase64UrlUtf8(url, 16), text);
+    });
+
+    it("keeps the BOM as one code unit and introduces no replacement character", () => {
+        const leading = decodeBase64Utf8("77u/eA==", "standard");
+        const only = decodeBase64Utf8("77u/", "standard");
+        const interior = decodeBase64UrlUtf8("eO-7v3k", 16);
+        if (!leading.ok || !only.ok || !interior.ok) throw new Error("decode failed");
+        expect(leading.value).toHaveLength(2);
+        expect(leading.value.charCodeAt(0)).toBe(0xfeff);
+        expect(only.value).toHaveLength(1);
+        expect(only.value.charCodeAt(0)).toBe(0xfeff);
+        expect(interior.value.charCodeAt(1)).toBe(0xfeff);
+        for (const result of [leading, only, interior]) {
+            expect(result.value).not.toContain(String.fromCharCode(0xfffd));
+        }
+    });
+
+    it("still rejects invalid UTF-8 and non-canonical input around a BOM", () => {
+        expectFailure(decodeBase64Utf8("/w==", "standard"), "invalid-utf8");
+        expectFailure(decodeBase64Utf8("77u/e", "standard"), "invalid-base64");
+        expectFailure(decodeBase64Utf8("77u/eB==", "standard"), "invalid-base64");
+        expectFailure(decodeBase64UrlUtf8("77u_eA==", 16), "invalid-base64");
+        expectFailure(decodeBase64UrlUtf8("77u_eA", 3), "input-too-large");
+    });
+});

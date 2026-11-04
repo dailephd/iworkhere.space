@@ -62,6 +62,16 @@ it("decodes with the real codec", async () => {
     await choose("url"); await type("8J-YgA"); await click("Decode"); expect(output().value).toBe("😀");
 });
 
+it("preserves a leading U+FEFF through Encode then Decode in both formats", async () => {
+    const original = `${String.fromCharCode(0xfeff)}x`;
+    await type(original); await click("Encode"); expect(output().value).toBe("77u/eA==");
+    await type(output().value); await click("Decode"); expect(output().value).toBe(original);
+    await choose("url");
+    await type(original); await click("Encode"); expect(output().value).toBe("77u_eA");
+    await type(output().value); await click("Decode"); expect(output().value).toBe(original);
+    expect(alertText()).toBe("");
+});
+
 it("does not convert until an explicit action", async () => {
     await type("foobar");
     expect(output().value).toBe(""); expect(obs.trackEvent).not.toHaveBeenCalled();

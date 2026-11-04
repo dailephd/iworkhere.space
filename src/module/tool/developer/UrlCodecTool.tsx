@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useCallback, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
@@ -22,7 +23,7 @@ const URL_ERROR_MESSAGE = {
 
 const EMPTY_INPUT_MESSAGE = "Enter text to convert.";
 
-export function UrlCodecTool({ toolId }: ToolComponentProp) {
+export function UrlCodecTool({ toolId }: ToolComponentProp): React.ReactElement {
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
     const [mode, setMode] = useState<UrlCodecMode>("component");
