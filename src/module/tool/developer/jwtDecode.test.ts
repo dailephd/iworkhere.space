@@ -42,7 +42,7 @@ function expectSuccess(result: JwtDecodeResult) {
 describe("limits", () => {
     it("exposes the frozen limits", () => {
         expect(JWT_MAX_TOKEN_CHARS).toBe(65_536);
-        expect(JWT_MAX_PART_BYTES).toBe(49_152);
+        expect(JWT_MAX_PART_BYTES).toBe(32_768);
     });
 });
 
@@ -271,21 +271,76 @@ describe("size limits", () => {
         expectFailure(decodeJwt(`${"a.".repeat(4)}${"b".repeat(JWT_MAX_TOKEN_CHARS)}`), "token-too-large");
     });
 
-    // A 49,152-byte part needs 65,536 Base64URL characters by itself, so the token
-    // limit always trips first. These tests pin the largest header a token can carry.
-    const headerOfBytes = (bytes: number): string => `{"a":"${"x".repeat(bytes - 8)}"}`;
+    it("accepts and rejects an opaque signature exactly at the whole-token boundary", () => {
+        const prefix = `${EMPTY_OBJECT_SEGMENT}.${EMPTY_OBJECT_SEGMENT}.`;
+        const atLimit = prefix + "A".repeat(JWT_MAX_TOKEN_CHARS - prefix.length);
+        const overLimit = `${atLimit}A`;
+        expect(atLimit).toHaveLength(JWT_MAX_TOKEN_CHARS);
+        expect(overLimit).toHaveLength(JWT_MAX_TOKEN_CHARS + 1);
+        expect(atLimit.split(".")).toHaveLength(3);
+        const value = expectSuccess(decodeJwt(atLimit));
+        expect(value.headerJson).toBe("{}");
+        expect(value.payloadJson).toBe("{}");
+        expect(value.hasSignature).toBe(true);
+        expectFailure(decodeJwt(overLimit), "token-too-large");
+    });
+});
 
-    it("decodes the largest header that fits inside the token limit", () => {
-        const header = headerOfBytes(49_148);
-        const input = `${segment(header)}.${EMPTY_OBJECT_SEGMENT}.`;
-        expect(input).toHaveLength(JWT_MAX_TOKEN_CHARS);
-        expect(expectSuccess(decodeJwt(input)).headerJson).toContain('"a": "xxxx');
+describe("per-part size limit", () => {
+    // `{"a":"` + filler + `"}` is a valid JSON object of exactly `bytes` UTF-8 bytes.
+    const objectOfBytes = (bytes: number): string => `{"a":"${"x".repeat(bytes - 8)}"}`;
+    const headerToken = (bytes: number): string => `${segment(objectOfBytes(bytes))}.${EMPTY_OBJECT_SEGMENT}.`;
+    const payloadToken = (bytes: number): string => `${EMPTY_OBJECT_SEGMENT}.${segment(objectOfBytes(bytes))}.`;
+
+    it("fits a maximum-size part inside the whole-token limit", () => {
+        expect(headerToken(JWT_MAX_PART_BYTES + 1).length).toBeLessThan(JWT_MAX_TOKEN_CHARS);
+        expect(payloadToken(JWT_MAX_PART_BYTES + 1).length).toBeLessThan(JWT_MAX_TOKEN_CHARS);
     });
 
-    it("rejects a header or payload that pushes the token over the limit", () => {
-        const header = headerOfBytes(JWT_MAX_PART_BYTES);
-        expectFailure(decodeJwt(`${segment(header)}.${EMPTY_OBJECT_SEGMENT}.`), "token-too-large");
-        expectFailure(decodeJwt(`${EMPTY_OBJECT_SEGMENT}.${segment(header)}.`), "token-too-large");
-        expectFailure(decodeJwt(`${segment(headerOfBytes(49_149))}.${EMPTY_OBJECT_SEGMENT}.`), "token-too-large");
+    it("decodes a header of exactly the limit without truncation", () => {
+        const input = headerToken(JWT_MAX_PART_BYTES);
+        expect(input.length).toBeLessThan(JWT_MAX_TOKEN_CHARS);
+        const value = expectSuccess(decodeJwt(input));
+        expect(value.headerJson).toBe(`{\n  "a": "${"x".repeat(JWT_MAX_PART_BYTES - 8)}"\n}`);
+        expect(value.payloadJson).toBe("{}");
+    });
+
+    it("rejects a header one byte over the limit as part-too-large", () => {
+        const input = headerToken(JWT_MAX_PART_BYTES + 1);
+        expect(input.length).toBeLessThan(JWT_MAX_TOKEN_CHARS);
+        expectFailure(decodeJwt(input), "part-too-large");
+    });
+
+    it("decodes a payload of exactly the limit without truncation", () => {
+        const input = payloadToken(JWT_MAX_PART_BYTES);
+        expect(input.length).toBeLessThan(JWT_MAX_TOKEN_CHARS);
+        const value = expectSuccess(decodeJwt(input));
+        expect(value.payloadJson).toBe(`{\n  "a": "${"x".repeat(JWT_MAX_PART_BYTES - 8)}"\n}`);
+        expect(value.headerJson).toBe("{}");
+    });
+
+    it("rejects a payload one byte over the limit as part-too-large", () => {
+        const input = payloadToken(JWT_MAX_PART_BYTES + 1);
+        expect(input.length).toBeLessThan(JWT_MAX_TOKEN_CHARS);
+        expectFailure(decodeJwt(input), "part-too-large");
+    });
+
+    it("reports the token-length error before the per-part error", () => {
+        const oversize = segment(objectOfBytes(JWT_MAX_PART_BYTES + 1));
+        const input = `${oversize}.${oversize}.`;
+        expect(input.length).toBeGreaterThan(JWT_MAX_TOKEN_CHARS);
+        expectFailure(decodeJwt(input), "token-too-large");
+    });
+
+    it("reports the structure error before the per-part error", () => {
+        const oversize = segment(objectOfBytes(JWT_MAX_PART_BYTES + 1));
+        expectFailure(decodeJwt(`${oversize}.${EMPTY_OBJECT_SEGMENT}`), "invalid-structure");
+        expectFailure(decodeJwt(`${oversize}.${EMPTY_OBJECT_SEGMENT}.a.b.c`), "encrypted-token-unsupported");
+    });
+
+    it("does not count the signature as decoded part data", () => {
+        const prefix = `${EMPTY_OBJECT_SEGMENT}.${EMPTY_OBJECT_SEGMENT}.`;
+        const input = prefix + "A".repeat(JWT_MAX_TOKEN_CHARS - prefix.length);
+        expect(expectSuccess(decodeJwt(input)).hasSignature).toBe(true);
     });
 });
