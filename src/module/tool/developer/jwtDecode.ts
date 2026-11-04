@@ -12,7 +12,7 @@ import { decodeBase64UrlUtf8, type Base64ErrorCode } from "./base64Codec";
 import { transformJson } from "./jsonFormat";
 
 export const JWT_MAX_TOKEN_CHARS = 65_536;
-export const JWT_MAX_PART_BYTES = 49_152;
+export const JWT_MAX_PART_BYTES = 32_768;
 
 export type JwtErrorCode =
     | "token-too-large"

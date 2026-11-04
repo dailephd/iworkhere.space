@@ -118,6 +118,26 @@ it("shows the fixed message for each failure class, clears results and keeps the
     }
 });
 
+it.each(["header", "payload"] as const)("reports an over-limit %s with the real decoder and clears prior output", async part => {
+    const oversize = segment(`{"a":"${SECRET_CLAIM}${"x".repeat(32_769)}"}`);
+    const tooLarge = part === "header" ? `${oversize}.e30.` : `e30.${oversize}.`;
+    expect(tooLarge.length).toBeLessThan(65_536);
+    await type(SIGNED_TOKEN); await click("Decode token");
+    expect(header().value).toBe(HEADER_PRETTY);
+    await type(tooLarge); await click("Decode token");
+    expect(alertText()).toBe("Header or payload exceeds 32,768 bytes.");
+    expect(header().value).toBe(""); expect(payload().value).toBe("");
+    expect(signatureStatus()).toBeNull(); expect(verificationStatus()).toBeNull();
+    expect(button("Copy header")).toHaveProperty("disabled", true);
+    expect(button("Copy payload")).toHaveProperty("disabled", true);
+    expect(warning()).toBe(WARNING);
+    const observed = everythingObserved();
+    expect(observed).not.toContain(SECRET_CLAIM); expect(observed).not.toContain(oversize);
+    expect(obs.captureError).not.toHaveBeenCalled(); expect(obs.logEvent).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled(); expect(setItem).not.toHaveBeenCalled(); expect(setQuery).not.toHaveBeenCalled();
+    expect(location.search).toBe(""); expect(location.hash).toBe("");
+});
+
 it("clears a previous result when a later decode fails", async () => {
     await type(SIGNED_TOKEN); await click("Decode token"); expect(header().value).not.toBe("");
     await click("Decode token"); expect(header().value).toBe(HEADER_PRETTY);

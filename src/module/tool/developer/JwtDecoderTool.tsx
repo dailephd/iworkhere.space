@@ -17,7 +17,7 @@ const JWT_ERROR_MESSAGE = {
     "invalid-utf8": "Header or payload contains invalid UTF-8.",
     "invalid-json": "Header or payload is not valid JSON.",
     "non-object-json": "Header and payload must each be JSON objects.",
-    "part-too-large": "Header or payload exceeds 49,152 bytes.",
+    "part-too-large": "Header or payload exceeds 32,768 bytes.",
 } as const satisfies Record<JwtErrorCode, string>;
 
 const EMPTY_INPUT_MESSAGE = "Paste a token to decode.";
