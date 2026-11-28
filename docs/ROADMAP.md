@@ -4,9 +4,9 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The deployed application package is `0.4.4`; the independent dashboard
-remains `0.1.0`. The latest published GitHub Release is `v0.4.3`. Version `v0.4.2` was the preceding published release when v0.4.3
-development began. The v0.4.3 scope is complete and merged to `master` by PR
+The represented application package is `0.4.4`. The dashboard and reporting
+packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
+Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
 #39 at `854477488ca5dddad9a47cc4a5036b3fba1bbf37`. Production deployment and
 Contact operation were verified separately from source integration. GitHub
 Release publication remains a distinct publication record and is not inferred
@@ -614,10 +614,12 @@ No new tools, article farm, fake user-interest metrics, new tracking provider, s
 
 ## Version 0.4.4 — Site Quality & Search Recovery
 
-Status: IMPLEMENTED — application package `0.4.4`, release-preparation
-validated. GitHub Release and production deployment are separate evidence
-gates. The original scope was approved on 2026-10-26 to improve site quality
-before another AdSense review.
+Status: IMPLEMENTED in application package `0.4.4`. The original site-quality
+scope was approved on 2026-10-26. The integrated refresh added searchable Home,
+four browser-local workflows, an interactive Guide finder, legacy guide
+redirects and 36 canonical routes. See the [changelog](../CHANGELOG.md) for
+the cumulative release scope. GitHub Release and Production deployment have
+separate records.
 
 ### Goal
 
