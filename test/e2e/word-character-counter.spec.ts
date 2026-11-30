@@ -68,24 +68,26 @@ test("text category, discovery search, home and sitemap include the counter and 
     expect((await page.goto("/category/text"))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: "Text Tools", exact: true })).toBeVisible();
     const tools = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(tools).toHaveCount(3);
+    await expect(tools).toHaveCount(5);
     await expect(tools).toContainText(["Slugify Text", "HTML Text Extractor", "Word / Character Counter"]);
 
     await page.goto("/discover", { waitUntil: "networkidle" });
     await page.getByLabel("Search", { exact: true }).fill("character");
     const results = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(results).toHaveCount(1);
-    await expect(results).toHaveAttribute("href", "/tool/word-character-counter");
-    await results.click();
+    await expect(results).toHaveCount(2);
+    await expect(results.filter({ hasText: "Password Generator" })).toHaveAttribute("href", "/tool/password-generator");
+    const counter = results.filter({ hasText: "Word / Character Counter" });
+    await expect(counter).toHaveAttribute("href", "/tool/word-character-counter");
+    await counter.click();
     await expect(page).toHaveURL(/\/tool\/word-character-counter$/);
 
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml.match(/<loc>/g)).toHaveLength(36); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
+    expect(xml.match(/<loc>/g)).toHaveLength(45); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
     expect(xml.split("<loc>https://iworkhere.space/tool/word-character-counter</loc>")).toHaveLength(2);
     expect(xml.split("<loc>https://iworkhere.space/category/text</loc>")).toHaveLength(2);
     expect(xml.split("<loc>https://iworkhere.space/category/developer</loc>")).toHaveLength(2);
     expect(xml).not.toMatch(/vercel\.app|<loc>[^<]*[?#]/);
     expect((await page.goto("/category/developer"))?.status()).toBe(200);
-    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(2);
+    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(9);
     await expect(page.getByRole("main").locator('a[href="/tool/qr-code-generator"]')).toHaveCount(1);
 });

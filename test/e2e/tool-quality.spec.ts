@@ -19,6 +19,15 @@ const JOURNEY_OWNER: Record<string, string> = {
     "json-formatter": "json-formatter.spec.ts",
     "word-character-counter": "word-character-counter.spec.ts",
     "qr-code-generator": "qr-code-generator.spec.ts",
+    "password-generator": "v050-developer-text-tools.spec.ts",
+    "uuid-generator": "v050-developer-text-tools.spec.ts",
+    "base64-encoder-decoder": "v050-developer-text-tools.spec.ts",
+    "url-encoder-decoder": "v050-developer-text-tools.spec.ts",
+    "jwt-decoder": "v050-developer-text-tools.spec.ts",
+    "regex-tester": "v050-worker-runtime.spec.ts",
+    "hash-generator": "v050-developer-text-tools.spec.ts",
+    "text-diff": "v050-developer-text-tools.spec.ts",
+    "markdown-to-html": "v050-worker-runtime.spec.ts",
     "calculator": "tool-quality.spec.ts",
     "length-converter": "tool-quality.spec.ts",
     "weight-converter": "tool-quality.spec.ts",
@@ -32,7 +41,7 @@ function registeredToolId(): string[] {
 
 test("every registered tool has a named end-to-end journey owner", () => {
     const registered = registeredToolId();
-    expect(registered).toHaveLength(18);
+    expect(registered).toHaveLength(27);
     expect(new Set(registered).size).toBe(registered.length);
     expect(Object.keys(JOURNEY_OWNER).sort()).toEqual([...registered].sort());
     for (const id of registered) {

@@ -5,9 +5,9 @@ import { getAllTool, getAvailableCategory } from "@/module/tool/metadata";
 describe("public sitemap", () => {
     it("enumerates the canonical registry and only populated categories once", () => {
         const urls = sitemap().map(entry => entry.url);
-        expect(getAllTool()).toHaveLength(18);
+        expect(getAllTool()).toHaveLength(27);
         expect(getAvailableCategory()).toHaveLength(7);
-        expect(urls).toHaveLength(36);
+        expect(urls).toHaveLength(45);
         expect(urls).toHaveLength(5 + getAllTool().length + getAvailableCategory().length + 1 + 4 + 1);
         expect(new Set(urls).size).toBe(urls.length);
         expect(urls).toContain("https://iworkhere.space/");

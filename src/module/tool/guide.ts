@@ -202,6 +202,176 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         ],
         relatedToolId: ["calculator", "length-converter"],
     },
+    "password-generator": {
+        instruction: [
+            "Choose a password length from 8 to 128 and at least one character class.",
+            "Select Generate password; the result is initially masked.",
+            "Use Show to inspect it or Copy password to copy the current result.",
+            "Select Reset to discard the result from this tool's interface.",
+        ],
+        section: [
+            {
+                heading: "Secure generation",
+                text: "Passwords use the browser's cryptographically secure random source, with uniform sampling over values that include each selected character class. If secure randomness is unavailable, no password is generated.",
+            },
+            {
+                heading: "Privacy and limits",
+                text: "Password length is 8 to 128 characters. This tool does not save the result, add it to the page address or send it in analytics. Copying uses your browser's clipboard, whose contents may persist outside this page.",
+            },
+        ],
+        relatedToolId: ["uuid-generator", "hash-generator"],
+    },
+    "uuid-generator": {
+        instruction: [
+            "Choose how many UUID identifiers to make, from 1 to 100.",
+            "Select Generate UUIDs.",
+            "Read the version 4 identifiers and select Copy all when needed.",
+        ],
+        section: [
+            {
+                heading: "Version and format",
+                text: "This tool uses the browser's secure random UUID function to produce version 4 UUID identifiers in canonical hyphenated form. It does not generate ordered or namespace-based UUID variants.",
+            },
+            {
+                heading: "Local operation",
+                text: "Generation happens on demand in your browser. The tool does not store the identifiers, and it cannot generate results when secure UUID support is unavailable.",
+            },
+        ],
+        relatedToolId: ["password-generator", "hash-generator"],
+    },
+    "base64-encoder-decoder": {
+        instruction: [
+            "Paste UTF-8 text to encode or Base64 text to decode.",
+            "Choose Standard or URL-safe Base64.",
+            "Select Encode or Decode and review the result or validation error.",
+            "Select Copy result to copy a successful output.",
+        ],
+        section: [
+            {
+                heading: "Two strict formats",
+                text: "Standard Base64 uses plus and slash characters with canonical padding. URL-safe Base64 uses hyphen and underscore without padding. Invalid alphabets, padding or encoded bytes are rejected rather than silently repaired.",
+            },
+            {
+                heading: "Encoding is not secrecy",
+                text: "Base64 converts text into another representation and does not encrypt or protect it. Only valid UTF-8 text is supported; this tool does not open binary files or store pasted content.",
+            },
+        ],
+        relatedToolId: ["url-encoder-decoder", "jwt-decoder"],
+    },
+    "url-encoder-decoder": {
+        instruction: [
+            "Paste text in the input area.",
+            "Choose Component for a URL part or Whole URI to preserve URI separators.",
+            "Select Encode or Decode.",
+            "Read or copy the text result without navigating to any destination.",
+        ],
+        section: [
+            {
+                heading: "Percent encoding",
+                text: "Component mode uses the browser's component-encoding functions; Whole URI mode uses the URI functions. A plus sign is treated literally and is not a substitute for a space in form data.",
+            },
+            {
+                heading: "Invalid input",
+                text: "Malformed percent escapes and invalid Unicode produce explicit errors. The tool does not validate, fetch, follow, normalize or decode a URL multiple times.",
+            },
+        ],
+        relatedToolId: ["base64-encoder-decoder", "slugify"],
+    },
+    "jwt-decoder": {
+        instruction: [
+            "Paste a compact three-segment JWT without a Bearer prefix.",
+            "Select Decode token.",
+            "Read the decoded JSON header and payload and the unverified status.",
+            "Select Reset to clear the input and decoded fields.",
+        ],
+        section: [
+            {
+                heading: "Decoding is not verification",
+                text: "Decoded only. Signature, issuer, expiration and claims have NOT been verified. Even a readable token may be invalid, expired, forged or unsafe to trust.",
+            },
+            {
+                heading: "Supported format and privacy",
+                text: "This tool reads compact three-segment JWTs with valid Base64URL JSON objects; encrypted five-segment tokens are unsupported. Token content is not stored, added to the URL or sent in analytics.",
+            },
+        ],
+        relatedToolId: ["base64-encoder-decoder", "json-formatter"],
+    },
+    "regex-tester": {
+        instruction: [
+            "Enter a JavaScript regular-expression pattern and choose supported flags.",
+            "Paste the text to test and select Run test.",
+            "Review match offsets, captured groups and bounded result counts.",
+            "Edit the pattern or text to cancel stale processing and start a new test.",
+        ],
+        section: [
+            {
+                heading: "JavaScript semantics",
+                text: "Supported flags are g, i, m, s and u. The tool reports matches and captures; it does not run replacement scripts, use a different regular-expression engine or execute arbitrary JavaScript.",
+            },
+            {
+                heading: "Safety limits",
+                text: "Pattern length, test-text size, capture count and result size are bounded. Matching happens in a terminable browser worker, with a two-second timeout that stops pathological evaluations rather than freezing the main interface.",
+            },
+        ],
+        relatedToolId: ["text-diff", "json-formatter"],
+    },
+    "hash-generator": {
+        instruction: [
+            "Paste text into the input field.",
+            "Select SHA-256, SHA-384 or SHA-512.",
+            "Select Generate hash and wait for the result.",
+            "Read or copy the lowercase hexadecimal digest.",
+        ],
+        section: [
+            {
+                heading: "Cryptographic digests",
+                text: "A hash is a fixed-length digest of the UTF-8 input. SHA-256 produces 64 hex characters, SHA-384 produces 96 and SHA-512 produces 128; identical inputs produce identical digests.",
+            },
+            {
+                heading: "Not encryption or password storage",
+                text: "A text hash is not encryption, and a plain SHA digest is not appropriate for storing user passwords. This tool supports browser-local text input, not large-file streaming or password verification.",
+            },
+        ],
+        relatedToolId: ["password-generator", "uuid-generator"],
+    },
+    "text-diff": {
+        instruction: [
+            "Paste the original passage and the revised passage into the two inputs.",
+            "Select Compare lines.",
+            "Review unchanged, removed and added lines with line numbers.",
+            "Select Reset to clear both passages and the comparison.",
+        ],
+        section: [
+            {
+                heading: "Line comparison",
+                text: "This tool compares complete lines, treats CRLF and CR line endings like LF, and otherwise preserves case, spaces and Unicode. It does not compare individual words or edit either input.",
+            },
+            {
+                heading: "Bounded processing",
+                text: "Each side accepts up to 128 KiB of UTF-8 and 600 lines, with a bounded comparison matrix. Removed and added text is identified by labels as well as color, including on mobile screens.",
+            },
+        ],
+        relatedToolId: ["word-character-counter", "regex-tester"],
+    },
+    "markdown-to-html": {
+        instruction: [
+            "Paste Markdown written in CommonMark syntax.",
+            "Select Convert to HTML.",
+            "Review the generated HTML as text source, not as a live preview.",
+            "Select Copy HTML when the output is ready.",
+        ],
+        section: [
+            {
+                heading: "CommonMark conversion",
+                text: "The converter implements CommonMark without GitHub Flavored Markdown extensions. Raw embedded HTML is encoded and dangerous link or image protocols are disabled rather than enabled.",
+            },
+            {
+                heading: "Rendering and limits",
+                text: "Processing is limited and runs in a browser worker. The output appears only as text on this site, so it is not executed; copied HTML must still be reviewed for the destination site's security requirements.",
+            },
+        ],
+        relatedToolId: ["html-text-extractor", "text-diff"],
+    },
 };
 
 export function getToolGuide(toolId: ToolId): ToolGuide | undefined {

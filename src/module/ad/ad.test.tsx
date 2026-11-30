@@ -1,3 +1,6 @@
+import { getToolBySlug } from "@/module/tool/registry";
+import { ToolPageTemplate } from "@/component/tool/ToolPageTemplate";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -115,4 +118,19 @@ describe("centralized AdSense", () => {
         vi.mocked(captureError).mockImplementationOnce(() => { throw new Error("logger failed"); });
         expect(() => initializeAdSlot({ ...element }, "header")).not.toThrow();
     });
+});
+
+it.each([
+    "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html",
+    "json-formatter",
+])("renders the exact production advertising policy for %s", slug => {
+    enable();
+    vi.stubEnv("VERCEL_ENV", "production");
+    const tool = getToolBySlug(slug)!;
+    const html = renderToStaticMarkup(<ToolPageTemplate tool={tool} breadcrumb={[]} relatedTool={[]} toolUi={<p>Tool interface</p>} />);
+    expect(html).toContain("Tool interface");
+    const eligible = slug === "uuid-generator" || slug === "json-formatter";
+    expect(html.includes('id="google-adsense"')).toBe(eligible);
+    expect((html.match(/<ins[^>]*adsbygoogle/g) ?? []).length).toBe(eligible ? 2 : 0);
+    expect(html.includes("Right advertising area")).toBe(eligible);
 });

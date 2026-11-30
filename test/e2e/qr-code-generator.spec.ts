@@ -203,7 +203,7 @@ test("developer category, Discover search and sitemap include the QR Code Genera
     expect((await page.goto("/category/developer"))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: "Developer Tools", exact: true })).toBeVisible();
     const tools = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(tools).toHaveCount(2);
+    await expect(tools).toHaveCount(9);
     await expect(tools).toContainText(["JSON Formatter / Validator", "QR Code Generator"]);
 
     await page.goto("/discover", { waitUntil: "networkidle" });
@@ -213,7 +213,7 @@ test("developer category, Discover search and sitemap include the QR Code Genera
     await expect(results).toHaveAttribute("href", "/tool/qr-code-generator");
 
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml.match(/<loc>/g)).toHaveLength(36); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
+    expect(xml.match(/<loc>/g)).toHaveLength(45); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
     expect(xml.split("<loc>https://iworkhere.space/tool/qr-code-generator</loc>")).toHaveLength(2);
     expect(xml.split("<loc>https://iworkhere.space/category/developer</loc>")).toHaveLength(2);
     expect(xml).not.toMatch(/vercel\.app|<loc>[^<]*[?#]/);

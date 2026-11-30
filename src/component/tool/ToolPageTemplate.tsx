@@ -31,7 +31,7 @@ export function ToolPageTemplate({
                                  }: ToolPageTemplateProp) {
     return (
         <ToolErrorBoundary key={tool.id} toolId={tool.id}>
-            <AdSenseEligiblePage>
+            <AdSenseEligiblePage eligible={tool.adsEligible !== false}>
                 <section className="min-w-0 space-y-6">
                     <PageHeader
                         title={tool.name}
