@@ -33,7 +33,7 @@ describe("canonical category definitions", () => {
 
     it("names Text and Time without claiming code, time zone or calendar features", () => {
         // v0.4.3: "text and code" (no code tool in Text) and "Timezone, date, and calendar" (the only Time tool adds and subtracts HH:MM) were false.
-        expect(getToolCategoryDefinition("text")).toMatchObject({ id: "text", title: "Text Tools", description: "Create URL slugs, extract text from HTML, and count words and characters." })
+        expect(getToolCategoryDefinition("text")).toMatchObject({ id: "text", title: "Text Tools", description: "Create slugs, extract and count text, compare lines, or convert Markdown to HTML source." })
         expect(getToolCategoryDefinition("time")).toMatchObject({ id: "time", title: "Time Tools", description: "Add and subtract durations written as HH:MM." })
         for (const id of ["text", "time"] as const) {
             expect(getToolCategoryDefinition(id).description).not.toMatch(/timezone|calendar|\bcode\b/i)
@@ -44,7 +44,7 @@ describe("canonical category definitions", () => {
         expect(getToolCategoryDefinition("developer")).toMatchObject({
             id: "developer",
             title: "Developer Tools",
-            description: "Format and validate JSON, and generate QR codes.",
+            description: "Format JSON, generate identifiers, encode text, inspect tokens, test patterns, and hash data.",
         })
     })
 

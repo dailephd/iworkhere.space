@@ -1,0 +1,193 @@
+import { expect, test } from "@playwright/test";
+
+const newTool = [
+    ["password-generator", "developer"],
+    ["uuid-generator", "developer"],
+    ["base64-encoder-decoder", "developer"],
+    ["url-encoder-decoder", "developer"],
+    ["jwt-decoder", "developer"],
+    ["regex-tester", "developer"],
+    ["hash-generator", "developer"],
+    ["text-diff", "text"],
+    ["markdown-to-html", "text"],
+] as const;
+
+test("all new canonical routes appear on Home, Discover, their categories and the sitemap", async ({ page, request }) => {
+    for (const path of ["/", "/discover", "/category/developer", "/category/text"]) {
+        await page.goto(path);
+        const main = page.getByRole("main");
+        for (const [slug, category] of newTool) {
+            if (path.startsWith("/category/") && !path.endsWith("/" + category)) continue;
+            await expect(main.locator('a[href="/tool/' + slug + '"]')).toHaveCount(1);
+        }
+    }
+    const xml = await (await request.get("/sitemap.xml")).text();
+    const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    expect(location).toHaveLength(45);
+    expect(new Set(location).size).toBe(45);
+    for (const [slug] of newTool) expect(location).toContain("https://iworkhere.space/tool/" + slug);
+});
+
+test("routed text comparison keeps synthetic content local across run and reset", async ({ page, baseURL }) => {
+    const sent: string[] = [];
+    const diagnostic: string[] = [];
+    const secret = "BATCH7-PRIVATE-TEXT-DIFF-SENTINEL";
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort());
+    page.on("request", request => sent.push(request.url() + (request.postData() ?? "")));
+    page.on("console", message => diagnostic.push(message.text()));
+    await page.goto("/tool/text-diff");
+    await page.getByLabel("Original text").fill(secret);
+    await page.getByLabel("Revised text").fill("synthetic revised");
+    await page.getByRole("button", { name: "Compare lines" }).click();
+    await expect(page.locator('[data-diff-kind="delete"]')).toContainText(secret);
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
+    for (const observed of [page.url(), ...sent, ...diagnostic, stored]) expect(observed).not.toContain(secret);
+});
+
+const discovery = [
+    ["password-generator", "generate password", "Developer", "Generate a password"],
+    ["uuid-generator", "uuid", "Developer", "Generate UUID identifiers"],
+    ["base64-encoder-decoder", "base64 encode", "Developer", "Encode or decode Base64"],
+    ["url-encoder-decoder", "url decode", "Developer", "Encode or decode URL text"],
+    ["jwt-decoder", "decode jwt", "Developer", "Inspect a JWT"],
+    ["regex-tester", "regex test", "Developer", "Test a regular expression"],
+    ["hash-generator", "hash sha256", "Developer", "Compute a text hash"],
+    ["text-diff", "text diff", "Text", "Compare two texts"],
+    ["markdown-to-html", "markdown html", "Text", "Convert Markdown to HTML"],
+] as const;
+
+test("search and Guide finder navigate to each new canonical tool", async ({ page }) => {
+    for (const [slug, query, family, option] of discovery) {
+        const path = "/tool/" + slug;
+        await page.goto("/");
+        await page.locator("#tool-search").fill(query);
+        await page.getByRole("main").locator('a[href="' + path + '"]').click();
+        await expect(page).toHaveURL(new RegExp(path + "$"));
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.goto("/guide");
+        const finder = page.locator("[data-guide-finder]");
+        await finder.getByRole("button", { name: family, exact: true }).click();
+        await finder.getByRole("button", { name: option, exact: true }).click();
+        await finder.locator('a[href="' + path + '"]').click();
+        await expect(page).toHaveURL(new RegExp(path + "$"));
+        await expect(page.locator("[data-tool-related] a")).toHaveCount(2);
+    }
+});
+
+test("ads-enabled fresh exclusion and eligible-to-excluded navigation keep the tool frame policy", async ({ browser }, testInfo) => {
+    const origin = process.env.V050_ADS_BASE_URL;
+    test.skip(!origin, "The ads-enabled lane is run against its dedicated, intercepted production server.");
+    test.setTimeout(90_000);
+    const context = await browser.newContext({ viewport: testInfo.project.use.viewport });
+    const adRequests: string[] = [];
+    await context.route("**/*", route => {
+        const url = route.request().url();
+        if (url.startsWith(origin + "/")) return route.continue();
+        if (url.includes("googlesyndication.com")) adRequests.push(url);
+        return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+    });
+    try {
+        for (const [slug] of newTool) {
+            if (slug === "uuid-generator") continue;
+            const previous = adRequests.length;
+            const page = await context.newPage();
+            await page.goto(origin + "/tool/" + slug, { waitUntil: "networkidle" });
+            await expect(page.locator("#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']")).toHaveCount(0);
+            expect(adRequests).toHaveLength(previous);
+            await page.close();
+        }
+        const page = await context.newPage();
+        await page.goto(origin + "/tool/json-formatter");
+        await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
+        await page.goto(origin + "/tool/uuid-generator");
+        await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
+        await expect.poll(() => adRequests.length).toBeGreaterThan(0);
+        const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+        const before = adRequests.length;
+        await page.locator('header a[href="/"]').first().click();
+        await expect(page).toHaveURL(origin + "/");
+        await page.locator("#tool-search").fill("generate password");
+        await page.getByRole("main").locator('a[href="/tool/password-generator"]').click();
+        await expect(page).toHaveURL(origin + "/tool/password-generator");
+        expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+        await expect(page.locator("ins.adsbygoogle, [aria-label='Right advertising area']")).toHaveCount(0);
+        await testInfo.attach("advertising-navigation", {
+            body: JSON.stringify({ newlyRequested: adRequests.length - before, existingScriptElements: await page.locator("#google-adsense").count() }),
+            contentType: "application/json",
+        });
+        expect(adRequests).toHaveLength(before);
+    } finally {
+        await context.close();
+    }
+});
+
+
+test("enabled telemetry reports tool identity while the nine routed inputs and results stay local", async ({ browser }, testInfo) => {
+    const origin = process.env.V050_ADS_BASE_URL;
+    test.skip(!origin, "The controlled production telemetry lane uses the configured test endpoint.");
+    test.setTimeout(90_000);
+    const context = await browser.newContext({ viewport: testInfo.project.use.viewport });
+    const posts: { url: string; body: string }[] = [];
+    const diagnostics: string[] = [];
+    let sentinel = "";
+    await context.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: { writeText: async () => { document.documentElement.dataset.unexpectedCopy = "true"; } },
+        });
+    });
+    await context.route("**/*", route => {
+        const request = route.request();
+        if (request.method() === "POST") {
+            posts.push({ url: request.url(), body: request.postData() ?? "" });
+            return route.fulfill({ status: 204 });
+        }
+        return request.url().startsWith(origin + "/") ? route.continue() : route.abort();
+    });
+    try {
+        const page = await context.newPage();
+        page.on("console", entry => diagnostics.push(entry.text()));
+        page.on("pageerror", error => diagnostics.push(error.message));
+        const input = [
+            ["password-generator", "#password-length", "Generate password", "#password-output"],
+            ["uuid-generator", "#uuid-count", "Generate UUIDs", "#uuid-output"],
+            ["base64-encoder-decoder", "#base64-input", "Encode", "#base64-output"],
+            ["url-encoder-decoder", "#url-input", "Encode", "#url-output"],
+            ["jwt-decoder", "#jwt-input", "Decode token", "#jwt-payload"],
+            ["regex-tester", '[aria-label="Regex tester"] textarea', "Run test", ""],
+            ["hash-generator", "#hash-input", "Generate hash", "#hash-output"],
+            ["text-diff", '[aria-label="Text diff"] textarea', "Compare lines", ""],
+            ["markdown-to-html", '[aria-label="Markdown to HTML"] textarea', "Convert to HTML", ""],
+        ] as const;
+        for (const [slug, locator, action, output] of input) {
+            sentinel = "R1-PRIVATE-" + slug + "-SENTINEL";
+            const offset = posts.length;
+            const start = diagnostics.length;
+            await page.goto(origin + "/tool/" + slug);
+            if (slug === "regex-tester") await page.getByLabel("Regular expression").fill("R1-PRIVATE");
+            let source = sentinel;
+            if (slug === "password-generator") source = "19";
+            if (slug === "uuid-generator") source = "2";
+            if (slug === "jwt-decoder") source = "eyJhbGciOiJub25lIn0." + Buffer.from(JSON.stringify({ test: sentinel })).toString("base64url") + ".";
+            await page.locator(locator).first().fill(source);
+            await page.getByRole("button", { name: action, exact: true }).click();
+            const execution = () => posts.slice(offset).filter(entry => entry.url.endsWith("/api/metric"))
+                .map(entry => JSON.parse(entry.body)).filter(value => value.event === "tool_executed");
+            await expect.poll(execution).toHaveLength(1);
+            expect(execution()[0].prop).toEqual({ toolId: slug, slug });
+            const result = output ? await page.locator(output).inputValue() : "";
+            await page.getByRole("button", { name: "Reset", exact: true }).click();
+            const storage = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
+            const observations = [page.url(), storage, ...diagnostics.slice(start), ...posts.slice(offset).flatMap(item => [item.url, item.body])];
+            for (const value of observations) {
+                expect(value).not.toContain(sentinel);
+                if (result) expect(value).not.toContain(result);
+            }
+            await expect(page.locator("html")).not.toHaveAttribute("data-unexpected-copy", "true");
+        }
+    } finally {
+        await context.close();
+    }
+});
+

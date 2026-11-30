@@ -4,6 +4,98 @@ import { ToolPageTemplate } from "@/component/tool/ToolPageTemplate";
 import { getToolGuide } from "./guide";
 import { getAllTool, getToolBreadcrumb, getToolByIdList } from "./metadata";
 
+const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[]; related: string[] }> = {
+    "password-generator": {
+        instruction: [
+            "Choose a password length from 8 to 128 and at least one character class.",
+            "Select Generate password; the result is initially masked.",
+            "Use Show to inspect it or Copy password to copy the current result.",
+            "Select Reset to discard the result from this tool's interface.",
+        ],
+        heading: ["Secure generation", "Privacy and limits"],
+        related: ["uuid-generator", "hash-generator"],
+    },
+    "uuid-generator": {
+        instruction: [
+            "Choose how many UUID identifiers to make, from 1 to 100.",
+            "Select Generate UUIDs.",
+            "Read the version 4 identifiers and select Copy all when needed.",
+        ],
+        heading: ["Version and format", "Local operation"],
+        related: ["password-generator", "hash-generator"],
+    },
+    "base64-encoder-decoder": {
+        instruction: [
+            "Paste UTF-8 text to encode or Base64 text to decode.",
+            "Choose Standard or URL-safe Base64.",
+            "Select Encode or Decode and review the result or validation error.",
+            "Select Copy result to copy a successful output.",
+        ],
+        heading: ["Two strict formats", "Encoding is not secrecy"],
+        related: ["url-encoder-decoder", "jwt-decoder"],
+    },
+    "url-encoder-decoder": {
+        instruction: [
+            "Paste text in the input area.",
+            "Choose Component for a URL part or Whole URI to preserve URI separators.",
+            "Select Encode or Decode.",
+            "Read or copy the text result without navigating to any destination.",
+        ],
+        heading: ["Percent encoding", "Invalid input"],
+        related: ["base64-encoder-decoder", "slugify"],
+    },
+    "jwt-decoder": {
+        instruction: [
+            "Paste a compact three-segment JWT without a Bearer prefix.",
+            "Select Decode token.",
+            "Read the decoded JSON header and payload and the unverified status.",
+            "Select Reset to clear the input and decoded fields.",
+        ],
+        heading: ["Decoding is not verification", "Supported format and privacy"],
+        related: ["base64-encoder-decoder", "json-formatter"],
+    },
+    "regex-tester": {
+        instruction: [
+            "Enter a JavaScript regular-expression pattern and choose supported flags.",
+            "Paste the text to test and select Run test.",
+            "Review match offsets, captured groups and bounded result counts.",
+            "Edit the pattern or text to cancel stale processing and start a new test.",
+        ],
+        heading: ["JavaScript semantics", "Safety limits"],
+        related: ["text-diff", "json-formatter"],
+    },
+    "hash-generator": {
+        instruction: [
+            "Paste text into the input field.",
+            "Select SHA-256, SHA-384 or SHA-512.",
+            "Select Generate hash and wait for the result.",
+            "Read or copy the lowercase hexadecimal digest.",
+        ],
+        heading: ["Cryptographic digests", "Not encryption or password storage"],
+        related: ["password-generator", "uuid-generator"],
+    },
+    "text-diff": {
+        instruction: [
+            "Paste the original passage and the revised passage into the two inputs.",
+            "Select Compare lines.",
+            "Review unchanged, removed and added lines with line numbers.",
+            "Select Reset to clear both passages and the comparison.",
+        ],
+        heading: ["Line comparison", "Bounded processing"],
+        related: ["word-character-counter", "regex-tester"],
+    },
+    "markdown-to-html": {
+        instruction: [
+            "Paste Markdown written in CommonMark syntax.",
+            "Select Convert to HTML.",
+            "Review the generated HTML as text source, not as a live preview.",
+            "Select Copy HTML when the output is ready.",
+        ],
+        heading: ["CommonMark conversion", "Rendering and limits"],
+        related: ["html-text-extractor", "text-diff"],
+    },
+};
+
 describe("server guide and breadcrumb composition", () => {
     for (const tool of getAllTool()) {
         it(`renders truthful page content for ${tool.id}`, () => {
@@ -75,6 +167,19 @@ describe("server guide and breadcrumb composition", () => {
                 expect(new Set(guide!.relatedToolId).size).toBe(guide!.relatedToolId.length);
                 expect(guide!.relatedToolId).not.toContain(tool.id);
                 expect(related.map(item => item.id)).toEqual(guide!.relatedToolId);
+                for (const item of related) expect(html).toContain(`href="${item.seo.canonicalPath}"`);
+                return;
+            }
+            const integrated = INTEGRATED_GUIDE[tool.id];
+            if (integrated) {
+                expect(guide?.instruction).toEqual(integrated.instruction);
+                expect(guide?.section.map(section => section.heading)).toEqual(integrated.heading);
+                expect(guide?.relatedToolId).toEqual(integrated.related);
+                expect(new Set(integrated.related).size).toBe(integrated.related.length);
+                expect(integrated.related).not.toContain(tool.id);
+                expect(related.map(item => item.id)).toEqual(integrated.related);
+                for (const instruction of integrated.instruction) expect(html).toContain(instruction.replaceAll("'", "&#x27;"));
+                for (const heading of integrated.heading) expect(html).toContain(heading);
                 for (const item of related) expect(html).toContain(`href="${item.seo.canonicalPath}"`);
                 return;
             }

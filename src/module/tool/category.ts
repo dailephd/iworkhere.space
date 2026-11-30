@@ -43,15 +43,17 @@ export const tool_category_definition_list = [
     {
         id: "text",
         title: "Text Tools",
-        description: "Create URL slugs, extract text from HTML, and count words and characters.",
+        description: "Create slugs, extract and count text, compare lines, or convert Markdown to HTML source.",
         guidance: {
-            task: "Prepare or measure plain text: turn a title into a URL-friendly slug, pull readable text out of HTML markup, or count the words and characters in a passage.",
+            task: "Prepare text: make a URL slug, extract readable text from HTML, count words and characters, compare lines, or convert Markdown into HTML source.",
             choice: [
                 { toolId: "slugify", when: "You need a lowercase, hyphenated, ASCII slug for a URL or file name." },
                 { toolId: "html-text-extractor", when: "You have HTML source and want its visible text with line breaks kept." },
                 { toolId: "word-character-counter", when: "You need word, character, non-whitespace character and line counts." },
+                { toolId: "text-diff", when: "You have two passages and want to see which complete lines changed." },
+                { toolId: "markdown-to-html", when: "You have CommonMark text and need safe-by-default HTML source to copy." },
             ],
-            limitation: "These tools do not translate, summarize or interpret text, and they do not author rich documents. Slugs drop accented and non-Latin characters, and HTML extraction is neither a sanitizer nor a rendering of how a browser displays the page.",
+            limitation: "Text tools do not translate or summarize content. Text Diff compares lines within strict limits; Markdown conversion provides HTML source, not a live browser preview or an unlimited HTML sanitizer.",
         },
     },
     {
@@ -109,14 +111,21 @@ export const tool_category_definition_list = [
     {
         id: "developer",
         title: "Developer Tools",
-        description: "Format and validate JSON, and generate QR codes.",
+        description: "Format JSON, generate identifiers, encode text, inspect tokens, test patterns, and hash data.",
         guidance: {
-            task: "Check or reshape structured data, or turn text into a scannable code: format, minify and validate JSON, or generate a QR code from text or a URL.",
+            task: "Work with developer data and text: format JSON, generate QR codes, passwords and UUIDs, encode or decode Base64 and URLs, inspect JWT fields, test regular expressions, and compute text hashes.",
             choice: [
                 { toolId: "json-formatter", when: "You have JSON text to pretty-print, minify or check for syntax errors." },
                 { toolId: "qr-code-generator", when: "You need a downloadable QR code for a piece of text or a URL." },
+                { toolId: "password-generator", when: "You need a random password with chosen length and character classes." },
+                { toolId: "uuid-generator", when: "You need one or several random version 4 UUID identifiers." },
+                { toolId: "base64-encoder-decoder", when: "You need strict standard or URL-safe Base64 encoding or decoding for UTF-8 text." },
+                { toolId: "url-encoder-decoder", when: "You need percent encoding or decoding for a URL component or a complete URI." },
+                { toolId: "jwt-decoder", when: "You want to inspect JWT header and payload data without verifying it." },
+                { toolId: "regex-tester", when: "You want to test JavaScript regular-expression matches in a bounded worker." },
+                { toolId: "hash-generator", when: "You need a SHA-256, SHA-384 or SHA-512 digest of UTF-8 text." },
             ],
-            limitation: "These tools do not run, debug or compile code. The JSON Formatter accepts strict JSON up to 1 MiB, and the QR generator encodes text exactly as entered, up to 2048 bytes, without checking that a URL works.",
+            limitation: "These tools do not run, debug or compile code. JWT decoding does not verify the token or its claims; text hashes are not password-storage protection. Regex processing, text size and generation counts are bounded.",
         },
     },
 ] as const satisfies readonly ToolCategoryDefinition[];

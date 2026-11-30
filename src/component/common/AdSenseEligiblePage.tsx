@@ -5,9 +5,11 @@ import { adsenseEnabled } from "@/module/ad/config";
 
 interface AdSenseEligiblePageProp {
     children: ReactNode;
+    eligible?: boolean;
 }
 
-export function AdSenseEligiblePage({ children }: AdSenseEligiblePageProp) {
+export function AdSenseEligiblePage({ children, eligible = true }: AdSenseEligiblePageProp) {
+    if (!eligible) return children;
     if (!adsenseEnabled(process.env.NEXT_PUBLIC_ADSENSE_ENABLED, process.env.NODE_ENV, process.env.VERCEL_ENV)) return children;
 
     return (

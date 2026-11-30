@@ -77,3 +77,7 @@ not imported by production code and is not distributed with the application.
 
 These records describe factual package, license and distribution state and make
 no legal-compliance claim.
+
+## Markdown to HTML worker
+
+The Markdown worker uses micromark 4.0.3 and its bundled MIT-licensed dependencies. The copied upstream license texts and their package versions and hashes are listed in [Markdown worker notices](public/licenses/micromark-4.0.3/NOTICE.md).

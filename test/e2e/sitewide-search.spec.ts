@@ -17,6 +17,7 @@ const TOOL_SLUG = [
     "merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor",
     "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter",
     "word-character-counter", "qr-code-generator",
+    "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html",
 ];
 const CATEGORY_TITLE: Record<string, string> = {
     document: "PDF Tools", text: "Text Tools", math: "Math Tools", converter: "Converters", time: "Time Tools", image: "Image Tools", developer: "Developer Tools",
@@ -208,12 +209,12 @@ async function shot(page: Page, state: string, appearance: string, viewport: str
 
 // ---------------------------------------------------------------------------------------------
 test.describe("natural-language search behaviour", () => {
-    test("Home with a blank query keeps seven category entries and exactly 18 catalog cards, with no result list", async ({ page }) => {
+    test("Home with a blank query keeps seven category entries and exactly 27 catalog cards, with no result list", async ({ page }) => {
         await page.goto("/");
         await expect(page.locator("#home-categories-title ~ ul a")).toHaveCount(7);
         const href = await page.locator('main a[href^="/tool/"]').evaluateAll(list => list.map(a => a.getAttribute("href")));
-        expect(href).toHaveLength(18);
-        expect(new Set(href).size).toBe(18);
+        expect(href).toHaveLength(27);
+        expect(new Set(href).size).toBe(27);
         expect([...href].sort()).toEqual(TOOL_SLUG.map(slug => `/tool/${slug}`).sort());
         await expect(page.locator(".ds-results")).toHaveCount(0);
         await expect(statusText(page)).toHaveText("");
@@ -232,7 +233,7 @@ test.describe("natural-language search behaviour", () => {
         await expect(resultLink(page).first()).toContainText("Image Tools");
         await search(page).fill("");
         await expect(page.locator(".ds-results")).toHaveCount(0);
-        await expect(page.locator('main a[href^="/tool/"]')).toHaveCount(18);
+        await expect(page.locator('main a[href^="/tool/"]')).toHaveCount(27);
         await expect(page.locator("[data-home-board]")).toHaveCount(7);
         await expect(statusText(page)).toHaveText("");
     });
@@ -267,14 +268,14 @@ test.describe("natural-language search behaviour", () => {
         await expect(page.locator('main a[href^="/tool/"]')).toHaveCount(0);
         await expect(page.locator('main [role="alert"]')).toHaveCount(0);
         await search(page).fill("");
-        await expect(statusText(page)).toHaveText("18 tools found");
+        await expect(statusText(page)).toHaveText("27 tools found");
     });
 
-    test("/discover shows ONE filterable list of 18 tools with canonical category labels, search first and the category overview after", async ({ page }) => {
+    test("/discover shows ONE filterable list of 27 tools with canonical category labels, search first and the category overview after", async ({ page }) => {
         await page.goto("/discover");
         await expect(page.locator(".ds-results")).toHaveCount(1);
-        await expect(page.locator('main a[href^="/tool/"]')).toHaveCount(18);
-        await expect(statusText(page)).toHaveText("18 tools found");
+        await expect(page.locator('main a[href^="/tool/"]')).toHaveCount(27);
+        await expect(statusText(page)).toHaveText("27 tools found");
         const order = await page.evaluate(() => {
             const position = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
             const input = document.querySelector("#tool-search")!;
@@ -285,7 +286,7 @@ test.describe("natural-language search behaviour", () => {
         expect(order).toEqual({ searchBeforeList: true, listBeforeOverview: true });
         await expect(page.locator('main a[href^="/category/"]')).toHaveCount(7);
         const badge = await page.locator(".ds-results li a > div > div:last-child").allTextContents();
-        expect(badge).toHaveLength(18);
+        expect(badge).toHaveLength(27);
         for (const text of badge) expect(Object.values(CATEGORY_TITLE)).toContain(text.trim());
         for (const raw of Object.keys(CATEGORY_TITLE)) expect(badge).not.toContain(raw);
     });
@@ -309,7 +310,7 @@ test.describe("natural-language search behaviour", () => {
         await expect(statusText(page)).toHaveText(NO_RESULT);
         await search(page).fill("");
         await select.selectOption("");
-        await expect(statusText(page)).toHaveText("18 tools found");
+        await expect(statusText(page)).toHaveText("27 tools found");
     });
 
     test("the keyboard path from search to the first result needs at most three Tab presses", async ({ page }) => {
@@ -398,9 +399,9 @@ test.describe("natural-language search behaviour", () => {
         expect(stored).not.toContain("resize");
     });
 
-    test("route inventory stays at 36 canonical URLs", async ({ request }) => {
+    test("route inventory has 45 canonical URLs", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
-        expect(xml.match(/<loc>/g)).toHaveLength(36);
+        expect(xml.match(/<loc>/g)).toHaveLength(45);
         for (const slug of TOOL_SLUG) expect(xml).toContain(`/tool/${slug}</loc>`);
         for (const category of Object.keys(CATEGORY_TITLE)) expect(xml).toContain(`/category/${category}</loc>`);
         expect(xml).not.toMatch(/\/guide\/[a-z-]+<\/loc>/);
@@ -443,7 +444,7 @@ test.describe("thirteen appearances: contrast, boundaries, focus and screenshots
                 await page.goto("/discover");
                 await expect(page.locator("html")).toHaveAttribute("data-palette", appearance.palette);
                 await expect(page.locator("html")).toHaveAttribute("data-theme", appearance.palette === "onedark" ? "onedark" : appearance.mode);
-                await expect(statusText(page)).toHaveText("18 tools found");
+                await expect(statusText(page)).toHaveText("27 tools found");
                 await shot(page, "discover-default", appearance.id, viewport.id);
                 await checkText(page, appearance.id, viewport.id, "search label and status", 'label[for="tool-search"], label[for="tool-tag-filter"], main [role="status"]', 3);
                 await checkText(page, appearance.id, viewport.id, "search and tag fields", "#tool-search, #tool-tag-filter");

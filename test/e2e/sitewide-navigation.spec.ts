@@ -220,12 +220,12 @@ test.describe("Search utility", () => {
 });
 
 test.describe("Home catalog", () => {
-    test("renders exactly the 18 registered tools once each, seven canonical categories and no task or workflow cards", async ({ page, request }) => {
+    test("renders exactly the 27 registered tools once each, seven canonical categories and no task or workflow cards", async ({ page, request }) => {
         await page.goto("/");
         const slug = await registeredToolSlug(request);
-        expect(slug).toHaveLength(18);
+        expect(slug).toHaveLength(27);
         const card = page.getByRole("main").locator('a[href^="/tool/"]');
-        await expect(card).toHaveCount(18);
+        await expect(card).toHaveCount(27);
         expect((await card.evaluateAll(list => list.map(one => one.getAttribute("href")!.replace("/tool/", "")))).sort()).toEqual([...slug].sort());
         expect(await card.evaluateAll(list => list.filter(one => one.querySelector("a")).length)).toBe(0);
         const chip = page.locator("#home-categories-title ~ ul a");
@@ -243,7 +243,7 @@ test.describe("Home catalog", () => {
         const page = await context.newPage();
         try {
             await page.goto(new URL("/", baseURL).toString());
-            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(18);
+            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(27);
         } finally {
             await context.close();
         }
@@ -290,11 +290,11 @@ test.describe("Workflows landing", () => {
         await expect(page).toHaveTitle("Workflows - iworkhere");
     });
 
-    test("the sitemap lists 36 unique URLs including /workflows once and the four live workflow detail routes", async ({ request }) => {
+    test("the sitemap lists 45 unique URLs including /workflows once and the four live workflow detail routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(36);
-        expect(new Set(location).size).toBe(36);
+        expect(location).toHaveLength(45);
+        expect(new Set(location).size).toBe(45);
         expect(location.filter(url => url === "https://iworkhere.space/workflows")).toHaveLength(1);
         expect(location.filter(url => url.includes("/workflows/"))).toEqual([
             "https://iworkhere.space/workflows/prepare-image-for-upload",

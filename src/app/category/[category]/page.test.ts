@@ -43,7 +43,7 @@ describe("category route", () => {
         const content = await CategoryPage({ params: Promise.resolve({ category: "developer" }) });
         const html = renderToStaticMarkup(content);
         expect(html).toContain("Developer Tools");
-        expect(html).toContain("Format and validate JSON, and generate QR codes.");
+        expect(html).toContain("Format JSON, generate identifiers, encode text, inspect tokens, test patterns, and hash data.");
         expect(html).toContain('href="/tool/json-formatter"');
         expect(html).toContain("JSON Formatter / Validator");
         expect(html).not.toContain("No tool available");
@@ -63,7 +63,7 @@ describe("category route", () => {
         const metadata = await generateMetadata({ params: Promise.resolve({ category: "developer" }) });
         expect(metadata.title).toBe("Developer Tools - iworkhere");
         expect(metadata.openGraph).toMatchObject({ title: "Developer Tools — iworkhere.space" });
-        expect(metadata.description).toBe("Format and validate JSON, and generate QR codes.");
+        expect(metadata.description).toBe("Format JSON, generate identifiers, encode text, inspect tokens, test patterns, and hash data.");
     });
 });
 
