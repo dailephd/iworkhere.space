@@ -30,6 +30,7 @@
     "@neondatabase/serverless": "1.1.0",
     "@vercel/analytics": "2.0.1",
     "heic-to": "1.5.2",
+    "micromark": "4.0.3",
     "next": "16.4.3",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.4.299",
