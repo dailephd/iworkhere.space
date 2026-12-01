@@ -28,9 +28,10 @@ local UTF-8 import and Blob download with object URL revocation. See
 AppShell retains its header, left, right and footer banner slots. TinyAdz
 composes only the right and footer slots for eligible catalog documents.
 The right container is absent below 1280 px. The footer stays in document flow.
-Catalog-to-protected navigation crosses a full document boundary with TinyAdz
-enabled. Shared support configuration suppresses the provider. AdSense
-tool eligibility and its existing script persistence limitation are separate.
+The shared navigation boundary uses a fresh document across the TinyAdz
+catalog boundary and on all same-origin cross-path navigation when AdSense is
+effectively enabled. Registry declarations still determine tool eligibility.
+Shared support configuration suppresses both providers.
 See [advertising](ADVERTISING.md).
 
 ## Planned v0.4.4 quality and task-guide extension

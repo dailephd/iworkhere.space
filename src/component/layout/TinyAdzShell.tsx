@@ -1,7 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useSyncExternalStore } from "react";
-import { TinyAdzDocumentNavigation, navigateAcrossTinyAdzBoundary, interceptTinyAdzNavigation } from "@/module/ad/runtime.client";
+import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
+import { AdvertisingDocumentNavigation, requiresAdvertisingDocument, interceptAdvertisingNavigation } from "@/module/ad/runtime.client";
 import { isTinyAdzRoute, tinyAdzDocumentAllowed, type TinyAdzMode } from "@/module/ad/config";
 import { TinyAdzScript } from "@/component/common/TinyAdzScript";
 import { TinyAdzSlot } from "@/component/common/TinyAdzSlot";
@@ -16,28 +16,33 @@ function subscribeToViewport(notify: () => void): () => void {
 }
 
 /** Keeps the provider and document transition policy together while using the existing shell slots. */
-export function TinyAdzShell({ mode, children, ...shell }: Pick<AppShellProps, "children" | "navItem" | "categoryNavItem"> & { mode: Exclude<TinyAdzMode, "off"> }) {
+export function TinyAdzShell({ mode, adsense, children, ...shell }: Pick<AppShellProps, "children" | "navItem" | "categoryNavItem"> & { mode: TinyAdzMode; adsense: boolean }) {
     const viewport = useSyncExternalStore(
         subscribeToViewport,
         () => window.matchMedia(RIGHT_BANNER_QUERY).matches ? "wide" : "narrow",
         () => "unavailable",
     );
 
-    useLayoutEffect(() => {
-        if (!tinyAdzDocumentAllowed(mode, window.location.hostname)) return;
-        document.addEventListener("click", interceptTinyAdzNavigation, true);
-        return () => document.removeEventListener("click", interceptTinyAdzNavigation, true);
-    }, [mode]);
+    const navigate = useCallback((href: string): boolean => {
+        const current = new URL(window.location.href);
+        const destination = new URL(href, current);
+        if (!requiresAdvertisingDocument(current, destination, adsense, tinyAdzDocumentAllowed(mode, current.hostname))) return false;
+        window.location.assign(destination.href);
+        return true;
+    }, [adsense, mode]);
 
-    function navigate(href: string): boolean {
-        return tinyAdzDocumentAllowed(mode, window.location.hostname) && navigateAcrossTinyAdzBoundary(href);
-    }
+    useLayoutEffect(() => {
+        if (!adsense && !tinyAdzDocumentAllowed(mode, window.location.hostname)) return;
+        const onClick = (event: MouseEvent) => interceptAdvertisingNavigation(event, navigate);
+        document.addEventListener("click", onClick, true);
+        return () => document.removeEventListener("click", onClick, true);
+    }, [adsense, mode, navigate]);
 
     const eligible = viewport !== "unavailable" &&
         tinyAdzDocumentAllowed(mode, window.location.hostname) && isTinyAdzRoute(window.location.pathname);
 
     return (
-        <TinyAdzDocumentNavigation.Provider value={navigate}>
+        <AdvertisingDocumentNavigation.Provider value={navigate}>
             <AppShell
                 {...shell}
                 rightBannerSlot={eligible && viewport === "wide" ? <TinyAdzSlot placement="right" /> : undefined}
@@ -45,7 +50,7 @@ export function TinyAdzShell({ mode, children, ...shell }: Pick<AppShellProps, "
             >
                 {children}
             </AppShell>
-            {eligible && <TinyAdzScript mode={mode} />}
-        </TinyAdzDocumentNavigation.Provider>
+            {eligible && mode !== "off" && <TinyAdzScript mode={mode} />}
+        </AdvertisingDocumentNavigation.Provider>
     );
 }

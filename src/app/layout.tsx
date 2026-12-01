@@ -10,7 +10,7 @@ import { getAvailableCategory } from "@/module/tool/metadata"
 import type { NavItem } from "@/component/layout/type"
 import "./global.css";
 import {ReactNode} from "react";
-import { ADSENSE_CLIENT, resolveTinyAdzMode } from "@/module/ad/config";
+import { ADSENSE_CLIENT, adsensePageEnabled, resolveTinyAdzMode } from "@/module/ad/config";
 import { WebVitals } from "@/component/common/WebVitals";
 import { VercelWebAnalytics } from "@/component/observability/VercelWebAnalytics";
 import { buildPageMetadata, SITE_URL } from "@/lib/seo";
@@ -41,6 +41,7 @@ export default function RootLayout({
     }))
     // Public enable flag defaults off; the registry projection is built only when reporting is enabled.
     const supportEnabled = process.env.NEXT_PUBLIC_SUPPORT_ENABLED === "true"
+    const adsense = adsensePageEnabled()
     const tinyAdzMode = resolveTinyAdzMode({
         mode: process.env.TINYADZ_MODE,
         nodeEnvironment: process.env.NODE_ENV,
@@ -55,13 +56,13 @@ export default function RootLayout({
         </head>
         <body className="antialiased">
         <ThemeProvider>
-            {tinyAdzMode === "off" ? <AppShell
+            {tinyAdzMode === "off" && !adsense ? <AppShell
                 navItem={defaultNavItem}
                 categoryNavItem={categoryNavItem}
                 footerActionSlot={supportEnabled ? <SupportCoordinator source={contextSource()} siteKey={process.env.NEXT_PUBLIC_SUPPORT_TURNSTILE_SITE_KEY} /> : undefined}
             >
                 {children}
-            </AppShell> : <TinyAdzShell mode={tinyAdzMode} navItem={defaultNavItem} categoryNavItem={categoryNavItem}>
+            </AppShell> : <TinyAdzShell mode={tinyAdzMode} adsense={adsense} navItem={defaultNavItem} categoryNavItem={categoryNavItem}>
                 {children}
             </TinyAdzShell>}
             <ServiceWorkerRegister />

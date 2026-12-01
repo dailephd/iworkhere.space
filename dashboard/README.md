@@ -1,10 +1,14 @@
 # iworkhere.space operational dashboard
 
-An independent Next.js 16.3.8 / React 19.2.3 app on Node 24.x. Production reads
+An independent Next.js 16.4.6 / React 19.2.3 app on Node 24.x. Production reads
 the public application's ONE Neon observability database using a SELECT-only
 role. No application authentication, account model, login page or sessions exist.
 Vercel Authentication with All Deployments must protect this separate project.
 See [deployment setup](DEPLOYMENT.md) before exposing it.
+
+The dashboard verification toolchain uses TypeScript ESLint 8.74.0 with
+minimatch 11.0.8, Vitest and its mocker 4.1.12, Vite 8.3.3, and Zod 4.6.6 in
+the React Hooks lint dependency. Next.js and eslint-config-next remain 16.4.6.
 
 ```powershell
 cd dashboard
