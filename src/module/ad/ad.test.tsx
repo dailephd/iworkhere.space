@@ -4,16 +4,75 @@ import { ToolPageTemplate } from "@/component/tool/ToolPageTemplate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ADSENSE_CLIENT, ADSENSE_SLOT, ADSENSE_SCRIPT, ADS_TXT, adsenseEnabled } from "./config";
+import { ADSENSE_CLIENT, ADSENSE_SLOT, ADSENSE_SCRIPT, ADS_TXT, adsenseEnabled, isTinyAdzRoute, resolveTinyAdzMode, tinyAdzDocumentAllowed } from "./config";
 import { initializeAdSlot } from "./runtime.client";
 import { AdSenseScript } from "@/component/common/AdSenseScript";
 import { AdSenseEligiblePage } from "@/component/common/AdSenseEligiblePage";
-import { captureError } from "@/module/observability";
+import { TinyAdzScript } from "@/component/common/TinyAdzScript";
+import { tool_category_definition_list } from "@/module/tool/category";
+import { captureError, logEvent } from "@/module/observability";
 
-vi.mock("@/module/observability", () => ({ captureError: vi.fn() }));
+vi.mock("@/module/observability", () => ({ captureError: vi.fn(), logEvent: vi.fn() }));
 vi.mock("next/script", () => ({ default: (props: { id: string; src: string; crossOrigin: "anonymous"; strategy: string }) => <script async id={props.id} src={props.src} crossOrigin={props.crossOrigin} data-strategy={props.strategy} /> }));
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 const enable = () => { vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "true"); };
+
+describe("TinyAdz configuration", () => {
+    it.each([undefined, "", "off", "DEMO", "unknown"])("defaults to off for %j", mode => {
+        expect(resolveTinyAdzMode({ mode })).toBe("off");
+        expect(tinyAdzDocumentAllowed("off", "localhost")).toBe(false);
+    });
+
+    it("permits explicit demo only on loopback with no preview or production deployment", () => {
+        expect(resolveTinyAdzMode({ mode: "demo" })).toBe("demo");
+        expect(resolveTinyAdzMode({ mode: "demo", deploymentEnvironment: "development" })).toBe("demo");
+        for (const deploymentEnvironment of ["preview", "production", "staging", ""]) {
+            expect(resolveTinyAdzMode({ mode: "demo", deploymentEnvironment })).toBe("off");
+        }
+        for (const hostname of ["localhost", "127.0.0.1", "[::1]"]) {
+            expect(tinyAdzDocumentAllowed("demo", hostname)).toBe(true);
+        }
+        expect(tinyAdzDocumentAllowed("demo", "iworkhere.space")).toBe(false);
+        expect(tinyAdzDocumentAllowed("demo", "localhost.example")).toBe(false);
+    });
+
+    it("requires production and verified consent for live, and prioritizes support isolation", () => {
+        const live = { mode: "live", nodeEnvironment: "production", deploymentEnvironment: "production" };
+        expect(resolveTinyAdzMode(live)).toBe("off");
+        expect(resolveTinyAdzMode({ ...live, deploymentEnvironment: undefined, consentVerified: true })).toBe("off");
+        expect(resolveTinyAdzMode({ ...live, nodeEnvironment: "development", consentVerified: true })).toBe("off");
+        expect(resolveTinyAdzMode({ ...live, consentVerified: true })).toBe("live");
+        expect(resolveTinyAdzMode({ ...live, supportEnabled: true, consentVerified: true })).toBe("off");
+        expect(resolveTinyAdzMode({ mode: "demo", supportEnabled: true })).toBe("off");
+    });
+
+    it("includes only Home, Discover and registered category pages", () => {
+        for (const route of ["/", "/discover", ...tool_category_definition_list.map(one => `/category/${one.id}`)]) {
+            expect(isTinyAdzRoute(route), route).toBe(true);
+        }
+        for (const route of ["/category/missing", "/category/text/extra", "/tool/jwt-decoder", "/guide", "/workflows", "/contact", "/privacy", "/missing"]) {
+            expect(isTinyAdzRoute(route), route).toBe(false);
+        }
+    });
+
+    it("passes the exact script configuration and logs a fixed failure without event data", () => {
+        const demo = TinyAdzScript({ mode: "demo" });
+        expect(demo.props).toMatchObject({
+            id: "tinyadz",
+            src: "https://cdn.apitiny.net/scripts/v2.0/main.js",
+            "data-site-id": "6b0edcc96d8c8bff56d27588",
+            "data-test-mode": "true",
+            strategy: "afterInteractive",
+            async: true,
+        });
+        expect(TinyAdzScript({ mode: "live" }).props["data-test-mode"]).toBe("false");
+        demo.props.onError({ privateInput: "sensitive" });
+        expect(logEvent).toHaveBeenCalledExactlyOnceWith("TinyAdz script could not load");
+        vi.mocked(logEvent).mockImplementationOnce(() => { throw new Error("logger failed"); });
+        expect(demo.props.onError).not.toThrow();
+    });
+});
+
 describe("centralized AdSense", () => {
     it("preserves script exceptions and excludes browser event payloads", () => {
         enable();

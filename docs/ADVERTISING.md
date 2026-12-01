@@ -1,4 +1,52 @@
-# Google AdSense integration
+# Advertising integration
+
+## TinyAdz
+
+The default mode is `TINYADZ_MODE=off`. Empty and invalid values also resolve
+to off. The setting is resolved by the root layout and may be captured in
+prerendered pages. Rebuild after changing it for production, or restart the
+local development server. To roll back, set it to `off` and rebuild.
+
+For a localhost demo, keep `NEXT_PUBLIC_SUPPORT_ENABLED=false`, set
+`TINYADZ_MODE=demo`, and leave `VERCEL_ENV` unset. For example, from
+PowerShell:
+
+```powershell
+$env:TINYADZ_MODE = "demo"
+$env:NEXT_PUBLIC_SUPPORT_ENABLED = "false"
+npm run build
+npm run start -- --hostname 127.0.0.1 --port 3100
+```
+
+Open `http://127.0.0.1:3100`. The script is
+`https://cdn.apitiny.net/scripts/v2.0/main.js`. It uses the public site ID
+`6b0edcc96d8c8bff56d27588` and `data-test-mode="true"`. Demo is restricted to
+loopback and is disabled on Vercel preview and production deployments. Configure
+only the embedded inline format in the publisher dashboard. Synthetic browser
+checks intercept the script URL and do not establish actual campaign delivery.
+
+One asynchronous script serves the existing AppShell footer and right slots on
+Home, Discover and the canonical category pages. The footer remains in normal
+flow immediately before the site footer. The right rail is 176 px at the
+existing 1280 px breakpoint. Only the footer container mounts at narrower widths.
+On resize the right container follows the breakpoint. A fresh desktop document
+is the supported way to test initial right-rail fill, as the provider exposes
+no verified refresh method for the newly mounted container.
+
+Navigation across the catalog and protected routes uses a fresh document.
+The header Search button follows the same policy. TinyAdz is suppressed in
+builds with the shared support form enabled. AdSense keeps its existing tool
+eligibility and does not share a TinyAdz catalog document. The existing AdSense
+client-navigation persistence finding remains in effect where AdSense is used.
+
+Live delivery would use `data-test-mode="false"` and requires explicit
+`TINYADZ_MODE=live`, a verified Vercel production deployment, eligible pages,
+and a verified visitor consent decision. The current deployment boundary has no
+verified TinyAdz consent signal and keeps live delivery off. Before activation,
+verify actual provider privacy requirements and publisher settings, update
+disclosures where needed, and confirm creatives fit the existing 176 px rail.
+
+## Google AdSense
 
 ## Planned v0.4.4 review safeguards
 
@@ -66,7 +114,7 @@ Registration alone does not keep a failed tool eligible. The existing `ToolError
 
 This exclusion follows [Google's policy for screens without publisher content](https://support.google.com/publisherpolicies/answer/11112688?hl=en) and its [ad placement guidance](https://support.google.com/adsense/answer/1346295?hl=en), including avoiding accidental clicks.
 
-The root layout does not infer eligibility from a successful response or pathname and does not render ads. Home, Discover, category navigation, not-found, unknown routes, API/operational routes, and pages without the eligible tool template have no manual slots or script. Privacy and other informational pages are excluded by default. In the integrated application, `/privacy` is a public informational route and remains ineligible for manual advertising. Privacy-page acceptance must verify that it renders no `ins.adsbygoogle` elements, no Advertisement labels, and no page-composed AdSense script, including in controlled advertising-enabled tests.
+The root layout does not infer AdSense eligibility or render AdSense units. Home, Discover, category navigation, not-found, unknown routes, API/operational routes, and pages without the eligible tool template have no manual AdSense slots or script. Privacy and other informational pages are excluded by default. In the integrated application, `/privacy` is a public informational route and remains ineligible for manual advertising. Privacy-page acceptance must verify that it renders no `ins.adsbygoogle` elements, no Advertisement labels, and no page-composed AdSense script, including in controlled advertising-enabled tests.
 
 The frame is part of the tool page segment, so direct requests render its script and units only for registered tool content. On client navigation, the tool page subtree unmounts when leaving a tool route, removing its slots and labels. Next.js may remove the script element, but the already executed third-party code and its global runtime state can persist; the application does not claim to unload it. The slot runtime initializes each mounted visible element at most once. Returning to an eligible tool route within the same document mounts its configured slots again without fetching the script again. Unknown-route navigation may instead load a new document; its fresh runtime can fetch the script when eligible content is visited again.
 
@@ -78,7 +126,7 @@ Only exact `NEXT_PUBLIC_ADSENSE_ENABLED=true` in a production build activates ad
 
 One Next Script, page-composed once with `afterInteractive` and `crossOrigin=anonymous`, loads Google's client script on an eligible tool page. Header/right slots reuse one client component and initialize each visible element at most once; width observation defers the hidden right slot. Errors use safe logging and cannot break rendering.
 
-The eligible tool-page frame places a labeled horizontal top ad before tool content and a vertical right unit in a stable 176px column at xl (1280px), hidden narrower. The top reserves at least 100px mobile / 90px from the small desktop breakpoint, with no clipping or maximum height. This reduces insertion CLS but cannot guarantee Google's filled size. Neither slot is a utility control or receives expressive material styling. The root AppShell keeps navigation, header, main content, and footer composition; no footer ad is configured.
+The eligible tool-page frame places a labeled horizontal top ad before tool content and a vertical right unit in a stable 176px column at xl (1280px), hidden narrower. The top reserves at least 100px mobile / 90px from the small desktop breakpoint, with no clipping or maximum height. This reduces insertion CLS but cannot guarantee Google's filled size. Neither slot is a utility control or receives expressive material styling. AdSense uses the tool-page frame, and the root AppShell owns the site footer.
 
 ## Public privacy disclosure (F-01)
 
