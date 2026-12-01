@@ -72,18 +72,52 @@ test("default off keeps the catalog free of TinyAdz markup and preserves client 
     expect(requests).toEqual([]);
 });
 
-test("the shared support form remains available and suppresses TinyAdz", async ({ page }) => {
-    test.skip(mode !== "support", "Requires a support-enabled build with TinyAdz demo requested");
+test("the shared support form remains available and suppresses both advertising providers", async ({ page }) => {
+    test.skip(mode !== "support", "Requires a support-enabled build with both advertising providers requested");
     const requests = await mockProvider(page);
-    await page.goto("/");
-    const report = page.getByRole("button", { name: /report a problem or suggestion/i });
-    await report.click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await page.getByRole("dialog").locator("textarea").first().fill(sensitive);
-    await assertNoTinyAdz(page);
+    await page.route("https://pagead2.googlesyndication.com/**", route => {
+        requests.push(route.request().url());
+        return route.abort();
+    });
+    for (const path of ["/", "/tool/json-formatter"]) {
+        await page.goto(path);
+        const report = page.getByRole("button", { name: /report a problem or suggestion/i });
+        await report.click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await page.getByRole("dialog").locator("textarea").first().fill(sensitive);
+        await assertNoTinyAdz(page);
+        await expect(page.locator("#google-adsense, ins.adsbygoogle")).toHaveCount(0);
+    }
     expect(requests).toEqual([]);
 });
 
+test("when both providers are configured their scripts execute in separate documents", async ({ page }) => {
+    test.skip(mode !== "coexist", "Requires a loopback production build with both providers requested");
+    const requests = await mockProvider(page);
+    await page.route("https://pagead2.googlesyndication.com/**", route => {
+        requests.push(route.request().url());
+        return route.fulfill({
+            contentType: "application/javascript",
+            body: 'document.documentElement.dataset.testAdsense = "yes";',
+        });
+    });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-test-init", "1");
+    await expect(page.locator("#google-adsense, ins.adsbygoogle")).toHaveCount(0);
+    const catalogDocument = await token(page);
+    await page.getByRole("main").locator('a[href="/tool/json-formatter"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-test-adsense", "yes");
+    await assertNoTinyAdz(page);
+    expect(await token(page)).not.toBe(catalogDocument);
+    const adsenseDocument = await token(page);
+    await page.locator('[data-tool-related] a[href="/tool/html-text-extractor"]').click();
+    await expect(page).toHaveURL(/\/tool\/html-text-extractor$/);
+    expect(await token(page)).not.toBe(adsenseDocument);
+    await assertNoTinyAdz(page);
+    await expect(page.locator("#google-adsense, ins.adsbygoogle")).toHaveCount(0);
+    expect(await token(page, "adsense")).toBeUndefined();
+    expect(requests).toHaveLength(2);
+});
 test.describe("controlled TinyAdz demo", () => {
     test.beforeEach(() => test.skip(mode !== "demo", "Requires a loopback production build with TINYADZ_MODE=demo"));
 

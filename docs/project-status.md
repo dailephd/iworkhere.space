@@ -30,8 +30,20 @@ Formal release security adjudication remains pending.
 
 TinyAdz is implemented and defaults off. Live activation remains disabled.
 Real demo delivery, creative fit within the 176 px rail, fill after resize,
-and inline-only dashboard setup await manual verification. Previously executed
-AdSense code can persist across client navigation. See [advertising](ADVERTISING.md).
+and inline-only publisher dashboard setup await manual verification. Step 9
+found AdSense script persistence on its original candidate. The correction
+reuses the existing advertising navigation boundary to separate AdSense
+documents from protected routes. See [advertising](ADVERTISING.md).
+
+The corrected local candidate aligns both TypeScript ESLint toolchains at
+8.74.0 with minimatch 11.0.8. Dashboard verification uses Next.js and
+eslint-config-next 16.4.6, Vitest and its mocker 4.1.12, Vite 8.3.3, and Zod
+4.6.6 in the React Hooks lint dependency. The public toolchain retains
+Vitest 4.1.12, Vite 7.3.7, and Zod 4.6.7. Both full and production-only npm
+audits reported zero findings for the correction. The original Step 9 and
+blocked Step 9-R1 reports remain historical evidence. Fresh exact-candidate
+readiness, hosted CI, container acceptance and production security-header
+hardening remain open.
 
 ## Historical sitewide redesign candidate (Prompts 1-8V; Prompt 9 audit) - 2026-10-31
 

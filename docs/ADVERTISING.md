@@ -44,11 +44,13 @@ On resize the right container follows the breakpoint. A fresh desktop document
 is the supported way to test initial right-rail fill, as the provider exposes
 no verified refresh method for the newly mounted container.
 
-Navigation across the catalog and protected routes uses a fresh document.
-The header Search button follows the same policy. TinyAdz is suppressed in
-builds with the shared support form enabled. AdSense keeps its existing tool
-eligibility and does not share a TinyAdz catalog document. The existing AdSense
-client-navigation persistence finding remains in effect where AdSense is used.
+The shared advertising navigation policy uses a fresh document when navigation
+crosses the TinyAdz catalog boundary. With AdSense effectively enabled, it uses
+a fresh document for every same-origin cross-path navigation. The header Search
+button follows this policy. Same-path query and fragment changes remain
+in-document. Both providers are suppressed when the shared support form is
+enabled. AdSense keeps its existing tool eligibility and does not share a
+TinyAdz catalog document.
 
 Live delivery would use `data-test-mode="false"` and requires explicit
 `TINYADZ_MODE=live`, a verified Vercel production deployment, eligible pages,
@@ -124,8 +126,8 @@ injection: Password Generator, Base64 Encoder / Decoder, URL Encoder /
 Decoder, JWT Decoder, Regex Tester, Hash Generator, Text Diff, Markdown /
 HTML Converter, and Text / HTML Converter. UUID Generator omits the flag,
 so it retains default eligibility subject to the deployment gate. All 27
-utilities are excluded from TinyAdz. The TinyAdz document boundary and the
-existing AdSense script persistence behavior have distinct guarantees.
+utilities are excluded from TinyAdz. Both providers use the shared document
+navigation policy when they are effectively enabled.
 
 Advertising is default-deny at the page level. Manual slots and the AdSense script are composed by `AdSenseEligiblePage`, which is used only by `ToolPageTemplate` after `/tool/[slug]` resolves a registered tool. A valid tool page includes its registered title and description, working tool UI, and related guide content where available. Unknown tool slugs call `notFound()` before the ad frame is rendered.
 
@@ -135,13 +137,19 @@ This exclusion follows [Google's policy for screens without publisher content](h
 
 The root layout does not infer AdSense eligibility or render AdSense units. Home, Discover, category navigation, not-found, unknown routes, API/operational routes, and pages without the eligible tool template have no manual AdSense slots or script. Privacy and other informational pages are excluded by default. In the integrated application, `/privacy` is a public informational route and remains ineligible for manual advertising. Privacy-page acceptance must verify that it renders no `ins.adsbygoogle` elements, no Advertisement labels, and no page-composed AdSense script, including in controlled advertising-enabled tests.
 
-The frame is part of the tool page segment, so direct requests render its script and units only for registered tool content. On client navigation, the tool page subtree unmounts when leaving a tool route, removing its slots and labels. Next.js may remove the script element, but the already executed third-party code and its global runtime state can persist; the application does not claim to unload it. The slot runtime initializes each mounted visible element at most once. Returning to an eligible tool route within the same document mounts its configured slots again without fetching the script again. Unknown-route navigation may instead load a new document; its fresh runtime can fetch the script when eligible content is visited again.
+The Step 9 audit demonstrated that code from an already executed synthetic
+AdSense script could read tool input after client navigation on the original
+candidate. Supported cross-path navigation now enters another browser document
+when AdSense is effectively enabled, in either direction. The slot runtime
+initializes each mounted visible element at most once. The document boundary
+separates the old script's execution state from the protected page. Browser
+extensions, origin storage and external services are outside that guarantee.
 
-The implementation uses manual units only. Auto ads may inject independently of these placements when the site script is present, including after a client navigation away from a tool page. Keep Auto ads disabled in the AdSense account while this page eligibility contract is in use. If account settings change, first configure and verify URL exclusions for every ineligible route and confirm the resulting behavior; application code cannot control the remote Auto ads runtime.
+The implementation uses manual units only. Auto ads may inject independently of these placements in a document where the site script is present. Keep Auto ads disabled in the AdSense account while this page eligibility contract is in use. If account settings change, first configure and verify URL exclusions for every ineligible route and confirm the resulting behavior; application code cannot control the remote Auto ads runtime.
 
 ## Activation and placement
 
-Only exact `NEXT_PUBLIC_ADSENSE_ENABLED=true` in a production build activates ads, and then only within the eligible tool-page frame. A deployment whose `VERCEL_ENV` is anything but `production` (for example a Vercel preview) serves no ad script, slot, label or reserved wrapper even with that flag, because the server gate denies it. `VERCEL_ENV` must therefore be present, as Vercel supplies it, in both build and runtime for the preview guard to apply. Absent/other values, development, normal CI, default Playwright and container validation render no ad slot, script, initialization or empty placeholder. Public flags are build-time settings; rebuild after changing them. Tests never click or contact live ads.
+Only exact `NEXT_PUBLIC_ADSENSE_ENABLED=true` in a production build activates ads, and then only within the eligible tool-page frame when the shared support form is disabled. A deployment whose `VERCEL_ENV` is anything but `production` (for example a Vercel preview) serves no ad script, slot, label or reserved wrapper even with that flag, because the server gate denies it. `VERCEL_ENV` must therefore be present, as Vercel supplies it, in both build and runtime for the preview guard to apply. Absent/other values, development, normal CI, default Playwright and container validation render no ad slot, script, initialization or empty placeholder. Public flags are build-time settings; rebuild after changing them. Tests never click or contact live ads.
 
 One Next Script, page-composed once with `afterInteractive` and `crossOrigin=anonymous`, loads Google's client script on an eligible tool page. Header/right slots reuse one client component and initialize each visible element at most once; width observation defers the hidden right slot. Errors use safe logging and cannot break rendering.
 

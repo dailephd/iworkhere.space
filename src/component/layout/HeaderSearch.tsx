@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useContext } from "react";
-import { TinyAdzDocumentNavigation } from "@/module/ad/runtime.client";
+import { AdvertisingDocumentNavigation } from "@/module/ad/runtime.client";
 
 /** The existing labelled search input (ToolSearch). This control reuses it; it is not a second search system. */
 export const SEARCH_INPUT_ID = "tool-search";
@@ -15,7 +15,7 @@ const SEARCH_PATH = "/discover";
 export function HeaderSearch() {
     const pathname = usePathname();
     const router = useRouter();
-    const navigateToDocument = useContext(TinyAdzDocumentNavigation);
+    const navigateToDocument = useContext(AdvertisingDocumentNavigation);
 
     function openSearch() {
         if (pathname === SEARCH_PATH) {

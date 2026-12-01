@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ADSENSE_CLIENT, ADSENSE_SLOT, ADSENSE_SCRIPT, ADS_TXT, adsenseEnabled, isTinyAdzRoute, resolveTinyAdzMode, tinyAdzDocumentAllowed } from "./config";
-import { initializeAdSlot } from "./runtime.client";
+import { initializeAdSlot, requiresAdvertisingDocument } from "./runtime.client";
 import { AdSenseScript } from "@/component/common/AdSenseScript";
 import { AdSenseEligiblePage } from "@/component/common/AdSenseEligiblePage";
 import { TinyAdzScript } from "@/component/common/TinyAdzScript";
@@ -16,6 +16,40 @@ vi.mock("@/module/observability", () => ({ captureError: vi.fn(), logEvent: vi.f
 vi.mock("next/script", () => ({ default: (props: { id: string; src: string; crossOrigin: "anonymous"; strategy: string }) => <script async id={props.id} src={props.src} crossOrigin={props.crossOrigin} data-strategy={props.strategy} /> }));
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 const enable = () => { vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "true"); };
+
+describe("shared advertising document navigation", () => {
+    const home = new URL("https://iworkhere.space/");
+    const discover = new URL("/discover", home);
+    const eligible = new URL("/tool/uuid-generator", home);
+    const protectedTool = new URL("/tool/password-generator", home);
+
+    it("isolates cross-path AdSense navigation in both directions", () => {
+        expect(requiresAdvertisingDocument(eligible, protectedTool, true, false)).toBe(true);
+        expect(requiresAdvertisingDocument(protectedTool, eligible, true, false)).toBe(true);
+        expect(requiresAdvertisingDocument(home, discover, true, true)).toBe(true);
+    });
+
+    it("keeps TinyAdz-only navigation within the existing catalog boundary", () => {
+        expect(requiresAdvertisingDocument(home, discover, false, true)).toBe(false);
+        expect(requiresAdvertisingDocument(discover, protectedTool, false, true)).toBe(true);
+        expect(requiresAdvertisingDocument(protectedTool, discover, false, true)).toBe(true);
+        expect(requiresAdvertisingDocument(protectedTool, eligible, false, true)).toBe(false);
+    });
+
+    it("preserves disabled, external, query and fragment navigation", () => {
+        expect(requiresAdvertisingDocument(eligible, protectedTool, false, false)).toBe(false);
+        expect(requiresAdvertisingDocument(eligible, new URL("https://example.com/"), true, true)).toBe(false);
+        expect(requiresAdvertisingDocument(eligible, new URL("?count=2#guide", eligible), true, true)).toBe(false);
+    });
+
+    it("keeps private support forms out of AdSense documents", () => {
+        enable();
+        vi.stubEnv("VERCEL_ENV", "production");
+        vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "true");
+        const html = renderToStaticMarkup(<AdSenseEligiblePage><h1>JSON Formatter</h1></AdSenseEligiblePage>);
+        expect(html).toBe("<h1>JSON Formatter</h1>");
+    });
+});
 
 describe("TinyAdz configuration", () => {
     it.each([undefined, "", "off", "DEMO", "unknown"])("defaults to off for %j", mode => {

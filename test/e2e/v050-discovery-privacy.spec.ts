@@ -75,53 +75,126 @@ test("search and Guide finder navigate to each new canonical tool", async ({ pag
     }
 });
 
-test("ads-enabled fresh exclusion and eligible-to-excluded navigation keep the tool frame policy", async ({ browser }, testInfo) => {
+test("an executed AdSense document cannot observe input on any excluded utility", async ({ browser }, testInfo) => {
     const origin = process.env.V050_ADS_BASE_URL;
     test.skip(!origin, "The ads-enabled lane is run against its dedicated, intercepted production server.");
-    test.setTimeout(90_000);
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport });
+    test.setTimeout(120_000);
+
+    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, serviceWorkers: "block" });
+    const scriptUrl = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
     const adRequests: string[] = [];
-    await context.route("**/*", route => {
-        const url = route.request().url();
-        if (url.startsWith(origin + "/")) return route.continue();
-        if (url.includes("googlesyndication.com")) adRequests.push(url);
-        return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+    const sent: string[] = [];
+    const observations: object[] = [];
+    await context.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => {
+            document.documentElement.dataset.testDocument = crypto.randomUUID();
+        }, { once: true });
     });
-    try {
-        for (const [slug] of [...newTool, ["html-text-extractor", "text"]] as const) {
-            if (slug === "uuid-generator") continue;
-            const previous = adRequests.length;
-            const page = await context.newPage();
-            await page.goto(origin + "/tool/" + slug, { waitUntil: "networkidle" });
-            await expect(page.locator("#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']")).toHaveCount(0);
-            expect(adRequests).toHaveLength(previous);
-            await page.close();
+    await context.route("**/*", route => {
+        const request = route.request();
+        const url = request.url();
+        sent.push(url + (request.postData() ?? ""));
+        if (url.startsWith(scriptUrl + "?")) {
+            adRequests.push(url);
+            return route.fulfill({
+                contentType: "application/javascript",
+                body: `document.documentElement.dataset.testAdExecuted = "yes";
+                    document.addEventListener("input", event => {
+                        document.documentElement.dataset.testAdObserved = event.target.value;
+                    });`,
+            });
         }
+        if (url.startsWith(origin + "/")) return route.continue();
+        return route.abort();
+    });
+
+    const excluded = [...newTool, ["html-text-extractor", "text"]] as const;
+    const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
+    try {
         const page = await context.newPage();
+        const documentId = () => page.locator("html").getAttribute("data-test-document");
+        for (const [slug, category] of excluded) {
+            if (slug === "uuid-generator") continue;
+            await test.step(slug, async () => {
+                const target = origin + "/tool/" + slug;
+                const previous = adRequests.length;
+                await page.goto(target);
+                await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+                await expect(page.locator(adMarkup)).toHaveCount(0);
+                expect(adRequests).toHaveLength(previous);
+
+                const related = slug === "password-generator" || slug === "hash-generator" || slug === "html-text-extractor";
+                const eligibleSlug = slug === "html-text-extractor" ? "json-formatter" : "uuid-generator";
+                await page.goto(origin + "/tool/" + eligibleSlug);
+                await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
+                await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+                const eligibleId = await documentId();
+                expect(eligibleId).toBeTruthy();
+
+                if (!related) {
+                    await page.getByRole("button", { name: "Search tools", exact: true }).click();
+                    await expect(page).toHaveURL(origin + "/discover#tool-search");
+                    await expect(page.locator("#tool-search")).toBeFocused();
+                    expect(await documentId()).not.toBe(eligibleId);
+                    await expect(page.locator(adMarkup)).toHaveCount(0);
+                    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+                    if (category === "text") await page.goto(origin + "/category/text");
+                }
+                const link = page.locator((related ? '[data-tool-related]' : 'main') + ' a[href="/tool/' + slug + '"]');
+                const linkDocument = await documentId();
+                await link.press("Enter");
+                await expect(page).toHaveURL(target);
+                const protectedId = await documentId();
+                expect(protectedId).toBeTruthy();
+                expect(protectedId).not.toBe(linkDocument);
+                expect(protectedId).not.toBe(eligibleId);
+                await expect(page.locator(adMarkup)).toHaveCount(0);
+
+                const sentinel = slug === "password-generator" ? "37" : "STEP9R1-PRIVATE-" + slug;
+                const field = slug === "password-generator"
+                    ? page.locator("#password-length")
+                    : page.locator("main textarea:not([readonly]), main input[type=text]:not([readonly])").first();
+                const start = sent.length;
+                await field.fill(sentinel);
+                await expect(field).toHaveValue(sentinel);
+                const observed = await page.locator("html").getAttribute("data-test-ad-observed");
+                expect(observed).toBeNull();
+                const storage = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
+                for (const value of [page.url(), storage, ...sent.slice(start)]) {
+                    if (slug !== "password-generator") expect(value).not.toContain(sentinel);
+                }
+                expect(adRequests).toHaveLength(previous + 1);
+                observations.push({ slug, eligibleId, protectedId, observed, freshAdRequests: 0 });
+
+                await page.goBack();
+                if (related) {
+                    await expect(page).toHaveURL(origin + "/tool/" + eligibleSlug);
+                    await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+                } else {
+                    await expect(page.locator(adMarkup)).toHaveCount(0);
+                }
+                await page.goForward();
+                await expect(page).toHaveURL(target);
+                await expect(page.locator(adMarkup)).toHaveCount(0);
+                expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+            });
+        }
+
         await page.goto(origin + "/tool/json-formatter");
-        await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
-        await page.goto(origin + "/tool/uuid-generator");
-        await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
-        await expect.poll(() => adRequests.length).toBeGreaterThan(0);
-        const timeOrigin = await page.evaluate(() => performance.timeOrigin);
-        const before = adRequests.length;
-        await page.locator('header a[href="/"]').first().click();
-        await expect(page).toHaveURL(origin + "/");
-        await page.locator("#tool-search").fill("generate password");
-        await page.getByRole("main").locator('a[href="/tool/password-generator"]').click();
-        await expect(page).toHaveURL(origin + "/tool/password-generator");
-        expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
-        await expect(page.locator("ins.adsbygoogle, [aria-label='Right advertising area']")).toHaveCount(0);
-        await testInfo.attach("advertising-navigation", {
-            body: JSON.stringify({ newlyRequested: adRequests.length - before, existingScriptElements: await page.locator("#google-adsense").count() }),
-            contentType: "application/json",
-        });
-        expect(adRequests).toHaveLength(before);
+        await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+        await page.getByRole("button", { name: "Search tools", exact: true }).click();
+        const card = page.getByRole("main").locator('a[href="/tool/jwt-decoder"]');
+        const [newTab] = await Promise.all([context.waitForEvent("page"), card.click({ modifiers: ["ControlOrMeta"] })]);
+        await expect(newTab).toHaveURL(origin + "/tool/jwt-decoder");
+        await expect(newTab.locator(adMarkup)).toHaveCount(0);
+        await newTab.reload();
+        await expect(newTab.locator(adMarkup)).toHaveCount(0);
+        await expect(page).toHaveURL(origin + "/discover#tool-search");
     } finally {
+        await testInfo.attach("advertising-document-identities", { body: JSON.stringify(observations), contentType: "application/json" });
         await context.close();
     }
 });
-
 
 test("enabled telemetry reports tool identity while the nine routed inputs and results stay local", async ({ browser }, testInfo) => {
     const origin = process.env.V050_ADS_BASE_URL;

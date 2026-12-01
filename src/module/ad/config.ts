@@ -15,6 +15,12 @@ export function adsenseEnabled(flag = process.env.NEXT_PUBLIC_ADSENSE_ENABLED, m
     return flag === "true" && mode === "production";
 }
 
+/** Shared server gate for AdSense rendering and its document boundary. */
+export function adsensePageEnabled(): boolean {
+    return process.env.NEXT_PUBLIC_SUPPORT_ENABLED !== "true" &&
+        adsenseEnabled(process.env.NEXT_PUBLIC_ADSENSE_ENABLED, process.env.NODE_ENV, process.env.VERCEL_ENV);
+}
+
 export const TINYADZ_SCRIPT = "https://cdn.apitiny.net/scripts/v2.0/main.js";
 export const TINYADZ_SITE_ID = "6b0edcc96d8c8bff56d27588";
 export type TinyAdzMode = "off" | "demo" | "live";
