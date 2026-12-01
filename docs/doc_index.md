@@ -54,22 +54,25 @@ The v0.4.4 application package is version 0.4.4. The previous v0.4.3
 GitHub Release was published on 2026-10-21; publication and Vercel deployment
 remain separate records. Its [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
 preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md)
-is implemented and release-preparation validated; the unchanged v0.5.0/v0.6.0
-catalogs remain the next planned product versions.
+was implemented and release-preparation validated. The v0.5.0 catalog is
+implemented locally. The planned v0.6.0 catalog remains unchanged.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit
 `90a718458e6fd2e3e80eb190cd7d55748bd1f6bb`. The subsequent v0.4.3 planning PR #35 merge commit is
 `d48e5fcf3d9015db5677d0a7410236a70979db58`; newer documentation commits
 may advance `master` without changing the numbered release tag.
-The current source contains 18 tools, seven populated categories and 30
-sitemap URLs. The older v0.4.1 inventory had 28 URLs; About and Contact are
-included in the current count. It includes homepage category sections,
+The current local v0.5.0 source contains 27 tools, seven populated categories
+and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
+30 URLs after About and Contact, up from 28 in v0.4.1. The site includes homepage category sections,
 Calculator keyboard equals, the integrated six-palette appearance system and
 the converter category migration. See `CHANGELOG.md`, `project-status.md` and
 `ROADMAP.md`. Current category ownership is described in `modules/Category.md`;
 homepage membership in `components/HomeClient.md`; and appearance behavior in
 `modules/ThemeRegistry.md`, `modules/ThemeRuntime.md` and `modules/ThemeStorage.md`.
+See the [current utility contracts](modules/Registry.md#v050-utility-contracts),
+[internal worker messages](SCHEMA.md#browser-local-worker-messages) and
+[provider eligibility and operating modes](ADVERTISING.md).
 
 Current v0.3.1 Vercel Web Analytics lifecycle references:
 

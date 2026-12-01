@@ -1,5 +1,14 @@
 # Component: HtmlTextExtractorTool
 
+The registered Text / HTML Converter retains the canonical
+`/tool/html-text-extractor` route. HTML → Text accepts local `.html` or `.htm`
+files. Text → HTML accepts `.txt`. Imports are limited to 128 KiB, decoded as
+strict UTF-8 and preserve a leading BOM. Conversion and file reads discard
+stale results when their inputs change. The component offers exact UTF-8
+downloads of the displayed result using a local Blob, then revokes its URL.
+Files and results stay in the browser. See the
+[processing contract](../modules/ExtractHtmlText.md#v050-text--html-processing).
+
 **Kind:** Component
 
 <!-- section-id: representative-file -->

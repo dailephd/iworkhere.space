@@ -1,5 +1,11 @@
 # Component: ToolClientFrame
 
+The frame reads route query parameters, fills missing defaults from the
+server-supplied `defaultQuery` and passes `query` and `setQuery` to the tool.
+The callback replaces the route query when invoked. The frame does not gate
+the callback on `shareableQuery` or implement `persist`. Private tools own
+their input and output state and skip URL writes and persistence for content.
+
 **Kind:** Component
 
 <!-- section-id: representative-file -->

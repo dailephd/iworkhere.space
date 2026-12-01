@@ -53,13 +53,13 @@ category identity; no duplicate catalog or palette.
 
 HomeClient renders one presentation-only SectionIsland for each populated
 registry category in canonical order. Tool membership is registry-derived, and
-all 18 tools appear exactly once. The direct All tools link navigates to
+all 27 tools appear exactly once in the unfiltered catalog. The direct All tools link navigates to
 Discover. Metadata selection and ToolGrid remain local; SectionIsland owns no
 category, tool, search or routing behavior. Shared section styling is consistent
 across categories and appearance palettes.
 
 
-### Task-first section (v0.4.3 Batch 3)
+### Historical task-first section (v0.4.3 Batch 3)
 
 `src/app/page.tsx` (server) renders the introduction and one "Start with a common task" section before `HomeClient`. `HomeClient` itself is unchanged: it still owns ToolSearch, category links and the seven registry-derived sections with all eighteen cards exactly once.
 

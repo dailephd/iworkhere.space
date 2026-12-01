@@ -1,5 +1,27 @@
 # Module: ExtractHtmlText
 
+## v0.5.0 Text / HTML processing
+
+`extractHtmlText.ts` parses HTML structurally with hast-util-from-html 2.0.3.
+It can preserve line breaks, collapse whitespace, and optionally extract the
+title and description metadata, permitted hyperlink destinations or image
+alternative text. It excludes hidden nodes and active or embedded content.
+The default preserves line breaks and collapses whitespace, with the three
+optional additions disabled. CSS visibility and browser-rendered formatting
+are outside the structural extraction contract.
+
+`textToHtml.ts` escapes plain text and generates paragraphs or line breaks.
+Optional HTTP/HTTPS linkification accepts only eligible destinations. Optional
+full-document output adds a fixed HTML document wrapper. Paragraph mode is on
+by default. Linkification and the wrapper are off by default. Results appear
+as source text.
+
+`textHtml.worker.ts` owns both processors. Input is limited to 128 KiB of UTF-8,
+output to 1,048,576 UTF-16 units, and HTML trees to 32,768 nodes and 256 levels.
+The client runner terminates the worker on completion, cancellation or the
+three-second watchdog. [Component documentation](../components/HtmlTextExtractorTool.md)
+covers import and download behavior.
+
 **Kind:** Module
 **Scope:** Multi-file logical unit (2 source files)
 **Group:** src/module
