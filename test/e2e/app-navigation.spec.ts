@@ -69,7 +69,7 @@ test("text category lists its five registered text tools", async ({ page }) => {
     await expect(main.locator('a[href="/tool/html-text-extractor"]')).toContainText("HTML Text Extractor");
     await expect(main.locator('a[href="/tool/word-character-counter"]')).toContainText("Word / Character Counter");
     await expect(main.locator('a[href="/tool/text-diff"]')).toContainText("Text Diff");
-    await expect(main.locator('a[href="/tool/markdown-to-html"]')).toContainText("Markdown to HTML");
+    await expect(main.locator('a[href="/tool/markdown-to-html"]')).toContainText("Markdown / HTML Converter");
 });
 
 test("calculator evaluates a deterministic expression", async ({ page }) => {

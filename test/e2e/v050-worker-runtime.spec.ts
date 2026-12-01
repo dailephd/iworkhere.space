@@ -1,3 +1,5 @@
+import { once } from "node:events";
+import { createServer, request } from "node:http";
 import { expect, test } from "@playwright/test";
 
 test("the production Regex worker returns offsets and captures", async ({ page }) => {
@@ -164,3 +166,140 @@ test("production Regex rejects invalid syntax and starts a fresh valid operation
     await expect(page.getByRole("heading", { name: "Match 1 · UTF-16 offset 0" })).toBeVisible();
 });
 
+
+test("the reverse production worker processes inert HTML and bounds malformed and deep trees", async ({ page }) => {
+    const external: string[] = [];
+    const diagnostic: string[] = [];
+    const marker = "PRIVATE-REVERSE-FIXTURE";
+    page.on("request", request => {
+        if (request.url().includes("reverse-fixture.invalid")) external.push(request.url());
+        expect(request.postData() ?? "").not.toContain(marker);
+    });
+    page.on("console", message => diagnostic.push(message.text()));
+    await page.route("https://reverse-fixture.invalid/**", route => route.abort());
+    await page.goto("/tool/markdown-to-html");
+    await page.getByLabel("Conversion direction").selectOption("html-to-markdown");
+    const input = page.getByLabel("HTML input");
+    const output = page.getByLabel("Markdown output");
+    const convert = page.getByRole("button", { name: "Convert to Markdown" });
+    await input.fill('<script>window.reverseFixture=true</script><style>body{color:red}</style>' +
+        '<iframe src="https://reverse-fixture.invalid/frame"></iframe><object data="https://reverse-fixture.invalid/object"></object>' +
+        '<p onmouseover="window.reverseFixture=true">&copy; ' + marker +
+        ' <a href="&#106;avascript:alert(1)">link</a> <img alt="photo" src="https://reverse-fixture.invalid/photo"><p>Implicit end');
+    await convert.click();
+    await expect(output).toHaveValue(`© ${marker} link ![photo](https://reverse-fixture.invalid/photo)\n\nImplicit end\n`);
+    await expect(page.locator("[data-tool-ui]").locator("script, style, iframe, object, img, a, [onmouseover]")).toHaveCount(0);
+    expect(await page.evaluate(() => Object.hasOwn(window, "reverseFixture"))).toBe(false);
+    expect(external).toEqual([]);
+    await input.fill("<section>".repeat(256) + marker + "</section>".repeat(256));
+    await convert.click();
+    await expect(page.locator("[data-tool-ui]").getByRole("alert")).toContainText("Unable to convert this HTML.");
+    await expect(output).toHaveValue("");
+    await input.fill("<p><b>Recovered");
+    await convert.click();
+    await expect(output).toHaveValue("**Recovered**\n");
+    const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
+    for (const value of [page.url(), stored, ...diagnostic]) expect(value).not.toContain(marker);
+});
+
+test.describe("reverse worker startup delivery", () => {
+    test.use({ serviceWorkers: "block" });
+
+    test("the reverse watchdog covers delayed worker startup and a switch terminates the worker", async ({ page, baseURL }, info) => {
+        const productionOrigin = new URL(baseURL!);
+        let gate = Promise.withResolvers<void>();
+        let intercepted = Promise.withResolvers<void>();
+        let delay = true;
+        // Chromium can load a worker's first script outside Playwright page interception.
+        // The loopback proxy delays real HTTP delivery of only the production worker entry.
+        const proxy = createServer(async (incoming, outgoing) => {
+            const route = incoming.url ?? "/";
+            if (delay && /^\/_next\/static\/chunks\/turbopack-worker-/.test(route)) {
+                intercepted.resolve();
+                await gate.promise;
+            }
+            if (outgoing.destroyed) return;
+            const upstream = request({ hostname: productionOrigin.hostname, port: productionOrigin.port, path: route,
+                method: incoming.method, headers: incoming.headers }, response => {
+                outgoing.writeHead(response.statusCode ?? 502, response.headers);
+                response.pipe(outgoing);
+            });
+            upstream.on("error", () => outgoing.destroy());
+            outgoing.on("close", () => upstream.destroy());
+            incoming.pipe(upstream);
+        });
+        proxy.listen(0, "127.0.0.1");
+        await once(proxy, "listening");
+        const address = proxy.address();
+        if (!address || typeof address === "string") throw new Error("Missing loopback proxy address");
+
+        try {
+            await page.goto(`http://127.0.0.1:${address.port}/tool/markdown-to-html`);
+            await page.evaluate(() => {
+                const root = document.documentElement.dataset;
+                root.startCount = "0";
+                root.terminationCount = "0";
+                root.heartbeats = "0";
+                window.setInterval(() => { root.heartbeats = String(Number(root.heartbeats) + 1); }, 20);
+                const OriginalWorker = window.Worker;
+                window.Worker = class extends OriginalWorker {
+                    constructor(url: string | URL, options?: WorkerOptions) {
+                        const resource = new URL(url, location.href);
+                        resource.searchParams.set("watchdog-fixture", String(Number(root.startCount) + 1));
+                        super(resource, options);
+                        root.startCount = String(Number(root.startCount) + 1);
+                    }
+                    terminate() {
+                        root.terminationCount = String(Number(root.terminationCount) + 1);
+                        super.terminate();
+                    }
+                };
+            });
+            const root = page.locator("html");
+            const direction = page.getByLabel("Conversion direction");
+            await direction.selectOption("html-to-markdown");
+            await page.getByLabel("HTML input").fill("<p>Worker proof</p>");
+            const reverse = page.getByRole("button", { name: "Convert to Markdown" });
+            const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+            const start = Date.now();
+            await reverse.click();
+            await intercepted.promise;
+            await expect(cancel).toBeEnabled();
+            await cancel.focus();
+            await expect(cancel).toBeFocused();
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+            const tick = Number(await root.getAttribute("data-heartbeats"));
+            await expect(page.locator("[data-tool-ui]").getByRole("alert")).toContainText("three-second time limit", { timeout: 5_000 });
+            const elapsedMs = Date.now() - start;
+            const heartbeatDelta = Number(await root.getAttribute("data-heartbeats")) - tick;
+            expect(elapsedMs).toBeGreaterThanOrEqual(2_950);
+            expect(heartbeatDelta).toBeGreaterThan(0);
+            await expect(root).toHaveAttribute("data-termination-count", "1");
+            gate.resolve();
+
+            gate = Promise.withResolvers<void>();
+            intercepted = Promise.withResolvers<void>();
+            await reverse.click();
+            await intercepted.promise;
+            await expect(cancel).toBeEnabled();
+            await direction.selectOption("markdown-to-html");
+            await expect(root).toHaveAttribute("data-termination-count", "2");
+            await expect(page.getByLabel("Markdown input")).toHaveValue("<p>Worker proof</p>");
+            await expect(page.getByLabel("HTML output")).toHaveValue("");
+            delay = false;
+            gate.resolve();
+            await direction.selectOption("html-to-markdown");
+            await reverse.click();
+            await expect(page.getByLabel("Markdown output")).toHaveValue("Worker proof\n");
+            await expect(root).toHaveAttribute("data-start-count", "3");
+            await info.attach("reverse-worker-lifecycle", {
+                body: JSON.stringify({ type: "controlled production worker-resource startup delay", elapsedMs, heartbeatDelta }),
+                contentType: "application/json",
+            });
+        } finally {
+            gate.resolve();
+            proxy.close();
+            proxy.closeAllConnections();
+        }
+    });
+});

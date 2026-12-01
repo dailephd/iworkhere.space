@@ -48,7 +48,7 @@ const expectedTitle: Record<string, string> = {
     "/tool/regex-tester": "Regex Tester - iworkhere",
     "/tool/hash-generator": "Hash Generator - iworkhere",
     "/tool/text-diff": "Text Diff Checker - iworkhere",
-    "/tool/markdown-to-html": "Markdown to HTML Converter - iworkhere",
+    "/tool/markdown-to-html": "Markdown and HTML Converter - iworkhere",
     "/workflows": "Workflows - iworkhere",
     "/workflows/prepare-image-for-upload": "Prepare an Image for Upload - iworkhere",
     "/workflows/heic-photos-to-pdf": "HEIC Photos to PDF - iworkhere",

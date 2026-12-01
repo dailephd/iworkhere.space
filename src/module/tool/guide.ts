@@ -355,19 +355,19 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
     },
     "markdown-to-html": {
         instruction: [
-            "Paste Markdown written in CommonMark syntax.",
-            "Select Convert to HTML.",
-            "Review the generated HTML as text source, not as a live preview.",
-            "Select Copy HTML when the output is ready.",
+            "Choose Markdown to HTML or HTML to Markdown.",
+            "Paste the source text into the input.",
+            "Select the conversion action and review the generated source.",
+            "Copy the result when needed or select Reset.",
         ],
         section: [
             {
-                heading: "CommonMark conversion",
-                text: "The converter implements CommonMark without GitHub Flavored Markdown extensions. Raw embedded HTML is encoded and dangerous link or image protocols are disabled rather than enabled.",
+                heading: "Markdown and HTML conversion",
+                text: "Markdown to HTML supports CommonMark without GitHub Flavored Markdown extensions. HTML to Markdown converts supported document structure into CommonMark; unsupported formatting, CSS and complex layouts may be lost.",
             },
             {
-                heading: "Rendering and limits",
-                text: "Processing is limited and runs in a browser worker. The output appears only as text on this site, so it is not executed; copied HTML must still be reviewed for the destination site's security requirements.",
+                heading: "Local processing and limits",
+                text: "Both directions run in a bounded browser worker with a three-second time limit. Output is displayed only as source text, not executed or rendered as a live preview. Review copied output before using it elsewhere.",
             },
         ],
         relatedToolId: ["html-text-extractor", "text-diff"],

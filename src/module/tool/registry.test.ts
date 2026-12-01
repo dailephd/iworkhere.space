@@ -30,7 +30,7 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "regex-tester": "Regex Tester - iworkhere",
     "hash-generator": "Hash Generator - iworkhere",
     "text-diff": "Text Diff Checker - iworkhere",
-    "markdown-to-html": "Markdown to HTML Converter - iworkhere",
+    "markdown-to-html": "Markdown and HTML Converter - iworkhere",
 }
 
 const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [

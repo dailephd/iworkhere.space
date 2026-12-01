@@ -86,12 +86,12 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
     },
     "markdown-to-html": {
         instruction: [
-            "Paste Markdown written in CommonMark syntax.",
-            "Select Convert to HTML.",
-            "Review the generated HTML as text source, not as a live preview.",
-            "Select Copy HTML when the output is ready.",
+            "Choose Markdown to HTML or HTML to Markdown.",
+            "Paste the source text into the input.",
+            "Select the conversion action and review the generated source.",
+            "Copy the result when needed or select Reset.",
         ],
-        heading: ["CommonMark conversion", "Rendering and limits"],
+        heading: ["Markdown and HTML conversion", "Local processing and limits"],
         related: ["html-text-extractor", "text-diff"],
     },
 };

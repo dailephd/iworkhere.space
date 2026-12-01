@@ -9,7 +9,7 @@ const route = [
     ["regex-tester", "Regex Tester"],
     ["hash-generator", "Hash Generator"],
     ["text-diff", "Text Diff"],
-    ["markdown-to-html", "Markdown to HTML"],
+    ["markdown-to-html", "Markdown / HTML Converter"],
 ] as const;
 
 for (const [slug, name] of route) {
@@ -227,3 +227,53 @@ test("Text Diff normalizes line endings, keeps the repeated-line tie break and e
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });
 
+
+test("Markdown and HTML conversion switches direction, copies source, and recovers from errors", async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: async (value: string) => {
+            document.documentElement.dataset.clipboardFixture = value;
+        } } });
+    });
+    await page.goto("/tool/markdown-to-html");
+    const direction = page.getByLabel("Conversion direction");
+    const layout = async () => expect(await page.evaluate(() =>
+        document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(direction).toBeVisible();
+    await layout();
+    await page.getByLabel("Markdown input").fill("# Example");
+    await page.getByRole("button", { name: "Convert to HTML" }).click();
+    await expect(page.getByLabel("HTML output")).toHaveValue("<h1>Example</h1>");
+    await layout();
+
+    await direction.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(direction).toHaveValue("html-to-markdown");
+    await expect(direction).toBeFocused();
+    const input = page.getByLabel("HTML input");
+    const output = page.getByLabel("Markdown output");
+    const convert = page.getByRole("button", { name: "Convert to Markdown" });
+    const copy = page.getByRole("button", { name: "Copy Markdown" });
+    await expect(input).toHaveValue("# Example");
+    await expect(output).toHaveAttribute("readonly", "");
+    await expect(output).toHaveValue("");
+    await expect(copy).toBeDisabled();
+    await input.fill("x".repeat(131_073));
+    await convert.click();
+    await expect(page.locator("[data-tool-ui]").getByRole("alert")).toContainText("HTML input exceeds");
+    await layout();
+    await input.fill("<h1>&copy; Example</h1><p>" + "x".repeat(1_024) + "</p>");
+    await convert.click();
+    const expected = "# © Example\n\n" + "x".repeat(1_024) + "\n";
+    await expect(output).toHaveValue(expected);
+    await layout();
+    await expect(page.locator("html")).not.toHaveAttribute("data-clipboard-fixture", /./);
+    await copy.click();
+    await expect(page.locator("html")).toHaveAttribute("data-clipboard-fixture", expected);
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("");
+    await expect(output).toHaveValue("");
+    await expect(direction).toHaveValue("html-to-markdown");
+    await layout();
+});

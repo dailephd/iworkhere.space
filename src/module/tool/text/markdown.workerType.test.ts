@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { readMarkdownRequest, readMarkdownResponse } from "./markdown.workerType";
 
-const request = { id: 7, source: "# Heading" };
+const request = { id: 7, source: "# Heading", direction: "markdown-to-html" };
 const success = { id: 7, status: "success", output: "<h1>Heading</h1>" };
 
 it("validates request and success response", () => {
@@ -40,4 +40,11 @@ it("enforces UTF-8 input bytes and UTF-16 output units", () => {
     expect(readMarkdownRequest({ ...request, source: source + "a" })).toBeNull();
     expect(readMarkdownResponse({ ...success, output }, 7)).toEqual({ ...success, output });
     expect(readMarkdownResponse({ ...success, output: output + "a" }, 7)).toBeNull();
+});
+
+it("accepts the exact reverse direction and rejects missing and unknown directions", () => {
+    const reverse = { ...request, direction: "html-to-markdown" };
+    expect(readMarkdownRequest(reverse)).toEqual(reverse);
+    expect(readMarkdownRequest({ id: 7, source: "HTML" })).toBeNull();
+    expect(readMarkdownRequest({ ...reverse, direction: "HTML-to-Markdown" })).toBeNull();
 });

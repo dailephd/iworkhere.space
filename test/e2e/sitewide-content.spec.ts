@@ -194,7 +194,11 @@ test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
         await page.goto("/");
         const description = await page.locator('main a[href^="/tool/"]').evaluateAll(list => list.map(a => (a.textContent ?? "").replace(/\s+/g, " ").trim()));
         expect(description).toHaveLength(27);
-        expect(description.filter(text => text.includes("locally in your browser")), "the repeated local-processing suffix is gone from the catalog copy").toEqual([]);
+        const localDescription = "Convert Markdown to HTML or HTML to Markdown locally in your browser.";
+        const localCopy = description.filter(text => text.includes("locally in your browser"));
+        expect(localCopy).toHaveLength(1);
+        expect(localCopy[0]).toContain(localDescription);
+        await expect(page.locator('main a[href="/tool/markdown-to-html"]')).toContainText(localDescription);
         await page.goto("/tool/merge-pdf");
         await expect(page.getByText("Combine several PDF files into one PDF, in the order you choose.").first()).toBeVisible();
     });

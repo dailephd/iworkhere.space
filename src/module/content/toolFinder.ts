@@ -78,7 +78,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
         choice("html-text", "Extract text from HTML", "recommend-tool-html-text-extractor"),
         choice("count-text", "Count words and characters", "recommend-tool-word-character-counter"),
         choice("diff", "Compare two texts", "recommend-tool-text-diff"),
-        choice("markdown", "Convert Markdown to HTML", "recommend-tool-markdown-to-html"),
+        choice("markdown", "Convert between Markdown and HTML", "recommend-tool-markdown-to-html"),
     ]),
     question("converter-task", "What do you want to convert?", [
         choice("length", "Length or distance", "recommend-tool-length-converter"),
@@ -125,7 +125,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     toolRecommendation("regex-tester", "Tests JavaScript regular expressions with bounded worker execution."),
     toolRecommendation("hash-generator", "Computes a SHA digest of text without encrypting or protecting passwords."),
     toolRecommendation("text-diff", "Compares whole lines and labels additions and deletions."),
-    toolRecommendation("markdown-to-html", "Turns CommonMark text into HTML source without rendering it as a live page."),
+    toolRecommendation("markdown-to-html", "Converts CommonMark Markdown to HTML source or HTML structure to Markdown without rendering a live preview."),
 ].map(freezeNode));
 
 export function getAllGuideNode(): readonly GuideNode[] {

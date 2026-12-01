@@ -54,7 +54,7 @@ const discovery = [
     ["regex-tester", "regex test", "Developer", "Test a regular expression"],
     ["hash-generator", "hash sha256", "Developer", "Compute a text hash"],
     ["text-diff", "text diff", "Text", "Compare two texts"],
-    ["markdown-to-html", "markdown html", "Text", "Convert Markdown to HTML"],
+    ["markdown-to-html", "markdown html", "Text", "Convert between Markdown and HTML"],
 ] as const;
 
 test("search and Guide finder navigate to each new canonical tool", async ({ page }) => {
@@ -158,7 +158,7 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
             ["regex-tester", '[aria-label="Regex tester"] textarea', "Run test", ""],
             ["hash-generator", "#hash-input", "Generate hash", "#hash-output"],
             ["text-diff", '[aria-label="Text diff"] textarea', "Compare lines", ""],
-            ["markdown-to-html", '[aria-label="Markdown to HTML"] textarea', "Convert to HTML", ""],
+            ["markdown-to-html", '[aria-label="Markdown / HTML Converter"] textarea', "Convert to HTML", ""],
         ] as const;
         for (const [slug, locator, action, output] of input) {
             sentinel = "R1-PRIVATE-" + slug + "-SENTINEL";
@@ -191,3 +191,19 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
     }
 });
 
+
+test("both direction search queries and the authored guide resolve the one canonical converter", async ({ page }) => {
+    const title = "Markdown / HTML Converter";
+    for (const query of ["markdown html", "markdown to html", "html to markdown", "html markdown converter"]) {
+        await page.goto("/");
+        await page.locator("#tool-search").fill(query);
+        await expect(page.getByRole("main").getByRole("link", { name: new RegExp(title) })).toHaveAttribute("href", "/tool/markdown-to-html");
+    }
+    await page.goto("/category/text");
+    await expect(page.getByText("You need to convert CommonMark Markdown to HTML source or convert HTML into Markdown.")).toBeVisible();
+    await page.goto("/tool/markdown-to-html");
+    await expect(page).toHaveTitle("Markdown and HTML Converter - iworkhere");
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.getByText("Choose Markdown to HTML or HTML to Markdown.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Local processing and limits" })).toBeVisible();
+});
