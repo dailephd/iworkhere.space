@@ -34,7 +34,36 @@ effectively enabled. Registry declarations still determine tool eligibility.
 Shared support configuration suppresses both providers.
 See [advertising](ADVERTISING.md).
 
-## Planned v0.4.4 quality and task-guide extension
+## Current production boundaries — 2026-11-18
+
+The public app, private dashboard and authenticated MCP reporting are separate
+deployments from this repository. The [deployment guide](DEPLOYMENT.md) owns
+their runtime and credential boundaries. The public app owns intake. The
+dashboard uses its own read-only Neon reader behind Vercel Authentication.
+Reporting uses the shared aggregate query and DTO contracts with a narrower
+reader after Stytch Live OAuth and operator authorization. The collector has
+a separately restricted writer for operational evidence. Manual collection is
+validated; automatic health collection is deferred. See
+[observability](OBSERVABILITY.md) and [project status](project-status.md).
+
+## Calculator same-document query updates (A02)
+
+ToolClientFrame remains the query synchronization owner. Its existing setQuery
+callback accepts an optional `ToolQueryOption.sameDocument` flag. Calculator
+requests this mode for expression edits and Clear/reset. The frame uses the
+Next.js-integrated native `history.replaceState` to update the current URL
+without fetching RSC data or navigating the document. `useSearchParams` remains
+the source for initial shared URLs and browser history changes. Other tools keep
+the existing `router.replace` behavior by default. No offline detector, second
+state store, registry change or service-worker cache expansion is introduced.
+
+Expressions remain intentionally shareable in the URL, never in observability
+or unrelated storage. The worker still excludes query/API/RSC/prefetch requests.
+The mounted Calculator owns expression, parser, result and error state; network
+availability cannot remove it during an edit. See the offline and history browser
+regressions in `test/e2e/calculator-offline.spec.ts`.
+
+## Historical v0.4.4 quality and task-guide plan
 
 Status: planned on 2026-10-26; no source implementation is claimed here.
 The [v0.4.4 implementation plan](plans/v0.4.4-implementation-plan.md) is the
@@ -117,8 +146,8 @@ The operational maintenance route uses CRON_SECRET, not application users or
 sessions. Daily cron belongs to the public Vercel project.
 
 `dashboard/` is an independently installable Next.js application deployed as a
-second Vercel project. It reads the same database with a SELECT-only production
-role. All SQL stays server-side; no dashboard code enters public navigation,
+second Vercel project. It reads the same database with its own read-only production role, including
+the fixed aggregate health summary grant. All SQL stays server-side; no dashboard code enters public navigation,
 registry, sitemap, service worker or public build. Vercel Authentication with
 All Deployments protects only the dashboard project; there is no app auth.
 
@@ -662,7 +691,7 @@ registry and runtime ownership.
 
 ---
 
-## Sitewide navigation and Home composition
+## Sitewide navigation and Home composition (Prompt 2 of 9, deployed through PR #51)
 
 - `src/app/navData.ts` owns four primary links (Home, All tools, Workflows and Guides). `src/app/layout.tsx` derives the separate category `NavItem[]` from `getAvailableCategory()` and `getToolCategoryLabel` and passes both arrays to `AppShell` and `Header`. About, Contact and Privacy are footer links.
 - `VerticalNav` (client) keeps the nav landmark and gains optional `categoryItem`: the desktop Categories disclosure and the mobile Menu overlay are component-local state; no second routing mechanism. `HeaderSearch` (new, client, `src/component/layout/`) is the generic Search utility targeting the existing `#tool-search` input. `ToolSearch` only gains the hash-triggered focus handoff.
@@ -862,11 +891,11 @@ Status: implemented. No new structural node: the registry → metadata → route
 
 ## v0.4.4 Batch 5 implementation status (2026-10-27)
 
-The task-guide node described above is implemented locally on `feature/v0.4.4-site-quality`: `src/module/content/taskGuide.ts` ([spec](modules/TaskGuide.md)), `src/app/guide/page.tsx`, `src/app/guide/[slug]/page.tsx`, and the presentation-only `src/component/content/TaskGuidePage.tsx` ([spec](components/TaskGuidePage.md)). The home page, document and image category pages, tool pages (`taskGuideLink`), navigation and sitemap compose it as planned (35 canonical URLs, 11 navigation links). Dependency direction is unchanged: `app` routes import `module/content`, `module/tool` and the component; the component imports no module; `lib/seo` imports nothing from content. `ToolPageTemplate` takes only a type-only import of `TaskGuideLink`.
+At that checkpoint, the task-guide node had been implemented locally on `feature/v0.4.4-site-quality`: `src/module/content/taskGuide.ts` ([spec](modules/TaskGuide.md)), `src/app/guide/page.tsx`, `src/app/guide/[slug]/page.tsx`, and the presentation-only `src/component/content/TaskGuidePage.tsx` ([spec](components/TaskGuidePage.md)). The home page, document and image category pages, tool pages (`taskGuideLink`), navigation and sitemap compose it as planned (35 canonical URLs, 11 navigation links). Dependency direction is unchanged: `app` routes import `module/content`, `module/tool` and the component; the component imports no module; `lib/seo` imports nothing from content. `ToolPageTemplate` takes only a type-only import of `TaskGuideLink`.
 
 ## Workflow runtime (Prompt 5)
 
-Status: first workflow IMPLEMENTED on the local candidate in Prompt 5; the other three became operational in Prompt 6 (see "Multi-file workflows (Prompt 6)" below).
+Historical sequence: the first workflow was implemented in Prompt 5; the other three became operational in Prompt 6 (see "Multi-file workflows (Prompt 6)" below).
 
 - `src/module/workflow/type.ts` owns the frozen public contract (WorkflowSlug, WorkflowRequest, WorkflowProgress, WorkflowArtifact, WorkflowCheck, WorkflowFailure, WorkflowRunResult, WorkflowRunOption). It declares no functions.
 - `src/module/workflow/registry.ts` is the single source of workflow identity and status: exactly four slugs in a fixed order, all operational since Prompt 6. It is distinct from the tool registry.
@@ -877,7 +906,7 @@ Status: first workflow IMPLEMENTED on the local candidate in Prompt 5; the other
 
 ### Multi-file workflows (Prompt 6)
 
-Status: IMPLEMENTED on the local candidate (unreleased, uncommitted). All four workflows are operational through the one existing dispatcher; there is no second runner, registry or route builder.
+Status: deployed through PR #51. All four workflows are operational through the one existing dispatcher; there is no second runner, registry or route builder.
 
 - `runWorkflow` dispatches on the slug to `runPrepareImage`, `runHeicToPdf`, `runPacket` or `runSlides`. The three new runs share `createRunContext`, which takes stage order and count from the registry, emits progress, turns an abort checkpoint, an `AbortError` or an aborted signal into CANCELLED, and turns every other failure into one typed `WorkflowFailure` with `outputs: []`. A run succeeds only after the final output is re-read and inspected independently of the code that wrote it.
 - HEIC photos to PDF: validate (1 to 20 files, 25 MiB each and together, JPEG quality on the existing 10 to 100 step 5 scale), inspect and convert each photo through the existing HEIC worker contract (`startHeicOperation`), measure each encoded blob from its own bytes, then place one image per page with the existing `startImagesToPdfOperation`. The PDF is re-read with the PDF.js document reader; page count and each page's size and rotation must match.
@@ -889,7 +918,7 @@ Status: IMPLEMENTED on the local candidate (unreleased, uncommitted). All four w
 
 ## Interactive Guide finder and legacy Guide redirects (Prompt 7)
 
-Status: IMPLEMENTED on the local candidate (unreleased, uncommitted).
+Status: deployed through PR #51.
 
 - `src/module/content/toolFinder.ts` is the only owner of the authored decision graph: 28 frozen nodes (the root `start`, five task questions and 22 recommendations), `GuideTarget` references by `ToolId` or `WorkflowSlug`, `getAllGuideNode` and `getGuideNode`. It stores no names, paths, categories or capabilities.
 - `src/app/guide/page.tsx` (Server Component) owns the route metadata ("Find the Right Tool or Workflow", canonical `/guide`) and resolves every recommendation: tools through `getToolByIdList` and their `seo.canonicalPath`, workflows through `getOperationalWorkflow` and `canonicalPath`. A missing or non-operational target throws; it is never silently dropped. The resolved plain data goes to `src/module/content/ToolFinderClient.tsx`.
@@ -906,3 +935,108 @@ Status: IMPLEMENTED on the local candidate (unreleased, uncommitted).
 ## Theme ownership and variation (8V closeout, 2026-10-31)
 
 Theme ownership stays with `src/style/theme.css` (palette tokens and art-direction variables) and `src/app/global.css` (shared presentation). Themes may vary color, typography, spacing, shape, materials, decorative graphics and nonessential motion through those owners and the existing shared components. They must preserve content and control order, route and processing contracts, theme persistence, responsive usability and all required accessibility checks. Theme changes must not steal focus, clear input/results or obscure controls. Identical geometry across different artistic themes is not required. This supersedes the earlier "theme switch changes color only" rule. At 390x844 the first catalog card on Home must lie fully inside the first viewport in all 13 appearances (asserted in `test/e2e/sitewide-theme-art-direction.spec.ts`).
+
+## Aggregate reporting core (Track B B1)
+
+The independent dashboard package owns pure `aggregateQuery.ts` selection shared by
+its existing query builder and `reportingQuery.ts`. `reportingModel.ts` constructs
+and validates a versioned aggregate-only DTO; it never accepts DashboardData or
+imports UI, support queries or diagnostic loaders. `reportingHealth.ts` assesses
+explicit evidence, including uncertainty. `reportingDatabase.server.ts` is a
+server-only, credential-free executor accepting an injected transaction adapter;
+B1 has no connection factory, service application, endpoint or authentication.
+A generated identity artifact is verified against canonical tool/workflow metadata
+and static app routes by root tests, permitting standalone dashboard installs.
+Future packaging must carry this core and artifact together and retain that check.
+The public app never imports dashboard production code. No production role, OAuth,
+ChatGPT connection or deployment is implemented. See OBSERVABILITY.md.
+
+## Separate MCP reporting service (Track B B2 implementation checkpoint)
+
+`reporting/` is an independently installed/built Next.js deployment unit. Its
+server-only adapters import the existing B1 core under dashboard/src/lib by
+explicit paths; no copied models, SQL, health logic or UI dependencies. External
+OAuth JWT verification plus uncached provider introspection, required scope and
+explicit operator enrollment protect every MCP request before data access. The
+SDK owns Streamable HTTP and protocol negotiation. Private reporting credentials
+and the reader role are distinct from the protected dashboard. No production
+deployment, identity-provider provisioning or ChatGPT linking is included.
+
+### B3 deployment boundary (2026-11-16)
+
+The separately Git-connected `iworkhere-reporting` Vercel project uses root
+`reporting/`, Node 24 and outside-root source access for the existing B1 imports.
+Its restricted reader reuses the existing production observability database;
+credentials are server-only and scoped to the reporting production environment.
+The public site and protected dashboard retain their separate projects and routes.
+At that preparation checkpoint, private data access remained disabled while
+OAuth and operator enrollment were unconfigured.
+See [observability](OBSERVABILITY.md) and the [reporting README](../reporting/README.md) for current production status.
+
+### Stytch Test Preview acceptance
+
+The reporting deployment may explicitly select an aggregate-only synthetic fixture
+in Vercel Preview with the pinned Stytch Test profile. This mode rejects database
+credentials, production environments and production resources. It reuses the B1
+model and strict DTO; MCP tool descriptions and result text identify synthetic
+data. It never imports dashboard diagnostic/test repositories. A separate next
+credential slot permits replacement acceptance while retaining the primary secret.
+Neither fixture selection nor credential selection bypasses authentication,
+scope, introspection, operator enrollment or response bounds.
+
+The reporting application's `/oauth/live/authorize` route separately composes the
+existing Stytch login/consent component using a Live public SDK token. The Test
+authorization route and token configuration remain separate. Neither page grants
+MCP access: verified issuer-specific server authentication and explicit operator
+enrollment are still required. Missing or cross-environment SDK tokens render an
+unavailable page; preparing the Live page does not activate production reporting.
+The verified public Live domain is pinned in `reporting/src/lib/stytchLive.ts` and
+passed as the SDK custom base URL, keeping authorization responses on that issuer.
+This pin does not introduce any Live JWT or introspection compatibility exception.
+
+### OAuth bootstrap boundary
+
+The reporting service can publish verified public resource metadata and return
+the MCP SDK's missing-token challenge before private credential and operator
+enrollment configuration is complete. This bootstrap path cannot initialize MCP
+tools or execute reporting queries. Requests carrying authorization still require
+the complete existing authentication configuration and checks.
+
+An explicitly enabled, time-bounded Live provider validation mode always denies
+MCP access. It verifies only enrolled operators against the pinned Live provider
+and emits a fixed set of non-identifying compatibility facts. It never queries
+the database or returns tokens, subjects, provider responses or reports. Expired
+validation configuration stays closed; it does not activate reporting.
+
+Actual enrolled-operator Live validation established RS256, a `JWT` header,
+exact signed resource audience, active access-token introspection naming the
+configured client, and equal token lifetimes with zero/one-second forward shifts.
+The explicit `stytch-live` profile is pinned to the verified Live issuer/endpoints,
+canonical production MCP resource and Production environment. It accepts only
+these observed differences and enforces the earlier expiration. Test and standard
+profiles retain their own existing contracts; data activation remains separate.
+
+An explicit revocation self-check may be enabled only inside the existing
+time-bounded, deny-only validation path. After the signed enrolled operator and
+active client-bound token match, it revokes that same in-memory access token at
+the pinned provider and immediately introspects it again. Only fixed booleans
+are emitted, including real-token profile acceptance, rejection under an isolated
+unenrolled policy and expiry enforcement at a simulated post-expiry instant.
+No token is retained or returned. This is not an MCP tool or a
+normal reporting path, and it never accesses the observability database.
+
+## Operational health evidence
+
+The persistence owner emits a fixed attempt/outcome protocol. The existing
+dashboard library owns strict reconciliation in reportingMonitoring.ts and provider
+projection in reportingMonitoringSource.ts. dashboard/script/healthAudit.ts reuses
+B1's read-only evidence query, validated projection and health classifier. This
+operator command stays inside the dashboard package; it never enters public Docker
+output or gives the MCP runtime platform-management credentials. There is no new
+database, schema, ingestion endpoint or production monitoring adapter. Missing
+independent coverage stays explicit. See OBSERVABILITY.md and reporting/README.md
+for the coverage limit and operator commands.
+
+## Durable operational health evidence
+
+The existing Neon database retains fixed operational records and collector checkpoints for seven days, separate from metrics/diagnostics/support. A restricted hosted collector reconciles Vercel request logs against independently queried invocation counts in five-minute windows, using the PR64 parser and validator. Windows require two identical observations at least five minutes apart; delivery changes revoke continuity. GitHub scheduling is best effort: skipped/failed/truncated intervals remain gaps. The public application continues emitting its existing safe records and receives no new privileged connection. Only the collector may persist evidence; reporting/dashboard readers execute a fixed aggregate-only function, never operation IDs. Health uses a bounded older common observation time for its DB and operational evidence; analytics range bounds remain current and unchanged. No startup migrations or paid service provisioning.

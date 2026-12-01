@@ -9,12 +9,37 @@
 - Updated the separate dashboard to Next.js and eslint-config-next 16.4.6. Resolved the Windows cross-spawn advisory in both lockfiles with 7.1.0. Aligned TypeScript ESLint at 8.74.0 in both applications and resolved the minimatch findings with 11.0.8. Patched the dashboard test and lint toolchain with Vitest and its mocker at 4.1.12, Vite at 8.3.3, and Zod at 4.6.6.
 - Accepted local typecheck, lint, unit tests, production build and desktop/mobile browser evidence. Real TinyAdz delivery, creative fit, publisher dashboard verification, consent, security-header hardening, container acceptance and exact-candidate readiness remain open.
 
-## v0.4.4 — Site Quality & Search Recovery — 2026-10-28
+## v0.4.4 — Site Quality & Search Recovery — 2026-11-28
 
-- Restored descriptive browser titles, corrected calculator, converter and time arithmetic, added a Vercel preview advertising guard, a rewritten service worker (network-first HTML, allowlisted static cache), four more verified file examples (nine in total), the `/guide` hub with four task guides, and 35 canonical sitemap URLs.
-- Added browser boundary tests for the Merge PDF file, size and page limits, the Split PDF 20-group limit, and a decode of downloaded HEIC output. An over-30-megapixel HEIC remains unit-tested only.
-- Verified local builds, the full default-off browser suite, preview-denied and stubbed-enabled advertising modes, and the production-container gate. Updated Next.js to 16.4.3 and resolved production and development dependency advisories; both npm audits reported zero vulnerabilities. All eight required GitHub Actions workflows and nine jobs passed on the release-preparation source. GitHub Release and Vercel Production deployment identities are verified separately.
-- Corrected CalculatorTool query synchronization with a guarded render-time state adjustment and added regression coverage for external query changes, optional setters, query-field preservation, expression evaluation and result-state retention.
+- Restored descriptive browser titles and page metadata, corrected calculator,
+  converter and time arithmetic behavior, and kept Calculator edits and Clear
+  in the current document for offline and sharing reliability.
+- Hardened advertising eligibility, including Vercel preview denial. The
+  service worker uses network-first HTML navigation and an allowlisted static
+  cache. Advertising remains default-off.
+- Added four verified file examples, bringing the total to nine. Expanded
+  browser regression coverage for PDF limits and downloaded HEIC output.
+- Made Home a searchable catalog of the existing 18 tools across seven
+  categories, with improved Discover and category navigation. Added four
+  browser-local file workflows and an interactive Guide finder. The four
+  legacy manual-guide URLs redirect to their workflows. The sitemap lists
+  36 canonical public routes.
+- Refreshed sitewide appearance and accessibility while preserving content,
+  keyboard access and control reachability. The tool page frame owns tool-open
+  telemetry, so query changes and duplicate child emissions do not inflate
+  new opens.
+- Added authenticated aggregate reporting through the separate Reporting MCP
+  service and durable operational health evidence. Automatic health collection
+  remains deferred and the documented health state is `INSUFFICIENT_EVIDENCE`.
+- Updated the public website and protected dashboard to Next.js 16.4.5 for
+  applicable advisories.
+
+The October 28 implementation checkpoint covered the initial site-quality
+work and its validation. The November 18 deployment checkpoint records the
+sitewide refresh, reporting and security maintenance in Production. At that
+checkpoint v0.4.3 was the latest numbered GitHub Release. The application
+version, source integration, numbered release and Production deployment each
+have their own evidence.
 
 ## v0.4.3 — Utility Value, Trust & Discoverability — 2026-10-21
 

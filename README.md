@@ -15,8 +15,8 @@ for supported inputs and limits.
 
 The v0.4.4 application release contains 18 registered utilities
 across seven populated categories, nine verified worked file examples, a
-task-first homepage, improved Discover navigation and category guidance,
-publisher About and Contact pages, privacy improvements, and 35 canonical
+searchable Home, Discover navigation, category guidance, a Guide finder and four browser-local workflows,
+publisher About and Contact pages, privacy improvements, and 36 canonical
 public routes. The header is fixed and the footer is ordinary document-flow
 content with its conditional Report Issues action. Contact uses the direct
 Resend integration
@@ -34,8 +34,7 @@ Length and Weight while QR Code Generator belongs to Developer. The historical
 v0.4.0 release added the canonical `developer` category, JSON Formatter /
 Validator, Word / Character Counter, and QR Code Generator. JSON formatting
 and counter input remain browser-local; QR generation and PNG download are
-browser-local. The private dashboard remains an independent application at
-version `0.1.0`. The public Vercel project continuously deploys `master`;
+browser-local. The private dashboard and authenticated Reporting MCP service are separate applications at version `0.1.0` each. The public Vercel project continuously deploys `master`;
 deployed application source and numbered GitHub releases are distinct. The
 historical `v0.4.1` release tag points to `master` commit
 `90a718458e6fd2e3e80eb190cd7d55748bd1f6bb` (PR #32). Vercel Web Analytics
@@ -46,24 +45,23 @@ and [the changelog](CHANGELOG.md).
 
 ## v0.4.4 — Site Quality & Search Recovery
 
-[v0.4.4 — Site Quality & Search Recovery](docs/plans/v0.4.4-implementation-plan.md)
-is implemented in application version `0.4.4`. The release-preparation
-source passed local verification, security-clean production and full dependency
-audits, default-off, preview-denial and stubbed-enabled advertising checks,
-browser tests, and the production-container gate. All eight GitHub Actions
-workflows and nine required jobs passed for the validated release-preparation
-commit `f6bee013b8cafa3253f568128be94e192a791ea6`. GitHub Release
-publication and Vercel Production deployment have independent identity and
-verification requirements; source validation does not establish either. The
-[October 26 audit](docs/reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md) records
-the original findings and their limits. The [roadmap](docs/ROADMAP.md) retains
-the v0.5.0/v0.6.0 scope and progress. The four original manual task guides were
-superseded by the operational workflows (see below). Their authored data remains
-documented in [Practical File Workflows](docs/modules/TaskGuide.md), and the
-implementation history remains in the [implementation report](docs/reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md).
+Version 0.4.4 combines browser title and metadata fixes, calculator, converter
+and time arithmetic corrections, preview advertising safeguards, network-first
+service-worker navigation and nine verified file examples. It adds searchable
+Home and Guide discovery, four browser-local workflows, legacy guide redirects
+and sitewide appearance and accessibility improvements. The tool page frame
+owns tool-open telemetry and avoids duplicate events on query changes.
+
+Authenticated aggregate Reporting MCP and durable operational health evidence
+use separate operational boundaries. The production collector is restricted to master, and the documented health state is `INSUFFICIENT_EVIDENCE`. The
+public and dashboard applications use Next.js 16.4.6. See the
+[changelog](CHANGELOG.md) for the cumulative scope and the
+[October implementation report](docs/reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md)
+for the initial checkpoint.
 
 ## Sitewide redesign and current catalog
 
+The separately validated A3 appearance test patch remains unintegrated.
 The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
 this milestone. The redesign baseline contained 18 individual tools. The local
 v0.5.0 branch extends the same catalog and navigation:
@@ -86,6 +84,11 @@ v0.5.0 branch extends the same catalog and navigation:
   One Dark; System follows the operating system. Themes may differ in color,
   typography, material and decoration, but not in content, DOM semantics or
   control reachability. See [the design contract](docs/DESIGN.md).
+
+See [project status](docs/project-status.md#current-production-and-publication--2026-11-18)
+for the dated Production baseline. The numbered release and the commit deployed
+to Production are verified through their separate records. The protected dashboard and
+[authenticated MCP reporting service](reporting/README.md) run separately.
 
 ## Getting Started
 
@@ -135,10 +138,7 @@ or operator database; migrations never run on startup. Local SQL validation is
 `npm run test:observability-db` with disposable Docker Postgres 17. Dashboard
 CI/verify is independent and requires no production secret. Production services and deployment settings are configured separately; see [deployment documentation](docs/DEPLOYMENT.md) for their requirements.
 
-The repository has eight GitHub Actions workflow files. Its public-app
-workflows define seven required jobs because `e2e.yaml` contains both `e2e` and
-`e2e-support`; the dashboard and observability database workflows add two more,
-for nine required jobs total:
+The six public-app validation workflows define seven jobs:
 
 - `typecheck.yaml` — `npm run typecheck`
 - `lint.yaml` — `npm run lint`
@@ -147,12 +147,11 @@ for nine required jobs total:
 - `e2e.yaml` — `e2e` runs `npm run test:e2e`; `e2e-support` selects `footer-flow.spec.ts`, `v0.4.2-integration.spec.ts` and `v0.4.3-contact-footer.spec.ts` in a support-enabled build
 - `container.yaml` — `npm run test:container` (Docker production runtime and browser gate)
 
-Separate `dashboard.yaml` and `observability-db.yaml` workflows validate the
-private dashboard and disposable PostgreSQL schema/maintenance path. The
-repository therefore has eight workflow files and nine required jobs in total; see
-[CI/CD](docs/CI_CD.md) for artifact and trigger details.
+Separate dashboard, observability database and reporting workflows add four
+validation jobs, yielding eleven jobs across nine validation workflows. The
+operational collector is a separate workflow. See [CI/CD](docs/CI_CD.md).
 
-All eight workflows run on pull requests and pushes to `main`, `master`, and
+All nine validation workflows run on pull requests and pushes to `main`, `master`, and
 `validation/**`. The validation namespace is reserved for immutable exact-SHA
 pre-release checks; see [CI/CD](docs/CI_CD.md).
 
@@ -163,7 +162,7 @@ readiness passed at the implementation SHA recorded in [CI/CD](docs/CI_CD.md).
 v0.3.0 local implementation validation is recorded in its
 [implementation report](docs/reports/V0_3_0_PDF_DOCUMENT_ESSENTIALS_IMPLEMENTATION_REPORT.md).
 
-All nine required jobs must pass for a pull request. The local aggregate
+All required validation jobs must pass for a pull request. The local aggregate
 command does not replace them.
 
 Docker is optional for local development. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
