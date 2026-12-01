@@ -23,7 +23,7 @@ const OUTCOME: Outcome[] = [
     { family: "PDF", task: "Assemble selected PDF pages and images in a chosen order", href: "/workflows/assemble-pdf-packet", workflowTitle: "Assemble a PDF Packet" },
     { family: "PDF", task: "Prepare PDF pages as images for slides", href: "/workflows/pdf-pages-for-slides", workflowTitle: "PDF Pages for Slides" },
     { family: "Text", task: "Make URL-safe text", href: "/tool/slugify" },
-    { family: "Text", task: "Extract text from HTML", href: "/tool/html-text-extractor" },
+    { family: "Text", task: "Convert between plain text and HTML", href: "/tool/html-text-extractor" },
     { family: "Text", task: "Count words and characters", href: "/tool/word-character-counter" },
     { family: "Converters", task: "Length or distance", href: "/tool/length-converter" },
     { family: "Converters", task: "Weight or mass", href: "/tool/weight-converter" },

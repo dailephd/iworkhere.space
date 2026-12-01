@@ -88,7 +88,7 @@ test("ads-enabled fresh exclusion and eligible-to-excluded navigation keep the t
         return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     });
     try {
-        for (const [slug] of newTool) {
+        for (const [slug] of [...newTool, ["html-text-extractor", "text"]] as const) {
             if (slug === "uuid-generator") continue;
             const previous = adRequests.length;
             const page = await context.newPage();
@@ -186,6 +186,40 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
             }
             await expect(page.locator("html")).not.toHaveAttribute("data-unexpected-copy", "true");
         }
+
+        for (const direction of ["html-to-text", "text-to-html"] as const) {
+            const extracting = direction === "html-to-text";
+            const privateText = "R3-PRIVATE-CONTENT";
+            const filename = extracting ? "R3-PRIVATE-NAME.html" : "R3-PRIVATE-NAME.txt";
+            const source = extracting ? "<p>" + privateText + "</p>" : privateText;
+            await page.goto(origin + "/tool/html-text-extractor");
+            const tool = page.locator("[data-tool-ui]");
+            await tool.getByLabel("Conversion direction").selectOption(direction);
+            const offset = posts.length;
+            const start = diagnostics.length;
+            await tool.locator('input[type="file"]').setInputFiles({
+                name: filename, mimeType: "application/octet-stream", buffer: Buffer.from(source),
+            });
+            await expect(tool.getByLabel(extracting ? "HTML input" : "Plain text input")).toHaveValue(source);
+            await tool.getByRole("button", { name: extracting ? "Extract text" : "Convert to HTML" }).click();
+            await expect(tool.getByLabel(extracting ? "Plain text output" : "HTML output"))
+                .toHaveValue(extracting ? privateText : "<p>" + privateText + "</p>");
+            await expect(page.locator("html")).not.toHaveAttribute("data-unexpected-copy", "true");
+            await tool.getByRole("button", { name: "Copy result" }).click();
+            const actions = () => posts.slice(offset).filter(entry => entry.url.endsWith("/api/metric"))
+                .map(entry => JSON.parse(entry.body)).filter(value => value.event === "tool_executed" || value.event === "tool_result_copied");
+            await expect.poll(actions).toHaveLength(2);
+            expect(actions().map(({ event, prop }) => ({ event, prop }))).toEqual([
+                { event: "tool_executed", prop: { toolId: "html-text-extractor", slug: "html-text-extractor" } },
+                { event: "tool_result_copied", prop: { toolId: "html-text-extractor", slug: "html-text-extractor" } },
+            ]);
+            const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
+            for (const value of [page.url(), stored, ...diagnostics.slice(start), ...posts.slice(offset).flatMap(item => [item.url, item.body])]) {
+                expect(value).not.toContain(privateText);
+                expect(value).not.toContain(filename);
+                expect(value).not.toContain(direction);
+            }
+        }
     } finally {
         await context.close();
     }
@@ -206,4 +240,20 @@ test("both direction search queries and the authored guide resolve the one canon
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
     await expect(page.getByText("Choose Markdown to HTML or HTML to Markdown.")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Local processing and limits" })).toBeVisible();
+});
+
+test("Text and HTML discovery resolves the existing converter for both directions", async ({ page }) => {
+    for (const query of ["html text", "extract text from html", "html to text", "text to html", "plain text html", "html converter"]) {
+        await page.goto("/");
+        await page.locator("#tool-search").fill(query);
+        await expect(page.getByRole("main").getByRole("link", { name: /Text \/ HTML Converter/ }))
+            .toHaveAttribute("href", "/tool/html-text-extractor");
+    }
+    await page.goto("/category/text");
+    await expect(page.getByText("You need to extract readable text from HTML or generate escaped HTML from plain text.")).toBeVisible();
+    await page.goto("/tool/html-text-extractor");
+    await expect(page).toHaveTitle("Text and HTML Converter - iworkhere");
+    await expect(page.getByRole("heading", { name: "Text / HTML Converter", exact: true })).toBeVisible();
+    await expect(page.locator("[data-tool-related] a")).toHaveCount(2);
+    await expect(page.getByRole("heading", { name: "Local files and privacy" })).toBeVisible();
 });

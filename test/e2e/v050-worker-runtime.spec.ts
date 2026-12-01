@@ -303,3 +303,182 @@ test.describe("reverse worker startup delivery", () => {
         }
     });
 });
+
+test("the dedicated Text and HTML worker processes inert sources and applies structural bounds", async ({ page }) => {
+    const network: string[] = [];
+    const diagnostic: string[] = [];
+    const marker = "PRIVATE-TEXT-HTML-R3";
+    page.on("request", request => network.push(request.url(), request.postData() ?? ""));
+    page.on("console", message => diagnostic.push(message.text()));
+    await page.route("https://r3-resource.invalid/**", route => route.abort());
+    const script = await page.goto("/tool/html-text-extractor");
+    expect(script?.ok()).toBe(true);
+    const tool = page.locator("[data-tool-ui]");
+    const input = tool.getByLabel("HTML input");
+    await tool.getByLabel("Include hyperlink destinations").check();
+    await tool.getByLabel("Include image alternative text").check();
+    await input.fill('<script>window.r3=true</script><style>p{display:none}</style><iframe src="https://r3-resource.invalid/frame"></iframe>' +
+        '<p hidden>ignored</p><p onclick="window.r3=true">&copy; ' + marker +
+        ' <a href="&#106;avascript:alert(1)">link</a> <img src="https://r3-resource.invalid/image" alt="photo"></p>');
+    const worker = page.waitForEvent("worker");
+    await tool.getByRole("button", { name: "Extract text" }).click();
+    expect((await worker).url()).toMatch(/turbopack-worker/);
+    await expect(tool.getByLabel("Plain text output")).toHaveValue("© " + marker + " link photo");
+    await tool.getByLabel("Preserve line breaks").uncheck();
+    await input.fill("<p>A&#13;B&#8232;C&#8233;D</p>");
+    await tool.getByRole("button", { name: "Extract text" }).click();
+    await expect(tool.getByLabel("Plain text output")).toHaveValue("A B C D");
+    await input.fill("<body hidden><p>Private hidden document content</p></body>");
+    await tool.getByRole("button", { name: "Extract text" }).click();
+    await expect(tool.getByRole("status")).toHaveText("No readable text was found in this HTML.");
+    await expect(tool.getByLabel("Plain text output")).toHaveValue("");
+    await input.fill("<br>".repeat(32_765));
+    await tool.getByRole("button", { name: "Extract text" }).click();
+    await expect(tool.getByRole("alert")).toContainText("tree size or depth");
+    await input.fill("<div>".repeat(257) + "private");
+    await tool.getByRole("button", { name: "Extract text" }).click();
+    await expect(tool.getByRole("alert")).toContainText("tree size or depth");
+    await tool.getByLabel("Conversion direction").selectOption("text-to-html");
+    await tool.getByLabel("Convert HTTP/HTTPS URLs into hyperlinks").check();
+    await tool.getByLabel("Generate a complete HTML document").check();
+    await tool.getByLabel("Plain text input").fill("<script>window.r3=true</script> javascript:alert(1) https://r3-resource.invalid/ok.");
+    await tool.getByRole("button", { name: "Convert to HTML" }).click();
+    await expect(tool.getByLabel("HTML output")).toHaveValue(
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Converted text</title>\n</head>\n<body>\n' +
+        '<p>&lt;script&gt;window.r3=true&lt;/script&gt; javascript:alert(1) <a href="https://r3-resource.invalid/ok">https://r3-resource.invalid/ok</a>.</p>\n</body>\n</html>',
+    );
+    await expect(tool.locator("script, style, a, img, iframe, [onclick]")).toHaveCount(0);
+    expect(await page.evaluate(() => Object.hasOwn(window, "r3"))).toBe(false);
+    const storage = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
+    for (const observed of [...network, ...diagnostic, storage, page.url()]) {
+        expect(observed).not.toContain(marker);
+        expect(observed).not.toContain("r3-resource.invalid");
+    }
+});
+
+test.describe("text and HTML worker startup delivery", () => {
+    test.use({ serviceWorkers: "block" });
+
+    test("Text and HTML watchdog terminates delayed startup and recovers after cancellation", async ({ page, baseURL }, info) => {
+        const productionOrigin = new URL(baseURL!);
+        let gate = Promise.withResolvers<void>();
+        let intercepted = Promise.withResolvers<void>();
+        let delay = true;
+        // Chromium can load a worker's first script outside Playwright page interception.
+        // The loopback proxy delays real HTTP delivery of only the production worker entry.
+        const proxy = createServer(async (incoming, outgoing) => {
+            const route = incoming.url ?? "/";
+            if (delay && /^\/_next\/static\/chunks\/turbopack-worker-/.test(route)) {
+                intercepted.resolve();
+                await gate.promise;
+            }
+            if (outgoing.destroyed) return;
+            const upstream = request({ hostname: productionOrigin.hostname, port: productionOrigin.port, path: route,
+                method: incoming.method, headers: incoming.headers }, response => {
+                outgoing.writeHead(response.statusCode ?? 502, response.headers);
+                response.pipe(outgoing);
+            });
+            upstream.on("error", () => outgoing.destroy());
+            outgoing.on("close", () => upstream.destroy());
+            incoming.pipe(upstream);
+        });
+        proxy.listen(0, "127.0.0.1");
+        await once(proxy, "listening");
+        const address = proxy.address();
+        if (!address || typeof address === "string") throw new Error("Missing loopback proxy address");
+
+        try {
+            await page.goto(`http://127.0.0.1:${address.port}/tool/html-text-extractor`);
+            await page.evaluate(() => {
+                const root = document.documentElement.dataset;
+                root.startCount = "0";
+                root.terminationCount = "0";
+                root.heartbeats = "0";
+                window.setInterval(() => { root.heartbeats = String(Number(root.heartbeats) + 1); }, 20);
+                const OriginalWorker = window.Worker;
+                window.Worker = class extends OriginalWorker {
+                    constructor(url: string | URL, options?: WorkerOptions) {
+                        const resource = new URL(url, location.href);
+                        resource.searchParams.set("watchdog-fixture", String(Number(root.startCount) + 1));
+                        super(resource, options);
+                        root.startCount = String(Number(root.startCount) + 1);
+                    }
+                    terminate() {
+                        root.terminationCount = String(Number(root.terminationCount) + 1);
+                        super.terminate();
+                    }
+                };
+            });
+            const root = page.locator("html");
+            const direction = page.getByLabel("Conversion direction");
+            await direction.selectOption("html-to-text");
+            await page.getByLabel("HTML input").fill("<p>Worker proof</p>");
+            const reverse = page.getByRole("button", { name: "Extract text" });
+            const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+            const start = Date.now();
+            await reverse.click();
+            await intercepted.promise;
+            await expect(cancel).toBeEnabled();
+            await cancel.focus();
+            await expect(cancel).toBeFocused();
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+            const tick = Number(await root.getAttribute("data-heartbeats"));
+            await expect(page.locator("[data-tool-ui]").getByRole("alert")).toContainText("three-second time limit", { timeout: 5_000 });
+            const elapsedMs = Date.now() - start;
+            const heartbeatDelta = Number(await root.getAttribute("data-heartbeats")) - tick;
+            expect(elapsedMs).toBeGreaterThanOrEqual(2_950);
+            expect(heartbeatDelta).toBeGreaterThan(0);
+            await expect(root).toHaveAttribute("data-termination-count", "1");
+            gate.resolve();
+
+            const input = page.getByLabel("HTML input");
+            const output = page.getByLabel("Plain text output");
+            const begin = async () => {
+                gate = Promise.withResolvers<void>();
+                intercepted = Promise.withResolvers<void>();
+                await reverse.click();
+                await intercepted.promise;
+                await expect(cancel).toBeEnabled();
+            };
+
+            await begin();
+            await cancel.click();
+            await expect(root).toHaveAttribute("data-termination-count", "2");
+            await expect(page.locator("[data-tool-ui]").getByRole("status")).toContainText("Conversion cancelled.");
+            await expect(output).toHaveValue("");
+            gate.resolve();
+
+            await begin();
+            await input.fill("<p>Current input</p>");
+            await expect(root).toHaveAttribute("data-termination-count", "3");
+            await expect(output).toHaveValue("");
+            gate.resolve();
+
+            await begin();
+            await page.getByLabel("Preserve line breaks").uncheck();
+            await expect(root).toHaveAttribute("data-termination-count", "4");
+            await expect(output).toHaveValue("");
+            gate.resolve();
+
+            await begin();
+            await direction.selectOption("text-to-html");
+            await expect(root).toHaveAttribute("data-termination-count", "5");
+            await expect(page.getByLabel("Plain text input")).toHaveValue("<p>Current input</p>");
+            await expect(page.getByLabel("HTML output")).toHaveValue("");
+            delay = false;
+            gate.resolve();
+            await direction.selectOption("html-to-text");
+            await reverse.click();
+            await expect(output).toHaveValue("Current input");
+            await expect(root).toHaveAttribute("data-start-count", "6");
+            await info.attach("text-html-worker-lifecycle", {
+                body: JSON.stringify({ type: "controlled production worker-resource startup delay", elapsedMs, heartbeatDelta }),
+                contentType: "application/json",
+            });
+        } finally {
+            gate.resolve();
+            proxy.close();
+            proxy.closeAllConnections();
+        }
+    });
+});

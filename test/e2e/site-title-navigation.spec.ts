@@ -30,7 +30,7 @@ const expectedTitle: Record<string, string> = {
     "/tool/slugify": "Slug Generator - iworkhere",
     "/tool/calculator": "Online Calculator - iworkhere",
     "/tool/length-converter": "Length Converter - iworkhere",
-    "/tool/html-text-extractor": "HTML to Text Converter - iworkhere",
+    "/tool/html-text-extractor": "Text and HTML Converter - iworkhere",
     "/tool/weight-converter": "Weight Converter - iworkhere",
     "/tool/time-arithmetic": "Add and Subtract Time - iworkhere",
     "/tool/image-resizer": "Image Resizer - iworkhere",

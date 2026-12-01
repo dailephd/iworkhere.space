@@ -89,3 +89,5 @@ hast-util-from-html 2.0.3, hast-util-to-mdast 10.1.2 and
 mdast-util-to-markdown 2.1.2. The [HTML to Markdown worker notices](public/licenses/html-to-markdown/NOTICE.md)
 index identifies packages in the production client output and links to
 unmodified upstream license texts.
+
+The Text / HTML Converter also uses the retained hast-util-from-html 2.0.3 parser in its dedicated production worker. Its parser dependency notices are included in the same index.

@@ -182,7 +182,7 @@ test.describe("tool page content order and hierarchy (AUD-009, 017, 018, 037)", 
         await page.goto("/tool/calculator");
         await expect(page.locator("[data-tool-reference]")).toContainText("“Mismatched parentheses.”");
         await page.goto("/tool/html-text-extractor");
-        await expect(page.locator("[data-tool-reference]")).toContainText("“Enter HTML to extract text.”");
+        await expect(page.locator("[data-tool-reference]")).toContainText("HTML extraction");
     });
 });
 
@@ -274,24 +274,24 @@ test.describe("Contact copy (AUD-033)", () => {
 });
 
 test.describe("tool messages (AUD-036, 045, 046)", () => {
-    test("HTML Text Extractor: an empty source gives accessible feedback, no-text markup is distinguished, normal input is unchanged", async ({ page }) => {
+    test("Text / HTML Converter: an empty source gives accessible feedback, no-text markup is distinguished, normal input is unchanged", async ({ page }) => {
         await page.goto("/tool/html-text-extractor");
-        await page.getByRole("button", { name: "Convert", exact: true }).click();
+        await page.getByRole("button", { name: "Extract text", exact: true }).click();
         await expect(page.getByRole("alert").filter({ hasText: "Enter HTML to extract text." })).toHaveCount(1);
-        await expect(page.getByLabel("Extracted Text")).toHaveValue("");
-        await page.getByLabel("HTML Input").fill("   \n ");
-        await page.getByRole("button", { name: "Convert", exact: true }).click();
+        await expect(page.getByLabel("Plain text output")).toHaveValue("");
+        await page.getByLabel("HTML input").fill("   \n ");
+        await page.getByRole("button", { name: "Extract text", exact: true }).click();
         await expect(page.getByRole("alert").filter({ hasText: "Enter HTML to extract text." })).toHaveCount(1);
-        await page.getByLabel("HTML Input").fill("<script>ignored()</script><!-- note -->");
-        await page.getByRole("button", { name: "Convert", exact: true }).click();
+        await page.getByLabel("HTML input").fill("<script>ignored()</script><!-- note -->");
+        await page.getByRole("button", { name: "Extract text", exact: true }).click();
         await expect(page.getByRole("alert").filter({ hasText: "Enter HTML to extract text." })).toHaveCount(0);
-        await expect(page.getByRole("status").filter({ hasText: "No visible text was found in this HTML." })).toHaveCount(1);
-        await expect(page.getByLabel("Extracted Text")).toHaveValue("");
-        await page.getByLabel("HTML Input").fill("<p>Hello <strong>world</strong><br>Next line</p><script>ignored()</script>");
-        await page.getByRole("button", { name: "Convert", exact: true }).click();
-        await expect(page.getByLabel("Extracted Text")).toHaveValue("Hello world\nNext line");
-        await expect(page.getByRole("status").filter({ hasText: "No visible text" })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeEnabled();
+        await expect(page.getByRole("status").filter({ hasText: "No readable text was found in this HTML." })).toHaveCount(1);
+        await expect(page.getByLabel("Plain text output")).toHaveValue("");
+        await page.getByLabel("HTML input").fill("<p>Hello <strong>world</strong><br>Next line</p><script>ignored()</script>");
+        await page.getByRole("button", { name: "Extract text", exact: true }).click();
+        await expect(page.getByLabel("Plain text output")).toHaveValue("Hello world\nNext line");
+        await expect(page.getByRole("status").filter({ hasText: "No readable text" })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Copy result", exact: true })).toBeEnabled();
     });
 
     test("Time Arithmetic: field errors are associated, invalid and announced once; calculations are unchanged", async ({ page }) => {
@@ -491,7 +491,7 @@ test.describe("thirteen appearances: recommendation surface and content-state sc
                 await checkText(page, ...key, "time field error", "#time-a-error, label[for='time-a']", 2);
 
                 await page.goto("/tool/html-text-extractor");
-                await page.getByRole("button", { name: "Convert", exact: true }).click();
+                await page.getByRole("button", { name: "Extract text", exact: true }).click();
                 await expect(page.getByRole("alert").filter({ hasText: "Enter HTML to extract text." })).toBeVisible();
                 await shot(page, "html-empty", ...key);
                 await checkText(page, ...key, "html empty feedback", "[role='alert'].tool-feedback, label[for='html-input']", 2);

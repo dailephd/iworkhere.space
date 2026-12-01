@@ -1,112 +1,255 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import type { ToolComponentProp } from "../type";
+import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { extractHtmlText } from "./extractHtmlText";
-import { trackEvent, captureError } from "@/module/observability";
+import { trackEvent } from "@/module/observability";
+import type { ToolComponentProp } from "../type";
+import {
+    DEFAULT_HTML_TO_TEXT_OPTIONS, DEFAULT_TEXT_TO_HTML_OPTIONS, TEXT_HTML_MAX_INPUT_BYTES,
+    type HtmlToTextOptions, type TextHtmlDirection, type TextHtmlErrorCode, type TextToHtmlOptions,
+} from "./textHtml.workerType";
+import { startTextHtmlOperation } from "./textHtmlRunner.client";
 
-export function HtmlTextExtractorTool({ toolId }: ToolComponentProp) {
+const SLUG = "html-text-extractor";
+const ERROR_MESSAGE: Record<TextHtmlErrorCode, string> = {
+    "input-too-large": "Input exceeds the 128 KiB UTF-8 limit.",
+    "output-too-large": "The result exceeds the supported output limit.",
+    "invalid-unicode": "Input contains an invalid Unicode sequence.",
+    "tree-limit": "HTML exceeds the supported tree size or depth.",
+    "processing-failed": "Could not complete the conversion.",
+    "worker-unavailable": "Conversion is unavailable in this browser.",
+    timeout: "Conversion exceeded the three-second time limit.",
+    cancelled: "Conversion cancelled.",
+    protocol: "Could not complete the conversion.",
+};
+
+const EXTRACTION_OPTIONS = [
+    ["preserveLineBreaks", "Preserve line breaks"],
+    ["collapseWhitespace", "Collapse spaces and tabs"],
+    ["includeMetadata", "Include page title and meta description"],
+    ["includeLinkDestinations", "Include hyperlink destinations"],
+    ["includeImageAltText", "Include image alternative text"],
+] as const;
+const GENERATION_OPTIONS = [
+    ["paragraphs", "Generate paragraph elements"],
+    ["linkify", "Convert HTTP/HTTPS URLs into hyperlinks"],
+    ["fullDocument", "Generate a complete HTML document"],
+] as const;
+
+export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactElement {
+    const inputId = "html-input";
+    const outputId = "text-output";
+    const directionId = useId();
+    const inputRef = useRef<HTMLTextAreaElement>(null);
+    const outputRef = useRef<HTMLTextAreaElement>(null);
+    const fileRef = useRef<HTMLInputElement>(null);
+    const revision = useRef(0);
+    const active = useRef<ReturnType<typeof startTextHtmlOperation> | null>(null);
+    const [direction, setDirection] = useState<TextHtmlDirection>("html-to-text");
+    const [extract, setExtract] = useState<HtmlToTextOptions>(DEFAULT_HTML_TO_TEXT_OPTIONS);
+    const [generate, setGenerate] = useState<TextToHtmlOptions>(DEFAULT_TEXT_TO_HTML_OPTIONS);
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
-    const [copied, setCopied] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [notice, setNotice] = useState<string | null>(null);
+    const [running, setRunning] = useState(false);
+    const [error, setError] = useState("");
+    const [notice, setNotice] = useState("");
+    const extracting = direction === "html-to-text";
 
-    const slug = "html-text-extractor";
+    useEffect(() => () => {
+        revision.current++;
+        active.current?.cancel();
+        active.current = null;
+    }, []);
 
-    const handleConvert = useCallback(() => {
-        setError(null);
-        setNotice(null);
-        setCopied(false);
-        if (input.trim().length === 0) {
-            setOutput("");
-            setError("Enter HTML to extract text.");
+    function invalidate() {
+        revision.current++;
+        active.current?.cancel();
+        active.current = null;
+        setRunning(false);
+        setOutput("");
+        setError("");
+        setNotice("");
+        return revision.current;
+    }
+
+    async function convert() {
+        const current = invalidate();
+        if (!input.trim()) {
+            setError(extracting ? "Enter HTML to extract text." : "Enter plain text to convert.");
+            return;
+        }
+        const operation = startTextHtmlOperation(extracting
+            ? { direction, source: input, options: extract }
+            : { direction, source: input, options: generate });
+        active.current = operation;
+        setRunning(true);
+        setNotice("Converting…");
+        try {
+            const result = await operation.promise;
+            if (current !== revision.current) return;
+            setOutput(result);
+            setNotice(extracting && result.length === 0 ? "No readable text was found in this HTML." : "Conversion complete.");
+            trackEvent("tool_executed", { toolId, slug: SLUG });
+        } catch (failure) {
+            if (current !== revision.current) return;
+            const code = failure instanceof Error && "category" in failure ? failure.category : null;
+            setError(typeof code === "string" && Object.hasOwn(ERROR_MESSAGE, code)
+                ? ERROR_MESSAGE[code as TextHtmlErrorCode] : ERROR_MESSAGE.protocol);
+            setNotice("");
+        } finally {
+            if (current === revision.current) {
+                active.current = null;
+                setRunning(false);
+            }
+        }
+    }
+
+    async function importFile(file: File | undefined) {
+        if (!file) return;
+        const current = invalidate();
+        const extension = extracting ? /\.html?$/i : /\.txt$/i;
+        if (!extension.test(file.name)) {
+            setError(extracting ? "Choose an .html or .htm file." : "Choose a .txt file.");
+            return;
+        }
+        if (file.size > TEXT_HTML_MAX_INPUT_BYTES) {
+            setError("The selected file exceeds the 128 KiB limit.");
+            return;
+        }
+        let bytes: ArrayBuffer;
+        try {
+            bytes = await file.arrayBuffer();
+        } catch {
+            if (current === revision.current) setError("Could not read the selected file.");
+            return;
+        }
+        if (current !== revision.current) return;
+        if (bytes.byteLength > TEXT_HTML_MAX_INPUT_BYTES) {
+            setError("The selected file exceeds the 128 KiB limit.");
             return;
         }
         try {
-            const result = extractHtmlText(input);
-            setOutput(result);
-            if (result.length === 0) setNotice("No visible text was found in this HTML.");
-            trackEvent("tool_executed", { toolId, slug });
-        } catch (e) {
-            captureError(e, { toolId, boundary: "HtmlTextExtractorTool.handleConvert" });
-            setError("Could not extract text. Check the HTML and try again.");
+            setInput(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes));
+            setNotice("File imported.");
+        } catch {
+            setError("The selected file is not valid UTF-8.");
         }
-    }, [input, toolId]);
+    }
 
-    const handleCopy = useCallback(async () => {
+    async function copy() {
+        if (!output || !outputRef.current) return;
+        const value = outputRef.current.value;
+        const current = ++revision.current;
+        setError("");
+        setNotice("");
         try {
-            await navigator.clipboard.writeText(output);
-            setCopied(true);
-            trackEvent("tool_result_copied", { toolId, slug });
-            setTimeout(() => setCopied(false), 2000);
-        } catch (e) {
-            captureError(e, { toolId, boundary: "HtmlTextExtractorTool.handleCopy" });
-            setError("Failed to copy to clipboard.");
+            await navigator.clipboard.writeText(value);
+            if (current !== revision.current) return;
+            setNotice("Result copied.");
+            trackEvent("tool_result_copied", { toolId, slug: SLUG });
+        } catch {
+            if (current === revision.current) setError("Failed to copy to clipboard.");
         }
-    }, [output, toolId]);
+    }
+
+    function download() {
+        if (!output || !outputRef.current) return;
+        setError("");
+        setNotice("");
+        let url: string | undefined;
+        const anchor = document.createElement("a");
+        try {
+            const blob = new Blob([outputRef.current.value], { type: extracting ? "text/plain;charset=utf-8" : "text/html;charset=utf-8" });
+            url = URL.createObjectURL(blob);
+            anchor.href = url;
+            anchor.download = extracting ? "extracted-text.txt" : "converted.html";
+            document.body.append(anchor);
+            anchor.click();
+            setNotice("Download requested.");
+        } catch {
+            setError("Could not download the result.");
+        } finally {
+            anchor.remove();
+            // Allow the browser to start the explicit download before releasing its URL.
+            const created = url;
+            if (created) setTimeout(() => URL.revokeObjectURL(created), 1_000);
+        }
+    }
 
     return (
-        <ToolSurface kind="work" aria-label="HTML text extractor" className="flex flex-col gap-4 space-y-0">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                    <label
-                        htmlFor="html-input"
-                        className="text-sm font-medium text-[var(--text)]"
-                    >
-                        HTML Input
-                    </label>
-                    <textarea
-                        id="html-input"
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        placeholder="Paste your HTML here..."
-                        className="tool-control h-64 resize-y font-mono text-sm"
-                    />
+        <ToolSurface kind="work" aria-label="Text / HTML Converter">
+            <div className="space-y-1">
+                <label className="block text-sm font-medium" htmlFor={directionId}>Conversion direction</label>
+                <select id={directionId} className="tool-control" value={direction} onChange={event => {
+                    invalidate();
+                    setDirection(event.target.value === "text-to-html" ? "text-to-html" : "html-to-text");
+                }}>
+                    <option value="html-to-text">HTML → Text</option>
+                    <option value="text-to-html">Text → HTML</option>
+                </select>
+            </div>
+            <p className="text-sm">{extracting
+                ? "Extracts readable text from HTML structure. CSS-based visibility and exact browser-rendered formatting are not reproduced."
+                : "Converts plain text into escaped HTML source. Original HTML formatting cannot be reconstructed from extracted plain text."}</p>
+            <p className="text-sm">Processing and file handling happen locally in your browser. Results are displayed as source text, not as a live preview.</p>
+            <fieldset className="min-w-0">
+                <legend className="text-sm font-medium">Conversion options</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {extracting ? EXTRACTION_OPTIONS.map(([key, label]) => (
+                        <label key={key} className="flex items-start gap-2 text-sm">
+                            <input type="checkbox" checked={extract[key]} onChange={event => {
+                                invalidate();
+                                setExtract({ ...extract, [key]: event.target.checked });
+                            }} />
+                            {label}
+                        </label>
+                    )) : GENERATION_OPTIONS.map(([key, label]) => (
+                        <label key={key} className="flex items-start gap-2 text-sm">
+                            <input type="checkbox" checked={generate[key]} onChange={event => {
+                                invalidate();
+                                setGenerate({ ...generate, [key]: event.target.checked });
+                            }} />
+                            {label}
+                        </label>
+                    ))}
                 </div>
-
-                <div className="flex flex-col gap-2">
-                    <label
-                        htmlFor="text-output"
-                        className="text-sm font-medium text-[var(--text)]"
-                    >
-                        Extracted Text
-                    </label>
-                    <textarea
-                        id="text-output"
-                        value={output}
-                        readOnly
-                        placeholder="Extracted text will appear here..."
-                        className="tool-control h-64 resize-y font-mono text-sm"
-                    />
+            </fieldset>
+            <div className="grid min-w-0 gap-4 md:grid-cols-2">
+                <div className="min-w-0 space-y-1">
+                    <label htmlFor={inputId} className="block text-sm font-medium">{extracting ? "HTML input" : "Plain text input"}</label>
+                    <textarea id={inputId} ref={inputRef} rows={8} value={input} className="tool-control min-w-0 max-w-full font-mono"
+                        onChange={event => { invalidate(); setInput(event.target.value); }} />
+                </div>
+                <div className="min-w-0 space-y-1">
+                    <label htmlFor={outputId} className="block text-sm font-medium">{extracting ? "Plain text output" : "HTML output"}</label>
+                    <textarea id={outputId} ref={outputRef} rows={8} value={output} readOnly className="tool-control min-w-0 max-w-full font-mono" />
                 </div>
             </div>
-
-            {error && (
-                <p role="alert" data-tone="error" className="tool-feedback text-sm">{error}</p>
-            )}
-            {notice && (
-                <p role="status" data-tone="warning" className="tool-feedback text-sm">{notice}</p>
-            )}
-
-            <div className="flex gap-3">
-                <button
-                    type="button"
-                    onClick={handleConvert}
-                    className="tool-action-primary"
-                >
-                    Convert
-                </button>
-                <button
-                    type="button"
-                    onClick={handleCopy}
-                    disabled={!output}
-                    className="tool-action-secondary"
-                >
-                    {copied ? "Copied!" : "Copy"}
-                </button>
+            <input ref={fileRef} aria-label="Source file" type="file" hidden accept={extracting ? ".html,.htm" : ".txt"}
+                onChange={event => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = "";
+                    void importFile(file);
+                }} />
+            <div className="flex flex-wrap gap-2">
+                <button type="button" className="tool-action-primary" onClick={convert}>{extracting ? "Extract text" : "Convert to HTML"}</button>
+                <button type="button" className="tool-action-secondary" onClick={() => fileRef.current?.click()}>Import file</button>
+                <button type="button" className="tool-action-secondary" disabled={!output} onClick={copy}>Copy result</button>
+                <button type="button" className="tool-action-secondary" disabled={!output} onClick={download}>Download result</button>
+                <button type="button" className="tool-action-secondary" disabled={!running} onClick={() => {
+                    invalidate();
+                    setNotice(ERROR_MESSAGE.cancelled);
+                }}>Cancel</button>
+                <button type="button" className="tool-action-secondary" onClick={() => {
+                    invalidate();
+                    setInput("");
+                    setExtract(DEFAULT_HTML_TO_TEXT_OPTIONS);
+                    setGenerate(DEFAULT_TEXT_TO_HTML_OPTIONS);
+                    inputRef.current?.focus();
+                }}>Reset</button>
             </div>
+            <div role="alert" className={error ? "tool-feedback text-sm" : undefined} data-tone={error ? "error" : undefined}>{error}</div>
+            <div role="status" className="text-sm">{notice}</div>
         </ToolSurface>
     );
 }

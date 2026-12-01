@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 const route = [
@@ -276,4 +277,79 @@ test("Markdown and HTML conversion switches direction, copies source, and recove
     await expect(output).toHaveValue("");
     await expect(direction).toHaveValue("html-to-markdown");
     await layout();
+});
+
+test("Text and HTML imports and downloads exact local UTF-8 in both directions", async ({ page }, info) => {
+    await page.goto("/tool/html-text-extractor");
+    const tool = page.locator("[data-tool-ui]");
+    const direction = tool.getByLabel("Conversion direction");
+    const file = tool.locator('input[type="file"]');
+    const alert = tool.getByRole("alert");
+    async function importFixture(name: string, buffer: Buffer) {
+        await file.setInputFiles({ name, buffer, mimeType: "application/octet-stream" });
+    }
+    async function geometry() {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    async function download(name: string, expected: string) {
+        const pending = page.waitForEvent("download");
+        await tool.getByRole("button", { name: "Download result" }).click();
+        const result = await pending;
+        expect(result.suggestedFilename()).toBe(name);
+        const target = info.outputPath(name);
+        await result.saveAs(target);
+        expect(await readFile(target)).toEqual(Buffer.from(expected));
+    }
+    await expect(direction).toHaveValue("html-to-text");
+    await geometry();
+    await tool.getByLabel("HTML input").fill("keep");
+    await importFixture("fixture.txt", Buffer.from("wrong extension"));
+    await expect(alert).toContainText("Choose an .html or .htm file.");
+    await importFixture("fixture.html", Buffer.of(0xc3, 0x28));
+    await expect(alert).toContainText("not valid UTF-8");
+    await importFixture("fixture.html", Buffer.alloc(131_073));
+    await expect(alert).toContainText("128 KiB");
+    await expect(tool.getByLabel("HTML input")).toHaveValue("keep");
+    await geometry();
+    const html = '<title>Local &amp; private</title><p>First<br>&copy; 🙂</p>';
+    await importFixture("fixture.HTM", Buffer.from(html));
+    await expect(tool.getByLabel("HTML input")).toHaveValue(html);
+    await expect(tool.getByLabel("Plain text output")).toHaveValue("");
+    await tool.getByLabel("Include page title and meta description").check();
+    await tool.getByRole("button", { name: "Extract text" }).click();
+    const plain = "Title: Local & private\n\nFirst\n© 🙂";
+    await expect(tool.getByLabel("Plain text output")).toHaveValue(plain);
+    await download("extracted-text.txt", plain);
+    await geometry();
+
+    await direction.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(direction).toHaveValue("text-to-html");
+    await expect(direction).toBeFocused();
+    await expect(tool.getByLabel("Plain text input")).toHaveValue(html);
+    await expect(tool.getByLabel("HTML output")).toHaveValue("");
+    await importFixture("fixture.html", Buffer.from("wrong direction"));
+    await expect(alert).toContainText("Choose a .txt file.");
+    await expect(tool.getByLabel("Plain text input")).toHaveValue(html);
+    const text = "\uFEFF<s> & © 🙂";
+    await importFixture("fixture.TXT", Buffer.from(text));
+    await expect(tool.getByLabel("Plain text input")).toHaveValue(text);
+    await expect(tool.getByLabel("HTML output")).toHaveValue("");
+    await geometry();
+    await tool.getByRole("button", { name: "Convert to HTML" }).click();
+    const generated = "<p>\uFEFF&lt;s&gt; &amp; © 🙂</p>";
+    await expect(tool.getByLabel("HTML output")).toHaveValue(generated);
+    await download("converted.html", generated);
+    await expect(tool.locator("s")).toHaveCount(0);
+    const long = "x".repeat(4_096);
+    await tool.getByLabel("Plain text input").fill(long);
+    await tool.getByRole("button", { name: "Convert to HTML" }).click();
+    await expect(tool.getByLabel("HTML output")).toHaveValue("<p>" + long + "</p>");
+    await geometry();
+    await tool.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(tool.getByLabel("Plain text input")).toBeFocused();
+    await expect(direction).toHaveValue("text-to-html");
+    await direction.selectOption("html-to-text");
+    await expect(tool.getByLabel("Include page title and meta description")).not.toBeChecked();
 });
