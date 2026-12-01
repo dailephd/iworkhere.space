@@ -1,5 +1,29 @@
 # Production observability
 
+## Current production status — 2026-11-18
+
+Application metrics and diagnostics are retained separately in the existing
+Neon observability database. The dashboard reads through its own restricted
+connection behind Vercel Authentication. The independent reporting service
+uses the narrower `observability_reporting` reader and the fixed aggregate
+health summary. Stytch Live OAuth, scope checks and explicit operator
+enrollment protect `observability_report`. Authenticated ChatGPT access
+passed for all seven ranges. See the [reporting README](../reporting/README.md).
+
+A1 (PR #53) centralized new tool-open events in `ToolClientFrame`. Older
+counts may include duplicates. A02 keeps Calculator expression updates in
+the current document, and F-01 keeps the Guide explanation accurate about
+routine site analytics. Calculator expressions and Guide input stay out of
+the telemetry payload.
+
+Schema 003 stores operational evidence and collection checkpoints separately.
+Manual collection passed. Automatic collection is **deferred, nonblocking**
+after `BLOCKED_EXTERNAL_GITHUB_SCHEDULER`. Current reporting returns
+`INSUFFICIENT_EVIDENCE`. Continuous preceding-24-hour coverage is unverified.
+October 5 and October 15, 2026 had zero retained raw events, zero daily
+samples and no completion markers. That evidence does not establish lost
+event-bearing rollups. The Track B batch snapshots below are historical.
+
 ## Ownership and activation
 
 Tools continue to call the observability facade. Existing analytics and logging provider interfaces select the sink. `NEXT_PUBLIC_OBSERVABILITY_ENABLED=true` explicitly selects network analytics and the sanitized RustLogProvider in early client instrumentation. Absent/other values retain local behavior; production mode alone never activates telemetry. The Neon dependency `@neondatabase/serverless@1.1.0` remains server-only; Vercel page-view analytics is independently gated below. Public flags are baked into the browser bundle: rebuild after changing them.
@@ -168,3 +192,217 @@ challenge tokens are never sent through `/api/log`, `/api/metric`, the analytics
 observability database, and the observability writer and dashboard roles hold no support privilege. Support code logs only fixed
 `support-operation` objects (`operation`, `code`). The observability dashboard pages keep `OBSERVABILITY_DASHBOARD_DATABASE_URL`;
 the `/support` pages use `SUPPORT_DASHBOARD_DATABASE_URL`. See [database/support/README.md](../database/support/README.md).
+
+## Aggregate-only reporting core (Track B B1 checkpoint)
+
+Implemented with synthetic fixtures inside the independent dashboard package:
+
+- `aggregateQuery.ts` owns unchanged raw/daily source selection and vital SQL,
+  reused by the dashboard and `reportingQuery.ts`. Reporting retrieves complete
+  aggregate totals, per-tool activity, navigation routes, client-error categories,
+  vital summaries and bounded freshness/reconciliation evidence only. No raw event
+  records, support relations or diagnostic columns. SQL collapses unknown tool/route
+  identities to null (Other) before retrieval, never arbitrary returned strings.
+- `reportingModel.ts` explicitly constructs schemaVersion 1 `observability_report`.
+  Request keys are exactly `schemaVersion` and `range`. Seven ranges only: `24h`,
+  `7d`, `30d`, `90d`, `180d`, `1y`, `all`. Producer records and DTOs reject unknown
+  keys at every depth, unsafe counts, invalid values/enums/identities, accessors,
+  prototypes and serialization hooks. Validation runs again before serialization.
+  DTO limit: 24 KiB UTF-8; reserve 64 KiB for the future complete MCP envelope.
+  No string/JSON truncation, arbitrary filters, SQL or caller-selected timestamps.
+- Totals cover the complete selected source before top-ten rankings. Omission
+  counts describe ranked rows only. Tool activity ranks opens + executions + errors;
+  execution ranking independently considers every tool. Routes rank navigations.
+  Errors are the four client categories, not all server failures. Missing vitals
+  have null value and zero samples. Raw `range_p75` and long-range
+  `typical_daily_p75` retain the dashboard statistics; the latter is an unweighted
+  median of daily route/viewport p75 groups including today's raw groups.
+- UTC database receipt time and `rangePlan` remain authoritative. Rolling 24h is
+  not yesterday. Daily history and incomplete current-day raw have disjoint
+  midnight boundaries. Calendar-year/leap-day behavior is unchanged.
+- `reportingDatabase.server.ts` owns a fixed three-statement transaction interface:
+  read-only RepeatableRead, 15-second cancellation/deadline, 15-second server
+  statement timeout and 128 KiB intermediate bound. It has no connection factory,
+  secret or environment access. The B2 trusted adapter must enforce server timeout,
+  cancellation and intermediate byte bounds using a separate reporting reader.
+  Partial tuples and driver errors never become reports; exceptions use fixed codes.
+- `reportingIdentity.json` is generated by root command `node --import tsx
+  script/reportingIdentity.ts --write-reporting-identity`, from canonical tool and
+  workflow metadata plus static app pages. Root tests enforce exact equality; never
+  edit this deployment artifact independently. No React/tool implementation or root
+  package imports enter the independently installable dashboard at runtime.
+
+`reportingHealth.ts` assesses explicit evidence. Supported states:
+HEALTHY_WITH_EVIDENCE, NO_RECENT_TRAFFIC, INGESTION_STALLED, ROLLUP_STALLED,
+INGESTION_AND_ROLLUP_UNHEALTHY, INSUFFICIENT_EVIDENCE. Monitoring summaries cover
+preceding rolling 24h as of report end; unresolved valid attempts must have passed
+an independently established write deadline. Positive health requires accepted
+attempts, complete independent monitoring/runtime-log coverage, successful cron
+and reconciled retained days. No DB rows alone proves neither outage nor no traffic.
+Failed attempts and failed cron are independent failure evidence. A latest timestamp
+or successful dashboard render never proves health. B1 has no external monitoring
+collector: without that evidence, fixture reports state INSUFFICIENT_EVIDENCE.
+
+Evidence SQL examines every fully retained UTC raw day and completion marker,
+plus older retained unrolled raw days. It detects interior missing days independent
+of maximum day and compares raw event/vital sample totals with daily totals.
+Yesterday is in grace until 03:15 UTC (02:15 schedule plus one hour); today is never
+expected complete. The partially pruned retention-edge day and older pruned history
+cannot be reconciled from raw data. Health is scoped to that evidence window.
+Every DTO discloses events versus users, best-effort telemetry, possible pre-A1
+duplicate opens, client-error-only coverage, retention, differing source/percentile
+semantics, missing evidence versus zero activity, and unverified historical rollup
+completeness. Selected-source totals do not assert complete telemetry. Proven gaps
+remain visible. No guessed retroactive duplicate-open correction is applied.
+
+### Reader permissions at the B1 design checkpoint
+
+Separate non-owner, non-superuser, non-inheriting, no-BYPASSRLS role: CONNECT only,
+observability USAGE only, SELECT on these columns only:
+
+| Relation | Required columns |
+| --- | --- |
+| observability.event | occurred_at, received_at, kind, pathname, tool_id, event_name, failure_category, metric_name, metric_value, device_class |
+| observability.daily_event | day, kind, pathname, tool_id, event_name, failure_category, count |
+| observability.daily_vital | day, metric_name, sample_count, p75 |
+| observability.rollup_day | day |
+
+No support/diagnostic access, function EXECUTE, sequences, writes, DDL, ownership,
+privileged memberships, CREATE or TEMP. Existing dashboard role includes diagnostic
+SELECT and must not be reused. Provisioning, effective-grant introspection, secrets
+and real connection integration are B2/B3 work. No role SQL or migration changed.
+
+NOT IMPLEMENTED: separate reporting application, MCP endpoint, OAuth/enrolled-operator
+authorization, production reporting role/secret, remote ChatGPT connection, live
+DB/runtime health verification or production deployment. B1 is not a working
+ChatGPT integration. Existing dashboard UI/SSO remains unchanged. Root TypeScript,
+ESLint and Docker context continue to exclude dashboard production source.
+
+## Authenticated cloud MCP service (Track B B2 local checkpoint)
+
+`reporting/` is the separate Node 24 Next.js service. Its official MCP SDK v2
+Streamable HTTP endpoint `/mcp` and public protected-resource discovery expose
+only `observability_report`. The unchanged B1 core owns all range, aggregation,
+projection, DTO and health semantics. Private adapters add verified JWT access
+tokens, per-request active RFC7662 introspection, required `reporting:read` and
+explicit server-managed subject enrollment before any reporting query. No custom
+authorization server or production test bypass exists. See reporting/README.md
+for provider claims/registration prerequisites, failure behavior and local commands.
+
+The separate `observability_reporting` role template in
+`database/observability/reporting-role.sql` grants only B1-required columns. It
+refuses existing roles or unsafe PUBLIC privileges and does not apply automatically.
+The service uses read-only RepeatableRead, SQL timeout, abort and upstream bounds;
+B1 validates the 24 KiB DTO before the 64 KiB complete MCP wire bound. Raw support,
+diagnostic and arbitrary database records cannot bypass projection. No input,
+credential or raw exception logging is introduced. Missing independent monitoring
+evidence remains INSUFFICIENT_EVIDENCE; local fixtures do not establish live health.
+
+B2 is locally implemented, not deployed. No production OAuth client, role, secret,
+Neon connection or ChatGPT link was created. The existing public app and dashboard
+UI remain unchanged, including dashboard Vercel Authentication on All Deployments.
+The reporting package installs/builds/tests independently and is excluded from
+public root TypeScript/lint and Docker context; CI uploads its unique reports.
+
+## Historical production integration preparation (Track B B3, 2026-11-16)
+
+The B1/B2 statements above describe their batch-close state. B3 created the
+separate Vercel `iworkhere-reporting` project and applied the reviewed reporting
+role template to the existing observability database. Its production-only reader
+secret is managed by Vercel. Effective column grants, no role memberships,
+read-only defaults, query timeout and denied write/DDL/support/diagnostic
+privileges were verified through a private operator connection. All seven ranges
+passed the existing B1 DTO and B2 size boundaries with live aggregate reads.
+No telemetry records, rollups or historical analytics were modified.
+
+Private reporting remains fail-closed pending actual Stytch Live token validation
+and explicit subject enrollment. The existing authorized Stytch Live issuer and a
+confidential OAuth client are configured; no new identity-provider project or
+database was provisioned. Public discovery does not grant reporting access.
+See reporting/README.md for provider compatibility and account actions. This is
+not a working ChatGPT connection. Missing independent ingestion/runtime coverage
+continues to produce `INSUFFICIENT_EVIDENCE`, even with recent rows and no gaps in
+the inspected completed-day coverage. Dashboard SSO stays enabled on all deployments.
+
+Hosted reporting CI independently installs, typechecks, lints, tests and builds
+the service, exercises the built fail-closed runtime, and verifies the exact role
+template and seven B1 query plans against isolated PostgreSQL. No production
+credentials are used by CI; complete unique report directories are uploaded.
+
+Stytch Test rotation acceptance uses an explicitly labelled synthetic aggregate
+mode in the reporting Preview only. It reuses B1 projection/validation without
+database access or dashboard diagnostic fixtures. A separate sensitive next-secret
+slot retains the primary credential until real replacement OAuth, all seven report
+ranges, revoked-token rejection and other authorization gates pass. Test fixture
+mode rejects production environments/resources and any database credential. See
+reporting/README.md for exact configuration; this does not activate production
+reporting or establish a live ChatGPT connection.
+
+`/oauth/live/authorize` prepares a separate Live login/consent page in the existing
+reporting application, reusing its Stytch component with a separately configured
+Live public SDK token. Test sign-in remains separate. The page fails unavailable
+without Live SDK configuration and does not enable reporting authentication. The
+canonical Live issuer has been verified. Actual signed Live compatibility and
+enrolled operator binding have now been observed in deny-only requests; production
+tool acceptance remains separate and incomplete.
+
+With verified public resource configuration, the MCP SDK can challenge missing
+tokens before private enrollment is complete. A separately enabled, time-bounded
+Live provider validation mode always denies reporting access and performs no
+database reads. It emits only fixed non-identifying compatibility evidence for
+signed enrolled operators; no token, subject, raw provider response or diagnostic
+data is logged. Expiration does not activate reporting. Live ChatGPT acceptance
+remains pending; previously recorded historical rollup gaps remain a separate
+finding and no historical aggregates are modified by OAuth setup.
+
+The explicit `stytch-live` profile is based on real RS256/`JWT` evidence, with
+exact signed resource, active client-bound introspection, both scopes, enrolled
+subject and equal-lifetime 0/+1-second shifts using the earlier expiry. It is
+pinned to the Live issuer/endpoints, canonical resource and Vercel Production;
+standard and Test contracts remain separate. An optional bounded validation-only
+self-check can revoke and re-introspect the same privately held access token,
+recording only fixed booleans. Both validation flags must be removed before data
+acceptance; no token revocation occurs in normal reporting. No working Live
+ChatGPT reporting connection is claimed from compatibility evidence alone.
+
+## Operational health evidence
+
+Persistence emits fixed ingestion/maintenance attempt and terminal outcome records without metric bodies, diagnostics, request headers or secrets. The pure reporting monitoring collector reconciles these records with explicit provider coverage; it never infers complete coverage from latest timestamps or absence of errors. An operator-only read-only audit reuses B1 query/projection/classification and captures only bounded aggregate evidence. It does not grant the MCP application platform-management credentials. Vercel Hobby retains one hour of logs, so that source alone remains partial for the required 24-hour window. No paid monitoring/drain is provisioned. Empty calendar dates without retained events or aggregates are unverified history, not proof of a missed rollup; maintenance completes event-bearing days.
+
+## Durable operational evidence (003)
+
+Migration 003 adds only health_epoch, health_operation and health_collection in the existing observability schema. It does not modify events, daily aggregates, rollup markers, diagnostics or support data. The activation timestamp is inserted once; no historic continuity is inferred. Operational records and checkpoints retain seven days (pruned on collector completion), covering the preceding 24 hours plus delivery/recovery allowance. If collection stops, expired records may physically remain until recovery but never prove current coverage.
+
+The existing safe stdout attempt/outcome records remain the producer. A GitHub-hosted collector queries Vercel production request logs and a separate function-invocation counter for the two fixed ingestion/maintenance routes. It compares request path/method/status counts, validates original operation records, and persists only fixed operation/status/time/HTTP categories and internal random IDs. Request IDs, provider envelopes and unrelated messages are discarded in memory. No metric bodies, user information, tokens, arbitrary metadata or diagnostics are persisted.
+
+Windows are UTC-aligned five-minute intervals. The collector samples three closed windows, with their starts 20 to 25, 15 to 20 and 10 to 15 minutes before execution. Two matching observations at least five minutes apart are required for verified coverage; failed or revised observations remove continuity. Max1000 requests/8MiB logs/100 counter groups are explicit safe limits; reaching a limit is partial, never silently complete. Checkpoints begin before provider access. Immutable completion and retry IDs suppress duplicates; contradictions reject the whole transaction. Provider outages, missing outcomes, abandoned jobs, delayed delivery and skipped windows remain visible. Independent HTTP503 counters retain demonstrated failures even when application logs are absent. A missing outcome becomes unresolved only with corroborated HTTP failure, elapsed deadline and verified source coverage. Empty journals never prove idle traffic.
+
+The collector uses the existing free recent Vercel counter window (queries remain under30 minutes) and GitHub Actions scheduling. This is not a guaranteed scheduler or independent external uptime SLA. GitHub explicitly permits delayed/dropped schedules and disables inactive public-repository schedules; those outages become gaps. No paid drain or new database is required. Source capability and availability are revalidated on each run, not assumed from dashboard rendering.
+
+After reviewed migration, apply health-role.sql as the authorized schema owner, then set its password through protected operator execution. observability_health_collector gets only CONNECT/USAGE and EXECUTE on the two bounded SECURITY DEFINER checkpoint/persistence functions; it cannot read measurement, diagnostic, support or raw health tables. Reporting and dashboard get EXECUTE only on the fixed read-only health_summary(timestamp) aggregate function, with explicit fields and no IDs. PUBLIC function execution is revoked. Dashboard future-table SELECT defaults are removed to prevent accidental operational-ID exposure; its existing five approved table grants remain. No application startup runs migrations.
+
+Create protected GitHub environment observability-health restricted to master. Set OBSERVABILITY_HEALTH_COLLECTOR_DATABASE_URL for the dedicated collector and VERCEL_HEALTH_COLLECTION_TOKEN scoped to the public project, with bounded expiry and rotation. No platform token belongs in the MCP environment. Only the master scheduled/manual job receives these secrets; PR jobs do not. The collector uses Node24 native HTTPS fetch, the existing Neon driver and existing dashboard package. Run npm --prefix dashboard run health:collect only through this protected environment. Failures log fixed categories only.
+
+The reporting adapter performs a five-second read-only aggregate query through the existing restricted reporting reader. Missing schema/grants or invalid/unavailable summaries yield absent monitoring evidence. Valid partial summaries remain partial. The database-evidence query uses the same health observation cutoff (at most30 minutes older than analytics report end); analytics counts, ranges, UTC boundaries and Web Vital semantics are unchanged. The strict DTO optionally includes bounded health.monitoring coverage timestamps, missing-interval/failure counts and delivery delay. Operation IDs and raw records never reach MCP. The existing six-state classifier is unchanged in ownership; positive health requires actual preceding-24-hour verified coverage and maintenance evidence. New deployments must await real coverage.
+
+Corrected history: 2026-10-05 and2026-10-15 had no retained raw events, daily sample counts or completion markers. They are not demonstrated lost event-bearing rollups. The November17 audit found missingCompletedDays=0, mismatchedCompletedDays=0, pendingGraceDays=0. No guessed backfill or artificial zero-day markers are authorized.
+
+Validation: dashboard unit tests exercise collection failures, strict projections and clock alignment; reporting tests cover the read-only adapter and OAuth/privacy regressions. The existing hosted reporting-permission PostgreSQL17 fixture also applies003 twice, tests complete/partial coverage, contradictions, retention and effective role denials. Local Docker absence does not waive hosted database/container gates.
+
+Scheduling reference: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+
+The collector calls the fixed request-log and metrics APIs verified against
+Vercel CLI62.2.0 directly with its supplied hosted bearer credential. It does
+not use a local CLI login, discover account/team context, or follow redirects.
+A separate fixed project metadata read diagnoses credential access, never
+monitoring coverage. Fixed status/error categories distinguish invalid/missing
+tokens from forbidden APIs; raw provider error bodies and project configuration
+are never logged. An operator-session test is not acceptance of the saved hosted
+credential. A denied project token is not authorization to substitute a broader
+account token. The collector pins trusted API hosts, owner/project IDs,
+production filters, five-minute windows, grouped counts and bounded pagination;
+it does not widen the token. Provider envelopes are reduced to existing validated
+operation/counter contracts before persistence. Missing pages, capped or truncated
+results, private/invalid records and inaccessible APIs remain partial/unavailable.
+Only fixed source failure categories are logged. The MCP application receives no
+platform credential and still reads only the approved Neon aggregate summary.
