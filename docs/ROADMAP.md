@@ -20,7 +20,8 @@ and is now implemented and validated as application package `0.4.4`.
 Browser-title recovery, arithmetic corrections, task examples and guides,
 privacy safeguards, and search improvements belong to this release. GitHub
 Release publication and Vercel Production deployment are separately verified
-records; the unchanged v0.5.0 and v0.6.0 catalog versions remain future work.
+records. The v0.5.0 catalog is complete on the local implementation branch.
+The v0.6.0 catalog remains planned.
 
 The original v0.1.0 product baseline provides six registered utilities:
 
@@ -675,7 +676,15 @@ the frozen v0.5.0 Developer & Text Utility Suite. Preserve old plans as history.
 
 ## Version 0.5.0 — Developer & Text Utility Suite
 
-Status: Planned
+Status: Implementation complete on the local `feature/v0.5.0-developer-text`
+branch, including the seven original batches and R1–R4 amendments.
+Documentation reconciliation is complete. Pre-release readiness and the package
+version bump are pending. No v0.5.0 GitHub tag or Release was found, and
+production deployment of this milestone has not been established.
+
+The roadmap's 24 new tools and 30 total count from the original six-tool
+baseline. The current sequence is 18 existing tools, 27 at v0.5.0 and 30
+planned at v0.6.0.
 
 ### Goal
 
@@ -694,6 +703,14 @@ Priority B utilities:
 - Text Diff
 - Markdown → HTML
 - Hash Generator
+
+Authorized amendments retained the original scope and routes. R1 corrected
+production Markdown worker resolution and completed catalog acceptance. R2
+expanded Markdown → HTML to the bidirectional Markdown / HTML Converter and
+included a separately authorized Next.js security update. R3 expanded the
+existing HTML Text Extractor into the bidirectional Text / HTML Converter.
+R4 integrated TinyAdz into the existing right and footer slots, with live
+activation disabled. These amendments add no further tool registrations.
 
 ### Dependencies
 
@@ -995,9 +1012,9 @@ v0.4.2  User Feedback & Retractable Site Chrome (released 2026-10-20)
         ↓
 v0.4.3  Utility Value, Trust & Discoverability (scope complete; merged to master)
         ↓
-v0.4.4  Site Quality & Search Recovery (implemented; release source validated)
+v0.4.4  Site Quality & Search Recovery (GitHub Release published)
         ↓
-v0.5.0  Developer & Text Utility Suite
+v0.5.0  Developer & Text Utility Suite (local implementation complete)
         ↓
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
@@ -1082,9 +1099,9 @@ Where a version has unresolved planning decisions, resolve them before its imple
 ## Next planning action
 
 The complete [v0.4.4 Site Quality & Search Recovery plan](plans/v0.4.4-implementation-plan.md)
-is implemented and validated as release source. The frozen v0.5.0 catalog
-expansion is the next planned implementation version after v0.4.4 release
-integration. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
+was implemented and validated as release source. The locally completed v0.5.0
+catalog now moves to the separate pre-release readiness workflow. The
+[2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 remains historical evidence of the original priorities. Actual publication
 and deployment identity are recorded separately in [project status](project-status.md)
 and external release records; live advertising and AdSense review are not
@@ -1152,6 +1169,6 @@ contract is designed and approved. No converter expansion is implemented here.
 
 Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/guide` hub and their discovery links) is implemented locally on `feature/v0.4.4-site-quality`; the release, container gate and whole-site reconciliation remain Batch 6 work. Batch 6 verification (2026-10-27) found the container gate and one complete browser run still not green, so v0.4.4 is not release ready; see [project status](project-status.md) and the [implementation report](reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md).
 
-## Status note: sitewide redesign candidate (2026-10-31)
+## Historical status note: sitewide redesign candidate (2026-10-31)
 
 The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) exists only as an unreleased local candidate on `feature/homepage-colorfield-refresh`. It is not a published release and does not change the planned v0.5.0/v0.6.0 catalogs or their ordering. Earlier plan entries that mention publishing four manual task guides are historical; those guides are superseded by the workflows. Any version number, release or deployment for the candidate requires a separate decision.

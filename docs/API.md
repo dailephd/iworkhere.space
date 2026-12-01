@@ -51,8 +51,9 @@ fields:
 | `category` | `ToolCategory` | One of the declared category values; see SCHEMA.md |
 | `seo` | `ToolSeo` | Metadata for page generation; see SCHEMA.md |
 | `capability` | `ToolCapability[]` | Subset of declared capability values; see SCHEMA.md |
-| `statePolicy` | `ToolStatePolicy` (optional) | URL query sharing configuration |
 | `Component` | `React.ComponentType<ToolComponentProp>` | The tool's React component |
+
+Optional fields are documented in the [tool definition schema](SCHEMA.md#2-tool-definition-schema).
 
 Rules:
 
@@ -115,6 +116,11 @@ Rules:
 - Tool components must be self-contained with no routing knowledge.
 - Tool components must not import from `app/`.
 - Tool components live in `src/module/tool/<category>/`.
+
+The shared frame gives tools the query and URL-write callback. Individual tools
+own whether to use the callback or storage. See the
+[internal worker messages](SCHEMA.md#browser-local-worker-messages) for Regex
+and both converters. They process content in-browser with dedicated workers.
 
 ---
 

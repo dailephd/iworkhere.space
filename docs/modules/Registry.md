@@ -1,5 +1,45 @@
 # Module: Registry
 
+## v0.5.0 utility contracts
+
+`src/module/tool/registry.ts` owns the 27 tool identities, display names,
+categories, metadata and component registrations. The nine additions occupy
+seven Developer entries and two Text entries. Text / HTML Converter expands an
+existing entry. The slug in each row resolves through `/tool/[slug]`.
+
+| Tool and slug | Processing owner | Contract |
+|---|---|---|
+| Password Generator · `password-generator` | `passwordGenerator.ts`, `PasswordGeneratorTool.tsx` | Browser `crypto.getRandomValues` and rejection sampling. Length 8–128, default 20. Lowercase, uppercase, digits and symbols are selectable. Output starts masked. Secure-random failure produces an error. |
+| UUID Generator · `uuid-generator` | `uuidGenerator.ts` | Native secure-context `crypto.randomUUID`. Generates 1–100 canonical hyphenated UUID v4 identifiers, default one. |
+| Base64 Encoder / Decoder · `base64-encoder-decoder` | `base64Codec.ts` | Standard padded and URL-safe unpadded alphabets, with strict canonical validation including unused bits. UTF-8 encoding rejects unpaired surrogates. Decoding rejects invalid UTF-8 and preserves a leading BOM. Raw input and decoded text are bounded by 1,048,576 UTF-8 bytes. The encoded input/output bound is 1,398,104 characters. |
+| URL Encoder / Decoder · `url-encoder-decoder` | `urlCodec.ts` | Component and Whole URI percent transforms use the respective browser URI functions. Decoding leaves literal plus signs as plus signs and rejects malformed escapes or invalid percent-encoded UTF-8. Encoding rejects invalid Unicode. Input limit 1,048,576 and output limit 3,145,728 UTF-16 units. The result is text and processing never navigates. |
+| JWT Decoder · `jwt-decoder` | `jwtDecode.ts`, `jsonFormat.ts` | Handles compact three-segment tokens, including an empty signature segment. Rejects five-segment encrypted tokens. Maximum 65,536 UTF-16 units per token and 32,768 decoded bytes each for header and payload. Displays token-preserving JSON formatting. Signature, issuer, expiry and claim verification are outside this decoder's contract. |
+| Regex Tester · `regex-tester` | `regexEngine.ts`, `regex.worker.ts`, `regexRunner.client.ts` | JavaScript regular expressions with flags `g`, `i`, `m`, `s`, `u`. Pattern limit 512 and test text limit 32,768 UTF-16 units. Up to 100 matches, 20 capture groups per match and 65,536 units of measured result data. A zero-width global match advances by one UTF-16 unit or by a Unicode code point with `u`. Offsets are UTF-16 indices. A two-second watchdog terminates the dedicated worker. Cancellation and identity checks discard stale responses. |
+| Hash Generator · `hash-generator` | `hashText.ts`, `HashGeneratorTool.tsx` | Browser Web Crypto SHA-256, SHA-384 and SHA-512 over up to 1 MiB of UTF-8 text. Output is lowercase hexadecimal. Async generation checks suppress stale results. The tool provides general-purpose text digests only. Password storage is outside its contract. |
+| Text Diff · `text-diff` | `textDiff.ts`, `TextDiffTool.tsx` | Deterministic line-based longest common subsequence with a delete-first tie break. Normalizes CRLF and CR to LF. Up to 128 KiB UTF-8 and 600 lines per side. The 361,201-cell guard is defensive because the line limits imply a maximum of `(600 + 1)²` cells. Accessible row markers identify additions, removals and unchanged lines. |
+| Markdown / HTML Converter · `markdown-to-html` | `markdownHtml.ts`, `htmlMarkdown.ts`, `markdown.worker.ts` | Converts both ways using CommonMark-oriented processing. See the pipeline and safeguards below. |
+| Text / HTML Converter · `html-text-extractor` | `extractHtmlText.ts`, `textToHtml.ts`, `textHtml.worker.ts` | Converts HTML structure to text and plain text to escaped HTML. See [processing and file handling](ExtractHtmlText.md#v050-text--html-processing). |
+
+### Markdown / HTML processing
+
+Markdown → HTML uses micromark 4.0.3 with CommonMark behavior, raw HTML and
+dangerous protocols disabled, and no GFM extensions. HTML → Markdown parses
+to a tree with hast-util-from-html 2.0.3, filters structures and destinations,
+then converts the safe tree with hast-util-to-mdast 10.1.2 and serializes it
+with mdast-util-to-markdown 2.1.2. The reverse path inspects at most 32,768
+nodes and 256 levels. It removes active, embedded and hidden content, filters
+unsafe and protocol-relative URLs and preserves readable text or image alt
+text when dropping an invalid destination. Unsupported formatting or structure
+can be lost. Both directions show source only, with up to 128 KiB of UTF-8
+input and 1,048,576 UTF-16 output units. The worker has a three-second watchdog.
+
+The parser dependencies sit behind the dedicated worker imports. Turbopack
+uses the package-specific browser alias in `next.config.ts` to select the
+DOM-independent `decode-named-character-reference/index.js`. The accepted
+production graph excluded parser assets from initial Home and Discover loads.
+See [third-party notices](../../THIRD_PARTY_NOTICES.md) and the internal
+[worker protocols](../SCHEMA.md#browser-local-worker-messages).
+
 **Kind:** Module
 **Scope:** Multi-file logical unit (2 source files)
 **Group:** src/module

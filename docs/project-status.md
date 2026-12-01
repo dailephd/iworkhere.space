@@ -1,6 +1,39 @@
 # PROJECT STATUS
 
-## Sitewide redesign candidate (Prompts 1-8V; Prompt 9 audit) - 2026-10-31
+## Current local implementation — v0.5.0
+
+The seven original implementation batches and R1–R4 amendments are complete
+on `feature/v0.5.0-developer-text`. The accepted application source is
+`340dc598e8b7baa84cddb5b76548fa9c74231072`. The package version remains
+`0.4.4` and the application uses Next.js 16.4.6. Documentation reconciliation
+is complete. Pre-release readiness and a version bump remain separate.
+
+The catalog contains 27 tools, including nine Developer and five Text tools,
+across seven categories. The sitemap contains 45 canonical URLs. The 39-title
+contract covers tools, categories and five core pages. The Guide finder has 37 nodes (six
+questions, 27 tool recommendations and four workflow recommendations).
+See [tool contracts](modules/Registry.md#v050-utility-contracts) and the
+[roadmap](ROADMAP.md).
+
+The latest verified numbered GitHub Release is v0.4.4. The remote v0.5.0 tag
+and Release checks found no records. No production deployment was established
+for the v0.5.0 implementation. Historical validation and release records
+below describe their named checkpoints.
+
+The accepted R4 validation ledger records 1,867 browser passes, 173 existing
+conditional skips and zero unresolved failures. Disabled-provider Home checks
+passed both frozen Frontend Observer contracts. Enabled-provider geometry
+passed the preregistered Playwright contract with intercepted responses.
+Container acceptance remains blocked by the unavailable Docker Linux engine.
+The accepted production dependency audit reported zero vulnerabilities.
+Formal release security adjudication remains pending.
+
+TinyAdz is implemented and defaults off. Live activation remains disabled.
+Real demo delivery, creative fit within the 176 px rail, fill after resize,
+and inline-only dashboard setup await manual verification. Previously executed
+AdSense code can persist across client navigation. See [advertising](ADVERTISING.md).
+
+## Historical sitewide redesign candidate (Prompts 1-8V; Prompt 9 audit) - 2026-10-31
 
 Status: IMPLEMENTED ON THE LOCAL CANDIDATE, UNRELEASED, UNCOMMITTED, NOT DEPLOYED. Branch `feature/homepage-colorfield-refresh`, application version `0.4.4`. This supersedes the 2026-10-28 Colorfield status below: Home is now the searchable 18-tool catalog without featured-task or workflow cards, `/workflows` hosts four working browser-local workflows, `/guide` is an interactive finder (legacy `/guide/<slug>` URLs redirect with HTTP 308), the sitemap lists 36 canonical URLs, and seven palettes resolve to 13 appearances with art-directed (not color-only) themes. Prompt 8V closed as PASS_WITH_NOTES (its image review was by appearance sheets, not 428 individual images). The final Prompt 9 acceptance verdict, with its run IDs and open notes, is recorded only in `.my-dev-kit-workflow/tmp/sitewide-nine-prompt/p09-report.txt`. Home category boards were restored to one column at every width on 2026-10-31 after another session had introduced two columns; the outcome of that correction is recorded in `.my-dev-kit-workflow/tmp/sitewide-nine-prompt/p09-correction-report.txt`. This entry does not claim a release, a version bump, hosted CI, container, database, Firefox or Safari validation.
 
@@ -109,7 +142,7 @@ versioned href from the page's icon link. Complete default-off E2E after that
 fix: 768 passed, 6 skipped by mode, 0 failed. Container gate not run (Docker
 daemon unavailable). Merge/Split/HEIC Batch 2 coverage evidence remains an open gap.
 
-## Current site chrome — 2026-10-24
+## Historical site chrome — 2026-10-24
 
 The header is fixed to the top of the viewport with no Show/Hide navigation mechanism, and the footer is ordinary document-flow content at the end of the page. `FooterViewportControl` and the `--footer-clearance` variable are removed; `HeaderViewportControl` keeps only the fixed placement and measured height footprint. Every page has the browser title `iworkhere`, About is the last primary navigation link, and the default appearance remains Violet & Graphite with System mode. Visitor-facing copy was reviewed across the public pages and all 18 tools. Earlier retractable-chrome and fixed-footer notes are historical.
 

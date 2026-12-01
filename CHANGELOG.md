@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0 — Developer & Text Utility Suite (Unreleased)
+
+- Added Password Generator, UUID Generator, Base64 Encoder / Decoder, URL Encoder / Decoder, JWT Decoder, Regex Tester and Hash Generator to Developer. Added Text Diff and Markdown / HTML Converter to Text. Home, Discover, category pages, the Guide finder and sitemap include all 27 tools.
+- Expanded the existing Markdown route to convert in both directions using CommonMark and the existing HTML extraction route into the Text / HTML Converter. Both present source output. Text / HTML adds configurable extraction and generation, local UTF-8 file import and exact local downloads.
+- Regex and both converters use dedicated workers with validated messages, bounded processing, termination and cancellation. Corrected Turbopack's browser resolution of the named-character decoder for production Markdown workers. Updated Next.js to 16.4.6 in the separately authorized security update.
+- Integrated default-off TinyAdz with the existing desktop right and in-flow footer slots. Catalog-to-protected navigation uses a fresh document in demo mode. Support-enabled configuration suppresses TinyAdz. Nine tools explicitly exclude page-level AdSense injection, while UUID Generator retains default eligibility. Previously executed AdSense code may persist across client navigation.
+- Accepted local typecheck, lint, unit tests, production build and desktop/mobile browser evidence. Real TinyAdz delivery, creative fit, dashboard verification, consent, container acceptance and formal release security adjudication remain open.
+
 ## v0.4.4 — Site Quality & Search Recovery — 2026-10-28
 
 - Restored descriptive browser titles, corrected calculator, converter and time arithmetic, added a Vercel preview advertising guard, a rewritten service worker (network-first HTML, allowlisted static cache), four more verified file examples (nine in total), the `/guide` hub with four task guides, and 35 canonical sitemap URLs.

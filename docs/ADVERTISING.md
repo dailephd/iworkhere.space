@@ -2,6 +2,17 @@
 
 ## TinyAdz
 
+The provider is integrated in local development. The intercepted browser
+acceptance verified placements and isolation. Real demo delivery, creative
+fit in the existing rail, provider fill after resize and the inline-only
+publisher-dashboard setting remain unverified. Live delivery is disabled.
+
+The deployment and mode gate is in `src/module/ad/config.ts`.
+`TinyAdzShell` connects the existing AppShell slots, `TinyAdzScript` loads
+the provider once per eligible document, and `TinyAdzSlot` labels each
+`ta-ad-container`. Script failure records a fixed diagnostic and leaves
+navigation and search available. Header and left slots remain inactive.
+
 The default mode is `TINYADZ_MODE=off`. Empty and invalid values also resolve
 to off. The setting is resolved by the root layout and may be captured in
 prerendered pages. Rebuild after changing it for production, or restart the
@@ -107,6 +118,14 @@ google.com, pub-7976885058339852, DIRECT, f08c47fec0942fa0
 Verification does not require live ads. These identifiers are public configuration.
 
 ## Page eligibility
+
+Nine registered utilities set `adsEligible: false` for page-level AdSense
+injection: Password Generator, Base64 Encoder / Decoder, URL Encoder /
+Decoder, JWT Decoder, Regex Tester, Hash Generator, Text Diff, Markdown /
+HTML Converter, and Text / HTML Converter. UUID Generator omits the flag,
+so it retains default eligibility subject to the deployment gate. All 27
+utilities are excluded from TinyAdz. The TinyAdz document boundary and the
+existing AdSense script persistence behavior have distinct guarantees.
 
 Advertising is default-deny at the page level. Manual slots and the AdSense script are composed by `AdSenseEligiblePage`, which is used only by `ToolPageTemplate` after `/tool/[slug]` resolves a registered tool. A valid tool page includes its registered title and description, working tool UI, and related guide content where available. Unknown tool slugs call `notFound()` before the ad frame is rendered.
 
