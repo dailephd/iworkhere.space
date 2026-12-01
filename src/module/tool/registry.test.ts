@@ -12,7 +12,7 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "slugify": "Slug Generator - iworkhere",
     "calculator": "Online Calculator - iworkhere",
     "length-converter": "Length Converter - iworkhere",
-    "html-text-extractor": "HTML to Text Converter - iworkhere",
+    "html-text-extractor": "Text and HTML Converter - iworkhere",
     "weight-converter": "Weight Converter - iworkhere",
     "time-arithmetic": "Add and Subtract Time - iworkhere",
     "image-resizer": "Image Resizer - iworkhere",
@@ -260,5 +260,5 @@ it("appends the nine local utilities with the intended advertising and state pol
         expect(tool.adsEligible).toBe(id === "uuid-generator" ? undefined : false)
         expect(tool.seo.canonicalPath).toBe("/tool/" + id)
     }
-    expect(tool_definition_list.slice(0, 18).every(tool => tool.adsEligible === undefined)).toBe(true)
+    expect(tool_definition_list.slice(0, 18).every(tool => tool.adsEligible === (tool.id === "html-text-extractor" ? false : undefined))).toBe(true)
 })

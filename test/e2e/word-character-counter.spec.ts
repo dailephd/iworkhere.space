@@ -69,7 +69,7 @@ test("text category, discovery search, home and sitemap include the counter and 
     await expect(page.getByRole("heading", { level: 1, name: "Text Tools", exact: true })).toBeVisible();
     const tools = page.getByRole("main").locator('a[href^="/tool/"]');
     await expect(tools).toHaveCount(5);
-    await expect(tools).toContainText(["Slugify Text", "HTML Text Extractor", "Word / Character Counter"]);
+    await expect(tools).toContainText(["Slugify Text", "Text / HTML Converter", "Word / Character Counter"]);
 
     await page.goto("/discover", { waitUntil: "networkidle" });
     await page.getByLabel("Search", { exact: true }).fill("character");

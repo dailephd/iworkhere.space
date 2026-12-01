@@ -43,17 +43,17 @@ export const tool_category_definition_list = [
     {
         id: "text",
         title: "Text Tools",
-        description: "Create slugs, extract and count text, compare lines, or convert between Markdown and HTML.",
+        description: "Create slugs, convert between text and HTML, count text, compare lines, or convert between Markdown and HTML.",
         guidance: {
-            task: "Prepare text: make a URL slug, extract readable text from HTML, count words and characters, compare lines, or convert between Markdown and HTML source.",
+            task: "Prepare text: make a URL slug, extract readable text from HTML or generate HTML from plain text, count words and characters, compare lines, or convert between Markdown and HTML source.",
             choice: [
                 { toolId: "slugify", when: "You need a lowercase, hyphenated, ASCII slug for a URL or file name." },
-                { toolId: "html-text-extractor", when: "You have HTML source and want its visible text with line breaks kept." },
+                { toolId: "html-text-extractor", when: "You need to extract readable text from HTML or generate escaped HTML from plain text." },
                 { toolId: "word-character-counter", when: "You need word, character, non-whitespace character and line counts." },
                 { toolId: "text-diff", when: "You have two passages and want to see which complete lines changed." },
                 { toolId: "markdown-to-html", when: "You need to convert CommonMark Markdown to HTML source or convert HTML into Markdown." },
             ],
-            limitation: "Text tools do not translate or summarize content. Text Diff compares lines within strict limits; Markdown and HTML conversion is bounded, does not provide a live preview, and cannot preserve every HTML formatting detail.",
+            limitation: "Text tools do not translate or summarize content. Text Diff compares lines within strict limits; Markdown and HTML conversion is bounded, does not provide a live preview, and cannot preserve every HTML formatting detail. Plain text cannot reconstruct original HTML formatting.",
         },
     },
     {

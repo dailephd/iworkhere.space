@@ -350,12 +350,15 @@ const FLOW: Record<string, Flow> = {
     },
     "html-text-extractor": {
         async succeed(page) {
-            await page.getByLabel("HTML Input", { exact: true }).fill("<p>Hello <b>world</b></p>");
-            await page.getByRole("button", { name: "Convert", exact: true }).click();
-            await expect(page.getByLabel("Extracted Text", { exact: true })).toHaveValue(/Hello world/);
-            await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeEnabled();
+            await page.getByLabel("HTML input", { exact: true }).fill("<p>Hello <b>world</b></p>");
+            await page.getByRole("button", { name: "Extract text", exact: true }).click();
+            await expect(page.getByLabel("Plain text output", { exact: true })).toHaveValue(/Hello world/);
+            await expect(page.getByRole("button", { name: "Copy result", exact: true })).toBeEnabled();
         },
-        notApplicable: "Extraction never rejects input; the only error is a clipboard failure that needs a denied browser permission.",
+        async fail(page) {
+            await page.getByRole("button", { name: "Extract text", exact: true }).click();
+            await mustBeVisibleAlert(page, /Enter HTML/);
+        },
     },
     "word-character-counter": {
         async succeed(page) {
@@ -982,4 +985,30 @@ test("Markdown and HTML source stays usable in all 13 appearances", async ({ pag
         evidence.push(appearance.id);
     }
     await info.attach("markdown-html-appearances", { body: JSON.stringify(evidence), contentType: "application/json" });
+});
+
+test("Text and HTML source stays usable in all 13 appearances", async ({ page }, info) => {
+    test.setTimeout(120_000);
+    expect(APPEARANCE).toHaveLength(13);
+    const viewport = info.project.name === "mobile-chromium" ? "mobile390x844" : "desktop1440x900";
+    const evidence: string[] = [];
+    for (const appearance of APPEARANCE) {
+        await applyAppearance(page, appearance, viewport);
+        if (info.project.name === "desktop-chromium") await page.setViewportSize({ width: 1280, height: 720 });
+        await openRoute(page, appearance, "/tool/html-text-extractor");
+        const direction = page.getByLabel("Conversion direction");
+        await expect(direction, appearance.id).toBeVisible();
+        await expect(direction).toHaveValue("html-to-text");
+        await page.getByLabel("HTML input").fill("<h1>Example</h1>");
+        await page.getByRole("button", { name: "Extract text" }).click();
+        await expect(page.getByLabel("Plain text output")).toHaveValue("Example");
+        await direction.selectOption("text-to-html");
+        await page.getByLabel("Plain text input").fill("Example");
+        await page.getByRole("button", { name: "Convert to HTML" }).click();
+        await expect(page.getByLabel("HTML output")).toHaveValue("<p>Example</p>");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+            appearance.id).toBeLessThanOrEqual(1);
+        evidence.push(appearance.id);
+    }
+    await info.attach("text-html-appearances", { body: JSON.stringify(evidence), contentType: "application/json" });
 });

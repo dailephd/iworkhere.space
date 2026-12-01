@@ -48,3 +48,5 @@ The production Markdown / HTML Converter worker uses hast-util-from-html, hast-u
 | vfile-message | 4.0.4 | MIT | [license](vfile-message-4.0.4-license.txt) | DD1081884A92952802F4803110A6BB543ACEA9A814C786D58605B4C1219B5EBB |
 | web-namespaces | 2.0.1 | MIT | [license](web-namespaces-2.0.1-license.txt) | CA4662CB5D1B738FBE5350C0D5485BA11773B4B7208974082AE6E129A52D631D |
 | zwitch | 2.0.4 | MIT | [license](zwitch-2.0.4-license.txt) | CA4662CB5D1B738FBE5350C0D5485BA11773B4B7208974082AE6E129A52D631D |
+
+The Text / HTML Converter also distributes the same hast-util-from-html parser and its runtime parser dependencies listed above.

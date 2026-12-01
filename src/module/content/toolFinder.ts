@@ -75,7 +75,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     ]),
     question("text-task", "What text task do you need?", [
         choice("url-slug", "Make URL-safe text", "recommend-tool-slugify"),
-        choice("html-text", "Extract text from HTML", "recommend-tool-html-text-extractor"),
+        choice("html-text", "Convert between plain text and HTML", "recommend-tool-html-text-extractor"),
         choice("count-text", "Count words and characters", "recommend-tool-word-character-counter"),
         choice("diff", "Compare two texts", "recommend-tool-text-diff"),
         choice("markdown", "Convert between Markdown and HTML", "recommend-tool-markdown-to-html"),
@@ -109,7 +109,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     workflowRecommendation("assemble-pdf-packet", "Interleaves the PDF pages and images you choose into one ordered PDF and checks the result."),
     workflowRecommendation("pdf-pages-for-slides", "Renders chosen PDF pages as one or more verified slide-ready images, within the supported format, resolution and optional size limits."),
     toolRecommendation("slugify", "Produces lowercase, hyphenated ASCII slugs; transliteration of non-Latin text is not guaranteed."),
-    toolRecommendation("html-text-extractor", "Extracts readable text from HTML; it does not sanitize the HTML."),
+    toolRecommendation("html-text-extractor", "Extracts readable text from HTML or converts plain text into escaped HTML source, with configurable options and local file handling."),
     toolRecommendation("word-character-counter", "Counts words, characters and lines in your text without interpreting the document."),
     toolRecommendation("length-converter", "Converts between the supported length units only."),
     toolRecommendation("weight-converter", "Converts between the supported weight units only."),

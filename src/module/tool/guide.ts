@@ -51,13 +51,19 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         relatedToolId: ["length-converter", "calculator"],
     },
     "html-text-extractor": {
-        instruction: ["Paste HTML into HTML Input.", "Select Convert to extract text.", "Review Extracted Text; after editing the HTML, select Convert again to update it.", "Select Copy to copy a non-empty result. If clipboard access fails, select and copy the text manually."],
-        section: [
-            { heading: "Extract text from HTML", text: "The tool parses the HTML you paste and collects the text of the page body. For example, <p>Hello <strong>world</strong><br>Next line</p><script>ignored()</script> produces Hello world followed by a line break and Next line. Script and style subtrees are excluded." },
-            { heading: "Line breaks and whitespace", text: "A br element inserts a line break. Selected structural elements, including paragraphs, headings, list items and table cells, add a break after their contents. Runs of spaces and tabs within text nodes are reduced to one space, trailing whitespace on each line is removed, three or more consecutive line breaks become two, and the final result is trimmed. Selecting Convert with nothing pasted shows “Enter HTML to extract text.”, and HTML that contains no visible text, such as only a script or comment, gives an empty result with the note “No visible text was found in this HTML.”" },
-            { heading: "Extraction limits", text: "This is DOM-based extraction, not full browser visual-text rendering. CSS computed visibility is not checked, so text hidden with CSS may still appear. Browser layout, generated CSS content and image descriptions are not reproduced. This is not an HTML sanitizer and does not make markup safe for subsequent HTML rendering. Review the extracted text before reusing it." },
+        instruction: [
+            "Choose HTML to Text or Text to HTML.",
+            "Paste source text or import a supported local UTF-8 file.",
+            "Select the desired conversion options and start conversion.",
+            "Review the result, then copy or download it if needed.",
+            "Select Reset to clear the interface.",
         ],
-        relatedToolId: ["word-character-counter", "slugify"],
+        section: [
+            { heading: "HTML extraction", text: "Extract readable body text from HTML structure, with options for line breaks, whitespace, page metadata, hyperlink destinations and image alternative text. This is structural extraction, not an exact reconstruction of browser-rendered visibility." },
+            { heading: "Plain text to HTML", text: "Generate escaped HTML source using paragraphs or line breaks, with optional HTTP and HTTPS hyperlinks and a complete HTML document wrapper. Extracted plain text cannot reconstruct the original HTML formatting." },
+            { heading: "Local files and privacy", text: "Processing runs locally in a bounded browser worker. Supported UTF-8 files can be imported without uploading them, and results can be copied or downloaded. Generated HTML is displayed as source text, not executed as a live preview." },
+        ],
+        relatedToolId: ["markdown-to-html", "word-character-counter"],
     },
     "compress-pdf": {
         instruction: ["Choose one PDF.", "Select Compress PDF.", "Wait while the PDF is compressed and checked in your browser.", "If the verified result is smaller, download it.", "If no smaller output is produced, keep the original."],

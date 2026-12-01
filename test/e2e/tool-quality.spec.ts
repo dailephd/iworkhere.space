@@ -204,9 +204,9 @@ test.describe("text and developer tool limits", () => {
     test("html-text-extractor: block and line-break text is exact, CSS-hidden text is kept and empty input is empty", async ({ page }) => {
         await page.goto("/tool/html-text-extractor");
         const main = page.getByRole("main");
-        const input = main.getByLabel("HTML Input", { exact: true });
-        const output = main.getByLabel("Extracted Text", { exact: true });
-        const convert = main.getByRole("button", { name: "Convert", exact: true });
+        const input = main.getByLabel("HTML input", { exact: true });
+        const output = main.getByLabel("Plain text output", { exact: true });
+        const convert = main.getByRole("button", { name: "Extract text", exact: true });
         await input.fill("<h1>Title</h1><p>One<br>Two</p><ul><li>A</li><li>B</li></ul><style>p{color:red}</style><script>x()</script>");
         await convert.click();
         await expect(output).toHaveValue("Title\nOne\nTwo\nA\nB");
