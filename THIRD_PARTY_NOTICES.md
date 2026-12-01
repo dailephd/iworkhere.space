@@ -81,3 +81,11 @@ no legal-compliance claim.
 ## Markdown to HTML worker
 
 The Markdown worker uses micromark 4.0.3 and its bundled MIT-licensed dependencies. The copied upstream license texts and their package versions and hashes are listed in [Markdown worker notices](public/licenses/micromark-4.0.3/NOTICE.md).
+
+## HTML to Markdown worker
+
+The reverse conversion in the Markdown / HTML Converter uses
+hast-util-from-html 2.0.3, hast-util-to-mdast 10.1.2 and
+mdast-util-to-markdown 2.1.2. The [HTML to Markdown worker notices](public/licenses/html-to-markdown/NOTICE.md)
+index identifies packages in the production client output and links to
+unmodified upstream license texts.

@@ -10,9 +10,12 @@ export type MarkdownResult =
     | { ok: true; value: string }
     | { ok: false; code: MarkdownErrorCode };
 
+export type MarkdownDirection = "markdown-to-html" | "html-to-markdown";
+
 export interface MarkdownWorkerRequest {
     id: number;
     source: string;
+    direction: MarkdownDirection;
 }
 
 export type MarkdownWorkerResponse =
@@ -22,6 +25,14 @@ export type MarkdownWorkerResponse =
 export function isMarkdownInputTooLarge(source: string): boolean {
     return source.length > MARKDOWN_MAX_INPUT_BYTES ||
         new TextEncoder().encode(source).length > MARKDOWN_MAX_INPUT_BYTES;
+}
+
+export function isMarkdownOutputTooLarge(output: string): boolean {
+    return output.length > MARKDOWN_MAX_OUTPUT_UNITS;
+}
+
+export function isMarkdownDirection(value: unknown): value is MarkdownDirection {
+    return value === "markdown-to-html" || value === "html-to-markdown";
 }
 
 function record(value: unknown): value is object {
@@ -40,10 +51,11 @@ export function readMarkdownId(value: unknown): number | null {
 }
 
 export function readMarkdownRequestFields(value: unknown): MarkdownWorkerRequest | null {
-    if (!record(value) || Reflect.ownKeys(value).length !== 2) return null;
+    if (!record(value) || Reflect.ownKeys(value).length !== 3) return null;
     const id = readMarkdownId(value);
     const source = own(value, "source");
-    return id !== null && typeof source === "string" ? { id, source } : null;
+    const direction = own(value, "direction");
+    return id !== null && typeof source === "string" && isMarkdownDirection(direction) ? { id, source, direction } : null;
 }
 
 export function readMarkdownRequest(value: unknown): MarkdownWorkerRequest | null {
@@ -59,7 +71,7 @@ export function readMarkdownResponse(value: unknown, expectedId: number): Markdo
 
     if (status === "success") {
         const output = own(value, "output");
-        if (typeof output === "string" && output.length <= MARKDOWN_MAX_OUTPUT_UNITS) return { id, status, output };
+        if (typeof output === "string" && !isMarkdownOutputTooLarge(output)) return { id, status, output };
     }
     if (status === "error") {
         const category = own(value, "category");

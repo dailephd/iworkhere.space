@@ -1,7 +1,7 @@
 "use client";
 
 import {
-    isMarkdownInputTooLarge, MARKDOWN_TIMEOUT_MS, readMarkdownId, readMarkdownResponse, type MarkdownErrorCode,
+    isMarkdownDirection, isMarkdownInputTooLarge, MARKDOWN_TIMEOUT_MS, readMarkdownId, readMarkdownResponse, type MarkdownDirection, type MarkdownErrorCode,
 } from "./markdown.workerType";
 
 class MarkdownOperationError extends Error {
@@ -17,11 +17,11 @@ interface MarkdownOperation {
 
 let nextId = 0;
 
-export function startMarkdownOperation(source: string): MarkdownOperation {
+export function startMarkdownOperation(source: string, direction: MarkdownDirection = "markdown-to-html"): MarkdownOperation {
     if (isMarkdownInputTooLarge(source)) {
         return { promise: Promise.reject(new MarkdownOperationError("input-too-large")), cancel() {} };
     }
-    if (nextId === Number.MAX_SAFE_INTEGER) {
+    if (!isMarkdownDirection(direction) || nextId === Number.MAX_SAFE_INTEGER) {
         return { promise: Promise.reject(new MarkdownOperationError("protocol")), cancel() {} };
     }
 
@@ -85,7 +85,7 @@ export function startMarkdownOperation(source: string): MarkdownOperation {
         worker.onmessageerror = () => fail("protocol");
 
         try {
-            worker.postMessage({ id, source });
+            worker.postMessage({ id, source, direction });
         } catch {
             fail("worker-unavailable");
         }

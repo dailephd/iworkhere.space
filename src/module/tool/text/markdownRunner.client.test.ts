@@ -57,7 +57,7 @@ it("uses fresh module workers, increasing IDs and ignores stale replies", async 
     const first = begin();
     expect(first.worker.url.pathname).toMatch(/markdown\.worker\.ts$/);
     expect(first.worker.options).toEqual({ type: "module" });
-    expect(first.worker.request).toEqual({ id: expect.any(Number), source: "PRIVATE-MARKDOWN-SOURCE" });
+    expect(first.worker.request).toEqual({ id: expect.any(Number), source: "PRIVATE-MARKDOWN-SOURCE", direction: "markdown-to-html" });
     first.worker.respond({ ...first.worker.success, id: first.worker.id + 1 });
     expect(first.worker.terminate).not.toHaveBeenCalled();
     first.worker.respond(first.worker.success);
@@ -137,4 +137,16 @@ it("cancels once with AbortError and drops late success", async () => {
     operation.cancel();
     await expect(operation.promise).rejects.toMatchObject({ name: "AbortError", message: "Operation cancelled" });
     cleaned(worker);
+});
+
+it("validates reverse responses and rejects unsupported directions before constructing a worker", async () => {
+    const operation = startMarkdownOperation("<p>ok</p>", "html-to-markdown");
+    const worker = WorkerFixture.instances[0];
+    expect(worker.request).toEqual({ id: worker.id, source: "<p>ok</p>", direction: "html-to-markdown" });
+    worker.respond({ ...worker.success, output: "ok\n" });
+    await expect(operation.promise).resolves.toBe("ok\n");
+    cleaned(worker);
+    const invalid = startMarkdownOperation("x", "other" as never);
+    await expect(invalid.promise).rejects.toMatchObject({ category: "protocol" });
+    expect(WorkerFixture.instances).toHaveLength(1);
 });

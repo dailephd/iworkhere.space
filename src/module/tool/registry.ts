@@ -441,12 +441,12 @@ export const tool_definition_list: ToolDefinition[] = [
     {
         id: "markdown-to-html",
         slug: "markdown-to-html",
-        name: "Markdown to HTML",
-        description: "Convert CommonMark text into safe-by-default HTML source.",
+        name: "Markdown / HTML Converter",
+        description: "Convert Markdown to HTML or HTML to Markdown locally in your browser.",
         category: "text",
         seo: {
-            title: "Markdown to HTML Converter",
-            description: "Convert CommonMark Markdown to HTML source locally in your browser with unsafe raw HTML and URL protocols disabled.",
+            title: "Markdown and HTML Converter",
+            description: "Convert between CommonMark Markdown and HTML source locally in your browser, with bounded worker processing and no live preview.",
             canonicalPath: "/tool/markdown-to-html",
         },
         capability: ["client-only", "offline"],

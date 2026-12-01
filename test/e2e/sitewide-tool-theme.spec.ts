@@ -530,6 +530,10 @@ const FLOW: Record<string, Flow> = {
             await page.getByLabel("Markdown input").fill("# Example");
             await page.getByRole("button", { name: "Convert to HTML" }).click();
             await expect(page.getByLabel("HTML output")).toHaveValue("<h1>Example</h1>");
+            await page.getByLabel("Conversion direction").selectOption("html-to-markdown");
+            await page.getByLabel("HTML input").fill("<h1>Example</h1>");
+            await page.getByRole("button", { name: "Convert to Markdown" }).click();
+            await expect(page.getByLabel("Markdown output")).toHaveValue("# Example\n");
         },
         async fail(page) {
             await page.getByLabel("Markdown input").fill("x".repeat(131_073));
@@ -952,4 +956,30 @@ test.describe("cross-route captures", () => {
             }
         });
     }
+});
+
+test("Markdown and HTML source stays usable in all 13 appearances", async ({ page }, info) => {
+    test.setTimeout(120_000);
+    expect(APPEARANCE).toHaveLength(13);
+    const viewport = info.project.name === "mobile-chromium" ? "mobile390x844" : "desktop1440x900";
+    const evidence: string[] = [];
+    for (const appearance of APPEARANCE) {
+        await applyAppearance(page, appearance, viewport);
+        if (info.project.name === "desktop-chromium") await page.setViewportSize({ width: 1280, height: 720 });
+        await openRoute(page, appearance, "/tool/markdown-to-html");
+        const direction = page.getByLabel("Conversion direction");
+        await expect(direction, appearance.id).toBeVisible();
+        await expect(direction).toHaveValue("markdown-to-html");
+        await page.getByLabel("Markdown input").fill("# Example");
+        await page.getByRole("button", { name: "Convert to HTML" }).click();
+        await expect(page.getByLabel("HTML output")).toHaveValue("<h1>Example</h1>");
+        await direction.selectOption("html-to-markdown");
+        await page.getByLabel("HTML input").fill("<h1>Example</h1>");
+        await page.getByRole("button", { name: "Convert to Markdown" }).click();
+        await expect(page.getByLabel("Markdown output")).toHaveValue("# Example\n");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+            appearance.id).toBeLessThanOrEqual(1);
+        evidence.push(appearance.id);
+    }
+    await info.attach("markdown-html-appearances", { body: JSON.stringify(evidence), contentType: "application/json" });
 });

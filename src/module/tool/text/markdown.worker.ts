@@ -1,6 +1,7 @@
+import { convertHtmlToMarkdown } from "./htmlMarkdown";
 import { convertMarkdownToHtml } from "./markdownHtml";
 import {
-    isMarkdownInputTooLarge, MARKDOWN_MAX_OUTPUT_UNITS, readMarkdownId,
+    isMarkdownInputTooLarge, isMarkdownOutputTooLarge, readMarkdownId,
     readMarkdownRequest, readMarkdownRequestFields, type MarkdownWorkerResponse,
 } from "./markdown.workerType";
 
@@ -24,10 +25,10 @@ scope.onmessage = ({ data }) => {
         return;
     }
 
-    const { id, source } = request;
-    const result = convertMarkdownToHtml(source);
+    const { id, source, direction } = request;
+    const result = direction === "markdown-to-html" ? convertMarkdownToHtml(source) : convertHtmlToMarkdown(source);
     if (result.ok) {
-        if (result.value.length > MARKDOWN_MAX_OUTPUT_UNITS) {
+        if (isMarkdownOutputTooLarge(result.value)) {
             scope.postMessage({ id, status: "error", category: "output-too-large" });
         } else {
             scope.postMessage({ id, status: "success", output: result.value });

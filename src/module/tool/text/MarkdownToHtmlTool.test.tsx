@@ -102,7 +102,7 @@ it("uses the real runner, displays only literal text and copies the exact textar
     const xhr = vi.spyOn(XMLHttpRequest.prototype, "open");
     await edit(SOURCE);
     await click();
-    expect(send).toHaveBeenCalledWith({ id: expect.any(Number), source: SOURCE });
+    expect(send).toHaveBeenCalledWith({ id: expect.any(Number), source: SOURCE, direction: "markdown-to-html" });
     expect(terminate).toHaveBeenCalledOnce();
     expect(output().readOnly).toBe(true);
     expect(output().value).toBe(OUTPUT + "\n");
@@ -226,4 +226,69 @@ it("suppresses stale clipboard completion after reset", async () => {
     expect(status()).toBe("");
     expect(output().value).toBe("");
     expect(obs.trackEvent).toHaveBeenCalledOnce();
+});
+
+async function selectDirection(value: MarkdownWorkerRequest["direction"]) {
+    const selector = host.querySelector("select")!;
+    await act(async () => {
+        selector.value = value;
+        selector.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+}
+
+it("keeps input, cancels old work, and clears reverse results on a subsequent switch", async () => {
+    const source = "<p>Private HTML</p>";
+    await edit(source);
+    const forward = control();
+    await click();
+    await selectDirection("html-to-markdown");
+    expect(forward.cancel).toHaveBeenCalledOnce();
+    expect(input().value).toBe(source);
+    expect(input().labels?.[0].textContent).toBe("HTML input");
+    expect(output().labels?.[0].textContent).toBe("Markdown output");
+    await act(async () => forward.resolve("stale"));
+    expect(output().value).toBe("");
+    expect(obs.trackEvent).not.toHaveBeenCalled();
+
+    const reverse = control();
+    await click("Convert to Markdown");
+    expect(runner.startMarkdownOperation).toHaveBeenLastCalledWith(source, "html-to-markdown");
+    await act(async () => reverse.resolve("Private HTML\n"));
+    await click("Copy Markdown");
+    expect(writeText).toHaveBeenCalledWith("Private HTML\n");
+    expect(status()).toBe("Markdown copied.");
+    expect(obs.trackEvent.mock.calls).toEqual([
+        ["tool_executed", { toolId: "json-formatter", slug: "markdown-to-html" }],
+        ["tool_result_copied", { toolId: "json-formatter", slug: "markdown-to-html" }],
+    ]);
+    expect(fetchRequest).not.toHaveBeenCalled();
+    expect(setQuery).not.toHaveBeenCalled();
+    expect(obs.logEvent).not.toHaveBeenCalled();
+    expect(obs.captureError).not.toHaveBeenCalled();
+
+    await selectDirection("markdown-to-html");
+    expect(input().value).toBe(source);
+    expect(output().value).toBe("");
+    expect(status()).toBe("");
+});
+
+it("resets and focuses the reverse source while invalidating clipboard failure", async () => {
+    await selectDirection("html-to-markdown");
+    await click("Convert to Markdown");
+    expect(status()).toBe("Enter HTML to convert.");
+    await edit("<p>private</p>");
+    const reverse = control();
+    await click("Convert to Markdown");
+    await act(async () => reverse.resolve("private\n"));
+    const copy = Promise.withResolvers<void>();
+    writeText.mockReturnValueOnce(copy.promise);
+    await click("Copy Markdown");
+    await click("Reset");
+    await act(async () => copy.reject(new Error("PRIVATE-CLIPBOARD")));
+    expect(host.querySelector("select")?.value).toBe("html-to-markdown");
+    expect(document.activeElement).toBe(input());
+    expect(input().value).toBe("");
+    expect(output().value).toBe("");
+    expect(alert()).toBe("");
+    expect(status()).toBe("");
 });
