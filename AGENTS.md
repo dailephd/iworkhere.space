@@ -12,15 +12,20 @@ npm run test         # Unit tests (vitest run)
 npm run verify       # Aggregate local validation with shared reports
 npm run test:container # Optional Docker production-runtime gate
 
-CI runs six independent gates: typecheck, lint, test, build, E2E, and Container.
+Public app CI has six core gates: typecheck, lint, test, build, E2E, and Container.
 `npm run verify` runs the first four; `npm run test:e2e` and `npm run test:container`
 are separate. Docker is optional for normal development. Active CI uses Node 24;
 production Docker packaging uses Next standalone output. Do not bypass the
 container gate for deployment-runtime changes. Normal development uses
 `npm run dev`; Docker preview is opt-in through `npm run dev:docker`.
-All eight GitHub Actions workflows trigger on `pull_request` and pushes to
-`main`, `master`, and `validation/**`. The validation namespace is for immutable
-exact-SHA pre-release checks.
+Nine validation workflows define twelve jobs on pull requests and pushes to
+`main`, `master`, and `validation/**`. The public app runs typecheck, lint,
+unit tests, build, container acceptance, and browser and telemetry validation.
+E2E also runs independent support navigation and disposable PostgreSQL support
+database and submission jobs. Dashboard verification, observability database
+acceptance, Reporting verification and runtime, and Reporting permissions
+complete the roster. The operational-health collector is a separate master-only
+production workflow. The validation namespace is for immutable exact-SHA checks.
 
 ## Mandatory Repository Retrieval Rule (No Guessing)
 

@@ -151,6 +151,33 @@ describe("POST /api/contact", () => {
         expect(ResendMock).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ["preview", "1", "preview", "preview"],
+        ["development", "1", "development", "development"],
+        ["unknown", "1", "unknown", "unknown"],
+        ["custom target", "1", "production", "staging"],
+        ["missing deployment environment", "1", undefined, undefined],
+        ["missing hosted marker", undefined, "production", "production"],
+        ["URL-only hosted identity", undefined, undefined, undefined],
+    ])("denies %s before constructing a sender despite configured credentials", async (name, marker, environment, target) => {
+        vi.stubEnv("VERCEL", marker);
+        vi.stubEnv("VERCEL_ENV", environment);
+        vi.stubEnv("VERCEL_TARGET_ENV", target);
+        vi.stubEnv("VERCEL_URL", name === "URL-only hosted identity" ? "fixture.vercel.app" : undefined);
+        await expectSafeError(await POST(request(body())), 503, "unavailable");
+        expect(ResendMock).not.toHaveBeenCalled();
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it("preserves the provider contract for verified Production", async () => {
+        vi.stubEnv("VERCEL", "1");
+        vi.stubEnv("VERCEL_ENV", "production");
+        vi.stubEnv("VERCEL_TARGET_ENV", "production");
+        expect(await (await POST(request(body()))).json()).toEqual({ ok: true });
+        expect(ResendMock).toHaveBeenCalledOnce();
+        expect(send).toHaveBeenCalledOnce();
+    });
+
     it("never reports success when the provider returns an error", async () => {
         send.mockResolvedValue({ data: null, error: { name: "invalid_from_address", message: "The contact@mail.example.invalid domain is not verified" } });
         const response = await POST(request(body()));

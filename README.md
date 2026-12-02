@@ -138,17 +138,18 @@ or operator database; migrations never run on startup. Local SQL validation is
 `npm run test:observability-db` with disposable Docker Postgres 17. Dashboard
 CI/verify is independent and requires no production secret. Production services and deployment settings are configured separately; see [deployment documentation](docs/DEPLOYMENT.md) for their requirements.
 
-The six public-app validation workflows define seven jobs:
+The six public-app validation workflows define eight jobs:
 
 - `typecheck.yaml` — `npm run typecheck`
 - `lint.yaml` — `npm run lint`
 - `test.yaml` — `npm run test`
 - `build.yaml` — `npm run build`
 - `e2e.yaml` — `e2e` runs `npm run test:e2e`; `e2e-support` selects `footer-flow.spec.ts`, `v0.4.2-integration.spec.ts` and `v0.4.3-contact-footer.spec.ts` in a support-enabled build
+- `e2e-support-database` in `e2e.yaml` runs both native support database and submission checks with disposable PostgreSQL.
 - `container.yaml` — `npm run test:container` (Docker production runtime and browser gate)
 
 Separate dashboard, observability database and reporting workflows add four
-validation jobs, yielding eleven jobs across nine validation workflows. The
+validation jobs, yielding twelve jobs across nine validation workflows. The
 operational collector is a separate workflow. See [CI/CD](docs/CI_CD.md).
 
 All nine validation workflows run on pull requests and pushes to `main`, `master`, and

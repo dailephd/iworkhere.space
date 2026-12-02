@@ -48,8 +48,12 @@ function setting(value: string | undefined): string | undefined {
 }
 
 export function defaultContactEmailConfig(env: Record<string, string | undefined> = process.env): ContactEmailConfig {
+    const hosted = env.VERCEL !== undefined || env.VERCEL_ENV !== undefined
+        || env.VERCEL_TARGET_ENV !== undefined || env.VERCEL_DEPLOYMENT_ID !== undefined || env.VERCEL_URL !== undefined;
+    const deliveryAllowed = !hosted || (env.VERCEL === "1" && env.VERCEL_ENV === "production"
+        && (env.VERCEL_TARGET_ENV === undefined || env.VERCEL_TARGET_ENV === "production"));
     return {
-        apiKey: setting(env.RESEND_API_KEY),
+        apiKey: deliveryAllowed ? setting(env.RESEND_API_KEY) : undefined,
         to: setting(env.CONTACT_TO_EMAIL),
         from: setting(env.CONTACT_FROM_EMAIL),
         fromName: setting(env.CONTACT_FROM_NAME) ?? DEFAULT_FROM_NAME,

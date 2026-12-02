@@ -101,3 +101,65 @@ jobs:
           name: e2e-support-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-report/e2e/
           retention-days: 30
+
+  e2e-support-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.my-dev-kit-workflow/playwright-browsers
+      npm_config_cache: ${{ github.workspace }}/.my-dev-kit-workflow/npm-cache
+      TEMP: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+      TMP: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+      TMPDIR: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+      SUPPORT_POSTGRES_IMAGE: postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+      ECR_POSTGRES_FALLBACK_IMAGE: public.ecr.aws/docker/library/postgres@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+      SUPPORT_E2E_SKIP_BUILD: "false"
+      SUPPORT_E2E_GREP: ""
+      SUPPORT_E2E_PROJECT: ""
+      E2E_RUN_ID: support-database-${{ github.run_id }}-${{ github.run_attempt }}
+      NEXT_PUBLIC_ADSENSE_ENABLED: "false"
+      TINYADZ_MODE: "off"
+      RESEND_API_KEY: ""
+      CONTACT_TO_EMAIL: ""
+      CONTACT_FROM_EMAIL: ""
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare project-local workflow storage
+        run: mkdir -p .my-dev-kit-workflow/{tools,tmp,npm-cache,playwright-browsers,worktrees}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.21.0
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            dashboard/package-lock.json
+      - run: npm ci
+      - run: npm --prefix dashboard ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Pull digest-pinned disposable PostgreSQL
+        id: database-image
+        shell: bash
+        run: |
+          mkdir -p test-report/support-infrastructure
+          log=test-report/support-infrastructure/postgres-pull.log
+          if docker pull "$SUPPORT_POSTGRES_IMAGE" 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if ! grep -Eiq '429 Too Many Requests|toomanyrequests|pull rate limit|Data limit exceeded' "$log"; then
+            exit 1
+          fi
+          docker pull "$ECR_POSTGRES_FALLBACK_IMAGE" 2>&1 | tee -a "$log"
+          printf 'SUPPORT_POSTGRES_IMAGE=%s\n' "$ECR_POSTGRES_FALLBACK_IMAGE" >> "$GITHUB_ENV"
+      - name: Disposable support database acceptance
+        run: npm run test:support-db
+      - name: Database-backed support submission with provider doubles
+        if: ${{ !cancelled() && steps.database-image.outcome == 'success' }}
+        run: npm run test:support-e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-support-database-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-report/support-*/
+            test-report/e2e/support-database-${{ github.run_id }}-${{ github.run_attempt }}/
+          retention-days: 30

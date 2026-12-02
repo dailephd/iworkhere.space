@@ -23,6 +23,14 @@ function client(result: { error: unknown } | Error) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("defaultContactEmailConfig", () => {
+    it("allows the configured key only for standalone or verified Production", () => {
+        const env = { RESEND_API_KEY: config.apiKey, CONTACT_TO_EMAIL: config.to, CONTACT_FROM_EMAIL: config.from };
+        expect(defaultContactEmailConfig(env).apiKey).toBe(config.apiKey);
+        expect(defaultContactEmailConfig({ ...env, VERCEL: "1", VERCEL_ENV: "production" }).apiKey).toBe(config.apiKey);
+        expect(defaultContactEmailConfig({ ...env, VERCEL: "1", VERCEL_ENV: "preview" }).apiKey).toBeUndefined();
+        expect(defaultContactEmailConfig({ ...env, VERCEL_DEPLOYMENT_ID: "fixture" }).apiKey).toBeUndefined();
+    });
+
     it("reads the server-side variables and applies safe defaults for the optional ones", () => {
         expect(defaultContactEmailConfig({ RESEND_API_KEY: " key ", CONTACT_TO_EMAIL: "to@example.invalid", CONTACT_FROM_EMAIL: "from@example.invalid" })).toEqual({
             apiKey: "key", to: "to@example.invalid", from: "from@example.invalid", fromName: "iworkhere.space", subjectPrefix: "[iworkhere.space contact]",
