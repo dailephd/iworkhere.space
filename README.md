@@ -3,11 +3,22 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The application package represented here is 0.4.4. It contains 18 registered utilities
-across seven categories, nine worked file examples, a searchable Home,
-Discover and category pages, a Guide finder, four browser-local workflows,
-and 36 canonical public routes. The header is fixed and the footer follows
-normal document flow with its conditional Report Issues action. Contact uses the direct
+The v0.5.0 source contains 27 utilities across seven categories,
+four browser-local workflows and a Guide finder. It adds nine Developer and
+Text utilities and includes bidirectional Markdown / HTML and Text / HTML
+conversion. The public application package is `0.5.0`. See
+[project status](docs/project-status.md) and the
+[utility contracts](docs/modules/Registry.md#v050-utility-contracts)
+for supported inputs and limits.
+
+## Published v0.4.4 and earlier releases
+
+The v0.4.4 application release contains 18 registered utilities
+across seven populated categories, nine verified worked file examples, a
+searchable Home, Discover navigation, category guidance, a Guide finder and four browser-local workflows,
+publisher About and Contact pages, privacy improvements, and 36 canonical
+public routes. The header is fixed and the footer is ordinary document-flow
+content with its conditional Report Issues action. Contact uses the direct
 Resend integration
 with a sender and recipient configured externally; Production delivery was
 verified on 2026-10-21. The v0.4.2 issue-reporting entry remains conditional on
@@ -23,8 +34,7 @@ Length and Weight while QR Code Generator belongs to Developer. The historical
 v0.4.0 release added the canonical `developer` category, JSON Formatter /
 Validator, Word / Character Counter, and QR Code Generator. JSON formatting
 and counter input remain browser-local; QR generation and PNG download are
-browser-local. The private dashboard remains an independent application at
-version `0.1.0`. The public Vercel project continuously deploys `master`;
+browser-local. The private dashboard and authenticated Reporting MCP service are separate applications at version `0.1.0` each. The public Vercel project continuously deploys `master`;
 deployed application source and numbered GitHub releases are distinct. The
 historical `v0.4.1` release tag points to `master` commit
 `90a718458e6fd2e3e80eb190cd7d55748bd1f6bb` (PR #32). Vercel Web Analytics
@@ -43,20 +53,20 @@ and sitewide appearance and accessibility improvements. The tool page frame
 owns tool-open telemetry and avoids duplicate events on query changes.
 
 Authenticated aggregate Reporting MCP and durable operational health evidence
-use separate operational boundaries. Automatic health collection remains
-deferred, and the documented health state is `INSUFFICIENT_EVIDENCE`. The
-public and dashboard applications use Next.js 16.4.5. See the
+use separate operational boundaries. The production collector is restricted to master, and the documented health state is `INSUFFICIENT_EVIDENCE`. The
+public and dashboard applications use Next.js 16.4.6. See the
 [changelog](CHANGELOG.md) for the cumulative scope and the
 [October implementation report](docs/reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md)
 for the initial checkpoint.
 
-## Production sitewide refresh
+## Sitewide redesign and current catalog
 
-PR #51 integrated and deployed the sitewide refresh within package 0.4.4.
 The separately validated A3 appearance test patch remains unintegrated.
-Current production behavior:
+The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
+this milestone. The redesign baseline contained 18 individual tools. The v0.5.0 source
+extends the same catalog and navigation:
 
-- Home (`/`) is the searchable catalog of the 18 individual tools in seven
+- Home (`/`) is the searchable catalog of the 27 individual tools in seven
   categories; it has no task, guide or workflow cards. `/discover` is the
   single-list search page, and each category has a page under `/category/<id>`.
 - `/workflows` and four detail pages (`prepare-image-for-upload`,
@@ -67,15 +77,15 @@ Current production behavior:
   `src/module/content/toolFinder.ts`) that recommends a tool or a workflow. The
   four former `/guide/<slug>` URLs permanently redirect (HTTP 308) to the
   matching workflow; any other `/guide/<slug>` is a 404.
-- The public sitemap lists 36 canonical URLs (Home, Discover, About, Contact,
-  Privacy, `/guide`, `/workflows`, 4 workflow pages, 18 tools, 7 categories).
+- The v0.5.0 sitemap lists 45 canonical URLs (Home, Discover, About, Contact,
+  Privacy, `/guide`, `/workflows`, 4 workflow pages, 27 tools, 7 categories).
 - Seven palettes (Original, Mineral, Oxblood, Signal, Cobalt, Amber, One Dark)
   resolve to 13 appearances: six palettes in light and dark, plus fixed-dark
   One Dark; System follows the operating system. Themes may differ in color,
   typography, material and decoration, but not in content, DOM semantics or
   control reachability. See [the design contract](docs/DESIGN.md).
 
-See [project status](docs/project-status.md#current-production-and-publication--2026-11-18)
+See [project status](docs/project-status.md#production-and-publication-checkpoint--2026-11-18)
 for the dated Production baseline. The numbered release and the commit deployed
 to Production are verified through their separate records. The protected dashboard and
 [authenticated MCP reporting service](reporting/README.md) run separately.
@@ -128,17 +138,18 @@ or operator database; migrations never run on startup. Local SQL validation is
 `npm run test:observability-db` with disposable Docker Postgres 17. Dashboard
 CI/verify is independent and requires no production secret. Production services and deployment settings are configured separately; see [deployment documentation](docs/DEPLOYMENT.md) for their requirements.
 
-The six public-app validation workflows define seven jobs:
+The six public-app validation workflows define eight jobs:
 
 - `typecheck.yaml` — `npm run typecheck`
 - `lint.yaml` — `npm run lint`
 - `test.yaml` — `npm run test`
 - `build.yaml` — `npm run build`
 - `e2e.yaml` — `e2e` runs `npm run test:e2e`; `e2e-support` selects `footer-flow.spec.ts`, `v0.4.2-integration.spec.ts` and `v0.4.3-contact-footer.spec.ts` in a support-enabled build
+- `e2e-support-database` in `e2e.yaml` runs both native support database and submission checks with disposable PostgreSQL.
 - `container.yaml` — `npm run test:container` (Docker production runtime and browser gate)
 
 Separate dashboard, observability database and reporting workflows add four
-validation jobs, yielding eleven jobs across nine validation workflows. The
+validation jobs, yielding twelve jobs across nine validation workflows. The
 operational collector is a separate workflow. See [CI/CD](docs/CI_CD.md).
 
 All nine validation workflows run on pull requests and pushes to `main`, `master`, and

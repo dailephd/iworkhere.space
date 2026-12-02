@@ -50,15 +50,16 @@ and installs/builds without root `node_modules` or the root Tailwind plugin.
 Root jobs do not compile the dashboard application.
 `.github/workflows/observability-db.yaml` independently runs the isolated
 Postgres 17 schema/rollup/query/role smoke and uploads each complete run directory.
-The six primary public-app workflows define seven jobs because E2E has a
-separate support job. Dashboard and database add one job each.
+The six primary public-app workflows define eight jobs. E2E includes separate
+support navigation and database jobs. Dashboard and database add one job each.
 `.github/workflows/reporting.yaml` adds the independent Reporting MCP workflow
 with reporting and isolated PostgreSQL permission jobs. Together this is nine
-validation workflows and eleven Actions jobs. PR #69 also passed four Vercel
-checks. The separate operational collector workflow is not a validation
+validation workflows and twelve Actions jobs. At the earlier eleven-job
+checkpoint, PR #69 also passed four Vercel checks. The separate operational collector workflow is not a validation
 gate. Manual dispatch is available and automatic collection is deferred.
 
-The six primary public-app workflows run on every push and pull request:
+The six primary public-app workflows run on pull requests and pushes to
+`main`, `master`, and `validation/**`:
 
 | Job | Command | Enforces |
 |-----|---------|----------|
@@ -68,9 +69,10 @@ The six primary public-app workflows run on every push and pull request:
 | `build` | `npm run build` | Next.js production build, RSC correctness |
 | `e2e` | `npm run test:e2e` after build | Production desktop/mobile Chromium behavior and diagnostics |
 | `e2e-support` (job in `e2e.yaml`) | `npm run test:e2e -- footer-flow.spec.ts v0.4.2-integration.spec.ts v0.4.3-contact-footer.spec.ts` after a `NEXT_PUBLIC_SUPPORT_ENABLED=true` build, with `E2E_SUPPORT_RUN=true` | Header, footer and real `SupportDialog` scenarios, plus the v0.4.3 Contact/footer scenarios (Contact Us, Report Issues, Privacy Policy order and geometry), in a support-enabled build; no database or provider (the Contact endpoint is exercised unconfigured and fails closed) |
+| `e2e-support-database` (job in `e2e.yaml`) | `npm run test:support-db`, then `npm run test:support-e2e` | Disposable digest-pinned PostgreSQL, isolated provider substitutes, support submission and dashboard query verification |
 | `container` | `npm run test:container` | Built Docker runtime, health, image hygiene, and the same browser suite against the container without host `.next` dependencies |
 
-All seven public-app jobs plus the dashboard, database and two reporting jobs must pass.
+All eight public-app jobs plus the dashboard, observability database and two reporting jobs must pass.
 If any job fails, merge is blocked.
 
 The Delivery 2 production launch on master SHA
@@ -84,7 +86,7 @@ was added.
 
 For local aggregate validation, run `npm run verify`. This command runs the
 same four checks sequentially with a shared `RUN_ID` and per-command logs; it
-does not include E2E or Container and does not replace the seven public-app or
+does not include E2E or Container and does not replace the eight public-app or
 two additional GitHub Actions jobs. `npm run test:container` is the
 production-container gate.
 
@@ -173,7 +175,7 @@ The public application has six primary gate types: Typecheck, Lint, Test, Build,
 E2E and Container; E2E defines two jobs, so the six primary public workflows
 cover seven required public-app jobs. The repository also runs separate Dashboard
 and Observability database workflows and a two-job Reporting MCP workflow.
-The nine validation workflows define eleven jobs and use Node 24. The E2E gate installs pinned Chromium,
+The nine validation workflows define twelve jobs and use Node 24. The E2E gate installs pinned Chromium,
 builds, and runs `npm run test:e2e`; the Container gate checks Docker, installs
 Chromium, and runs `npm run test:container`. All nine validation workflows trigger on
 pull requests and pushes to `main`, `master`, and `validation/**`. E2E and

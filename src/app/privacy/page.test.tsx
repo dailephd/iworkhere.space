@@ -70,7 +70,9 @@ describe("privacy in-page navigation (AUD-034)", () => {
         }
         expect(html).toContain("Last updated: October 27, 2026");
         expect(html.match(/<section\b/g)).toHaveLength(8);
-        expect(html.match(/<p\b/g)!.length).toBe(25 + 1); // 25 original policy paragraphs at HEAD plus the "On this page" label
+        expect(html.match(/<p\b/g)!.length).toBe(25 + 1 + 1); // Original policy, "On this page" label and TinyAdz disclosure.
+        expect(html).toContain("Live TinyAdz advertising is disabled.");
+        expect(html).toContain("Utility pages and the configuration with the site-wide support form are excluded from TinyAdz.");
         for (const url of ["https://www.cloudflare.com/privacypolicy/", "https://resend.com/legal/privacy-policy", "https://vercel.com/legal/privacy-policy", "https://neon.com/privacy-policy", "https://adssettings.google.com/", "https://www.aboutads.info/"]) expect(html).toContain(`href="${url}"`);
     });
 });

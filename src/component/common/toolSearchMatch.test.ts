@@ -107,3 +107,17 @@ describe("searchToolItem", () => {
         expect(frozen.map((one) => one.slug)).toEqual(before)
     })
 })
+
+it.each([
+    ["generate password", "password-generator"],
+    ["uuid", "uuid-generator"],
+    ["base64 encode", "base64-encoder-decoder"],
+    ["url decode", "url-encoder-decoder"],
+    ["decode jwt", "jwt-decoder"],
+    ["regex test", "regex-tester"],
+    ["hash sha256", "hash-generator"],
+    ["text diff", "text-diff"],
+    ["markdown html", "markdown-to-html"],
+])("finds %s in the integrated catalog", (query, slug) => {
+    expect(slugOf(query)).toContain(slug)
+})

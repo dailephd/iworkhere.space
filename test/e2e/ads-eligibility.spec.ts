@@ -215,49 +215,37 @@ test("enabled mode limits manual ads to registered tool pages across client navi
     await expect.poll(() => page.evaluate(() => window.__adScriptLoadCount ?? 0)).toBe(1);
     expect(interceptedAdRequests).toHaveLength(1);
 
-    const toolInitializationCount = await page.evaluate(() => window.__adInitializationCount);
-    await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { next?: { router?: unknown } }).next?.router))).toBe(true);
-    await page.evaluate(() => {
-        const next = (window as unknown as { next: { router: { push: (url: string) => void } } }).next;
-        next.router.push("/privacy");
-    });
+    const eligibleDocument = await page.evaluate(() => performance.timeOrigin);
+    await page.locator('footer a[href="/privacy"]').click();
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.getByRole("heading", { name: "Privacy Policy", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tool inputs and local processing" })).toBeVisible();
+    expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(eligibleDocument);
     await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
     await expect(page.getByText("Advertisements", { exact: true })).toHaveCount(0);
     await expect(page.locator('aside[aria-label*="advertising area"]')).toHaveCount(0);
     await expect(page.locator("main .mb-6.border-y")).toHaveCount(0);
-    await expect(page.locator('script[src*="adsbygoogle.js"]')).toHaveCount(1);
-    expect(await page.evaluate(() => window.__adInitializationCount)).toBe(toolInitializationCount);
-    expect(await page.evaluate(() => window.__adScriptLoadCount)).toBe(1);
-    expect(await page.evaluate(() => window.adsbygoogle)).toBeDefined();
+    await expect(page.locator('script[src*="adsbygoogle.js"]')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__adInitializationCount)).toBe(0);
+    expect(await page.evaluate(() => window.__adScriptLoadCount)).toBeUndefined();
     expect(interceptedAdRequests).toHaveLength(1);
-    expect(blockedAdRequests).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
-    const initialInitializationCount = await page.evaluate(() => window.__adInitializationCount);
-    await openDeveloperCategory(page);
-    await expect(page).toHaveURL(/\/category\/developer$/);
-    await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
-    await expect(page.getByText("Advertisements", { exact: true })).toHaveCount(0);
-    expect(await page.evaluate(() => window.__adInitializationCount)).toBe(initialInitializationCount);
-    expect(await page.evaluate(() => window.__adScriptLoadCount)).toBe(1);
-    expect(await page.evaluate(() => window.adsbygoogle)).toBeDefined();
-    expect(interceptedAdRequests).toHaveLength(1);
+    for (const loadNumber of [2, 3]) {
+        await openDeveloperCategory(page);
+        await expect(page).toHaveURL(/\/category\/developer$/);
+        await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
+        await expect(page.getByText("Advertisements", { exact: true })).toHaveCount(0);
+        expect(await page.evaluate(() => window.__adInitializationCount)).toBe(0);
+        expect(await page.evaluate(() => window.__adScriptLoadCount)).toBeUndefined();
 
-    await page.locator('main a[href="/tool/json-formatter"]').click();
-    await expect(page).toHaveURL(/\/tool\/json-formatter$/);
-    await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
-    await expect.poll(() => page.evaluate(() => window.__adInitializationCount)).toBe(initialInitializationCount + perPageInitializationCount);
-
-    const secondPageInitializationCount = await page.evaluate(() => window.__adInitializationCount);
-    await openDeveloperCategory(page);
-    await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
-    await page.locator('main a[href="/tool/json-formatter"]').click();
-    await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
-    await expect.poll(() => page.evaluate(() => window.__adInitializationCount)).toBe(secondPageInitializationCount + perPageInitializationCount);
-    expect(interceptedAdRequests).toHaveLength(1);
+        await page.locator('main a[href="/tool/json-formatter"]').click();
+        await expect(page).toHaveURL(/\/tool\/json-formatter$/);
+        await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
+        await expect.poll(() => page.evaluate(() => window.__adInitializationCount)).toBe(perPageInitializationCount);
+        await expect.poll(() => page.evaluate(() => window.__adScriptLoadCount)).toBe(1);
+        expect(interceptedAdRequests).toHaveLength(loadNumber);
+    }
     expect(blockedAdRequests).toEqual([]);
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);

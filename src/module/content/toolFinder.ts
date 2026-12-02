@@ -75,8 +75,10 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     ]),
     question("text-task", "What text task do you need?", [
         choice("url-slug", "Make URL-safe text", "recommend-tool-slugify"),
-        choice("html-text", "Extract text from HTML", "recommend-tool-html-text-extractor"),
+        choice("html-text", "Convert between plain text and HTML", "recommend-tool-html-text-extractor"),
         choice("count-text", "Count words and characters", "recommend-tool-word-character-counter"),
+        choice("diff", "Compare two texts", "recommend-tool-text-diff"),
+        choice("markdown", "Convert between Markdown and HTML", "recommend-tool-markdown-to-html"),
     ]),
     question("converter-task", "What do you want to convert?", [
         choice("length", "Length or distance", "recommend-tool-length-converter"),
@@ -85,6 +87,13 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     question("developer-task", "Which developer task?", [
         choice("json", "Format or validate JSON", "recommend-tool-json-formatter"),
         choice("qr", "Generate a QR code", "recommend-tool-qr-code-generator"),
+        choice("password", "Generate a password", "recommend-tool-password-generator"),
+        choice("uuid", "Generate UUID identifiers", "recommend-tool-uuid-generator"),
+        choice("base64", "Encode or decode Base64", "recommend-tool-base64-encoder-decoder"),
+        choice("url-codec", "Encode or decode URL text", "recommend-tool-url-encoder-decoder"),
+        choice("jwt", "Inspect a JWT", "recommend-tool-jwt-decoder"),
+        choice("regex", "Test a regular expression", "recommend-tool-regex-tester"),
+        choice("hash", "Compute a text hash", "recommend-tool-hash-generator"),
     ]),
     toolRecommendation("image-converter", "Changes an image between JPEG, PNG and WebP; a different format does not guarantee a smaller file."),
     toolRecommendation("image-resizer", "Changes the pixel dimensions of an image and keeps its format, but it cannot restore detail that is not there."),
@@ -100,7 +109,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     workflowRecommendation("assemble-pdf-packet", "Interleaves the PDF pages and images you choose into one ordered PDF and checks the result."),
     workflowRecommendation("pdf-pages-for-slides", "Renders chosen PDF pages as one or more verified slide-ready images, within the supported format, resolution and optional size limits."),
     toolRecommendation("slugify", "Produces lowercase, hyphenated ASCII slugs; transliteration of non-Latin text is not guaranteed."),
-    toolRecommendation("html-text-extractor", "Extracts readable text from HTML; it does not sanitize the HTML."),
+    toolRecommendation("html-text-extractor", "Extracts readable text from HTML or converts plain text into escaped HTML source, with configurable options and local file handling."),
     toolRecommendation("word-character-counter", "Counts words, characters and lines in your text without interpreting the document."),
     toolRecommendation("length-converter", "Converts between the supported length units only."),
     toolRecommendation("weight-converter", "Converts between the supported weight units only."),
@@ -108,6 +117,15 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     toolRecommendation("qr-code-generator", "Encodes the text or URL you enter as a QR code and does not verify where it leads."),
     toolRecommendation("calculator", "Does basic arithmetic on ordinary JavaScript numbers."),
     toolRecommendation("time-arithmetic", "Adds and subtracts HH:MM durations; it does not handle time zones or dates."),
+    toolRecommendation("password-generator", "Creates a random password from selected character classes without saving it."),
+    toolRecommendation("uuid-generator", "Generates random version 4 UUID identifiers in one action."),
+    toolRecommendation("base64-encoder-decoder", "Encodes and decodes strict UTF-8 Base64 text, which is not encryption."),
+    toolRecommendation("url-encoder-decoder", "Percent-encodes or decodes URL text without opening the destination."),
+    toolRecommendation("jwt-decoder", "Displays a token header and payload without checking trust or claims."),
+    toolRecommendation("regex-tester", "Tests JavaScript regular expressions with bounded worker execution."),
+    toolRecommendation("hash-generator", "Computes a SHA digest of text without encrypting or protecting passwords."),
+    toolRecommendation("text-diff", "Compares whole lines and labels additions and deletions."),
+    toolRecommendation("markdown-to-html", "Converts CommonMark Markdown to HTML source or HTML structure to Markdown without rendering a live preview."),
 ].map(freezeNode));
 
 export function getAllGuideNode(): readonly GuideNode[] {

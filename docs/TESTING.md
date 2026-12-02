@@ -1,5 +1,21 @@
 # TESTING
 
+## v0.5.0 acceptance evidence
+
+The implementation checkpoint uses the four aggregate local gates in
+`npm run verify` and separate desktop and mobile Chromium production
+acceptance. Worker tests cover limits, timeouts, cancellation, stale
+responses and inert parsing. Catalog, metadata, category, Guide and sitemap
+tests check the canonical inventory. TinyAdz tests use intercepted provider
+delivery, a separate support-enabled lane, and an existing controlled
+AdSense and telemetry lane. Keep original failures, isolated reruns and
+conditional skips in the acceptance ledger with each build identity.
+
+Disabled TinyAdz acceptance uses the two frozen Home Frontend Observer
+contracts. Enabled geometry uses its preregistered executable Playwright
+contract with synthetic creatives. Real provider delivery and container
+availability have independent acceptance requirements.
+
 Testing in this project is not optional.
 
 It enforces:
@@ -15,7 +31,7 @@ Testing validates module boundaries, not just internal logic.
 
 This protocol is mandatory for both human engineers and coding agents.
 
-For the current 0.4.4 production source, PR #69 passed the full validation
+For the 0.4.4 production checkpoint, PR #69 passed the full validation
 matrix and desktop/mobile production smoke at `7cf0837`. The dashboard and
 reporting package verification commands run independently:
 `npm --prefix dashboard run verify` and `npm --prefix reporting run verify`.
@@ -564,6 +580,8 @@ scripts and fresh browser contexts, that the `uqr` chunk is delivered only on th
 QR route.
 
 ### Support reporting (v0.4.2 Batch 1)
+
+The hosted `e2e-support-database` job runs both disposable PostgreSQL commands below. The separate `e2e-support` job covers navigation and dialog behavior.
 
 Commands: `npm run test` (domain, API, provider, worker, client component, shell and privacy tests); `npm run test:support-db`
 (disposable PostgreSQL: migrations twice, idempotency, atomic rollback, concurrency, claiming and recovery, backoff and dead letter,

@@ -11,10 +11,14 @@ npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
 npm run verify       # Aggregate local validation with shared reports
 
-CI runs six public-app gates (typecheck, lint, test, build, E2E, Container) plus
-dashboard and observability-database workflows. All eight trigger on
-`pull_request` and pushes to `main`, `master`, and `validation/**`; validation
-branches support immutable exact-SHA pre-release checks.
+Nine validation workflows define twelve jobs on pull requests and pushes to
+`main`, `master`, and `validation/**`. The public app runs typecheck, lint,
+unit tests, build, container acceptance, and browser and telemetry validation.
+E2E also runs independent support navigation and disposable PostgreSQL support
+database and submission jobs. Dashboard verification, observability database
+acceptance, Reporting verification and runtime, and Reporting permissions
+complete the roster. The operational-health collector is a separate master-only
+production workflow. The validation namespace is for immutable exact-SHA checks.
 
 ## Mandatory Repository Retrieval Rule (No Guessing)
 
@@ -164,11 +168,11 @@ The Guide finder is owned by `src/module/content/toolFinder.ts` (frozen decision
 
 ### Layout composition
 
-AppShell provides the responsive grid layout with slots for navigation, header and footer banners, and side panels. Navigation items are defined in src/app/navData.ts (the five primary items only; layout.tsx derives the separate category items from getAvailableCategory() and getToolCategoryLabel, the canonical definition title, and passes them as categoryNavItem). HeaderSearch is the Search utility that focuses the existing #tool-search input. UtilityCard is a presentation-only whole-card link used by the Home catalog and must not import registry or category modules. The root layout.tsx wraps all pages in AppShell.
+AppShell provides the responsive grid and existing header, footer, left and right banner slots. src/app/navData.ts defines four primary links. layout.tsx derives the separate category items and passes them as categoryNavItem. HeaderSearch focuses the existing #tool-search input. UtilityCard is a presentation-only whole-card link used by the Home catalog and must not import registry or category modules. The root layout wraps pages in AppShell, with TinyAdz composed through the existing slots when eligible.
 
 ### URL state sharing
 
-ToolClientFrame in src/component/tool/ToolClientFrame.tsx syncs tool state with URL query parameters. Tools opt into this via statePolicy.shareableQuery.
+ToolClientFrame in src/component/tool/ToolClientFrame.tsx supplies query and setQuery to tools and can apply defaultQuery. shareableQuery and persist describe policy. Tool code owns whether it calls setQuery or a storage adapter, and tests verify that private inputs and results stay local.
 
 ### Theming
 

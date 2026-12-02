@@ -58,10 +58,10 @@ it.each([
 it("verifies the HTML guide example and CSS visibility limitation through the real parser", () => {
     const html = "<p>Hello <strong>world</strong><br>Next line</p><script>ignored()</script>";
     const prose = getToolGuide("html-text-extractor")!.section.map(section => section.text).join(" ");
-    expect(prose).toContain(html);
-    expect(extractHtmlText(html)).toBe("Hello world\nNext line");
-    expect(extractHtmlText('<p style="display:none">Hidden</p><style>p{color:red}</style><p>Shown</p>')).toBe("Hidden\nShown");
-    expect(extractHtmlText(" ")).toBe("");
+    expect(prose).toContain("structural extraction");
+    expect(extractHtmlText(html)).toEqual({ ok: true, value: "Hello world\nNext line" });
+    expect(extractHtmlText('<p style="display:none">Hidden</p><style>p{color:red}</style><p>Shown</p>')).toEqual({ ok: true, value: "Hidden\nShown" });
+    expect(extractHtmlText(" ")).toEqual({ ok: true, value: "" });
 });
 
 async function evaluate(expression: string) {

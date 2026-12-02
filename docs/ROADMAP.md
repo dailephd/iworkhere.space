@@ -4,7 +4,7 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The represented application package is `0.4.4`. The dashboard and reporting
+The current public application source is `0.5.0`. The dashboard and reporting
 packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
 #39 at `854477488ca5dddad9a47cc4a5036b3fba1bbf37`. Production deployment and
@@ -20,7 +20,8 @@ and is now implemented and validated as application package `0.4.4`.
 Browser-title recovery, arithmetic corrections, task examples and guides,
 privacy safeguards, and search improvements belong to this release. GitHub
 Release publication and Vercel Production deployment are separately verified
-records; the unchanged v0.5.0 and v0.6.0 catalog versions remain future work.
+records. The v0.5.0 source includes the completed Developer and Text catalog.
+The v0.6.0 catalog remains planned.
 
 The original v0.1.0 product baseline provides six registered utilities:
 
@@ -565,7 +566,7 @@ Owner-selected external integrations for this patch: Resend for transactional ma
 - All report types, validation/error/abuse conditions, input/file/privacy exclusions, contact consent, operator-only viewing, private triage and deployment dependencies have explicit test evidence. No public raw report exposure.
 - Header stays in normal flow at the top, exposes a compact top control only when out of view, and expands/collapses accessibly without duplicate navigation, page jump or broken skip link.
 - Footer remains anchored to the browser viewport, retracts/restores without navigation jumps, keeps report access in both states, respects viewport/safe-area/keyboard conditions and permits all tool content, focused controls and bottom-of-page actions to scroll into view.
-- Browser and integration tests cover desktop/mobile, short/long pages, overlays, themes, keyboard/assistive semantics, existing ads slots, image/document download flows, privacy, and performance/CLS. The eight GitHub Actions workflow files currently define nine required jobs; public E2E, support-enabled E2E, support database, support full-stack E2E, Container, Dashboard and Observability database validation remain distinct gates.
+- Browser and integration tests cover desktop/mobile, short/long pages, overlays, themes, keyboard/assistive semantics, existing ads slots, image/document download flows, privacy, and performance/CLS. At the v0.4.2 planning checkpoint, eight GitHub Actions workflow files defined nine required jobs; public E2E, support-enabled E2E, support database, support full-stack E2E, Container, Dashboard and Observability database validation remain distinct gates.
 - Documentation/specifications, private-provider setup, support retention and production security controls pass independent review before release. Exact deployed source and end-to-end real (synthetic) report delivery are verified after separately authorized deployment.
 
 ### Exclusions
@@ -677,7 +678,11 @@ the frozen v0.5.0 Developer & Text Utility Suite. Preserve old plans as history.
 
 ## Version 0.5.0 — Developer & Text Utility Suite
 
-Status: Planned
+Status: Implemented in v0.5.0.
+
+The roadmap's 24 new tools and 30 total count from the original six-tool
+baseline. The current sequence is 18 existing tools, 27 at v0.5.0 and 30
+planned at v0.6.0.
 
 ### Goal
 
@@ -696,6 +701,14 @@ Priority B utilities:
 - Text Diff
 - Markdown → HTML
 - Hash Generator
+
+Authorized amendments retained the original scope and routes. R1 corrected
+production Markdown worker resolution and completed catalog acceptance. R2
+expanded Markdown → HTML to the bidirectional Markdown / HTML Converter and
+included a separately authorized Next.js security update. R3 expanded the
+existing HTML Text Extractor into the bidirectional Text / HTML Converter.
+R4 integrated TinyAdz into the existing right and footer slots, with live
+activation disabled. These amendments add no further tool registrations.
 
 ### Dependencies
 
@@ -994,7 +1007,7 @@ v0.4.2  User Feedback & Retractable Site Chrome (released 2026-10-20)
         ↓
 v0.4.3  Utility Value, Trust & Discoverability (scope complete; merged to master)
         ↓
-v0.4.4  Site Quality & Search Recovery (implemented; release source validated)
+v0.4.4  Site Quality & Search Recovery (GitHub Release published)
         ↓
 v0.5.0  Developer & Text Utility Suite
         ↓
@@ -1081,9 +1094,7 @@ Where a version has unresolved planning decisions, resolve them before its imple
 ## Next planning action
 
 The complete [v0.4.4 Site Quality & Search Recovery plan](plans/v0.4.4-implementation-plan.md)
-is implemented and validated as release source. The frozen v0.5.0 catalog
-expansion remains the next planned version. Its planning gate is completed
-v0.4.4 publication or an explicit publication deferral. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
+shipped in v0.4.4. The v0.5.0 source expands the catalog to 27 tools. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 remains historical evidence of the original priorities. Actual publication
 and deployment identity are recorded separately in [project status](project-status.md)
 and external release records; live advertising and AdSense review are not
@@ -1153,4 +1164,4 @@ Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/gui
 
 ## Production status of the sitewide refresh
 
-The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0/v0.6.0 catalogs and their ordering remain as planned.
+The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 source extends that catalog. The planned v0.6.0 scope and ordering remain unchanged.

@@ -186,7 +186,7 @@ test.describe("thirteen appearances", () => {
 
             // ---- Home: hero, boards, cards, chips ----
             await open(page, appearance, "/");
-            expect(await page.locator('a[href^="/tool/"]').evaluateAll(list => new Set(list.map(a => a.getAttribute("href"))).size), "18 unique Home tools").toBe(18);
+            expect(await page.locator('a[href^="/tool/"]').evaluateAll(list => new Set(list.map(a => a.getAttribute("href"))).size), "27 unique Home tools").toBe(27);
             const hero = await sample(page, "[data-home-hero] h1, [data-home-hero] p");
             expect(hero.length).toBeGreaterThan(0);
             await checkText(page, appearance, "home-hero", "/", "[data-home-hero] h1, [data-home-hero] p");
@@ -355,7 +355,7 @@ test("One Dark hero, active navigation and focus share the purple action family;
     }
 });
 
-test("switching appearance changes colours only: same elements and the same 18 tool links", async ({ page }, testInfo) => {
+test("switching appearance changes colours only: same elements and the same 27 tool links", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-chromium", "Desktop viewport comparison");
     const shape = new Set<string>();
     for (const appearance of APPEARANCE) {

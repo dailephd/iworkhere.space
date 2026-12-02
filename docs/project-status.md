@@ -1,8 +1,36 @@
 # PROJECT STATUS
 
-## Current production and publication — 2026-11-18
+## Current source — v0.5.0
 
-The public application package and lockfile are 0.4.4. PR #49 merged the
+The public application package is `0.5.0` and uses Next.js 16.4.6.
+Dashboard and Reporting are independent applications at `0.1.0`.
+
+The catalog contains 27 tools, including nine Developer and five Text tools,
+across seven categories. The sitemap contains 45 canonical URLs. The 39-title
+contract covers tools, categories and five core pages. The Guide finder has 37 nodes (six
+questions, 27 tool recommendations and four workflow recommendations).
+See [tool contracts](modules/Registry.md#v050-utility-contracts) and the
+[roadmap](ROADMAP.md).
+
+The integrated readiness candidate passed desktop and mobile browser
+acceptance, both frozen Home Observer checks, and hosted container and
+database validation. The support database job covers the smoke and full
+submission journey using disposable infrastructure. See [testing](TESTING.md).
+
+TinyAdz is implemented and defaults off. Live activation remains disabled.
+Real demo delivery, creative fit within the 176 px rail, fill after resize,
+and inline-only publisher dashboard setup await manual verification. Step 9
+found AdSense script persistence on its original candidate. The correction
+reuses the existing advertising navigation boundary to separate AdSense
+documents from protected routes. See [advertising](ADVERTISING.md).
+
+Contact delivery on Vercel is restricted to Production. Public Previews use
+Standard Protection; Contact delivery variables target only Production.
+Production security-header hardening is tracked separately.
+
+## Production and publication checkpoint — 2026-11-18
+
+At this checkpoint the public application package and lockfile were 0.4.4. PR #49 merged the
 release source at f9b6723. PR #51 then deployed the sitewide refresh at
 f8407b8, including the searchable Home, four working browser-local workflows,
 the Guide finder and 36 canonical URLs. The historical local candidate
@@ -42,13 +70,13 @@ The collector and manual execution remain available. Current health is
 `INSUFFICIENT_EVIDENCE`. October 5 and October 15 are not demonstrated
 losses of event-bearing rollups.
 
-**Version transition:** The public application is version 0.4.4. The dashboard
+**November 18 version checkpoint:** The public application was version 0.4.4. The dashboard
 and reporting packages remain private applications at version 0.1.0. At the
 November 18 checkpoint, v0.4.3 was the latest numbered GitHub Release and no
 v0.4.4 tag or release had been observed. The v0.4.4 source, numbered release,
 and Production deployments are separately identified. The dated deployments
 above apply to their recorded commits. See the [changelog](../CHANGELOG.md)
-for cumulative v0.4.4 scope. The v0.5.0 allocation remains future work.
+for cumulative v0.4.4 scope. The v0.5.0 allocation was future work at that checkpoint.
 
 ## A02 Calculator offline reliability (historical local checkpoint)
 
@@ -168,7 +196,7 @@ versioned href from the page's icon link. Complete default-off E2E after that
 fix: 768 passed, 6 skipped by mode, 0 failed. Container gate not run (Docker
 daemon unavailable). Merge/Split/HEIC Batch 2 coverage evidence remains an open gap.
 
-## Current site chrome — 2026-10-24
+## Historical site chrome — 2026-10-24
 
 The header is fixed to the top of the viewport with no Show/Hide navigation mechanism, and the footer is ordinary document-flow content at the end of the page. `FooterViewportControl` and the `--footer-clearance` variable are removed; `HeaderViewportControl` keeps only the fixed placement and measured height footprint. Every page has the browser title `iworkhere`, About is the last primary navigation link, and the default appearance remains Violet & Graphite with System mode. Visitor-facing copy was reviewed across the public pages and all 18 tools. Earlier retractable-chrome and fixed-footer notes are historical.
 

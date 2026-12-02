@@ -44,6 +44,7 @@ export interface ToolDefinition {
 
     tag?: string[];
     popularity?: number;
+    adsEligible?: boolean;
 
     statePolicy?: ToolStatePolicy;
 

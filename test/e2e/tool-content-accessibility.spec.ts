@@ -84,13 +84,13 @@ function registryToolUrls(): string[] {
 async function discoverToolUrls(page: Page): Promise<string[]> {
     expect((await page.goto("/discover", { waitUntil: "networkidle" }))?.status()).toBe(200);
     const links = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(links).toHaveCount(18);
+    await expect(links).toHaveCount(27);
     const paths = await links.evaluateAll(elements => elements.map(element => element.getAttribute("href")!));
     return paths.map(path => canonicalUrl(path));
 }
 
 function expectToolRouteInventories(expected: string[], discoverUrls: string[], sitemapUrls: string[]) {
-    expect(expected).toHaveLength(18);
+    expect(expected).toHaveLength(27);
     expect(new Set(expected).size).toBe(expected.length);
     expect(new Set(discoverUrls).size).toBe(discoverUrls.length);
     expect(new Set(sitemapUrls).size).toBe(sitemapUrls.length);
@@ -111,8 +111,8 @@ function expectToolRouteInventories(expected: string[], discoverUrls: string[], 
 
     const discoverTools = discoverUrls.filter((_, index) => discoverParsed[index].pathname.startsWith("/tool/"));
     const sitemapTools = sitemapUrls.filter((_, index) => sitemapParsed[index].pathname.startsWith("/tool/"));
-    expect(discoverTools).toHaveLength(18);
-    expect(sitemapTools).toHaveLength(18);
+    expect(discoverTools).toHaveLength(27);
+    expect(sitemapTools).toHaveLength(27);
     expect([...discoverTools].sort()).toEqual([...expected].sort());
     expect([...sitemapTools].sort()).toEqual([...expected].sort());
 }
@@ -121,7 +121,7 @@ const cases = [
     { slug: "slugify", name: "Slugify Text", section: ["Turn a title into a slug", "ASCII handling and empty results", "Check the destination"], related: ["html-text-extractor", "word-character-counter"] },
     { slug: "length-converter", name: "Length Converter", section: ["Convert a length", "Supported length units", "Rounding and numeric input"], related: ["weight-converter", "calculator"] },
     { slug: "weight-converter", name: "Weight Converter", section: ["Convert a mass", "Supported mass units", "Rounding and numeric input"], related: ["length-converter", "calculator"] },
-    { slug: "html-text-extractor", name: "HTML Text Extractor", section: ["Extract text from HTML", "Line breaks and whitespace", "Extraction limits"], related: ["word-character-counter", "slugify"] },
+    { slug: "html-text-extractor", name: "Text / HTML Converter", section: ["HTML extraction", "Plain text to HTML", "Local files and privacy"], related: ["markdown-to-html", "word-character-counter"] },
 ];
 
 for (const tool of cases) {
@@ -169,11 +169,11 @@ for (const tool of cases) {
             }
         } else if (tool.slug === "html-text-extractor") {
             await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-            await main.getByLabel("HTML Input", { exact: true }).fill("<p>Hello <strong>world</strong><br>Next line</p><script>ignored()</script>");
-            await main.getByRole("button", { name: "Convert", exact: true }).click();
-            await expect(main.getByLabel("Extracted Text", { exact: true })).toHaveValue("Hello world\nNext line");
-            await main.getByRole("button", { name: "Copy", exact: true }).click();
-            await expect(main.getByRole("button", { name: "Copied!", exact: true })).toBeVisible();
+            await main.getByLabel("HTML input", { exact: true }).fill("<p>Hello <strong>world</strong><br>Next line</p><script>ignored()</script>");
+            await main.getByRole("button", { name: "Extract text", exact: true }).click();
+            await expect(main.getByLabel("Plain text output", { exact: true })).toHaveValue("Hello world\nNext line");
+            await main.getByRole("button", { name: "Copy result", exact: true }).click();
+            await expect(main.getByRole("status").filter({ hasText: "Result copied." })).toBeVisible();
             // Windows clipboard text uses CRLF; compare the copied text's logical lines.
             const copied = await page.evaluate(() => navigator.clipboard.readText());
             expect(copied.replace(/\r\n/g, "\n")).toBe("Hello world\nNext line");
