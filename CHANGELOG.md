@@ -1,13 +1,13 @@
 # Changelog
 
-## v0.5.0 — Developer & Text Utility Suite (Unreleased)
+## v0.5.0 — Developer & Text Utility Suite
 
 - Added Password Generator, UUID Generator, Base64 Encoder / Decoder, URL Encoder / Decoder, JWT Decoder, Regex Tester and Hash Generator to Developer. Added Text Diff and Markdown / HTML Converter to Text. Home, Discover, category pages, the Guide finder and sitemap include all 27 tools.
 - Expanded the existing Markdown route to convert in both directions using CommonMark and the existing HTML extraction route into the Text / HTML Converter. Both present source output. Text / HTML adds configurable extraction and generation, local UTF-8 file import and exact local downloads.
 - Regex and both converters use dedicated workers with validated messages, bounded processing, termination and cancellation. Corrected Turbopack's browser resolution of the named-character decoder for production Markdown workers. Updated Next.js to 16.4.6 in the separately authorized security update.
 - Integrated default-off TinyAdz with the existing desktop right and in-flow footer slots. Catalog-to-protected navigation uses a fresh document in demo mode. Support-enabled configuration suppresses TinyAdz. Nine tools explicitly exclude page-level AdSense injection, while UUID Generator retains default eligibility. Extended the existing advertising navigation boundary to AdSense and suppressed both providers in support-enabled documents.
-- Updated the separate dashboard to Next.js and eslint-config-next 16.4.6. Resolved the Windows cross-spawn advisory in both lockfiles with 7.1.0. Aligned TypeScript ESLint at 8.74.0 in both applications and resolved the minimatch findings with 11.0.8. Patched the dashboard test and lint toolchain with Vitest and its mocker at 4.1.12, Vite at 8.3.3, and Zod at 4.6.6.
-- Accepted local typecheck, lint, unit tests, production build and desktop/mobile browser evidence. Real TinyAdz delivery, creative fit, publisher dashboard verification, consent, security-header hardening, container acceptance and exact-candidate readiness remain open.
+- Updated the separate dashboard to Next.js and eslint-config-next 16.4.6. Resolved the Windows cross-spawn advisory with 7.1.0 across the public application, Dashboard and Reporting lockfiles. Aligned TypeScript ESLint at 8.74.0 in both applications and resolved the minimatch findings with 11.0.8. Patched the dashboard test and lint toolchain with Vitest and its mocker at 4.1.12, Vite at 8.3.3, and Zod at 4.6.6.
+- Restricted hosted Contact email delivery to Vercel Production. Support-suppression tests use a deterministic Turnstile fixture and block unexpected provider requests. CI runs the support database smoke and browser submission journey against disposable PostgreSQL and loopback provider substitutes.
 
 ## v0.4.4 — Site Quality & Search Recovery — 2026-11-28
 
