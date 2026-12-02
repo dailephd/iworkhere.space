@@ -54,15 +54,15 @@ The current public application source is version 0.5.0. The previous v0.4.3
 GitHub Release was published on 2026-10-21; publication and Vercel deployment
 remain separate records. Its [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
 preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md)
-was implemented and release-preparation validated. The v0.5.0 catalog is
-implemented locally. The planned v0.6.0 catalog remains unchanged.
+records the preceding site-quality milestone. The v0.5.0 source includes the
+Developer and Text catalog. The planned v0.6.0 catalog remains unchanged.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit
 `90a718458e6fd2e3e80eb190cd7d55748bd1f6bb`. The subsequent v0.4.3 planning PR #35 merge commit is
 `d48e5fcf3d9015db5677d0a7410236a70979db58`; newer documentation commits
 may advance `master` without changing the numbered release tag.
-The current local v0.5.0 source contains 27 tools, seven populated categories
+The v0.5.0 source contains 27 tools, seven populated categories
 and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
 30 URLs after About and Contact, up from 28 in v0.4.1. The site includes homepage category sections,
 Calculator keyboard equals, the integrated six-palette appearance system and
@@ -88,8 +88,8 @@ Current v0.3.1 Vercel Web Analytics lifecycle references:
 - `project-status.md` and `ROADMAP.md`: current source and version-level plan.
   v0.4.3 was published on 2026-10-21; production deployment status is tracked
   separately. Master includes later maintenance. v0.4.4 is implemented and
-  validated as release source; v0.5.0 is the next catalog expansion and its detailed
-  implementation plan is not frozen. Deployment identity and health require
+  validated as release source. The v0.5.0 source expands the catalog to 27 tools.
+  Deployment identity and health require
   their own evidence; historical launch records remain date-scoped.
 
 Current persistent-observability references:
@@ -148,7 +148,7 @@ their respective reports. v0.3.1, v0.4.0 and v0.4.1 remain historical GitHub
 Releases; v0.4.2 and v0.4.3 were published on 2026-10-20 and 2026-10-21.
 Production activation and deployment state are tracked separately. Completed
 v0.4.3 source and later maintenance are on master. v0.4.4 is the implemented and validated
-site-quality release source; v0.5.0 remains the next catalog expansion.
+site-quality release source. The v0.5.0 source includes the subsequent catalog expansion.
 
 ### docs/plans/vX.Y.Z-implementation-plan.md
 **Summary:** Version-specific frozen implementation plan, created only when that
@@ -614,7 +614,7 @@ version plan remains historical process debt; no retrospective plan was authored
 - [v0.4.0 implementation-completeness and reconciliation report](reports/V0_4_IMPLEMENTATION_COMPLETENESS_RECONCILIATION_REPORT.md): final audit of the assembled v0.4 candidate against the frozen plan and the documentation reconciliation (implementation complete and documentation reconciled; pre-release readiness was completed in a later run).
 - [v0.4.0 pre-release readiness correction report](reports/V0_4_PRE_RELEASE_READINESS_CORRECTION_REPORT.md): fixes for the first readiness run (QR encoder bundle isolation, `dev:check` stale paths, deployed-state wording) and the QR preview-latency finding.
 
-Current v0.4.4 Batch 5 specifications:
+Historical v0.4.4 Batch 5 specifications:
 
 - `modules/TaskGuide.md`: the four authored task guides, their queries and editorial rules.
 - `components/TaskGuidePage.md`: the presentation-only guide detail component and its props.

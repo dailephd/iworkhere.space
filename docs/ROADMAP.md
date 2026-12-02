@@ -566,7 +566,7 @@ Owner-selected external integrations for this patch: Resend for transactional ma
 - All report types, validation/error/abuse conditions, input/file/privacy exclusions, contact consent, operator-only viewing, private triage and deployment dependencies have explicit test evidence. No public raw report exposure.
 - Header stays in normal flow at the top, exposes a compact top control only when out of view, and expands/collapses accessibly without duplicate navigation, page jump or broken skip link.
 - Footer remains anchored to the browser viewport, retracts/restores without navigation jumps, keeps report access in both states, respects viewport/safe-area/keyboard conditions and permits all tool content, focused controls and bottom-of-page actions to scroll into view.
-- Browser and integration tests cover desktop/mobile, short/long pages, overlays, themes, keyboard/assistive semantics, existing ads slots, image/document download flows, privacy, and performance/CLS. The eight GitHub Actions workflow files currently define nine required jobs; public E2E, support-enabled E2E, support database, support full-stack E2E, Container, Dashboard and Observability database validation remain distinct gates.
+- Browser and integration tests cover desktop/mobile, short/long pages, overlays, themes, keyboard/assistive semantics, existing ads slots, image/document download flows, privacy, and performance/CLS. At the v0.4.2 planning checkpoint, eight GitHub Actions workflow files defined nine required jobs; public E2E, support-enabled E2E, support database, support full-stack E2E, Container, Dashboard and Observability database validation remain distinct gates.
 - Documentation/specifications, private-provider setup, support retention and production security controls pass independent review before release. Exact deployed source and end-to-end real (synthetic) report delivery are verified after separately authorized deployment.
 
 ### Exclusions
@@ -678,11 +678,7 @@ the frozen v0.5.0 Developer & Text Utility Suite. Preserve old plans as history.
 
 ## Version 0.5.0 — Developer & Text Utility Suite
 
-Status: Implementation complete on the local `feature/v0.5.0-developer-text`
-branch, including the seven original batches and R1–R4 amendments.
-Documentation reconciliation is complete. Pre-release readiness and the package
-version bump are pending. No v0.5.0 GitHub tag or Release was found, and
-production deployment of this milestone has not been established.
+Status: Implemented in v0.5.0.
 
 The roadmap's 24 new tools and 30 total count from the original six-tool
 baseline. The current sequence is 18 existing tools, 27 at v0.5.0 and 30
