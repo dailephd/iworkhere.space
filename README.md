@@ -3,12 +3,12 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The local v0.5.0 implementation contains 27 utilities across seven categories,
+The v0.5.0 source contains 27 utilities across seven categories,
 four browser-local workflows and a Guide finder. It adds nine Developer and
 Text utilities and includes bidirectional Markdown / HTML and Text / HTML
-conversion. The application package remains `0.4.4`. The latest verified
-numbered GitHub Release is v0.4.4. See [project status](docs/project-status.md)
-for release and deployment evidence and the [utility contracts](docs/modules/Registry.md#v050-utility-contracts)
+conversion. The public application package is `0.5.0`. See
+[project status](docs/project-status.md) and the
+[utility contracts](docs/modules/Registry.md#v050-utility-contracts)
 for supported inputs and limits.
 
 ## Published v0.4.4 and earlier releases
@@ -85,7 +85,7 @@ v0.5.0 branch extends the same catalog and navigation:
   typography, material and decoration, but not in content, DOM semantics or
   control reachability. See [the design contract](docs/DESIGN.md).
 
-See [project status](docs/project-status.md#current-production-and-publication--2026-11-18)
+See [project status](docs/project-status.md#production-and-publication-checkpoint--2026-11-18)
 for the dated Production baseline. The numbered release and the commit deployed
 to Production are verified through their separate records. The protected dashboard and
 [authenticated MCP reporting service](reporting/README.md) run separately.

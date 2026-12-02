@@ -50,7 +50,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The v0.4.4 application package is version 0.4.4. The previous v0.4.3
+The current public application source is version 0.5.0. The previous v0.4.3
 GitHub Release was published on 2026-10-21; publication and Vercel deployment
 remain separate records. Its [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
 preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md)

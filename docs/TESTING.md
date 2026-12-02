@@ -31,7 +31,7 @@ Testing validates module boundaries, not just internal logic.
 
 This protocol is mandatory for both human engineers and coding agents.
 
-For the current 0.4.4 production source, PR #69 passed the full validation
+For the 0.4.4 production checkpoint, PR #69 passed the full validation
 matrix and desktop/mobile production smoke at `7cf0837`. The dashboard and
 reporting package verification commands run independently:
 `npm --prefix dashboard run verify` and `npm --prefix reporting run verify`.

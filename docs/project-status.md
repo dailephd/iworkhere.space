@@ -1,12 +1,9 @@
 # PROJECT STATUS
 
-## Current local implementation — v0.5.0
+## Current source — v0.5.0
 
-The seven original implementation batches and R1–R4 amendments are complete
-on `feature/v0.5.0-developer-text`. The accepted application source is
-`340dc598e8b7baa84cddb5b76548fa9c74231072`. The package version remains
-`0.4.4` and the application uses Next.js 16.4.6. Documentation reconciliation
-is complete. Pre-release readiness and a version bump remain separate.
+The public application package is `0.5.0` and uses Next.js 16.4.6.
+Dashboard and Reporting are independent applications at `0.1.0`.
 
 The catalog contains 27 tools, including nine Developer and five Text tools,
 across seven categories. The sitemap contains 45 canonical URLs. The 39-title
@@ -15,18 +12,10 @@ questions, 27 tool recommendations and four workflow recommendations).
 See [tool contracts](modules/Registry.md#v050-utility-contracts) and the
 [roadmap](ROADMAP.md).
 
-The latest verified numbered GitHub Release is v0.4.4. The remote v0.5.0 tag
-and Release checks found no records. No production deployment was established
-for the v0.5.0 implementation. Historical validation and release records
-below describe their named checkpoints.
-
-The accepted R4 validation ledger records 1,867 browser passes, 173 existing
-conditional skips and zero unresolved failures. Disabled-provider Home checks
-passed both frozen Frontend Observer contracts. Enabled-provider geometry
-passed the preregistered Playwright contract with intercepted responses.
-Container acceptance remains blocked by the unavailable Docker Linux engine.
-The accepted production dependency audit reported zero vulnerabilities.
-Formal release security adjudication remains pending.
+The integrated readiness candidate passed desktop and mobile browser
+acceptance, both frozen Home Observer checks, and hosted container and
+database validation. The support database job covers the smoke and full
+submission journey using disposable infrastructure. See [testing](TESTING.md).
 
 TinyAdz is implemented and defaults off. Live activation remains disabled.
 Real demo delivery, creative fit within the 176 px rail, fill after resize,
@@ -35,19 +24,13 @@ found AdSense script persistence on its original candidate. The correction
 reuses the existing advertising navigation boundary to separate AdSense
 documents from protected routes. See [advertising](ADVERTISING.md).
 
-The corrected local candidate aligns both TypeScript ESLint toolchains at
-8.74.0 with minimatch 11.0.8. Dashboard verification uses Next.js and
-eslint-config-next 16.4.6, Vitest and its mocker 4.1.12, Vite 8.3.3, and Zod
-4.6.6 in the React Hooks lint dependency. The public toolchain retains
-Vitest 4.1.12, Vite 7.3.7, and Zod 4.6.7. Both full and production-only npm
-audits reported zero findings for the correction. The original Step 9 and
-blocked Step 9-R1 reports remain historical evidence. Fresh exact-candidate
-readiness, hosted CI, container acceptance and production security-header
-hardening remain open.
+Contact delivery on Vercel is restricted to Production. Public Previews use
+Standard Protection; Contact delivery variables target only Production.
+Production security-header hardening is tracked separately.
 
-## Current production and publication — 2026-11-18
+## Production and publication checkpoint — 2026-11-18
 
-The public application package and lockfile are 0.4.4. PR #49 merged the
+At this checkpoint the public application package and lockfile were 0.4.4. PR #49 merged the
 release source at f9b6723. PR #51 then deployed the sitewide refresh at
 f8407b8, including the searchable Home, four working browser-local workflows,
 the Guide finder and 36 canonical URLs. The historical local candidate

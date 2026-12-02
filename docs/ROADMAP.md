@@ -4,7 +4,7 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The represented application package is `0.4.4`. The dashboard and reporting
+The current public application source is `0.5.0`. The dashboard and reporting
 packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
 #39 at `854477488ca5dddad9a47cc4a5036b3fba1bbf37`. Production deployment and
@@ -20,7 +20,7 @@ and is now implemented and validated as application package `0.4.4`.
 Browser-title recovery, arithmetic corrections, task examples and guides,
 privacy safeguards, and search improvements belong to this release. GitHub
 Release publication and Vercel Production deployment are separately verified
-records. The v0.5.0 catalog is complete on the local implementation branch.
+records. The v0.5.0 source includes the completed Developer and Text catalog.
 The v0.6.0 catalog remains planned.
 
 The original v0.1.0 product baseline provides six registered utilities:
@@ -1013,7 +1013,7 @@ v0.4.3  Utility Value, Trust & Discoverability (scope complete; merged to master
         ↓
 v0.4.4  Site Quality & Search Recovery (GitHub Release published)
         ↓
-v0.5.0  Developer & Text Utility Suite (local implementation complete)
+v0.5.0  Developer & Text Utility Suite
         ↓
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
@@ -1098,7 +1098,7 @@ Where a version has unresolved planning decisions, resolve them before its imple
 ## Next planning action
 
 The complete [v0.4.4 Site Quality & Search Recovery plan](plans/v0.4.4-implementation-plan.md)
-shipped in v0.4.4. The local v0.5.0 catalog is implemented and requires exact-candidate readiness after master integration. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
+shipped in v0.4.4. The v0.5.0 source expands the catalog to 27 tools. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 remains historical evidence of the original priorities. Actual publication
 and deployment identity are recorded separately in [project status](project-status.md)
 and external release records; live advertising and AdSense review are not
@@ -1168,4 +1168,4 @@ Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/gui
 
 ## Production status of the sitewide refresh
 
-The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 catalog is implemented locally. The planned v0.6.0 scope and ordering remain unchanged.
+The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 source extends that catalog. The planned v0.6.0 scope and ordering remain unchanged.
