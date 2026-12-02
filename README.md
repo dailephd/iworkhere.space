@@ -63,8 +63,8 @@ for the initial checkpoint.
 
 The separately validated A3 appearance test patch remains unintegrated.
 The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
-this milestone. The redesign baseline contained 18 individual tools. The local
-v0.5.0 branch extends the same catalog and navigation:
+this milestone. The redesign baseline contained 18 individual tools. The v0.5.0 source
+extends the same catalog and navigation:
 
 - Home (`/`) is the searchable catalog of the 27 individual tools in seven
   categories; it has no task, guide or workflow cards. `/discover` is the

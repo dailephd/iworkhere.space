@@ -70,13 +70,13 @@ The collector and manual execution remain available. Current health is
 `INSUFFICIENT_EVIDENCE`. October 5 and October 15 are not demonstrated
 losses of event-bearing rollups.
 
-**Version transition:** The public application is version 0.4.4. The dashboard
+**November 18 version checkpoint:** The public application was version 0.4.4. The dashboard
 and reporting packages remain private applications at version 0.1.0. At the
 November 18 checkpoint, v0.4.3 was the latest numbered GitHub Release and no
 v0.4.4 tag or release had been observed. The v0.4.4 source, numbered release,
 and Production deployments are separately identified. The dated deployments
 above apply to their recorded commits. See the [changelog](../CHANGELOG.md)
-for cumulative v0.4.4 scope. The v0.5.0 allocation remains future work.
+for cumulative v0.4.4 scope. The v0.5.0 allocation was future work at that checkpoint.
 
 ## A02 Calculator offline reliability (historical local checkpoint)
 
