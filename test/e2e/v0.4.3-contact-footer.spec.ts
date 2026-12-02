@@ -1,5 +1,6 @@
 import { test as base, expect, type Locator, type Page, type Request } from "@playwright/test";
 import { getConsoleFailure } from "./support/browserDiagnostic";
+import { interceptTurnstileWidget } from "./support/turnstileWidget";
 
 // Same guarantees as ./support/fixture (no page errors, console errors, hydration diagnostics or advertising requests), with one
 // allowance: Chromium logs a console error for every non-2xx response, so each deliberate failure response from /api/contact
@@ -119,7 +120,7 @@ test("Contact renders one H1, the form, metadata and a privacy path, and disclos
 
 test("sitemap lists About and Contact exactly once and no API route", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml.match(/<loc>/g)).toHaveLength(36);
+    expect(xml.match(/<loc>/g)).toHaveLength(45);
     expect(xml.match(/<loc>https:\/\/iworkhere\.space\/about<\/loc>/g)).toHaveLength(1);
     expect(xml.match(/<loc>https:\/\/iworkhere\.space\/contact<\/loc>/g)).toHaveLength(1);
     expect(xml).not.toContain("/api/");
@@ -486,6 +487,7 @@ test("About, Contact and the footer coexist without a duplicate footer, report b
 
 test("reporting from Contact keeps the one existing dialog and does not touch the contact form", async ({ page }) => {
     test.skip(!supportEnabled, "The report trigger exists only in a support-enabled build.");
+    const unexpectedTurnstile = await interceptTurnstileWidget(page.context());
     await page.goto("/contact");
     await fillForm(page);
     await reportButton(page).click();
@@ -496,6 +498,7 @@ test("reporting from Contact keeps the one existing dialog and does not touch th
     await expect(page.locator("dialog")).toHaveCount(0);
     await expect(reportButton(page)).toBeFocused();
     await expect(messageField(page)).toHaveValue(SENTINEL);
+    expect(unexpectedTurnstile).toEqual([]);
 });
 
 test.describe("without JavaScript", () => {

@@ -57,8 +57,8 @@ async function openRoute(page: Page, appearance: Appearance, route: string): Pro
     await page.evaluate(() => Promise.all(document.getAnimations().filter(item => item.timeline === document.timeline).map(item => item.finished.catch(() => undefined))));
 }
 
-test("category section indicator follows route independently of disclosure", async ({ page }) => {
-    for (const appearance of APPEARANCE.filter(item => item.palette === "mineral" || item.palette === "oxblood")) {
+for (const appearance of APPEARANCE.filter(item => item.palette === "mineral" || item.palette === "oxblood")) {
+    test(`${appearance.id}: category section indicator follows route independently of disclosure`, async ({ page }) => {
         await applyAppearance(page, appearance);
         for (const viewport of VIEWPORT) {
             await page.setViewportSize(viewport);
@@ -82,8 +82,8 @@ test("category section indicator follows route independently of disclosure", asy
                 await expect(trigger).not.toHaveAttribute("data-current-section", "true");
             }
         }
-    }
-});
+    });
+}
 
 if (evidenceDir && (phase === "baseline" || phase === "final")) {
     const shotDir = path.join(evidenceDir, phase);
@@ -380,12 +380,12 @@ test.describe("chrome and motion", () => {
     }
 });
 
-test("all 36 canonical routes load with landmarks, no overflow and unobstructed controls", async ({ page, request }, testInfo) => {
+test("all 45 canonical routes load with landmarks, no overflow and unobstructed controls", async ({ page, request }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-chromium", "The sweep sets its own viewports");
     test.setTimeout(420_000);
     const sitemap = await (await request.get("/sitemap.xml")).text();
     const routes = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map(match => match[1] || "/");
-    expect(new Set(routes).size).toBe(36);
+    expect(new Set(routes).size).toBe(45);
     const sweep: string[] = [];
     for (const [index, route] of routes.entries()) {
         const appearance = APPEARANCE[index % APPEARANCE.length];
@@ -419,7 +419,7 @@ test("all 36 canonical routes load with landmarks, no overflow and unobstructed 
 
 // ---- final-only evidence: 32 additional mobile routes in two contrasting appearances, plus interaction states ----
 if (evidenceDir && phase === "final") {
-    const TOOL_SLUG = ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor", "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator"];
+    const TOOL_SLUG = ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor", "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html"];
     const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
     const CATEGORY_ID = ["document", "text", "math", "converter", "time", "image", "developer"];
     const EXTRA_ROUTE = [

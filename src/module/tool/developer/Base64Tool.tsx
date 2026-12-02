@@ -1,0 +1,172 @@
+"use client";
+
+import type React from "react";
+import { useCallback, useRef, useState } from "react";
+import type { ToolComponentProp } from "../type";
+import { ToolSurface } from "@/component/tool/ToolSurface";
+import {
+    decodeBase64Utf8,
+    encodeBase64Utf8,
+    type Base64Alphabet,
+    type Base64ErrorCode,
+} from "./base64Codec";
+import { trackEvent, captureError } from "@/module/observability";
+
+const slug = "base64-encoder-decoder";
+
+const BASE64_ERROR_MESSAGE = {
+    "input-too-large": "Input exceeds the supported size limit.",
+    "invalid-base64": "Invalid Base64 for the selected format.",
+    "invalid-utf8": "Decoded bytes are not valid UTF-8 text.",
+    "invalid-unicode": "Input contains invalid Unicode.",
+} as const satisfies Record<Base64ErrorCode, string>;
+
+const EMPTY_INPUT_MESSAGE = "Enter text to convert.";
+
+export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
+    const [input, setInput] = useState("");
+    const [output, setOutput] = useState("");
+    const [alphabet, setAlphabet] = useState<Base64Alphabet>("standard");
+    const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [copied, setCopied] = useState(false);
+    const inputRef = useRef<HTMLTextAreaElement>(null);
+
+    const clearResult = useCallback(() => {
+        setOutput("");
+        setError(null);
+        setNotice(null);
+        setCopied(false);
+    }, []);
+
+    const handleInputChange = useCallback((value: string) => {
+        setInput(value);
+        clearResult();
+    }, [clearResult]);
+
+    const handleAlphabetChange = useCallback((value: Base64Alphabet) => {
+        setAlphabet(value);
+        clearResult();
+    }, [clearResult]);
+
+    const handleConvert = useCallback((action: "encode" | "decode") => {
+        setCopied(false);
+        setNotice(null);
+        if (input === "") {
+            setOutput("");
+            setError(null);
+            setNotice(EMPTY_INPUT_MESSAGE);
+            return;
+        }
+        const result = action === "encode"
+            ? encodeBase64Utf8(input, alphabet)
+            : decodeBase64Utf8(input, alphabet);
+        if (!result.ok) {
+            setOutput("");
+            setError(BASE64_ERROR_MESSAGE[result.code]);
+            return;
+        }
+        setError(null);
+        setOutput(result.value);
+        trackEvent("tool_executed", { toolId, slug });
+    }, [input, alphabet, toolId]);
+
+    const handleCopy = useCallback(async () => {
+        try {
+            await navigator.clipboard.writeText(output);
+            setError(null);
+            setCopied(true);
+            trackEvent("tool_result_copied", { toolId, slug });
+        } catch {
+            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
+            captureError(new Error("Clipboard write failed"), { toolId, boundary: "Base64Tool.handleCopy" });
+            setCopied(false);
+            setError("Failed to copy to clipboard.");
+        }
+    }, [output, toolId]);
+
+    const handleReset = useCallback(() => {
+        setInput("");
+        setAlphabet("standard");
+        clearResult();
+        inputRef.current?.focus();
+    }, [clearResult]);
+
+    const buttonClass = "tool-action-secondary";
+    const primaryClass = "tool-action-primary";
+
+    return (
+        <ToolSurface kind="work" aria-label="Base64 encoder and decoder" className="flex flex-col gap-4 space-y-0">
+            <p className="text-sm text-[var(--text)]">Base64 is encoding, not encryption.</p>
+
+            <div className="flex min-w-0 flex-col gap-2 sm:max-w-xs">
+                <label htmlFor="base64-alphabet" className="text-sm font-medium text-[var(--text)]">
+                    Base64 format
+                </label>
+                <select
+                    id="base64-alphabet"
+                    value={alphabet}
+                    onChange={(e) => handleAlphabetChange(e.target.value as Base64Alphabet)}
+                    className="tool-control"
+                >
+                    <option value="standard">Standard</option>
+                    <option value="url">URL-safe</option>
+                </select>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-2">
+                    <label htmlFor="base64-input" className="text-sm font-medium text-[var(--text)]">
+                        Input
+                    </label>
+                    <textarea
+                        id="base64-input"
+                        ref={inputRef}
+                        value={input}
+                        onChange={(e) => handleInputChange(e.target.value)}
+                        placeholder="Enter text or Base64 here..."
+                        spellCheck={false}
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        aria-invalid={error ? true : undefined}
+                        className="tool-control h-48 resize-y font-mono text-sm"
+                    />
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-2">
+                    <label htmlFor="base64-output" className="text-sm font-medium text-[var(--text)]">
+                        Result
+                    </label>
+                    <textarea
+                        id="base64-output"
+                        value={output}
+                        readOnly
+                        placeholder="The result will appear here..."
+                        spellCheck={false}
+                        className="tool-control h-48 resize-y font-mono text-sm"
+                    />
+                </div>
+            </div>
+
+            <div role="alert" className="min-h-0">
+                {error && <p data-tone="error" className="tool-feedback text-sm">{error}</p>}
+                {!error && notice && <p className="tool-feedback text-sm">{notice}</p>}
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+                <button type="button" onClick={() => handleConvert("encode")} className={primaryClass}>
+                    Encode
+                </button>
+                <button type="button" onClick={() => handleConvert("decode")} className={primaryClass}>
+                    Decode
+                </button>
+                <button type="button" onClick={handleCopy} disabled={!output} className={buttonClass}>
+                    {copied ? "Copied!" : "Copy result"}
+                </button>
+                <button type="button" onClick={handleReset} className={buttonClass}>
+                    Reset
+                </button>
+            </div>
+        </ToolSurface>
+    );
+}

@@ -1,5 +1,39 @@
 # ARCHITECTURE
 
+## Current v0.5.0 implementation
+
+The canonical registry owns 27 tools in seven ordered categories, including
+nine Developer and five Text entries. The category owner supplies definitions
+and the registry supplies population. Metadata projections drive Home,
+Discover, categories, `/tool/[slug]` and the 45 canonical sitemap entries.
+The independent route inventory checks parity. The registry checks 39
+distinct titles across tools, categories and five core pages. The Guide tests
+check the 37-node finder graph.
+
+The server tool page resolves the registered definition and composes the
+client frame, authored guide and AdSense eligibility. Browser-local tools
+process and retain sensitive content in component state, with identity-only
+tool event payloads. The frame supplies query callbacks and optional default
+values. Declarations such as `shareableQuery` and `persist` describe policy.
+Tool implementations and their tests establish content handling.
+
+Regex and both converters create dedicated workers with validated message
+formats and operation identities. The runners own timeout and termination.
+Tools cancel on input changes, mode changes where supported, reset and
+unmount. Password, UUID and hash use browser cryptography. Text / HTML owns
+local UTF-8 import and Blob download with object URL revocation. See
+[utility contracts](modules/Registry.md#v050-utility-contracts) and
+[worker messages](SCHEMA.md#browser-local-worker-messages).
+
+AppShell retains its header, left, right and footer banner slots. TinyAdz
+composes only the right and footer slots for eligible catalog documents.
+The right container is absent below 1280 px. The footer stays in document flow.
+The shared navigation boundary uses a fresh document across the TinyAdz
+catalog boundary and on all same-origin cross-path navigation when AdSense is
+effectively enabled. Registry declarations still determine tool eligibility.
+Shared support configuration suppresses both providers.
+See [advertising](ADVERTISING.md).
+
 ## Current production boundaries — 2026-11-18
 
 The public app, private dashboard and authenticated MCP reporting are separate
@@ -349,6 +383,9 @@ graph TD
   (`discover/page.tsx`, `discover/DiscoverClient.tsx`)
 - `/about` — Approved About copy (`about/page.tsx`)
 - `/contact` — General contact page with the `ContactForm` client component (`contact/page.tsx`)
+- `/privacy` — Public data handling and advertising disclosure
+- `/guide` — Interactive Guide finder. Legacy `/guide/[slug]` routes redirect for the four known workflow slugs
+- `/workflows` and `/workflows/[slug]` — Workflow catalog and four operational workflow pages
 - `/tool/[slug]` — Individual tool page (`tool/[slug]/page.tsx`)
 - `/category/[category]` — Category listing page (`category/[category]/page.tsx`)
 - `/api/contact` — General contact intake and direct Resend delivery (`api/contact/route.ts`; owner `module/contact/`); independent of `/api/support/*`
@@ -439,9 +476,9 @@ in `src/module/tool/registry.ts` via the `tool_definition_list` array.
 - `getToolBySlug()` / `getToolByCategory()` remain registry-level exports (see
   above) and are not re-exported from `metadata.ts`
 
-### Current tools
+### Historical 18-tool catalog
 
-The current registry contains 18 tools across seven populated categories in
+The pre-v0.5.0 registry contained 18 tools across seven populated categories in
 canonical order document, text, math, converter, time, image, developer; the
 released v0.4.2 sitemap derives 28 URLs, including `/privacy`. The tagged v0.4.0
 release had 27 URLs before the privacy route and before the post-release
@@ -656,7 +693,7 @@ registry and runtime ownership.
 
 ## Sitewide navigation and Home composition (Prompt 2 of 9, deployed through PR #51)
 
-- `src/app/navData.ts` owns the five primary `NavItem` definitions. `src/app/layout.tsx` derives the separate category `NavItem[]` from `getAvailableCategory()` and `getToolCategoryLabel` (now the canonical definition title) and passes both arrays to `AppShell` (`navItem`, optional `categoryNavItem`) and on to `Header`.
+- `src/app/navData.ts` owns four primary links (Home, All tools, Workflows and Guides). `src/app/layout.tsx` derives the separate category `NavItem[]` from `getAvailableCategory()` and `getToolCategoryLabel` and passes both arrays to `AppShell` and `Header`. About, Contact and Privacy are footer links.
 - `VerticalNav` (client) keeps the nav landmark and gains optional `categoryItem`: the desktop Categories disclosure and the mobile Menu overlay are component-local state; no second routing mechanism. `HeaderSearch` (new, client, `src/component/layout/`) is the generic Search utility targeting the existing `#tool-search` input. `ToolSearch` only gains the hash-triggered focus handoff.
 - `src/component/common/UtilityCard.tsx` (new) is a presentation-only whole-card Link taking `href`, `title`, `description`, `categoryId` and `categoryTitle`; it imports no registry, category or workflow module. `HomeClient` maps registry data into it.
 - `src/app/workflows/page.tsx` is a Server Component that lists the registry's four workflows as operational links (Prompt 6 made all four operational); a coming-soon section renders only for a non-operational registry entry. It processes nothing; see "Workflow runtime (Prompt 5)".
@@ -667,7 +704,7 @@ registry and runtime ownership.
 - `NavItem` type in `src/component/layout/type.ts` includes optional `href`
 - `navData.ts` defines items with real route hrefs: Home (`/`), Discover
   (`/discover`)
-- (Superseded by the Prompt 2 section above for the header: five primary items plus a separate category list.)
+- For current header and category composition, see the section above.
 - `VerticalNav` is a Client Component that renders `Link` from `next/link` for
   items with `href`
 - Active state determined by `usePathname()` match against `href`

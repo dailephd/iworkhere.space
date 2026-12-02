@@ -18,6 +18,16 @@ import { JsonFormatterTool } from "./developer/JsonFormatterTool";
 import { WordCharacterCounterTool } from "./text/WordCharacterCounterTool";
 import { QrCodeGeneratorTool } from "./everyday/QrCodeGeneratorTool";
 
+import { PasswordGeneratorTool } from "./developer/PasswordGeneratorTool";
+import { UuidGeneratorTool } from "./developer/UuidGeneratorTool";
+import { Base64Tool } from "./developer/Base64Tool";
+import { UrlCodecTool } from "./developer/UrlCodecTool";
+import { JwtDecoderTool } from "./developer/JwtDecoderTool";
+import { RegexTesterTool } from "./developer/RegexTesterTool";
+import { HashGeneratorTool } from "./developer/HashGeneratorTool";
+import { TextDiffTool } from "./text/TextDiffTool";
+import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
+
 export const tool_definition_list: ToolDefinition[] = [
     {
         id: "merge-pdf", slug: "merge-pdf", name: "Merge PDF",
@@ -130,16 +140,18 @@ export const tool_definition_list: ToolDefinition[] = [
     {
         id: "html-text-extractor",
         slug: "html-text-extractor",
-        name: "HTML Text Extractor",
-        description: "Extract plain text from pasted HTML, keeping its line breaks.",
+        name: "Text / HTML Converter",
+        description: "Extract readable text from HTML or convert plain text into escaped HTML source.",
         category: "text",
         seo: {
-            title: "HTML to Text Converter",
-            description: "Extract the visible text from pasted HTML and keep its line breaks.",
+            title: "Text and HTML Converter",
+            description: "Convert HTML to plain text or plain text to HTML locally in your browser, with configurable extraction, local file import and download options.",
             canonicalPath: "/tool/html-text-extractor",
         },
         capability: ["client-only", "offline"],
-        tag: ["text", "html", "extract", "utility"],
+        tag: ["text", "html", "extract", "convert", "plain", "utility"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
         popularity: 14,
         Component: HtmlTextExtractorTool,
     },
@@ -292,6 +304,158 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["qr", "code", "generator", "url", "developer", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
         Component: QrCodeGeneratorTool,
+    },
+    {
+        id: "password-generator",
+        slug: "password-generator",
+        name: "Password Generator",
+        description: "Generate random passwords with selected character classes in your browser.",
+        category: "developer",
+        seo: {
+            title: "Password Generator",
+            description: "Create secure random passwords in your browser with length and character-set controls, without saving the generated value.",
+            canonicalPath: "/tool/password-generator",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["password", "generate", "random", "security", "developer"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: PasswordGeneratorTool,
+    },
+    {
+        id: "uuid-generator",
+        slug: "uuid-generator",
+        name: "UUID Generator",
+        description: "Generate one or more random version 4 UUID identifiers.",
+        category: "developer",
+        seo: {
+            title: "UUID Generator",
+            description: "Generate random UUID v4 identifiers locally in your browser, individually or in batches of up to 100.",
+            canonicalPath: "/tool/uuid-generator",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["uuid", "guid", "generate", "identifier", "developer"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        Component: UuidGeneratorTool,
+    },
+    {
+        id: "base64-encoder-decoder",
+        slug: "base64-encoder-decoder",
+        name: "Base64 Encoder / Decoder",
+        description: "Encode and decode UTF-8 text as standard or URL-safe Base64.",
+        category: "developer",
+        seo: {
+            title: "Base64 Encoder and Decoder",
+            description: "Encode and decode UTF-8 text with strict Base64 and Base64URL formats locally in your browser.",
+            canonicalPath: "/tool/base64-encoder-decoder",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["base64", "encode", "decode", "utf8", "developer"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: Base64Tool,
+    },
+    {
+        id: "url-encoder-decoder",
+        slug: "url-encoder-decoder",
+        name: "URL Encoder / Decoder",
+        description: "Percent-encode and decode text as a URL component or whole URI.",
+        category: "developer",
+        seo: {
+            title: "URL Encoder and Decoder",
+            description: "Percent-encode and decode URL components or complete URI text in your browser without opening the URL.",
+            canonicalPath: "/tool/url-encoder-decoder",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["url", "encode", "decode", "percent", "developer"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: UrlCodecTool,
+    },
+    {
+        id: "jwt-decoder",
+        slug: "jwt-decoder",
+        name: "JWT Decoder",
+        description: "Inspect JWT header and payload JSON without verifying trust.",
+        category: "developer",
+        seo: {
+            title: "JWT Decoder",
+            description: "Decode a JWT header and payload locally for inspection without verifying the token signature or claims.",
+            canonicalPath: "/tool/jwt-decoder",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["jwt", "token", "decode", "json", "developer"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: JwtDecoderTool,
+    },
+    {
+        id: "regex-tester",
+        slug: "regex-tester",
+        name: "Regex Tester",
+        description: "Test JavaScript regular expressions with bounded worker execution.",
+        category: "developer",
+        seo: {
+            title: "Regex Tester",
+            description: "Test JavaScript regular-expression matches in an isolated browser worker with a time limit and match details.",
+            canonicalPath: "/tool/regex-tester",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["regex", "regular", "expression", "match", "developer"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: RegexTesterTool,
+    },
+    {
+        id: "hash-generator",
+        slug: "hash-generator",
+        name: "Hash Generator",
+        description: "Generate a SHA-256, SHA-384, or SHA-512 digest of text.",
+        category: "developer",
+        seo: {
+            title: "Hash Generator",
+            description: "Compute a SHA-256, SHA-384 or SHA-512 digest of UTF-8 text locally in your browser.",
+            canonicalPath: "/tool/hash-generator",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["hash", "sha256", "sha384", "sha512", "digest", "developer"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: HashGeneratorTool,
+    },
+    {
+        id: "text-diff",
+        slug: "text-diff",
+        name: "Text Diff",
+        description: "Compare two texts line by line and inspect additions and deletions.",
+        category: "text",
+        seo: {
+            title: "Text Diff Checker",
+            description: "Compare two pasted texts locally with a deterministic line diff and clear added and removed line labels.",
+            canonicalPath: "/tool/text-diff",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["text", "diff", "compare", "lines", "changes"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: TextDiffTool,
+    },
+    {
+        id: "markdown-to-html",
+        slug: "markdown-to-html",
+        name: "Markdown / HTML Converter",
+        description: "Convert Markdown to HTML or HTML to Markdown locally in your browser.",
+        category: "text",
+        seo: {
+            title: "Markdown and HTML Converter",
+            description: "Convert between CommonMark Markdown and HTML source locally in your browser, with bounded worker processing and no live preview.",
+            canonicalPath: "/tool/markdown-to-html",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["markdown", "html", "convert", "commonmark", "text"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: MarkdownToHtmlTool,
     },
 ];
 

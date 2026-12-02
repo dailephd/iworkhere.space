@@ -4,7 +4,7 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 
 /**
- * Prompt 4 acceptance: the eighteen real tool interiors consume the shared semantic roles in all thirteen appearances.
+ * Prompt 4 acceptance: the 27 real tool interiors consume the shared semantic roles in all thirteen appearances.
  * The tool set is derived from the registry-backed sitemap (the registry graph cannot be imported by Playwright).
  * Optional evidence: P04_EVIDENCE_DIR receives tool-ui-coverage.json and appearance-role-matrix.json;
  * P04_SHOT_DIR receives <tool-id|route-id>__<appearance-id>__<viewport-id>__<state>.png and never overwrites one.
@@ -33,7 +33,7 @@ const VIEWPORT: Record<ViewportId, { width: number; height: number }> = {
 };
 const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"] as const;
 const evidenceDir = process.env.P04_EVIDENCE_DIR;
-// Optional comma-separated tool ids that limit the capture and flow tests to those tools; unset runs all eighteen.
+// Optional comma-separated tool ids that limit the capture and flow tests to those tools; unset runs all 27.
 const toolFilter = process.env.P04_TOOLS?.split(",").filter(Boolean);
 const wanted = (slug: string) => !toolFilter || toolFilter.includes(slug);
 const shotDir = process.env.P04_SHOT_DIR;
@@ -350,12 +350,15 @@ const FLOW: Record<string, Flow> = {
     },
     "html-text-extractor": {
         async succeed(page) {
-            await page.getByLabel("HTML Input", { exact: true }).fill("<p>Hello <b>world</b></p>");
-            await page.getByRole("button", { name: "Convert", exact: true }).click();
-            await expect(page.getByLabel("Extracted Text", { exact: true })).toHaveValue(/Hello world/);
-            await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeEnabled();
+            await page.getByLabel("HTML input", { exact: true }).fill("<p>Hello <b>world</b></p>");
+            await page.getByRole("button", { name: "Extract text", exact: true }).click();
+            await expect(page.getByLabel("Plain text output", { exact: true })).toHaveValue(/Hello world/);
+            await expect(page.getByRole("button", { name: "Copy result", exact: true })).toBeEnabled();
         },
-        notApplicable: "Extraction never rejects input; the only error is a clipboard failure that needs a denied browser permission.",
+        async fail(page) {
+            await page.getByRole("button", { name: "Extract text", exact: true }).click();
+            await mustBeVisibleAlert(page, /Enter HTML/);
+        },
     },
     "word-character-counter": {
         async succeed(page) {
@@ -429,19 +432,131 @@ const FLOW: Record<string, Flow> = {
         },
         notApplicable: "Generate is disabled while empty and the encoder reports no other styled failure for ordinary input.",
     },
+    "password-generator": {
+        async succeed(page) {
+            await page.getByRole("button", { name: "Generate password" }).click();
+            await expect(page.locator("#password-output")).not.toHaveValue("");
+        },
+        async fail(page) {
+            await page.locator("#password-length").fill("7");
+            await page.getByRole("button", { name: "Generate password" }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "uuid-generator": {
+        async succeed(page) {
+            await page.getByRole("button", { name: "Generate UUIDs" }).click();
+            await expect(page.locator("#uuid-output")).not.toHaveValue("");
+        },
+        async fail(page) {
+            await page.locator("#uuid-count").fill("101");
+            await page.getByRole("button", { name: "Generate UUIDs" }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "base64-encoder-decoder": {
+        async succeed(page) {
+            await page.locator("#base64-input").fill("a+b c");
+            await page.getByRole("button", { name: "Encode", exact: true }).click();
+            await expect(page.locator("#base64-output")).not.toHaveValue("");
+        },
+        async fail(page) {
+            await page.locator("#base64-input").fill("%");
+            await page.getByRole("button", { name: "Decode", exact: true }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "url-encoder-decoder": {
+        async succeed(page) {
+            await page.locator("#url-input").fill("a+b c");
+            await page.getByRole("button", { name: "Encode", exact: true }).click();
+            await expect(page.locator("#url-output")).not.toHaveValue("");
+        },
+        async fail(page) {
+            await page.locator("#url-input").fill("%");
+            await page.getByRole("button", { name: "Decode", exact: true }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "jwt-decoder": {
+        async succeed(page) {
+            await page.locator("#jwt-input").fill("eyJhbGciOiJub25lIn0.eyJ4IjoxfQ.");
+            await page.getByRole("button", { name: "Decode token" }).click();
+            await expect(page.locator("#jwt-payload")).toHaveValue(/"x": 1/);
+        },
+        async fail(page) {
+            await page.locator("#jwt-input").fill("a.b.c.d.e");
+            await page.getByRole("button", { name: "Decode token" }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "regex-tester": {
+        async succeed(page) {
+            await page.getByLabel("Regular expression").fill("(a)");
+            await page.getByLabel("Test text").fill("za");
+            await page.getByRole("button", { name: "Run test" }).click();
+            await expect(page.getByRole("list", { name: "Matches" })).toBeVisible();
+        },
+        async fail(page) {
+            await page.getByLabel("Regular expression").fill("[");
+            await page.getByRole("button", { name: "Run test" }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "hash-generator": {
+        async succeed(page) {
+            await page.locator("#hash-input").fill("abc");
+            await page.getByRole("button", { name: "Generate hash" }).click();
+            await expect(page.locator("#hash-output")).toHaveValue(/^[a-f0-9]{64}$/);
+        },
+        async fail(page) {
+            await page.locator("#hash-input").fill("x".repeat(1_048_577));
+            await page.getByRole("button", { name: "Generate hash" }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "text-diff": {
+        async succeed(page) {
+            await page.getByLabel("Original text").fill("before");
+            await page.getByLabel("Revised text").fill("after");
+            await page.getByRole("button", { name: "Compare lines" }).click();
+            await expect(page.locator("[data-diff-kind]")).toHaveCount(2);
+        },
+        async fail(page) {
+            await page.getByLabel("Original text").fill("\n".repeat(600));
+            await page.getByRole("button", { name: "Compare lines" }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
+    "markdown-to-html": {
+        async succeed(page) {
+            await page.getByLabel("Markdown input").fill("# Example");
+            await page.getByRole("button", { name: "Convert to HTML" }).click();
+            await expect(page.getByLabel("HTML output")).toHaveValue("<h1>Example</h1>");
+            await page.getByLabel("Conversion direction").selectOption("html-to-markdown");
+            await page.getByLabel("HTML input").fill("<h1>Example</h1>");
+            await page.getByRole("button", { name: "Convert to Markdown" }).click();
+            await expect(page.getByLabel("Markdown output")).toHaveValue("# Example\n");
+        },
+        async fail(page) {
+            await page.getByLabel("Markdown input").fill("x".repeat(131_073));
+            await page.getByRole("button", { name: "Convert to HTML" }).click();
+            await mustBeVisibleAlert(page, /./);
+        },
+    },
 };
 
-test.describe("eighteen real tool interiors", () => {
-    test("the registry-backed sitemap lists exactly the eighteen tools this spec covers", async ({ request }) => {
+test.describe("27 real tool interiors", () => {
+    test("the registry-backed sitemap lists exactly the 27 tools this spec covers", async ({ request }) => {
         const slug = await registryToolSlug(request);
-        expect(slug).toHaveLength(18);
+        expect(slug).toHaveLength(27);
         expect(slug).toEqual(Object.keys(FLOW).sort());
     });
 
-    test("canonical sitemap has 36 unique routes and the four live workflow slug routes", async ({ request }) => {
+    test("canonical sitemap has 45 unique routes and the four live workflow slug routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const loc = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(new Set(loc).size).toBe(36);
+        expect(new Set(loc).size).toBe(45);
         expect(loc.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual([
             "https://iworkhere.space/workflows/prepare-image-for-upload",
             "https://iworkhere.space/workflows/heic-photos-to-pdf",
@@ -450,7 +565,7 @@ test.describe("eighteen real tool interiors", () => {
         ]);
     });
 
-    // Initial-state baseline: 18 tools x 3 appearances x 2 viewports, with live role judgement. Desktop project only: viewports are set explicitly.
+    // Initial-state baseline: 27 tools x 3 appearances x 2 viewports, with live role judgement. Desktop project only: viewports are set explicitly.
     for (const viewport of ["mobile390x844", "desktop1440x900"] as ViewportId[]) {
         for (const appearanceId of SHOT_APPEARANCE) {
             test(`initial captures and live roles: ${appearanceId} at ${viewport}`, async ({ page, request }, info) => {
@@ -693,7 +808,7 @@ test.describe("Prompt 4 primary audit issues", () => {
     test("AUD-013: the tool category cue resolves to the same canonical category colour as its category page", async ({ page, request }, info) => {
         test.skip(info.project.name !== "desktop-chromium", "Run once.");
         const slugOfCategory: Record<string, string> = { "merge-pdf": "document", "slugify": "text", "calculator": "math", "length-converter": "converter", "time-arithmetic": "time", "image-resizer": "image", "json-formatter": "developer" };
-        expect((await registryToolSlug(request)).length).toBe(18);
+        expect((await registryToolSlug(request)).length).toBe(27);
         for (const appearanceId of ["original-light", "onedark"]) {
             const appearance = appearanceOf(appearanceId);
             await applyAppearance(page, appearance, "desktop1440x900");
@@ -803,7 +918,7 @@ test.describe("Prompt 4 primary audit issues", () => {
 
 /* ---------- protected regressions ---------- */
 test.describe("Prompt 2 and 3 protected behavior", () => {
-    test("one-row mobile header at most 72px and 18 unique tool links on Home", async ({ page }, info) => {
+    test("one-row mobile header at most 72px and 27 unique tool links on Home", async ({ page }, info) => {
         test.skip(info.project.name !== "desktop-chromium", "Run once.");
         const appearance = appearanceOf("original-light");
         await applyAppearance(page, appearance, "mobile390x844");
@@ -811,7 +926,7 @@ test.describe("Prompt 2 and 3 protected behavior", () => {
         const header = (await page.locator("[data-site-header]").boundingBox())!;
         expect(header.height).toBeLessThanOrEqual(72);
         const href = await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(link => link.map(one => one.getAttribute("href")));
-        expect(new Set(href).size).toBe(18);
+        expect(new Set(href).size).toBe(27);
     });
 
     test("One Dark keeps the stored colour mode across a reload", async ({ page }, info) => {
@@ -844,4 +959,56 @@ test.describe("cross-route captures", () => {
             }
         });
     }
+});
+
+test("Markdown and HTML source stays usable in all 13 appearances", async ({ page }, info) => {
+    test.setTimeout(120_000);
+    expect(APPEARANCE).toHaveLength(13);
+    const viewport = info.project.name === "mobile-chromium" ? "mobile390x844" : "desktop1440x900";
+    const evidence: string[] = [];
+    for (const appearance of APPEARANCE) {
+        await applyAppearance(page, appearance, viewport);
+        if (info.project.name === "desktop-chromium") await page.setViewportSize({ width: 1280, height: 720 });
+        await openRoute(page, appearance, "/tool/markdown-to-html");
+        const direction = page.getByLabel("Conversion direction");
+        await expect(direction, appearance.id).toBeVisible();
+        await expect(direction).toHaveValue("markdown-to-html");
+        await page.getByLabel("Markdown input").fill("# Example");
+        await page.getByRole("button", { name: "Convert to HTML" }).click();
+        await expect(page.getByLabel("HTML output")).toHaveValue("<h1>Example</h1>");
+        await direction.selectOption("html-to-markdown");
+        await page.getByLabel("HTML input").fill("<h1>Example</h1>");
+        await page.getByRole("button", { name: "Convert to Markdown" }).click();
+        await expect(page.getByLabel("Markdown output")).toHaveValue("# Example\n");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+            appearance.id).toBeLessThanOrEqual(1);
+        evidence.push(appearance.id);
+    }
+    await info.attach("markdown-html-appearances", { body: JSON.stringify(evidence), contentType: "application/json" });
+});
+
+test("Text and HTML source stays usable in all 13 appearances", async ({ page }, info) => {
+    test.setTimeout(120_000);
+    expect(APPEARANCE).toHaveLength(13);
+    const viewport = info.project.name === "mobile-chromium" ? "mobile390x844" : "desktop1440x900";
+    const evidence: string[] = [];
+    for (const appearance of APPEARANCE) {
+        await applyAppearance(page, appearance, viewport);
+        if (info.project.name === "desktop-chromium") await page.setViewportSize({ width: 1280, height: 720 });
+        await openRoute(page, appearance, "/tool/html-text-extractor");
+        const direction = page.getByLabel("Conversion direction");
+        await expect(direction, appearance.id).toBeVisible();
+        await expect(direction).toHaveValue("html-to-text");
+        await page.getByLabel("HTML input").fill("<h1>Example</h1>");
+        await page.getByRole("button", { name: "Extract text" }).click();
+        await expect(page.getByLabel("Plain text output")).toHaveValue("Example");
+        await direction.selectOption("text-to-html");
+        await page.getByLabel("Plain text input").fill("Example");
+        await page.getByRole("button", { name: "Convert to HTML" }).click();
+        await expect(page.getByLabel("HTML output")).toHaveValue("<p>Example</p>");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+            appearance.id).toBeLessThanOrEqual(1);
+        evidence.push(appearance.id);
+    }
+    await info.attach("text-html-appearances", { body: JSON.stringify(evidence), contentType: "application/json" });
 });

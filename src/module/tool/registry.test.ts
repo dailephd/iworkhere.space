@@ -12,7 +12,7 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "slugify": "Slug Generator - iworkhere",
     "calculator": "Online Calculator - iworkhere",
     "length-converter": "Length Converter - iworkhere",
-    "html-text-extractor": "HTML to Text Converter - iworkhere",
+    "html-text-extractor": "Text and HTML Converter - iworkhere",
     "weight-converter": "Weight Converter - iworkhere",
     "time-arithmetic": "Add and Subtract Time - iworkhere",
     "image-resizer": "Image Resizer - iworkhere",
@@ -22,6 +22,15 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "json-formatter": "JSON Formatter and Validator - iworkhere",
     "word-character-counter": "Word and Character Counter - iworkhere",
     "qr-code-generator": "QR Code Generator - iworkhere",
+    "password-generator": "Password Generator - iworkhere",
+    "uuid-generator": "UUID Generator - iworkhere",
+    "base64-encoder-decoder": "Base64 Encoder and Decoder - iworkhere",
+    "url-encoder-decoder": "URL Encoder and Decoder - iworkhere",
+    "jwt-decoder": "JWT Decoder - iworkhere",
+    "regex-tester": "Regex Tester - iworkhere",
+    "hash-generator": "Hash Generator - iworkhere",
+    "text-diff": "Text Diff Checker - iworkhere",
+    "markdown-to-html": "Markdown and HTML Converter - iworkhere",
 }
 
 const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
@@ -40,17 +49,17 @@ const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
 ]
 
 describe("registry browser titles", () => {
-    it("maps all 18 registered tools to their exact descriptive browser titles", () => {
-        expect(tool_definition_list).toHaveLength(18)
+    it("maps all 27 registered tools to their exact descriptive browser titles", () => {
+        expect(tool_definition_list).toHaveLength(27)
         for (const tool of tool_definition_list) {
             expect(buildToolMetadata(tool.seo).title, tool.slug).toBe(EXPECTED_TOOL_BROWSER_TITLE[tool.slug])
         }
     })
 
-    it("keeps all 30 normal public route titles unique", () => {
+    it("keeps all 39 normal public route titles unique", () => {
         const all = [...Object.values(EXPECTED_TOOL_BROWSER_TITLE), ...EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE]
-        expect(all).toHaveLength(30)
-        expect(new Set(all).size).toBe(30)
+        expect(all).toHaveLength(39)
+        expect(new Set(all).size).toBe(39)
     })
 
     it("derives the seven category titles from the category owner", () => {
@@ -159,7 +168,7 @@ describe("registry invariants", () => {
             seo: { title: "Image Compressor", canonicalPath: "/tool/image-compressor", description: "Compress JPEG, PNG, and WebP images locally in your browser." },
             capability: ["client-only", "offline"], tag: ["image", "compress", "utility"], statePolicy: { persist: "none", shareableQuery: false } })
         expect(getToolByCategory("image").map(entry => entry.slug)).toEqual(["image-resizer", "image-compressor", "image-converter", "heic-converter"])
-        expect(tool_definition_list).toHaveLength(18)
+        expect(tool_definition_list).toHaveLength(27)
     })
 
     it("registers Converter with its exact offline contract", () => {
@@ -183,7 +192,7 @@ describe("registry invariants", () => {
             statePolicy: { persist: "none", shareableQuery: false },
         })
         expect(tool?.popularity).toBeUndefined()
-        expect(getToolByCategory("developer").map(entry => entry.id)).toEqual(["json-formatter", "qr-code-generator"])
+        expect(getToolByCategory("developer").map(entry => entry.id)).toEqual(["json-formatter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator"])
     })
 
     it("registers Word / Character Counter with its exact local offline text contract", () => {
@@ -196,7 +205,7 @@ describe("registry invariants", () => {
             statePolicy: { persist: "none", shareableQuery: false },
         })
         expect(tool?.popularity).toBeUndefined()
-        expect(getToolByCategory("text").map(entry => entry.id)).toEqual(["slugify", "html-text-extractor", "word-character-counter"])
+        expect(getToolByCategory("text").map(entry => entry.id)).toEqual(["slugify", "html-text-extractor", "word-character-counter", "text-diff", "markdown-to-html"])
     })
 
     it("registers QR Code Generator with its exact local offline developer contract", () => {
@@ -210,7 +219,7 @@ describe("registry invariants", () => {
         })
         expect(tool?.popularity).toBeUndefined()
         expect(getToolByCategory("converter").map(entry => entry.id)).toEqual(["length-converter", "weight-converter"])
-        expect(getToolByCategory("developer").map(entry => entry.id)).toEqual(["json-formatter", "qr-code-generator"])
+        expect(getToolByCategory("developer").map(entry => entry.id)).toEqual(["json-formatter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator"])
     })
 
     it("returns undefined for an unknown slug", () => {
@@ -239,4 +248,17 @@ describe("registry invariants", () => {
         expect(tools.length).toBeGreaterThan(0)
         expect(tools.every((tool) => tool.category === "time")).toBe(true)
     })
+})
+
+it("appends the nine local utilities with the intended advertising and state policies", () => {
+    const ids = ["password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html"];
+    expect(tool_definition_list.slice(-9).map(tool => tool.id)).toEqual(ids)
+    for (const id of ids) {
+        const tool = getToolBySlug(id)!
+        expect(tool.capability).toEqual(["client-only", "offline"])
+        expect(tool.statePolicy).toEqual({ persist: "none", shareableQuery: false })
+        expect(tool.adsEligible).toBe(id === "uuid-generator" ? undefined : false)
+        expect(tool.seo.canonicalPath).toBe("/tool/" + id)
+    }
+    expect(tool_definition_list.slice(0, 18).every(tool => tool.adsEligible === (tool.id === "html-text-extractor" ? false : undefined))).toBe(true)
 })

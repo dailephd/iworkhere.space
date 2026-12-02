@@ -240,6 +240,8 @@ with HTTP 429 on excess.
 
 ### Configuration contract for future environments or deployments
 
+Contact delivery on Vercel requires the server-side system marker and Production environment identity. Preview, Development, custom targets and incomplete hosted identity return the existing unavailable response before any provider call. Scope the three delivery credentials to Production. Changes to targeting apply to new deployments, so review older previews separately.
+
 The source implementation does not configure external Resend or Vercel
 settings. Contact delivery requires the following independently configured
 variables. Do not prefix them with `NEXT_PUBLIC_`.

@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import { AdSenseScript } from "./AdSenseScript";
 import { AdSenseSlot } from "./AdSenseSlot";
-import { adsenseEnabled } from "@/module/ad/config";
+import { adsensePageEnabled } from "@/module/ad/config";
 
 interface AdSenseEligiblePageProp {
     children: ReactNode;
+    eligible?: boolean;
 }
 
-export function AdSenseEligiblePage({ children }: AdSenseEligiblePageProp) {
-    if (!adsenseEnabled(process.env.NEXT_PUBLIC_ADSENSE_ENABLED, process.env.NODE_ENV, process.env.VERCEL_ENV)) return children;
+export function AdSenseEligiblePage({ children, eligible = true }: AdSenseEligiblePageProp) {
+    if (!eligible) return children;
+    if (!adsensePageEnabled()) return children;
 
     return (
         <>

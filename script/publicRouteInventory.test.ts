@@ -11,11 +11,11 @@ const guideRoute = [
 ];
 
 describe("public sitemap route inventory", () => {
-  it("expects the 36 canonical public routes, including workflows, privacy, about and contact exactly once", () => {
+  it("expects the 45 canonical public routes, including workflows, privacy, about and contact exactly once", () => {
     const expectedUrls = getExpectedPublicSitemapUrls();
 
-    expect(expectedUrls).toHaveLength(36);
-    expect(new Set(expectedUrls).size).toBe(36);
+    expect(expectedUrls).toHaveLength(45);
+    expect(new Set(expectedUrls).size).toBe(45);
     expect(expectedUrls.filter(url => url === `${origin}/workflows`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url.includes("/workflows/"))).toEqual([
       `${origin}/workflows/prepare-image-for-upload`,

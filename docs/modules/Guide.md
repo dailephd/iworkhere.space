@@ -3,12 +3,17 @@
 ## Contract
 
 `src/module/tool/guide.ts` owns typed operation-specific explanatory sections,
-short instructions and related canonical ToolId lists. Guides currently cover
-four image tools, five document tools, the v0.4 JSON Formatter / Validator,
-Word / Character Counter and QR Code Generator, and the post-release Slugify,
-Length Converter, Weight Converter and HTML Text Extractor. In total, 16 of the
-16 of the 18 registered tools have guides; Calculator and Time Arithmetic
-have none.
+short instructions and related canonical ToolId lists. Coverage includes all
+27 registered tools. Earlier cohorts include image and document tools, JSON
+Formatter / Validator, Word / Character Counter, QR Code Generator, Slugify,
+Length Converter, Weight Converter, Calculator and Time Arithmetic. The
+v0.5.0 additions cover the nine new utilities and the updated Text / HTML guide
+retains its original tool identity.
+
+The separate Guide finder graph in `src/module/content/toolFinder.ts` has six
+question nodes (one root and five task questions), 27 tool recommendations and
+four operational workflow recommendations. `/guide` resolves identities through
+the registries.
 `getToolGuide(toolId)` returns optional guide content. It defines no slug, category, component, status, or route identity. It is imported only by server composition/tests, never by a client catalog or generic lib helper. Related identities resolve through metadata.ts. Privacy prose distinguishes local processing from ordinary site asset/optional telemetry traffic. Image-family limits remain 25 MiB and 30 MP; no bulk, target-size, metadata-preservation or unsupported-format claims are introduced for that family.
 
 Document guides describe each operation's supported formats, explicit downloads,

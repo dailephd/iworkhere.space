@@ -40,21 +40,27 @@ A `ToolDefinition` represents one registered tool.
 | `category` | `ToolCategory` | See allowed values below |
 | `seo` | `ToolSeo` | Required; see SEO sub-schema below |
 | `capability` | `ToolCapability[]` | Non-empty; see allowed values below |
-| `statePolicy` | `ToolStatePolicy` (optional) | URL state sharing configuration |
 | `Component` | `React.ComponentType<ToolComponentProp>` | The tool's React component |
 
 The field is `capability` (singular) and `Component` (capital `C`) in the
 current `ToolDefinition` interface (`src/module/tool/type.ts`), not
-`capabilities` / `component`. `statePolicy` is optional — several registered
-tools (`slugify`, `length-converter`, `html-text-extractor`,
-`weight-converter`) omit it.
+`capabilities` / `component`.
+
+Optional fields are `tag?: string[]`, `popularity?: number`,
+`adsEligible?: boolean`, and `statePolicy?: ToolStatePolicy`.
+`ToolStatePolicy` has optional `persist` (`none` or `localstorage`),
+`shareableQuery` (boolean) and `defaultQuery` (string map). The shared frame
+applies `defaultQuery` without writing it to the URL. Actual query writes and
+storage are owned by the tool. `ToolPageTemplate` passes
+`eligible={tool.adsEligible !== false}` to the AdSense wrapper, leaving omitted
+values eligible subject to the provider and deployment gates.
 
 ### Allowed Category Values
 
-`document` | `image` | `text` | `math` | `time` | `converter`
+`document` | `text` | `math` | `converter` | `time` | `image` | `developer`
 
-New categories must be added to the `ToolCategory` type and to this document
-before use.
+The `ToolCategory` type derives from the ordered definitions in
+`src/module/tool/category.ts`.
 
 ### Allowed Capability Values
 
@@ -87,6 +93,23 @@ field on `ToolSeo` in the current implementation.
 - Duplicate registration is forbidden and must fail explicitly.
 
 ---
+
+## Browser-local worker messages
+
+Internal protocols under `src/module/tool/` use operation IDs and validate
+requests and responses. Each runner accepts current responses only and owns
+worker termination and its watchdog.
+
+| Protocol owner | Request apart from `id` | Success apart from `id` and `status` |
+|---|---|---|
+| `developer/regex.workerType.ts` | `pattern`, `flags`, `text` | `matches` with `index`, `text`, positional `groups` and `namedGroups`, plus `truncated`. Unmatched captures are null. |
+| `text/markdown.workerType.ts` | `source`, `direction` (`markdown-to-html` or `html-to-markdown`) | `output` string |
+| `text/textHtml.workerType.ts` | `source`, `direction` and direction-specific boolean `options`. Extraction supports `preserveLineBreaks`, `collapseWhitespace`, `includeMetadata`, `includeLinkDestinations`, `includeImageAltText`. Generation supports `paragraphs`, `linkify`, `fullDocument`. | `output` string |
+
+An error response uses `{ id, status: "error", category }` with the bounded
+error union defined by that protocol. Cancellation, timeouts and unavailable
+workers are handled by the browser lifecycle. These messages stay internal to
+the browser and have no corresponding HTTP endpoints.
 
 ## 3. Analytics Event Schema
 
