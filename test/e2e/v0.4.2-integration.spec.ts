@@ -1,6 +1,7 @@
 ﻿import type { Page } from "@playwright/test";
 import { getConsoleFailure } from "./support/browserDiagnostic";
 import { test, expect } from "./support/fixture";
+import { interceptTurnstileWidget } from "./support/turnstileWidget";
 
 // These scenarios exercise the real header, footer and SupportDialog together. They need a support-enabled build (see footer-flow.spec.ts);
 // a public build exposes no reporting entry, so the scenario asserts that absence instead.
@@ -13,8 +14,7 @@ const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 
 // Only the browser-side Turnstile widget script is replaced, so the real dialog opens without a network dependency; nothing is submitted.
 test.beforeEach(async ({ context }) => {
-    await context.route("https://challenges.cloudflare.com/**", route => route.fulfill({ contentType: "application/javascript", body: `
-        window.turnstile = { render() { return "widget-1"; }, reset() {}, remove() {} };` }));
+    await interceptTurnstileWidget(context);
 });
 
 const insideChrome = (page: Page) => page.evaluate(() => !!document.activeElement?.closest("header, footer"));

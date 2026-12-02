@@ -1,5 +1,6 @@
 import { test as rawTest, type Page } from "@playwright/test";
 import { expect, test } from "./support/fixture";
+import { interceptTurnstileWidget } from "./support/turnstileWidget";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 
 const mode = process.env.E2E_TINYADZ_MODE ?? "off";
@@ -74,6 +75,16 @@ test("default off keeps the catalog free of TinyAdz markup and preserves client 
 
 test("the shared support form remains available and suppresses both advertising providers", async ({ page }) => {
     test.skip(mode !== "support", "Requires a support-enabled build with both advertising providers requested");
+    const unexpectedTurnstile = await interceptTurnstileWidget(page.context());
+    const submissions: string[] = [];
+    await page.context().route("**/api/support/**", async route => {
+        if (route.request().method() === "POST") {
+            submissions.push(new URL(route.request().url()).pathname);
+            await route.abort();
+            return;
+        }
+        await route.fallback();
+    });
     const requests = await mockProvider(page);
     await page.route("https://pagead2.googlesyndication.com/**", route => {
         requests.push(route.request().url());
@@ -84,11 +95,14 @@ test("the shared support form remains available and suppresses both advertising 
         const report = page.getByRole("button", { name: /report a problem or suggestion/i });
         await report.click();
         await expect(page.getByRole("dialog")).toBeVisible();
+        await expect(page.getByRole("dialog").locator('[data-test-turnstile-rendered="true"]')).toHaveCount(1);
         await page.getByRole("dialog").locator("textarea").first().fill(sensitive);
         await assertNoTinyAdz(page);
         await expect(page.locator("#google-adsense, ins.adsbygoogle")).toHaveCount(0);
     }
     expect(requests).toEqual([]);
+    expect(unexpectedTurnstile).toEqual([]);
+    expect(submissions).toEqual([]);
 });
 
 test("when both providers are configured their scripts execute in separate documents", async ({ page }) => {

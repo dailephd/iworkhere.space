@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { interceptTurnstileWidget } from "./support/turnstileWidget";
 
 const supportEnabled = process.env.E2E_SUPPORT_RUN === "true";
 const reportName = "Report Issues — report a problem or suggestion";
@@ -190,6 +191,7 @@ test("the footer is ordinary content when JavaScript is disabled", async ({ brow
 });
 
 test("keyboard focus reaches footer links and the optional report dialog returns focus", async ({ page }) => {
+    const unexpectedTurnstile = await interceptTurnstileWidget(page.context());
     await page.goto("/contact");
     const contact = page.getByRole("link", { name: "Contact Us", exact: true });
     const privacy = page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy", exact: true });
@@ -209,4 +211,5 @@ test("keyboard focus reaches footer links and the optional report dialog returns
     }
     await privacy.focus();
     await expect(privacy).toBeFocused();
+    expect(unexpectedTurnstile).toEqual([]);
 });

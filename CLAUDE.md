@@ -11,10 +11,14 @@ npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
 npm run verify       # Aggregate local validation with shared reports
 
-CI runs six public-app gates (typecheck, lint, test, build, E2E, Container) plus
-dashboard and observability-database workflows. All eight trigger on
-`pull_request` and pushes to `main`, `master`, and `validation/**`; validation
-branches support immutable exact-SHA pre-release checks.
+Nine validation workflows define twelve jobs on pull requests and pushes to
+`main`, `master`, and `validation/**`. The public app runs typecheck, lint,
+unit tests, build, container acceptance, and browser and telemetry validation.
+E2E also runs independent support navigation and disposable PostgreSQL support
+database and submission jobs. Dashboard verification, observability database
+acceptance, Reporting verification and runtime, and Reporting permissions
+complete the roster. The operational-health collector is a separate master-only
+production workflow. The validation namespace is for immutable exact-SHA checks.
 
 ## Mandatory Repository Retrieval Rule (No Guessing)
 

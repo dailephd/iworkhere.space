@@ -581,6 +581,8 @@ QR route.
 
 ### Support reporting (v0.4.2 Batch 1)
 
+The hosted `e2e-support-database` job runs both disposable PostgreSQL commands below. The separate `e2e-support` job covers navigation and dialog behavior.
+
 Commands: `npm run test` (domain, API, provider, worker, client component, shell and privacy tests); `npm run test:support-db`
 (disposable PostgreSQL: migrations twice, idempotency, atomic rollback, concurrency, claiming and recovery, backoff and dead letter,
 retention, constraints, role privileges with real `SET ROLE`, and the dashboard's actual query plans); `npm run test:support-e2e`
