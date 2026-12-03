@@ -391,3 +391,12 @@ daily schedule, delivery is not within 15 minutes and the target must not be cla
 
 Production acceptance still required: one synthetic report traced from the public form -> receipt id -> support database row ->
 outbox -> private GitHub issue -> Resend notification -> protected dashboard, including one deliberate recoverable provider failure.
+
+## TinyAdz activation
+
+Before setting `TINYADZ_MODE=live`, confirm the publisher configuration is
+inline-only. Set the variable for the public project's Production environment
+only, then deploy; an environment change affects only later deployments.
+Verify on the new deployment that no TinyAdz request occurs before Allow, that
+the script carries the site ID with `data-test-mode="false"`, and that the
+response sends `Referrer-Policy: strict-origin`. See [advertising](ADVERTISING.md).

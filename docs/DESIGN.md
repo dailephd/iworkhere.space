@@ -357,6 +357,17 @@ Material tokens: island-bg/border/shadow, card-shadow/hover-shadow, raised-shado
 
 Explicit production AdSense opt-in supplies only top and right AppShell slots. Disabled ads supply no placeholder. Top reserves 100px mobile / 90px desktop without clipping or maximum height. Right track is stable 176px at xl (1280px), hidden below. Quiet Advertisement labels and neutral surfaces distinguish Google content from controls; no glass/category tint. Footer slot capability remains, with no fake root footer banner. This supersedes earlier placeholder/112px restrictions.
 
+## TinyAdz advertising choice and placement
+
+When TinyAdz is active for a deployment and the visitor has not decided, the
+existing footer advertising slot shows a short centered question with two
+equally styled buttons, Allow advertising and Decline advertising, and a link
+to the privacy details. It is in normal flow: no modal, overlay, floating
+element or reserved right rail. The Privacy page shows the current choice and
+the same two buttons. A pressed choice uses weight and underline, not color
+alone. After Allow, labeled inline containers use the footer slot and, from xl,
+the 176px right rail. No other advertising region is added.
+
 ## Isolated reconciliation (2026-10-11)
 
 Violet & Graphite / System is intentionally the utility default. The existing theme owners remain the only appearance system. Homepage sections follow populated category registry order and preserve every tool card and the All tools route. Native radio controls retain keyboard selection, focus return and Escape. Preview swatches and a separate pre-palette option are deferred to keep this integration bounded.

@@ -4,7 +4,7 @@ import { ToolPageTemplate } from "@/component/tool/ToolPageTemplate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ADSENSE_CLIENT, ADSENSE_SLOT, ADSENSE_SCRIPT, ADS_TXT, adsenseEnabled, isTinyAdzRoute, resolveTinyAdzMode, tinyAdzDocumentAllowed } from "./config";
+import { ADSENSE_CLIENT, ADSENSE_SLOT, ADSENSE_SCRIPT, ADS_TXT, adsenseEnabled, isTinyAdzRoute, resolveTinyAdzMode, tinyAdzDocumentAllowed, tinyAdzPageMode } from "./config";
 import { initializeAdSlot, requiresAdvertisingDocument } from "./runtime.client";
 import { AdSenseScript } from "@/component/common/AdSenseScript";
 import { AdSenseEligiblePage } from "@/component/common/AdSenseEligiblePage";
@@ -70,14 +70,28 @@ describe("TinyAdz configuration", () => {
         expect(tinyAdzDocumentAllowed("demo", "localhost.example")).toBe(false);
     });
 
-    it("requires production and verified consent for live, and prioritizes support isolation", () => {
+    it("permits live only for a production deployment, and prioritizes support isolation", () => {
         const live = { mode: "live", nodeEnvironment: "production", deploymentEnvironment: "production" };
-        expect(resolveTinyAdzMode(live)).toBe("off");
-        expect(resolveTinyAdzMode({ ...live, deploymentEnvironment: undefined, consentVerified: true })).toBe("off");
-        expect(resolveTinyAdzMode({ ...live, nodeEnvironment: "development", consentVerified: true })).toBe("off");
-        expect(resolveTinyAdzMode({ ...live, consentVerified: true })).toBe("live");
-        expect(resolveTinyAdzMode({ ...live, supportEnabled: true, consentVerified: true })).toBe("off");
+        expect(resolveTinyAdzMode(live)).toBe("live");
+        for (const deploymentEnvironment of [undefined, "", "preview", "development", "staging"]) {
+            expect(resolveTinyAdzMode({ ...live, deploymentEnvironment })).toBe("off");
+        }
+        expect(resolveTinyAdzMode({ ...live, nodeEnvironment: "development" })).toBe("off");
+        expect(resolveTinyAdzMode({ ...live, supportEnabled: true })).toBe("off");
         expect(resolveTinyAdzMode({ mode: "demo", supportEnabled: true })).toBe("off");
+    });
+
+    it("reads the deployment environment for the server gate", () => {
+        vi.stubEnv("TINYADZ_MODE", "live");
+        vi.stubEnv("NODE_ENV", "production");
+        vi.stubEnv("VERCEL_ENV", "production");
+        vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "false");
+        expect(tinyAdzPageMode()).toBe("live");
+        vi.stubEnv("VERCEL_ENV", "preview");
+        expect(tinyAdzPageMode()).toBe("off");
+        vi.stubEnv("VERCEL_ENV", "production");
+        vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "true");
+        expect(tinyAdzPageMode()).toBe("off");
     });
 
     it("includes only Home, Discover and registered category pages", () => {

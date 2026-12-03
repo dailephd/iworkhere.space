@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
     },
   },
   outputFileTracingRoot: __dirname,
+  // Tool URLs can carry entered values. Send only the origin as referrer, even
+  // between our own pages, so a third-party script cannot read them.
+  async headers() {
+    return [{ source: "/:path*", headers: [{ key: "Referrer-Policy", value: "strict-origin" }] }];
+  },
 };
 
 export default nextConfig;

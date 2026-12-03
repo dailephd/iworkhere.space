@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Completed TinyAdz activation. Live mode now works on a Vercel production deployment, replacing the consent input that no caller could supply.
+- Added a first-party advertising choice. TinyAdz is not loaded or contacted before Allow; the choice can be changed on the Privacy page, and withdrawing it reloads a page that had loaded the script.
+- Every response now sends `Referrer-Policy: strict-origin`, so values in shareable tool URLs are not passed on as referrers.
+- Updated the privacy policy to describe TinyAdz data processing and the choice.
+
 ## v0.5.0 — Developer & Text Utility Suite
 
 - Added Password Generator, UUID Generator, Base64 Encoder / Decoder, URL Encoder / Decoder, JWT Decoder, Regex Tester and Hash Generator to Developer. Added Text Diff and Markdown / HTML Converter to Text. Home, Discover, category pages, the Guide finder and sitemap include all 27 tools.

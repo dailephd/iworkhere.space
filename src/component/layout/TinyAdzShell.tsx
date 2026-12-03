@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { AdvertisingDocumentNavigation, requiresAdvertisingDocument, interceptAdvertisingNavigation } from "@/module/ad/runtime.client";
-import { isTinyAdzRoute, tinyAdzDocumentAllowed, type TinyAdzMode } from "@/module/ad/config";
+import { TINYADZ_SCRIPT, isTinyAdzRoute, tinyAdzDocumentAllowed, type TinyAdzMode } from "@/module/ad/config";
 import { TinyAdzScript } from "@/component/common/TinyAdzScript";
 import { TinyAdzSlot } from "@/component/common/TinyAdzSlot";
+import { AdvertisingPrompt, useAdvertisingPreference } from "@/component/common/AdvertisingChoice";
 import AppShell, { type AppShellProps } from "./AppShell";
 
 const RIGHT_BANNER_QUERY = "(min-width: 80rem)"; // Tailwind xl, also used by AppShell.
@@ -22,6 +23,13 @@ export function TinyAdzShell({ mode, adsense, children, ...shell }: Pick<AppShel
         () => window.matchMedia(RIGHT_BANNER_QUERY).matches ? "wide" : "narrow",
         () => "unavailable",
     );
+
+    const preference = useAdvertisingPreference();
+
+    // An executed provider cannot be unloaded, so withdrawal replaces the document.
+    useEffect(() => {
+        if (preference !== "allow" && document.querySelector(`script[src="${TINYADZ_SCRIPT}"]`)) window.location.reload();
+    }, [preference]);
 
     const navigate = useCallback((href: string): boolean => {
         const current = new URL(window.location.href);
@@ -41,16 +49,21 @@ export function TinyAdzShell({ mode, adsense, children, ...shell }: Pick<AppShel
     const eligible = viewport !== "unavailable" &&
         tinyAdzDocumentAllowed(mode, window.location.hostname) && isTinyAdzRoute(window.location.pathname);
 
+    const allowed = eligible && preference === "allow";
+    const footerSlot = allowed ? <TinyAdzSlot placement="footer" />
+        : eligible && preference === "unset" ? <AdvertisingPrompt />
+        : undefined;
+
     return (
         <AdvertisingDocumentNavigation.Provider value={navigate}>
             <AppShell
                 {...shell}
-                rightBannerSlot={eligible && viewport === "wide" ? <TinyAdzSlot placement="right" /> : undefined}
-                footerBannerSlot={eligible ? <TinyAdzSlot placement="footer" /> : undefined}
+                rightBannerSlot={allowed && viewport === "wide" ? <TinyAdzSlot placement="right" /> : undefined}
+                footerBannerSlot={footerSlot}
             >
                 {children}
             </AppShell>
-            {eligible && mode !== "off" && <TinyAdzScript mode={mode} />}
+            {allowed && mode !== "off" && <TinyAdzScript mode={mode} />}
         </AdvertisingDocumentNavigation.Provider>
     );
 }

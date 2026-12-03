@@ -30,21 +30,33 @@ interface TinyAdzEnvironment {
     nodeEnvironment?: string;
     deploymentEnvironment?: string;
     supportEnabled?: boolean;
-    consentVerified?: boolean;
 }
 
+/**
+ * Deployment eligibility only. Whether a visitor agreed to advertising is a
+ * separate browser decision owned by preference.client.ts.
+ */
 export function resolveTinyAdzMode({
     mode,
     nodeEnvironment,
     deploymentEnvironment,
     supportEnabled,
-    consentVerified,
 }: TinyAdzEnvironment): TinyAdzMode {
     // The support dialog can collect private input directly in the shared shell.
     if (supportEnabled) return "off";
     if (mode === "demo" && (deploymentEnvironment === undefined || deploymentEnvironment === "development")) return "demo";
-    if (mode === "live" && nodeEnvironment === "production" && deploymentEnvironment === "production" && consentVerified === true) return "live";
+    if (mode === "live" && nodeEnvironment === "production" && deploymentEnvironment === "production") return "live";
     return "off";
+}
+
+/** Shared server gate for the root layout and the privacy page control. */
+export function tinyAdzPageMode(): TinyAdzMode {
+    return resolveTinyAdzMode({
+        mode: process.env.TINYADZ_MODE,
+        nodeEnvironment: process.env.NODE_ENV,
+        deploymentEnvironment: process.env.VERCEL_ENV,
+        supportEnabled: process.env.NEXT_PUBLIC_SUPPORT_ENABLED === "true",
+    });
 }
 
 export function tinyAdzDocumentAllowed(mode: TinyAdzMode, hostname: string): boolean {
