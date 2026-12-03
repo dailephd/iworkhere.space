@@ -19,12 +19,18 @@ The evidence is sufficient for planning, not runtime acceptance. The local
 architecture retrieval report records retrieval and filesystem deviations;
 no clean execution-compliance or implementation verdict is claimed.
 
-Next action: P0 — repository and baseline preparation. Preserve the unrelated
-modified checkout, resolve the separately reported local v0.5.1 maintenance
-work without absorbing it into v0.6.0, establish the exact clean starting
-source, verify applicable contracts, and capture the required before-change
-measurements. Source implementation, version bump, release, provider activation
-and deployment have not been authorized by the planning record.
+Next action: P0-R1 — bounded acceptance qualification and compliance follow-up.
+P0 reported a clean local implementation branch at `5cdfb834`, complete
+historical measurements (excluding optional container size), 242 unit passes,
+274 browser passes and 14 spec-defined skips, and dashboard verification.
+P0 remains partial: Observer 0.10.1 lacks actual theme-state selection and the
+new-page executable contract method is not yet qualified. The implementation
+plan records the approved Observer/Playwright split and required positive/negative
+contract check. Reported filesystem/retrieval deviations require explicit
+reconciliation; raw local evidence has not been independently audited. The
+separate v0.5.1 maintenance work remains excluded with a reported provider
+security blocker; do not activate TinyAdz. Source implementation, version
+bump, remote integration, release and deployment remain outside P0-R1.
 
 ## Current application inventory
 
