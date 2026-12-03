@@ -19,18 +19,7 @@ The evidence is sufficient for planning, not runtime acceptance. The local
 architecture retrieval report records retrieval and filesystem deviations;
 no clean execution-compliance or implementation verdict is claimed.
 
-Next action: P0-R1 — bounded acceptance qualification and compliance follow-up.
-P0 reported a clean local implementation branch at `5cdfb834`, complete
-historical measurements (excluding optional container size), 242 unit passes,
-274 browser passes and 14 spec-defined skips, and dashboard verification.
-P0 remains partial: Observer 0.10.1 lacks actual theme-state selection and the
-new-page executable contract method is not yet qualified. The implementation
-plan records the approved Observer/Playwright split and required positive/negative
-contract check. Reported filesystem/retrieval deviations require explicit
-reconciliation; raw local evidence has not been independently audited. The
-separate v0.5.1 maintenance work remains excluded with a reported provider
-security blocker; do not activate TinyAdz. Source implementation, version
-bump, remote integration, release and deployment remain outside P0-R1.
+Next action: B1-F1 — bounded Time Arithmetic long-result containment correction before Timestamp / Date Converter implementation. P0-R1 reported Observer executable positive and negative controls qualified, restored positive PASS, and 50/52 dark-theme checks passing. The two failures expose an existing 320 px long-duration result-panel overflow, also present in Original Light. No correction has yet been implemented. The updated implementation plan specifies the protected behavior, limited file scope and mandatory regression/recheck. Preserve the immutable historical evidence and current catalog. P0-R1 reported residual filesystem deviations; do not claim full compliance. The local documentation baseline was reported clean at `6523686`; remote master remains separate. v0.5.1 remains excluded and TinyAdz off. No version bump, remote integration, release or deployment is authorized here.
 
 ## Current application inventory
 
