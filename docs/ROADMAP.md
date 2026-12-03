@@ -1099,10 +1099,11 @@ The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
 records the planner-defined feature contracts, architecture, test responsibilities
 and measured catalog checkpoint following bounded repository retrieval.
 Implementation has not started. P0 reported partial preparation with baseline
-measurements and a clean local starting branch. The next action is bounded
-P0-R1 acceptance qualification and compliance follow-up under the implementation
-plan; preserve the baseline evidence and exclude the separate blocked v0.5.1
-maintenance work. No feature edits before the remaining prerequisites are resolved. The approved catalog scope remains Timestamp / Date Converter,
+measurements and a clean local starting branch. P0-R1 subsequently reported qualified executable Observer controls and identified
+an existing 320 px Time Arithmetic long-result containment defect. The next
+action is the bounded B1-F1 correction in the implementation plan, before the
+Timestamp / Date Converter feature slice. Preserve historical baseline evidence
+and exclude the separate blocked v0.5.1 maintenance work. The approved catalog scope remains Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, preserving the existing time/math
 architecture, seven categories and all 27 existing tools. The post-catalog
 architecture checkpoint remains required. Converter expansion proposals and
