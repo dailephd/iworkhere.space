@@ -10,7 +10,7 @@ import { getAvailableCategory } from "@/module/tool/metadata"
 import type { NavItem } from "@/component/layout/type"
 import "./global.css";
 import {ReactNode} from "react";
-import { ADSENSE_CLIENT, adsensePageEnabled, resolveTinyAdzMode } from "@/module/ad/config";
+import { ADSENSE_CLIENT, adsensePageEnabled, tinyAdzPageMode } from "@/module/ad/config";
 import { WebVitals } from "@/component/common/WebVitals";
 import { VercelWebAnalytics } from "@/component/observability/VercelWebAnalytics";
 import { buildPageMetadata, SITE_URL } from "@/lib/seo";
@@ -42,13 +42,7 @@ export default function RootLayout({
     // Public enable flag defaults off; the registry projection is built only when reporting is enabled.
     const supportEnabled = process.env.NEXT_PUBLIC_SUPPORT_ENABLED === "true"
     const adsense = adsensePageEnabled()
-    const tinyAdzMode = resolveTinyAdzMode({
-        mode: process.env.TINYADZ_MODE,
-        nodeEnvironment: process.env.NODE_ENV,
-        deploymentEnvironment: process.env.VERCEL_ENV,
-        supportEnabled,
-        // Live delivery requires a verified consent integration at this boundary.
-    })
+    const tinyAdzMode = tinyAdzPageMode()
     return (
         <html lang="en" className={siteSans.variable} data-palette={DEFAULT_APPEARANCE.palette} data-theme="light" data-theme-preference={DEFAULT_APPEARANCE.mode} suppressHydrationWarning>
         <head>

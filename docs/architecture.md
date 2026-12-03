@@ -26,7 +26,10 @@ local UTF-8 import and Blob download with object URL revocation. See
 [worker messages](SCHEMA.md#browser-local-worker-messages).
 
 AppShell retains its header, left, right and footer banner slots. TinyAdz
-composes only the right and footer slots for eligible catalog documents.
+needs deployment eligibility (`module/ad/config.ts`) and a visitor choice
+(`module/ad/preference.client.ts`). It composes only the right and footer slots
+for eligible catalog documents; the undecided question uses the footer slot.
+Every response sends `Referrer-Policy: strict-origin`.
 The right container is absent below 1280 px. The footer stays in document flow.
 The shared navigation boundary uses a fresh document across the TinyAdz
 catalog boundary and on all same-origin cross-path navigation when AdSense is

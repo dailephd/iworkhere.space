@@ -1,4 +1,6 @@
 import { buildPageMetadata } from "@/lib/seo";
+import { AdvertisingPreferenceControl } from "@/component/common/AdvertisingChoice";
+import { tinyAdzPageMode } from "@/module/ad/config";
 
 export const metadata = buildPageMetadata({
     title: "Privacy Policy",
@@ -18,7 +20,7 @@ const sectionList = [
     { id: "privacy-reports", title: "Problem reports and suggestions" },
     { id: "privacy-contact", title: "Contact Us messages" },
     { id: "privacy-providers", title: "Vercel Web Analytics and service providers" },
-    { id: "privacy-advertising", title: "Google advertising and your choices" },
+    { id: "privacy-advertising", title: "Advertising and your choices" },
     { id: "privacy-choices", title: "Your browser choices and policy updates" },
 ];
 
@@ -27,7 +29,7 @@ export default function PrivacyPage() {
         <article className="max-w-3xl space-y-8 text-text [&_p]:leading-7">
             <header className="space-y-2">
                 <h1 className="text-2xl font-semibold">Privacy Policy</h1>
-                <p className="text-sm text-text-muted">Last updated: October 27, 2026</p>
+                <p className="text-sm text-text-muted">Last updated: December 3, 2026</p>
                 <p>This policy explains information processing on iworkhere.space, including its browser tools and the services used to operate and improve the website.</p>
             </header>
 
@@ -49,7 +51,7 @@ export default function PrivacyPage() {
             <section className="space-y-3">
                 <h2 id="privacy-browser-storage" tabIndex={-1} className={headingClass}>Browser storage and offline use</h2>
                 <p>We use local storage on your device to remember your theme and up to ten recently used tool names. These preferences do not contain tool inputs or results. The website also keeps eligible pages and static resources in your browser’s cache for offline use. It caches only page addresses without URL parameters and excludes requests that include query strings, so URL state such as a calculator expression is not stored in that cache.</p>
-                <p>You can remove these preferences and offline caches using your browser’s controls for clearing this site’s data. Blocking local storage may prevent preferences from being remembered. Our application measurements do not use tracking cookies.</p>
+                <p>You can remove these preferences and offline caches using your browser’s controls for clearing this site’s data. Blocking local storage may prevent preferences from being remembered. Our application measurements do not use tracking cookies. If you answer the advertising question, we also store that answer and a format version, with no personal information.</p>
             </section>
 
             <section className="space-y-3">
@@ -82,12 +84,16 @@ export default function PrivacyPage() {
             </section>
 
             <section className="space-y-3">
-                <h2 id="privacy-advertising" tabIndex={-1} className={headingClass}>Google advertising and your choices</h2>
+                <h2 id="privacy-advertising" tabIndex={-1} className={headingClass}>Advertising and your choices</h2>
                 <p>Google AdSense ad serving is currently disabled on this website. Active site analytics are separate from advertising. The following describes advertising practices that would apply if Google ads are enabled.</p>
                 <p>Third-party vendors, including Google, use advertising cookies to serve ads based on your prior visits to this website or other websites. Google’s advertising cookies allow Google and its partners to personalize ads based on visits to this site and other sites on the Internet. Other participating advertising vendors or networks may also use cookies when serving ads.</p>
                 <p>You can manage or opt out of Google personalized advertising through <a className={linkStyle} href="https://adssettings.google.com/">Google Ad Settings</a>. You can also visit <a className={linkStyle} href="https://www.aboutads.info/">aboutads.info</a> for choices concerning participating third-party vendors’ use of cookies for personalized advertising. These choices do not necessarily stop all advertising or all cookies. See <a className={linkStyle} href="https://policies.google.com/technologies/ads">Google’s advertising information</a> for more detail.</p>
-                <p>This policy does not itself collect consent. Advertising activation requires the applicable consent and privacy controls, including a Google-certified consent management platform for personalized ads in the EEA, United Kingdom and Switzerland. Disclosures about participating vendors must be kept current when advertising is activated.</p>
-                <p>Live TinyAdz advertising is disabled. If enabled after the relevant privacy and consent controls are in place, TinyAdz may provide ads on Home, Discover and category pages. Its third-party script runs on those pages and may process information about the page and browser and make requests to TinyAdz. Utility pages and the configuration with the site-wide support form are excluded from TinyAdz.</p>
+                <p>The TinyAdz choice described below does not cover Google advertising and is not a Google consent mechanism. Google advertising activation requires the applicable consent and privacy controls, including a Google-certified consent management platform for personalized ads in the EEA, United Kingdom and Switzerland. Disclosures about participating vendors must be kept current when advertising is activated.</p>
+                <p>TinyAdz advertising may appear on Home, Discover and category pages. The TinyAdz script is not loaded and no request is made to TinyAdz unless you choose “Allow advertising”. Declining does not limit any tool. Utility pages and the configuration with the site-wide support form are excluded from TinyAdz.</p>
+                <p>If you allow it, the TinyAdz script runs on those pages and can read their content. It receives the page address, the referring site, window size, time zone and language, and information about pointer movement, clicks, scrolling and tab visibility. It loads advertisements in frames from TinyAdz, including a hidden frame used to detect automated traffic, and may use your browser’s local and session storage. As with any request, TinyAdz and its network providers receive your IP address. Pages on this site send only the site’s origin as the referrer, so values in a tool page address are not passed on that way.</p>
+                <p>TinyAdz states that it processes impression, click and device information, may use cookies or similar technologies, keeps raw event data for 90 days and aggregated data indefinitely, and uses providers that include Cloudflare and Microsoft Clarity. Following an advertisement takes you to another website. Read the <a className={linkStyle} href="https://tinyadz.com/privacy-policy">TinyAdz Privacy Policy</a>.</p>
+                <p>You can change your choice here at any time. Withdrawing it stops further TinyAdz requests and reloads an open page that had loaded the script. It does not delete information TinyAdz already received or storage it already created; use your browser’s controls to clear stored data.</p>
+                {tinyAdzPageMode() !== "off" ? <AdvertisingPreferenceControl /> : <p>TinyAdz advertising is not active on this deployment.</p>}
             </section>
 
             <section className="space-y-3">

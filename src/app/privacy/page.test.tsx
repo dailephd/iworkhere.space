@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import PrivacyPage, { metadata } from "./page";
 
 describe("public privacy policy", () => {
@@ -16,7 +16,7 @@ describe("public privacy policy", () => {
 
     it("discloses conditional advertising cookies, prior visits, personalization and choices", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-        for (const text of ["currently disabled", "Third-party vendors, including Google", "advertising cookies", "prior visits", "personalize ads", "does not itself collect consent", "Google-certified"]) expect(html).toContain(text);
+        for (const text of ["currently disabled", "Third-party vendors, including Google", "advertising cookies", "prior visits", "personalize ads", "is not a Google consent mechanism", "Google-certified"]) expect(html).toContain(text);
         expect(html).toContain('href="https://adssettings.google.com/"');
         expect(html).toContain('href="https://www.aboutads.info/"');
     });
@@ -40,11 +40,23 @@ describe("public privacy policy", () => {
     });
     it("discloses that the offline cache excludes query-bearing requests and no longer claims URL parameters are cached", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-        expect(html).toContain("Last updated: October 27, 2026");
+        expect(html).toContain("Last updated: December 3, 2026");
         expect(html).toContain("only page addresses without URL parameters");
         expect(html).toContain("excludes requests that include query strings");
         expect(html).not.toContain("cached page addresses can include URL parameters");
         expect(html).toContain("URLs may be kept in browser history, sent when a page is requested, or disclosed when you share a link");
+    });
+});
+describe("TinyAdz preference control", () => {
+    it("appears only when the deployment gate enables TinyAdz", () => {
+        expect(renderToStaticMarkup(<PrivacyPage />)).not.toContain("data-advertising-preference");
+        vi.stubEnv("TINYADZ_MODE", "demo");
+        vi.stubEnv("VERCEL_ENV", undefined);
+        const html = renderToStaticMarkup(<PrivacyPage />);
+        vi.unstubAllEnvs();
+        expect(html).toContain("data-advertising-preference");
+        expect(html).toContain("not chosen yet");
+        expect(html).not.toContain('aria-pressed="true"');
     });
 });
 describe("privacy in-page navigation (AUD-034)", () => {
@@ -68,11 +80,12 @@ describe("privacy in-page navigation (AUD-034)", () => {
             expect(open).toContain('tabindex="-1"');
             expect(open).toContain("scroll-mt-24");
         }
-        expect(html).toContain("Last updated: October 27, 2026");
+        expect(html).toContain("Last updated: December 3, 2026");
         expect(html.match(/<section\b/g)).toHaveLength(8);
-        expect(html.match(/<p\b/g)!.length).toBe(25 + 1 + 1); // Original policy, "On this page" label and TinyAdz disclosure.
-        expect(html).toContain("Live TinyAdz advertising is disabled.");
+        expect(html.match(/<p\b/g)!.length).toBe(25 + 1 + 5); // Original policy, "On this page" label and TinyAdz disclosure with its inactive note.
+        expect(html).toContain("no request is made to TinyAdz unless you choose");
+        expect(html).toContain("TinyAdz advertising is not active on this deployment.");
         expect(html).toContain("Utility pages and the configuration with the site-wide support form are excluded from TinyAdz.");
-        for (const url of ["https://www.cloudflare.com/privacypolicy/", "https://resend.com/legal/privacy-policy", "https://vercel.com/legal/privacy-policy", "https://neon.com/privacy-policy", "https://adssettings.google.com/", "https://www.aboutads.info/"]) expect(html).toContain(`href="${url}"`);
+        for (const url of ["https://www.cloudflare.com/privacypolicy/", "https://resend.com/legal/privacy-policy", "https://vercel.com/legal/privacy-policy", "https://neon.com/privacy-policy", "https://adssettings.google.com/", "https://www.aboutads.info/", "https://tinyadz.com/privacy-policy"]) expect(html).toContain(`href="${url}"`);
     });
 });

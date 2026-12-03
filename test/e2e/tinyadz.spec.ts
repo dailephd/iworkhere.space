@@ -4,6 +4,10 @@ import { interceptTurnstileWidget } from "./support/turnstileWidget";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 
 const mode = process.env.E2E_TINYADZ_MODE ?? "off";
+// "live" is a loopback build that claims a Vercel production deployment; the provider stays intercepted.
+const enabled = mode === "demo" || mode === "live";
+const preferenceKey = "advertising-preference";
+const prompt = "[data-advertising-prompt]";
 const script = "https://cdn.apitiny.net/scripts/v2.0/main.js";
 const slot = "[ta-ad-container]";
 const marker = "[data-synthetic-tinyadz]";
@@ -53,6 +57,13 @@ async function mockProvider(page: Page, fill = true): Promise<string[]> {
     return requests;
 }
 
+/** Records an earlier "allow" without overwriting a later decision in the same context. */
+async function allowAdvertising(page: Page) {
+    await page.context().addInitScript(key => {
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify({ version: 1, choice: "allow" }));
+    }, preferenceKey);
+}
+
 async function assertNoTinyAdz(page: Page) {
     await expect(page.locator(slot)).toHaveCount(0);
     await expect(page.locator('script[src*="apitiny.net"]')).toHaveCount(0);
@@ -61,10 +72,12 @@ async function assertNoTinyAdz(page: Page) {
 }
 
 test("default off keeps the catalog free of TinyAdz markup and preserves client navigation", async ({ page }) => {
-    test.skip(mode !== "off", "Requires the default production build");
+    test.skip(mode !== "off" && mode !== "preview", "Requires a default-off or preview-denied build");
+    await allowAdvertising(page);
     const requests = await mockProvider(page);
     await page.goto("/");
     await assertNoTinyAdz(page);
+    await expect(page.locator(prompt)).toHaveCount(0);
     const catalogDocument = await token(page);
     await page.getByRole("button", { name: "Search tools" }).click();
     await expect(page).toHaveURL(/\/discover#tool-search$/);
@@ -75,6 +88,7 @@ test("default off keeps the catalog free of TinyAdz markup and preserves client 
 
 test("the shared support form remains available and suppresses both advertising providers", async ({ page }) => {
     test.skip(mode !== "support", "Requires a support-enabled build with both advertising providers requested");
+    await allowAdvertising(page);
     const unexpectedTurnstile = await interceptTurnstileWidget(page.context());
     const submissions: string[] = [];
     await page.context().route("**/api/support/**", async route => {
@@ -107,6 +121,7 @@ test("the shared support form remains available and suppresses both advertising 
 
 test("when both providers are configured their scripts execute in separate documents", async ({ page }) => {
     test.skip(mode !== "coexist", "Requires a loopback production build with both providers requested");
+    await allowAdvertising(page);
     const requests = await mockProvider(page);
     await page.route("https://pagead2.googlesyndication.com/**", route => {
         requests.push(route.request().url());
@@ -133,7 +148,10 @@ test("when both providers are configured their scripts execute in separate docum
     expect(requests).toHaveLength(2);
 });
 test.describe("controlled TinyAdz demo", () => {
-    test.beforeEach(() => test.skip(mode !== "demo", "Requires a loopback production build with TINYADZ_MODE=demo"));
+    test.beforeEach(async ({ page }) => {
+        test.skip(!enabled, "Requires a loopback production build with TINYADZ_MODE=demo");
+        await allowAdvertising(page);
+    });
 
     test("right and footer use the existing geometry with one script and no hidden mobile container", async ({ page }, info) => {
         const requests = await mockProvider(page);
@@ -145,7 +163,7 @@ test.describe("controlled TinyAdz demo", () => {
         const provider = page.locator("script#tinyadz");
         await expect(provider).toHaveAttribute("src", script);
         await expect(provider).toHaveAttribute("data-site-id", "6b0edcc96d8c8bff56d27588");
-        await expect(provider).toHaveAttribute("data-test-mode", "true");
+        await expect(provider).toHaveAttribute("data-test-mode", String(mode === "demo"));
         expect(await provider.evaluate(node => (node as HTMLScriptElement).async)).toBe(true);
         expect(await token(page, "initial-slots")).toBe(String(count));
         expect(await token(page, "init")).toBe("1");
@@ -320,13 +338,86 @@ test.describe("controlled TinyAdz demo", () => {
     });
 });
 
+test.describe("visitor advertising choice", () => {
+    test.beforeEach(() => test.skip(!enabled, "Requires a loopback production build with TINYADZ_MODE=demo"));
+
+    test("nothing is requested before a choice, nothing is preselected and declining persists", async ({ page }) => {
+        const requests = await mockProvider(page);
+        await page.goto("/");
+        await expect(page.locator(prompt)).toBeVisible();
+        await expect(page.locator(`${prompt} button[aria-pressed="true"]`)).toHaveCount(0);
+        await expect(page.locator(right)).toHaveCount(0);
+        await assertNoTinyAdz(page);
+        expect(await page.locator(prompt).evaluate(node => getComputedStyle(node.parentElement!).position)).toBe("static");
+        await page.getByRole("button", { name: "Decline advertising" }).click();
+        await expect(page.locator(prompt)).toHaveCount(0);
+        await assertNoTinyAdz(page);
+        await page.reload();
+        await expect(page.getByRole("main")).toBeVisible();
+        await expect(page.locator(prompt)).toHaveCount(0);
+        await assertNoTinyAdz(page);
+        await page.locator("#tool-search").fill("calculator");
+        await expect(page.locator('main a[href="/tool/calculator"]').first()).toBeVisible();
+        expect(requests).toEqual([]);
+        expect(await page.evaluate(key => localStorage.getItem(key), preferenceKey)).toBe('{"version":1,"choice":"decline"}');
+    });
+
+    test("allowing loads one script and withdrawal on the privacy page stops later requests", async ({ page }) => {
+        const requests = await mockProvider(page);
+        await page.goto("/");
+        await page.getByRole("button", { name: "Allow advertising" }).click();
+        await expect(page.locator(marker).first()).toBeVisible();
+        await expect(page.locator("script#tinyadz")).toHaveCount(1);
+        expect(requests).toEqual([script]);
+        await page.locator('[data-site-footer] a[href="/privacy"]').click();
+        await expect(page).toHaveURL(/\/privacy$/);
+        await assertNoTinyAdz(page);
+        const control = page.locator("[data-advertising-preference]");
+        await expect(control).toContainText("allowed");
+        await control.getByRole("button", { name: "Decline advertising" }).click();
+        await expect(control).toContainText("declined");
+        await page.goBack();
+        await expect(page).toHaveURL(/\/$/);
+        await expect(page.getByRole("main")).toBeVisible();
+        await assertNoTinyAdz(page);
+        expect(requests).toEqual([script]);
+    });
+
+    test("withdrawal in another tab replaces a document that had run the provider", async ({ page, context }) => {
+        await allowAdvertising(page);
+        const requests = await mockProvider(page);
+        await page.goto("/");
+        await expect(page.locator(marker).first()).toBeVisible();
+        const before = await token(page);
+        const other = await context.newPage();
+        await other.goto("/privacy");
+        await other.getByRole("button", { name: "Decline advertising" }).click();
+        await expect.poll(() => token(page).catch(() => undefined)).not.toBe(before);
+        await expect(page.getByRole("main")).toBeVisible();
+        await assertNoTinyAdz(page);
+        expect(requests).toEqual([script]);
+    });
+
+    test("a tool URL carrying input never reaches a catalog document as its referrer", async ({ page, baseURL }) => {
+        await allowAdvertising(page);
+        await mockProvider(page);
+        const response = await page.goto(`/tool/calculator?expression=${sensitive}`);
+        expect(response?.headers()["referrer-policy"]).toBe("strict-origin");
+        await page.getByRole("link", { name: "iworkhere.space" }).first().click();
+        await expect(page.locator(marker).first()).toBeVisible();
+        expect(await page.evaluate(() => document.referrer)).toBe(`${new URL(baseURL!).origin}/`);
+        expect(await page.evaluate(() => location.href)).not.toContain(sensitive);
+    });
+});
+
 // A blocked resource deliberately emits a browser console error. Capture the expected
 // failure separately from app console/hydration errors in the usual shared fixture.
 rawTest.describe("TinyAdz script failures", () => {
     rawTest.use({ serviceWorkers: "block" });
     for (const failure of ["blocked", "unavailable"] as const) {
         rawTest(`${failure} TinyAdz script leaves the catalog usable`, async ({ page }) => {
-            rawTest.skip(mode !== "demo", "Requires the controlled TinyAdz demo build");
+            rawTest.skip(!enabled, "Requires the controlled TinyAdz demo build");
+            await allowAdvertising(page);
             const pageErrors: string[] = [];
             page.on("pageerror", error => pageErrors.push(error.message));
             const requestUrls: string[] = [];

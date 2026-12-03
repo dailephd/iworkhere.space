@@ -2,25 +2,102 @@
 
 ## TinyAdz
 
-The provider is integrated in local development. The intercepted browser
-acceptance verified placements and isolation. Real demo delivery, creative
-fit in the existing rail, provider fill after resize and the inline-only
-publisher-dashboard setting remain unverified. Live delivery is disabled.
+The integration has two separate gates. Both must pass before any request is
+made to TinyAdz.
 
-The deployment and mode gate is in `src/module/ad/config.ts`.
-`TinyAdzShell` connects the existing AppShell slots, `TinyAdzScript` loads
-the provider once per eligible document, and `TinyAdzSlot` labels each
-`ta-ad-container`. Script failure records a fixed diagnostic and leaves
-navigation and search available. Header and left slots remain inactive.
+### Deployment eligibility
 
-The default mode is `TINYADZ_MODE=off`. Empty and invalid values also resolve
-to off. The setting is resolved by the root layout and may be captured in
-prerendered pages. Rebuild after changing it for production, or restart the
-local development server. To roll back, set it to `off` and rebuild.
+`resolveTinyAdzMode` and `tinyAdzPageMode` in `src/module/ad/config.ts` own the
+server decision from `TINYADZ_MODE`:
 
-For a localhost demo, keep `NEXT_PUBLIC_SUPPORT_ENABLED=false`, set
-`TINYADZ_MODE=demo`, and leave `VERCEL_ENV` unset. For example, from
-PowerShell:
+- `off` (default, also for empty or unknown values) is the operational kill
+  switch.
+- `demo` is loopback-only and requires `VERCEL_ENV` to be absent or
+  `development`.
+- `live` requires a production build and `VERCEL_ENV=production`. Previews and
+  standalone hosts resolve to off.
+- The shared support form (`NEXT_PUBLIC_SUPPORT_ENABLED=true`) forces off.
+
+The mode is captured in prerendered pages. Changing it needs a new build and
+deployment.
+
+### Visitor eligibility
+
+`src/module/ad/preference.client.ts` stores `{ version: 1, choice }` under the
+`advertising-preference` key through `lib/storage`. Anything else, including
+unavailable storage, counts as no decision. Nothing is preselected.
+
+Until a visitor decides, the existing footer slot holds an in-flow question
+with equally styled Allow advertising and Decline advertising buttons. It is
+not a modal or overlay. The Privacy page holds the control for changing the
+choice. Only `allow` mounts the TinyAdz containers and script. Withdrawal, from
+this tab, another tab or a document restored from history, reloads any document
+that had inserted the provider script. Provider storage already created in the
+browser is not removed.
+
+This choice does not cover Google advertising and does not establish legal
+compliance.
+
+### Observed provider behavior (2026-12-03)
+
+Read from the provider's `main.js` and `manager.js` and from a real localhost
+test-mode run. The provider can change either at any time.
+
+- Script `https://cdn.apitiny.net/scripts/v2.0/main.js`, site ID
+  `6b0edcc96d8c8bff56d27588`, `data-test-mode` `true` in demo and `false` live.
+- `GET /api/gsc` receives the site ID, full page URL, referrer, window size,
+  test mode and time zone, and returns the enabled formats.
+- Ads are frames from `cdn.apitiny.net`. They receive the page URL, referrer,
+  locale, time zone and pointer, click, scroll and visibility activity.
+- A hidden `bot-detection` frame loads Cloudflare Turnstile. Creatives load
+  assets from TinyAdz, Google Fonts, jsDelivr and an Amazon S3 bucket.
+- Local storage may hold `tinyadz_lastShownTimestamps` and session storage
+  `ta-corner:<site>`.
+- Inline ads wait for pointer or scroll activity.
+- Several `ta-ad-container` elements are supported in one document, and
+  containers mounted later are filled when they intersect the viewport.
+- The provider's published pages document no test-mode details, creative
+  dimensions or publisher consent requirement.
+
+Because the provider reads the referrer, `next.config.ts` sends
+`Referrer-Policy: strict-origin` on every response. Without it, a catalog
+document opened from a shareable tool URL would expose that URL's query.
+
+### Publisher configuration required before activation
+
+Formats are decided by the TinyAdz account, not by this application. In the
+dashboard for iworkhere.space:
+
+- In-content (inline): enabled.
+- Centered overlay: disabled.
+- Bottom-right corner: disabled.
+
+As of 2026-12-03 the test-mode configuration returned inline and corner. The
+corner format covers page content and must be disabled before `TINYADZ_MODE=live`
+is set. Do not hide it with application CSS; the publisher terms forbid
+obscuring ads. To check the served configuration, run the localhost demo and
+inspect the `/api/gsc` response: `widgets` must contain only
+`"renderMode":"INLINED"`.
+
+### Placement
+
+One script serves the existing AppShell footer and right slots on Home,
+Discover and the canonical category pages. The footer stays in normal flow
+before the site footer. The right rail is 176 px from the 1280 px breakpoint;
+only the footer container mounts below it. Observed test creatives: 175 x 325
+in the rail, 900 x 200 in a desktop footer and 350 x 402 at 390 px, with no
+horizontal overflow. Removing and re-adding the rail by resizing refilled it.
+Paid creative sizes are not published and were not observed.
+
+Crossing the TinyAdz catalog boundary loads a fresh document, so the script
+never remains in a document where tool input is entered. With AdSense
+effectively enabled, every same-origin cross-path navigation does. Same-path
+query and fragment changes remain in-document. Script failure records a fixed
+diagnostic and leaves the site usable.
+
+### Localhost demo
+
+Keep `NEXT_PUBLIC_SUPPORT_ENABLED=false` and `VERCEL_ENV` unset. In PowerShell:
 
 ```powershell
 $env:TINYADZ_MODE = "demo"
@@ -29,35 +106,15 @@ npm run build
 npm run start -- --hostname 127.0.0.1 --port 3100
 ```
 
-Open `http://127.0.0.1:3100`. The script is
-`https://cdn.apitiny.net/scripts/v2.0/main.js`. It uses the public site ID
-`6b0edcc96d8c8bff56d27588` and `data-test-mode="true"`. Demo is restricted to
-loopback and is disabled on Vercel preview and production deployments. Configure
-only the embedded inline format in the publisher dashboard. Synthetic browser
-checks intercept the script URL and do not establish actual campaign delivery.
+Open `http://127.0.0.1:3100` and choose Allow advertising. Never click demo or
+live advertisements. Intercepted browser tests do not establish delivery.
 
-One asynchronous script serves the existing AppShell footer and right slots on
-Home, Discover and the canonical category pages. The footer remains in normal
-flow immediately before the site footer. The right rail is 176 px at the
-existing 1280 px breakpoint. Only the footer container mounts at narrower widths.
-On resize the right container follows the breakpoint. A fresh desktop document
-is the supported way to test initial right-rail fill, as the provider exposes
-no verified refresh method for the newly mounted container.
+### Activation and rollback
 
-The shared advertising navigation policy uses a fresh document when navigation
-crosses the TinyAdz catalog boundary. With AdSense effectively enabled, it uses
-a fresh document for every same-origin cross-path navigation. The header Search
-button follows this policy. Same-path query and fragment changes remain
-in-document. Both providers are suppressed when the shared support form is
-enabled. AdSense keeps its existing tool eligibility and does not share a
-TinyAdz catalog document.
-
-Live delivery would use `data-test-mode="false"` and requires explicit
-`TINYADZ_MODE=live`, a verified Vercel production deployment, eligible pages,
-and a verified visitor consent decision. The current deployment boundary has no
-verified TinyAdz consent signal and keeps live delivery off. Before activation,
-verify actual provider privacy requirements and publisher settings, update
-disclosures where needed, and confirm creatives fit the existing 176 px rail.
+Set `TINYADZ_MODE=live` for the Production environment of the public Vercel
+project only, then deploy. A correctly installed script does not guarantee a
+paid creative: the provider may have no matching campaign. To roll back, set
+`off` and redeploy.
 
 ## Google AdSense
 

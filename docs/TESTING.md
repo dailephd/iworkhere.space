@@ -1,5 +1,23 @@
 # TESTING
 
+## TinyAdz activation contracts
+
+`test/e2e/tinyadz.spec.ts` runs against separate production builds selected by
+`E2E_TINYADZ_MODE`, with a matching build environment:
+
+| Mode | Build environment |
+| --- | --- |
+| `off` (default) | `TINYADZ_MODE=off` |
+| `preview` | `TINYADZ_MODE=live`, `VERCEL_ENV=preview` |
+| `demo` | `TINYADZ_MODE=demo`, no `VERCEL_ENV` |
+| `live` | `TINYADZ_MODE=live`, `VERCEL_ENV=production` |
+| `support` | demo plus support and AdSense enabled |
+| `coexist` | demo plus AdSense enabled |
+
+The provider script is intercepted in every mode, so these runs never contact
+TinyAdz and do not establish delivery. Real delivery needs the manual localhost
+demo in ADVERTISING.md.
+
 ## v0.5.0 acceptance evidence
 
 The implementation checkpoint uses the four aggregate local gates in
