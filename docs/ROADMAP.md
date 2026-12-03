@@ -1095,14 +1095,18 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Prepare the frozen `docs/plans/v0.6.0-implementation-plan.md` after inspecting
-current source and retrieving bounded my-dev-kit context. The approved scope
-is Timestamp / Date Converter, Age Calculator and Percentage Calculator;
-retain the existing time/math architecture, seven categories and all 27
-existing tools. Complete the post-catalog architecture checkpoint as part of
-v0.6.0 acceptance. Converter expansion proposals and Version-TBD work remain
-outside this release. External advertising and deployment follow-up remains
-separate from the catalog scope.
+The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
+records the planner-defined feature contracts, architecture, test responsibilities
+and measured catalog checkpoint following bounded repository retrieval.
+Implementation has not started. The next action is P0 (repository and baseline
+preparation): establish the clean integrated starting source, resolve the separate
+v0.5.1 maintenance work, and capture the required comparison baseline before
+feature edits. The approved catalog scope remains Timestamp / Date Converter,
+Age Calculator and Percentage Calculator, preserving the existing time/math
+architecture, seven categories and all 27 existing tools. The post-catalog
+architecture checkpoint remains required. Converter expansion proposals and
+Version-TBD work remain outside this release. External advertising and deployment
+follow-up remains separate from the catalog scope.
 
 
 The complete [v0.4.4 Site Quality & Search Recovery plan](plans/v0.4.4-implementation-plan.md)

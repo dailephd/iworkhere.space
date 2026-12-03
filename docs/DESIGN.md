@@ -14,6 +14,18 @@ and release-specific sections preserve their original evidence and decisions;
 the later integrated design supersedes contradictory earlier requirements.
 The isolated A3 test patch is not part of the integrated redesign.
 
+### Planned v0.6.0 design extension (not implemented)
+
+The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) defines
+the three new tool interfaces and their visual acceptance, using the existing
+ToolSurface, semantic controls, theme roles and page shell. Math and Time
+currently recommend their single utility immediately; the planned additional
+utilities require one follow-up question per populated family while preserving
+the maximum two-question Guide journey. Current counts, routes, visual evidence
+and the historical finder descriptions remain valid for the v0.5.0 baseline.
+Update the affected current design contracts before their corresponding feature
+edits; do not present planned UI as released behavior.
+
 ## Approved homepage Colorfield adaptation — 2026-10-28
 
 Historical status at the 2026-10-28 checkpoint: APPROVED DESIGN DIRECTION; IMPLEMENTED AS A VISUAL CANDIDATE on `feature/homepage-colorfield-refresh` (pending user review, not released). Reference colors apply to the original palette in Light only (`--home-*` tokens in `src/style/theme.css`); other palettes and modes derive from their own roles. Icons live in `src/app/HomeToolIcon.tsx`, keyed by tool slug with a generic fallback. This is a post-v0.4.4 homepage presentation decision, not an amendment to the released v0.4.3/v0.4.4 implementation history, a new utility release, or a change to the frozen v0.5.0/v0.6.0 catalogs. This section supersedes older homepage layout/order and restrained-category-fill preferences **for the next homepage implementation only**. Historical descriptions below remain historical. The approved direction is a colorful adaptation of the current category-based homepage, not a new website shell or a copy of the standalone prototype.

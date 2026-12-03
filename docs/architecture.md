@@ -34,6 +34,19 @@ effectively enabled. Registry declarations still determine tool eligibility.
 Shared support configuration suppresses both providers.
 See [advertising](ADVERTISING.md).
 
+## Planned v0.6.0 architecture extension (not implemented)
+
+The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) specifies
+three client tool components with private domain logic, a shared Gregorian
+calendar owner inside the Time module, and private bounded exact-decimal
+arithmetic inside the Percentage Calculator module. The existing registry,
+category definitions, usage guides, Guide finder and generated dashboard
+reporting identity are the integration owners. No new application layer,
+calculation framework, backend, persistence or provider is planned. The
+existing Calculator and Time Arithmetic remain unchanged. These are planned
+contracts; the current implementation and inventory above remain authoritative
+until each slice is implemented and verified.
+
 ## Current production boundaries — 2026-11-18
 
 The public app, private dashboard and authenticated MCP reporting are separate
