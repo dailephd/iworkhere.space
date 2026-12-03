@@ -61,8 +61,10 @@ Marketplace → Neon, writer/read-only credentials, explicit migration,
 production environment variables, daily public-project cron and mandatory
 deployment protection. No external resources or secrets are configured by code.
 Public Docker packaging excludes dashboard/ and reporting/ and defaults
-persistence to false. The current public Production build uses Next.js 16.4.5
-(PR #69). See [project status](project-status.md) for deployment identities.
+persistence to false. The current public source uses Next.js 16.4.6; the
+recorded PR #69 Production checkpoint used 16.4.5. See
+[project status](project-status.md) for dated deployment identities; a source
+or numbered release version does not by itself establish the deployed version.
 
 Install Docker Desktop on Windows, or Docker Engine with the Compose plugin on
 Linux/macOS. On Windows, `npm run docker:ready` silently checks/starts Docker
