@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.5.0 — Developer & Text Utility Suite
+## v0.5.0 — Developer & Text Utility Suite — 2026-12-03
+
+Published as the numbered GitHub Release. Production deployment identity and live advertising activation are separate records.
 
 - Added Password Generator, UUID Generator, Base64 Encoder / Decoder, URL Encoder / Decoder, JWT Decoder, Regex Tester and Hash Generator to Developer. Added Text Diff and Markdown / HTML Converter to Text. Home, Discover, category pages, the Guide finder and sitemap include all 27 tools.
 - Expanded the existing Markdown route to convert in both directions using CommonMark and the existing HTML extraction route into the Text / HTML Converter. Both present source output. Text / HTML adds configurable extraction and generation, local UTF-8 file import and exact local downloads.

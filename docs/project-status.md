@@ -1,6 +1,17 @@
 # PROJECT STATUS
 
-## Current source — v0.5.0
+## Current source and numbered release — v0.5.0
+
+The [v0.5.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.5.0)
+was published on 2026-12-03 at annotated tag target
+`a60dbddca9fba5a1d514f975bdcc5af53cfab151`. The preceding v0.4.4 numbered
+release was published on 2026-11-28. These GitHub records do not establish
+current Vercel deployment identity, health or live advertising activation.
+
+Next product action: prepare the v0.6.0 implementation plan from the roadmap
+and current bounded repository evidence, covering Timestamp / Date Converter,
+Age Calculator, Percentage Calculator and the post-catalog architecture
+checkpoint. No new implementation is claimed here.
 
 The public application package is `0.5.0` and uses Next.js 16.4.6.
 Dashboard and Reporting are independent applications at `0.1.0`.

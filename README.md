@@ -11,6 +11,8 @@ conversion. The public application package is `0.5.0`. See
 [utility contracts](docs/modules/Registry.md#v050-utility-contracts)
 for supported inputs and limits.
 
+The numbered [v0.5.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.5.0) was published on 2026-12-03. Deployment identity and operational activation are verified separately. The next planned catalog release is v0.6.0 (three utilities); see the [roadmap](docs/ROADMAP.md).
+
 ## Published v0.4.4 and earlier releases
 
 The v0.4.4 application release contains 18 registered utilities

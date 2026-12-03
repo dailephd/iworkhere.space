@@ -486,10 +486,10 @@ category migration. The v0.3.1 launch catalog historically had 15 tools, six
 populated categories and 23 URLs. Production deploys `master` continuously;
 deployment identity is separate from source and release identity.
 
-Current v0.4.2 source retains all 18 tools and seven populated categories,
+The historical v0.4.2 source retained all 18 tools and seven populated categories,
 replaces `everyday` with `converter` (Converters), and moves QR to `developer`.
-The v0.4.2 sitemap included `/privacy` and had 28 canonical URLs. v0.4.3 Batch 4 adds
-`/about` and `/contact`, so the source now derives 30 (5 static routes, 18 tools,
+The v0.4.2 sitemap included `/privacy` and had 28 canonical URLs. v0.4.3 Batch 4 added
+`/about` and `/contact`, so that source derived 30 (5 static routes, 18 tools,
 7 categories). The preceding v0.4.0 statement remains the historical release record.
 
 v0.4.3 Batch 4 adds `module/content` (typed publisher copy) and `module/contact`

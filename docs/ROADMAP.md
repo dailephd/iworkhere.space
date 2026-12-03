@@ -4,7 +4,9 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current public application source is `0.5.0`. The dashboard and reporting
+The current public application source is `0.5.0`, published as the numbered
+GitHub Release `v0.5.0` on 2026-12-03. The next planned product version is
+v0.6.0 — Time & Everyday Calculators. The dashboard and reporting
 packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
 #39 at `854477488ca5dddad9a47cc4a5036b3fba1bbf37`. Production deployment and
@@ -16,7 +18,8 @@ validation and deployment evidence.
 > Current maintenance supersession (2026-10-24): the header is fixed and the footer is ordinary document-flow content. Retractable controls and footer preference state have been removed. Older v0.4.2/v0.4.3 statements below preserve their historical decisions.
 
 **v0.4.4 — Site Quality & Search Recovery** was planned on 2026-10-26
-and is now implemented and validated as application package `0.4.4`.
+and was implemented, validated and published as the numbered GitHub Release
+on 2026-11-28.
 Browser-title recovery, arithmetic corrections, task examples and guides,
 privacy safeguards, and search improvements belong to this release. GitHub
 Release publication and Vercel Production deployment are separately verified
@@ -678,11 +681,10 @@ the frozen v0.5.0 Developer & Text Utility Suite. Preserve old plans as history.
 
 ## Version 0.5.0 — Developer & Text Utility Suite
 
-Status: Implemented in v0.5.0.
+Status: Published on 2026-12-03.
 
-The roadmap's 24 new tools and 30 total count from the original six-tool
-baseline. The current sequence is 18 existing tools, 27 at v0.5.0 and 30
-planned at v0.6.0.
+The roadmap adds 24 tools to the original six-tool baseline. The sequence
+is 18 at v0.4.4, 27 at v0.5.0 and 30 planned at v0.6.0.
 
 ### Goal
 
@@ -881,7 +883,7 @@ Goal: make the existing tools more useful and visually distinct before expanding
 Delivery 2 extends the accepted pattern across the other three image tools and
 adds the bounded search foundation above. Its public production technical
 launch completed on 2026-10-04. Google Search Console sitemap submission has
-since been completed and the current 23-URL sitemap was re-submitted on
+since been completed and the then-current 23-URL sitemap was re-submitted on
 2026-10-07 after redirect/canonical verification. Bing Webmaster submission
 remains operational follow-up; measurement is future evidence collection, and
 owned-site distribution remains a separate optional task. The owner approved
@@ -1005,11 +1007,11 @@ v0.4.1  UI and Converter updates (released 2026-10-11)
         ↓
 v0.4.2  User Feedback & Retractable Site Chrome (released 2026-10-20)
         ↓
-v0.4.3  Utility Value, Trust & Discoverability (scope complete; merged to master)
+v0.4.3  Utility Value, Trust & Discoverability (released 2026-10-21)
         ↓
-v0.4.4  Site Quality & Search Recovery (GitHub Release published)
+v0.4.4  Site Quality & Search Recovery (released 2026-11-28)
         ↓
-v0.5.0  Developer & Text Utility Suite
+v0.5.0  Developer & Text Utility Suite (released 2026-12-03)
         ↓
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
@@ -1092,6 +1094,16 @@ This roadmap does not authorize a coding agent to:
 Where a version has unresolved planning decisions, resolve them before its implementation plan is frozen.
 
 ## Next planning action
+
+Prepare the frozen `docs/plans/v0.6.0-implementation-plan.md` after inspecting
+current source and retrieving bounded my-dev-kit context. The approved scope
+is Timestamp / Date Converter, Age Calculator and Percentage Calculator;
+retain the existing time/math architecture, seven categories and all 27
+existing tools. Complete the post-catalog architecture checkpoint as part of
+v0.6.0 acceptance. Converter expansion proposals and Version-TBD work remain
+outside this release. External advertising and deployment follow-up remains
+separate from the catalog scope.
+
 
 The complete [v0.4.4 Site Quality & Search Recovery plan](plans/v0.4.4-implementation-plan.md)
 shipped in v0.4.4. The v0.5.0 source expands the catalog to 27 tools. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
