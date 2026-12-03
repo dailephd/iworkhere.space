@@ -162,6 +162,20 @@ yet, do not invent batches from the roadmap; prepare the plan first.
 **Relations:** Subordinate to the roadmap's version-level scope. It is planning
 authority, not evidence that a batch or version was implemented.
 
+### plans/v0.6.0-implementation-plan.md
+
+**Summary:** Planner-defined Time & Everyday Calculators specification following
+bounded v0.5.0 source retrieval. Owns the three utility contracts, calendar and
+exact-decimal ownership, UI and integration behavior, test responsibilities,
+path boundaries, measured catalog checkpoint and implementation batches.
+Feature design is specified; execution baseline preparation is outstanding
+and no implementation or release is claimed.
+**When to read:** Before P0 and each v0.6.0 implementation batch.
+**Relations:** [Implementation plan](plans/v0.6.0-implementation-plan.md),
+ROADMAP.md, project-status.md, architecture.md, DESIGN.md, modules/Registry.md,
+TESTING.md and ADVERTISING.md. Current-state contracts must be reconciled as
+features are implemented, not changed prematurely.
+
 ### plans/v0.4.4-implementation-plan.md
 
 **Summary:** Frozen Site Quality & Search Recovery implementation plan. Contains nine ranked

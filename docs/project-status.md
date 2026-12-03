@@ -8,10 +8,25 @@ was published on 2026-12-03 at annotated tag target
 release was published on 2026-11-28. These GitHub records do not establish
 current Vercel deployment identity, health or live advertising activation.
 
-Next product action: prepare the v0.6.0 implementation plan from the roadmap
-and current bounded repository evidence, covering Timestamp / Date Converter,
-Age Calculator, Percentage Calculator and the post-catalog architecture
-checkpoint. No new implementation is claimed here.
+## v0.6.0 planning checkpoint — 2026-12-03
+
+Status: feature and behavior design specified; implementation not started.
+The [implementation plan](plans/v0.6.0-implementation-plan.md) records the
+three-tool scope, architecture, integration and tests, and the post-catalog
+measurement contract. Bounded my-dev-kit 1.16.1 retrieval inspected the clean
+v0.5.0 release source at `a60dbddca9fba5a1d514f975bdcc5af53cfab151`.
+The evidence is sufficient for planning, not runtime acceptance. The local
+architecture retrieval report records retrieval and filesystem deviations;
+no clean execution-compliance or implementation verdict is claimed.
+
+Next action: P0 — repository and baseline preparation. Preserve the unrelated
+modified checkout, resolve the separately reported local v0.5.1 maintenance
+work without absorbing it into v0.6.0, establish the exact clean starting
+source, verify applicable contracts, and capture the required before-change
+measurements. Source implementation, version bump, release, provider activation
+and deployment have not been authorized by the planning record.
+
+## Current application inventory
 
 The public application package is `0.5.0` and uses Next.js 16.4.6.
 Dashboard and Reporting are independent applications at `0.1.0`.

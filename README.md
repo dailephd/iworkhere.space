@@ -191,6 +191,7 @@ Each Vitest run writes JSON and JUnit output under a unique
 
 ## Documentation
 
+- [v0.6.0 implementation plan](docs/plans/v0.6.0-implementation-plan.md) — planned three-tool expansion, architecture, acceptance and baseline preparation (not implemented)
 - `docs/plans/v0.4.3-implementation-plan.md` — frozen five-batch v0.4.3 scope and acceptance
 - `docs/ROADMAP.md` — canonical version-level goals, scope, dependencies,
   exclusions, acceptance, and deferred work
