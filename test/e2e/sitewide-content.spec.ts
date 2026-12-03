@@ -27,7 +27,7 @@ const PRIVACY_SECTION = [
     ["privacy-reports", "Problem reports and suggestions"],
     ["privacy-contact", "Contact Us messages"],
     ["privacy-providers", "Vercel Web Analytics and service providers"],
-    ["privacy-advertising", "Google advertising and your choices"],
+    ["privacy-advertising", "Advertising and your choices"],
     ["privacy-choices", "Your browser choices and policy updates"],
 ];
 const PALETTE = ["original", "mineral", "oxblood", "signal", "cobalt", "amber"];
@@ -239,7 +239,7 @@ test.describe("Privacy contents list (AUD-034)", () => {
             await expect(page.locator(`#${id}`)).toHaveCount(1);
             await expect(page.locator(`#${id}`)).toHaveText(title);
         }
-        await expect(page.getByText("Last updated: October 27, 2026")).toBeVisible();
+        await expect(page.getByText("Last updated: December 3, 2026")).toBeVisible();
         for (const [id] of PRIVACY_SECTION) {
             await page.goto("/privacy");
             await nav.locator(`a[href="#${id}"]`).focus();
