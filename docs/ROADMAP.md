@@ -1098,10 +1098,11 @@ Where a version has unresolved planning decisions, resolve them before its imple
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
 records the planner-defined feature contracts, architecture, test responsibilities
 and measured catalog checkpoint following bounded repository retrieval.
-Implementation has not started. The next action is P0 (repository and baseline
-preparation): establish the clean integrated starting source, resolve the separate
-v0.5.1 maintenance work, and capture the required comparison baseline before
-feature edits. The approved catalog scope remains Timestamp / Date Converter,
+Implementation has not started. P0 reported partial preparation with baseline
+measurements and a clean local starting branch. The next action is bounded
+P0-R1 acceptance qualification and compliance follow-up under the implementation
+plan; preserve the baseline evidence and exclude the separate blocked v0.5.1
+maintenance work. No feature edits before the remaining prerequisites are resolved. The approved catalog scope remains Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, preserving the existing time/math
 architecture, seven categories and all 27 existing tools. The post-catalog
 architecture checkpoint remains required. Converter expansion proposals and
