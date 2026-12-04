@@ -8,20 +8,13 @@ was published on 2026-12-03 at annotated tag target
 release was published on 2026-11-28. These GitHub records do not establish
 current Vercel deployment identity, health or live advertising activation.
 
-## v0.6.0 planning checkpoint — 2026-12-03
+## v0.6.0 local implementation checkpoint — 2026-12-04
 
-Status: feature and behavior design specified; implementation not started.
-The [implementation plan](plans/v0.6.0-implementation-plan.md) records the
-three-tool scope, architecture, integration and tests, and the post-catalog
-measurement contract. Bounded my-dev-kit 1.16.1 retrieval inspected the clean
-v0.5.0 release source at `a60dbddca9fba5a1d514f975bdcc5af53cfab151`.
-The evidence is sufficient for planning, not runtime acceptance. The local
-architecture retrieval report records retrieval and filesystem deviations;
-no clean execution-compliance or implementation verdict is claimed.
+The [implementation plan](plans/v0.6.0-implementation-plan.md) remains the planning authority. Agent-reported B1-F1 and B1/B1-R1 validation is accepted for the local implementation candidate, not remote source integration or release readiness. The local feature worktree remains uncommitted at HEAD `f2c058b`, with the reported Time Arithmetic containment fix and Timestamp / Date Converter integrated (28 tools, seven categories, 46 canonical sitemap URLs, 39 Guide nodes). Root verify reported 3,475 passing unit tests, dashboard verification passed, and B1-R1 reported eight of eight protected-page Observer PASS results plus retained new-page acceptance. Required category-copy/guidance expansion is part of the legitimate content-growth contract. Raw local evidence has not been independently audited; original failures, successful reruns and reported execution deviations remain preserved.
 
-Next action: B1-F1 — bounded Time Arithmetic long-result containment correction before Timestamp / Date Converter implementation. P0-R1 reported Observer executable positive and negative controls qualified, restored positive PASS, and 50/52 dark-theme checks passing. The two failures expose an existing 320 px long-duration result-panel overflow, also present in Original Light. No correction has yet been implemented. The updated implementation plan specifies the protected behavior, limited file scope and mandatory regression/recheck. Preserve the immutable historical evidence and current catalog. P0-R1 reported residual filesystem deviations; do not claim full compliance. The local documentation baseline was reported clean at `6523686`; remote master remains separate. v0.5.1 remains excluded and TinyAdz off. No version bump, remote integration, release or deployment is authorized here.
+Next action: B2 — Age Calculator vertical slice. Preserve the accepted B1 and F1 candidate, capture B2-specific pre-edit frontend evidence, reuse the qualified semantic catalog-growth contracts, extend the Time category and finder, and verify the complete 29-tool candidate. B3, architecture checkpoint, documentation reconciliation, readiness and release remain outstanding. The separate v0.5.1 maintenance work is excluded; TinyAdz remains off in validation. No source integration into master, package version bump or deployment is implied by this record.
 
-## Current application inventory
+## Published v0.5.0 application inventory
 
 The public application package is `0.5.0` and uses Next.js 16.4.6.
 Dashboard and Reporting are independent applications at `0.1.0`.
