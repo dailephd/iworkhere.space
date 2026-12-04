@@ -1101,9 +1101,11 @@ and measured catalog checkpoint following bounded repository retrieval.
 P0 and P0-R1 prepared the baseline and acceptance infrastructure. The agent
 reported B1-F1 corrected and B1, B2 and B3 accepted. All three planned tools
 are now reported implemented in the local uncommitted 30-tool candidate, not a
-published release. The next action is B4 (post-catalog architecture checkpoint),
-including the planned isolation regression coverage and bounded test reliability
-work described in the implementation plan. Preserve all accepted feature behavior. Preserve historical evidence and
+published release. B4 reported the architecture checkpoint partial because of an
+unexplained build-duration increase; isolation and bounded test reliability work
+reportedly passed. The next action is B4-R1, the matched same-session build
+diagnostic in the implementation plan. Preserve accepted feature behavior and
+all historical measurements. Preserve historical evidence and
 exclude the separate blocked v0.5.1 maintenance work. The approved catalog scope remains Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, preserving the existing time/math
 architecture, seven categories and all 27 existing tools. The post-catalog
