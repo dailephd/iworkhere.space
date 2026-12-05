@@ -1,8 +1,8 @@
 # ARCHITECTURE
 
-## Published v0.5.0 implementation
+## v0.5.0 baseline implementation
 
-The canonical registry owns 27 tools in seven ordered categories, including
+The v0.5.0 canonical registry owned 27 tools in seven ordered categories, including
 nine Developer and five Text entries. The category owner supplies definitions
 and the registry supplies population. Metadata projections drive Home,
 Discover, categories, `/tool/[slug]` and the 45 canonical sitemap entries.
@@ -34,7 +34,7 @@ effectively enabled. Registry declarations still determine tool eligibility.
 Shared support configuration suppresses both providers.
 See [advertising](ADVERTISING.md).
 
-## v0.6.0 architecture extension (implemented locally, not released)
+## v0.6.0 architecture extension (current)
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) specifies
 three client tool components with private domain logic, a shared Gregorian
@@ -45,8 +45,9 @@ reporting identity are the integration owners. No new application layer,
 calculation framework, backend, persistence or provider is planned. The
 existing Calculator and Time Arithmetic calculation behavior remain unchanged;
 Time Arithmetic received only the presentation-level result-wrapping correction.
-All three slices below are implemented in the local candidate. The inventory
-above remains authoritative for the published release. The existing dynamic tool
+All three slices below are implemented in the v0.6.0 source: 30 tools, seven
+categories, 48 sitemap URLs, 42 titles and a 42-node finder graph. The section
+above records the v0.5.0 baseline. The existing dynamic tool
 route, ToolPageTemplate, ToolClientFrame and ToolSurface are reused, with no new
 runtime dependency or calculation framework. The B1 and B2 paragraphs describe
 the state at the end of each batch.
@@ -57,7 +58,7 @@ heavy engine entered that chunk. Route-specific component loading is a deferred
 investigation, not part of the current design. See the
 [checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md).
 
-B1 (local, unreleased) implements the first slice. `src/module/tool/time/calendarDate.ts`
+B1 implements the first slice. `src/module/tool/time/calendarDate.ts`
 is the private Gregorian calendar owner shared only by sibling Time tools (no
 barrel, no `src/lib` abstraction, no clock access). `timestampDateConverter.ts`
 owns strict timestamp/date/time/offset parsing and exact integer-millisecond
@@ -69,7 +70,7 @@ choices, and the Guide finder's Time root choice now leads to one follow-up
 question (`time-task`) with two recommendations; Math still recommends its
 single tool immediately.
 
-B2 (local, unreleased) implements the Age Calculator slice on the unchanged
+B2 implements the Age Calculator slice on the unchanged
 calendar owner. `ageCalculator.ts` owns strict two-date parsing, direct
 clamped monthly anniversaries, ordinal elapsed days and the next birthday
 (February 29 falls on February 28 in years without it); `AgeCalculatorTool.tsx`
@@ -81,7 +82,7 @@ and 47 sitemap URLs. Time is final with three category choices, and
 `time-task` has three recommendations (40 finder nodes). The converter's guide
 gains the one planned reciprocal related link to Age Calculator.
 
-B3 (local, unreleased) implements the Percentage Calculator slice in the Math
+B3 implements the Percentage Calculator slice in the Math
 module. `src/module/tool/math/percentageCalculator.ts` is the single owner of
 strict bounded decimal parsing (64-character raw cap, 15 integer and 12
 fractional digits), operand domains, the five frozen formulas, exact

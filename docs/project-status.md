@@ -1,6 +1,29 @@
 # PROJECT STATUS
 
-## Current source and numbered release — v0.5.0
+## Current source — v0.6.0 — Time & Everyday Calculators
+
+- Public application package `0.6.0`. Dashboard and Reporting remain `0.1.0`.
+- Inventory: 30 registered utilities in seven categories (three Time, two Math),
+  48 canonical sitemap URLs, 42 page-title entries, 42 Guide finder nodes, four
+  workflows, twelve advertising-ineligible tools and nine file-value examples.
+- Pre-release readiness passed on 2026-12-05 for the implementation commit
+  `25f1f52280bac9f775b3bcff0e7bcb76b0d5b6a9`: nine hosted
+  workflows and twelve jobs, including the database, container and
+  reporting-permission gates, plus the local audit. The first local browser run
+  had one network-buffer failure that passed on an isolated rerun.
+- That evidence belongs to that commit. The release-preparation commit changes
+  version metadata and documentation and needs its own pull-request and merged
+  `master` checks.
+- GitHub Release, tag and deployment identities are verified separately.
+- CodeQL is not configured; it is not applicable and is not claimed as passed.
+- Deferred: shared client-bundle growth (+36,956 decoded bytes per route),
+  route-specific component loading, workspace-associated build overhead, shared
+  clipboard behavior, Age Calculator test duration, the historical Merge PDF
+  timing failure, seven broken links in an earlier AdSense report, missing
+  security headers, physical mobile keyboard verification, the deprecated
+  Node 20 action-runtime warning and benchmark and validation-worktree cleanup.
+
+## Numbered release — v0.5.0
 
 The [v0.5.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.5.0)
 was published on 2026-12-03 at annotated tag target
@@ -9,6 +32,8 @@ release was published on 2026-11-28. These GitHub records do not establish
 current Vercel deployment identity, health or live advertising activation.
 
 ## v0.6.0 local candidate — R1-C1 pre-release correction, 2026-12-05
+
+Historical record of the candidate before readiness.
 
 - Published application: v0.5.0. Package version: `0.5.0`. v0.6.0 is not
   released, pushed or deployed.
@@ -106,14 +131,14 @@ by the planner.
 
 Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long-result containment correction before Timestamp / Date Converter implementation. P0-R1 reported Observer executable positive and negative controls qualified, restored positive PASS, and 50/52 dark-theme checks passing. The two failures expose an existing 320 px long-duration result-panel overflow, also present in Original Light. No correction has yet been implemented. The updated implementation plan specifies the protected behavior, limited file scope and mandatory regression/recheck. Preserve the immutable historical evidence and current catalog. P0-R1 reported residual filesystem deviations; do not claim full compliance. The local documentation baseline was reported clean at `6523686`; remote master remains separate. v0.5.1 remains excluded and TinyAdz off. No version bump, remote integration, release or deployment is authorized here.
 
-## Published and candidate application inventory
+## Application inventory
 
-The public application package is `0.5.0` and uses Next.js 16.4.6.
+The public application package is `0.6.0` and uses Next.js 16.4.6.
 Dashboard and Reporting are independent applications at `0.1.0`.
 
 The released v0.5.0 catalog contains 27 tools, including nine Developer and five
-Text tools, across seven categories, with 45 canonical sitemap URLs. The B1,
-B2 and B3 working source adds Timestamp / Date Converter and Age Calculator in
+Text tools, across seven categories, with 45 canonical sitemap URLs. The v0.6.0
+source adds Timestamp / Date Converter and Age Calculator in
 Time and Percentage Calculator in Math: 30 tools, seven categories, three Time
 tools, two Math tools, 48 sitemap URLs and a 42-title contract covering tools,
 categories and five core pages. Its Guide finder has 42 nodes (eight
