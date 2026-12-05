@@ -141,7 +141,20 @@ describe("privacy and deployment boundaries", () => {
     });
     it("includes robots metadata and response headers", async () => {
         expect(metadata.robots).toEqual({ index: false, follow: false, noarchive: true });
-        expect(await config.headers!()).toContainEqual({ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] });
+        const rule = (await config.headers!()).find(item => item.source === "/:path*");
+        const header = Object.fromEntries((rule?.headers ?? []).map(item => [item.key, item.value]));
+        expect(header["X-Robots-Tag"]).toBe("noindex, nofollow, noarchive");
+        // v0.6.1 M2 (DEF-02): same-origin policy, no framing, no sniffing, private referrer.
+        expect(header["Content-Security-Policy"].split("; ").sort()).toEqual([
+            "base-uri 'self'", "connect-src 'self'", "default-src 'self'", "font-src 'self'", "form-action 'self'",
+            "frame-ancestors 'none'", "frame-src 'none'", "img-src 'self'", "manifest-src 'self'", "object-src 'none'",
+            "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "worker-src 'none'",
+        ]);
+        expect(header["X-Content-Type-Options"]).toBe("nosniff");
+        expect(header["X-Frame-Options"]).toBe("DENY");
+        expect(header["Referrer-Policy"]).toBe("same-origin");
+        expect(header["Permissions-Policy"]).toMatch(/^camera=\(\), microphone=\(\)/);
+        expect(Object.keys(header)).not.toContain("Strict-Transport-Security");
     });
     it("has no application-auth dependencies", () => {
         const pkg = JSON.parse(readFileSync("package.json", "utf8"));

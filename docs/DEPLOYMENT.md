@@ -99,6 +99,57 @@ production server. External-runtime mode does not require a host `.next` build;
 the browser suite validates the selected runtime. Container smoke builds the app
 inside Docker and runs that same suite against the live container.
 
+## Response security headers (v0.6.1 M2, DEF-02)
+
+Each application's own `next.config.ts` `headers()` owns its response security
+headers. There is no proxy, middleware, `vercel.json` header rule or Vercel
+project setting for them. The Vercel edge keeps owning
+`Strict-Transport-Security`. The applications never send HSTS, `preload`,
+`includeSubDomains` or `upgrade-insecure-requests`. Source state only: no
+deployment has carried these headers yet, and live production responses are
+unchanged until an authorized release.
+
+| Header | Public app | Dashboard | Reporting |
+| --- | --- | --- | --- |
+| `Content-Security-Policy` | enforced, see below; not on `/_next/static/` | enforced, same-origin only | `object-src 'none'; base-uri 'self'; frame-ancestors 'none'` |
+| `X-Content-Type-Options` | `nosniff` | `nosniff` | `nosniff` |
+| `X-Frame-Options` | `DENY` | `DENY` | `DENY` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | `same-origin` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | 11 powerful features disabled (`=()`) | same | same |
+| Kept | existing cache headers | `X-Robots-Tag` noindex | `X-Robots-Tag` noindex, `Cache-Control: no-store` |
+
+Public application policy, default build:
+`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
+img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self';
+frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';
+frame-ancestors 'none'; manifest-src 'self'`.
+Development builds also allow `'unsafe-eval'` for React debugging; production
+never does. Provider flags read at build time widen it only when enabled:
+
+- `NEXT_PUBLIC_ADSENSE_ENABLED=true` adds `https:` to script, connect, image
+  and frame sources. Google documents no AdSense origin list and supports only
+  nonce-based policies.
+- `TINYADZ_MODE=demo|live` adds `https://cdn.apitiny.net` to scripts.
+- `NEXT_PUBLIC_SUPPORT_ENABLED=true` adds
+  `https://challenges.cloudflare.com` to scripts and frames (Turnstile).
+
+Recorded limitations, still open under DEF-02:
+
+- `script-src 'unsafe-inline'`. The pages are statically rendered. A nonce
+  needs a request proxy and dynamic rendering of every page, which is not
+  authorized architecture. A hash covers only the theme script, not the
+  framework's inline payload scripts.
+- Hashed `/_next/static/` output carries no policy, so module workers built
+  from it (the HEIC decoder, QPDF, pdf-lib and others) run without one. The
+  `heic-to/next` decoder creates functions from strings, and QPDF and HEIC
+  compile WebAssembly. A worker policy needs `'unsafe-eval'` for HEIC, or a
+  move to the `heic-to/csp` entry, which is not qualified.
+- With AdSense, TinyAdz or Turnstile enabled, the widened sources were verified
+  against local provider doubles only, never against the live providers.
+- Reporting leaves script, connect, frame, image and form sources
+  unrestricted. The Stytch browser SDK documents no CSP origins, and its
+  sign-in journey cannot be qualified without live credentials.
+
 ## Browser runtime assets
 
 The released v0.3-and-later application source serves same-origin

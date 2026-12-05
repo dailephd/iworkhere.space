@@ -1,5 +1,44 @@
 # TESTING
 
+## v0.6.1 M2 response security headers (DEF-02)
+
+Owners: `test/e2e/security-headers.spec.ts` (public app),
+`dashboard/script/runtimeSmoke.ts` (`npm run test:runtime`) and
+`reporting/script/runtimeSmoke.ts` (`npm run test:runtime`). Expected values
+are written independently of the `next.config.ts` files.
+
+- **Header surface.** These responses are checked:
+  - pages, 404s and a 308 redirect
+  - `/api/health`, robots, sitemap, manifest, `ads.txt` and `sw.js`
+  - hashed JS and CSS chunks, the PDF.js worker and the QPDF WASM
+
+  Each must carry exactly one enforced policy with no duplicate directives and
+  no report-only header, plus the exact `nosniff`, `X-Frame-Options`, referrer
+  and permissions values, and no application HSTS. Content types and immutable
+  caching are kept.
+- **Provider modes.** The expected policy follows the existing lane variables:
+  `E2E_ADS_ENABLED`, and `E2E_TINYADZ_MODE` set to `demo`, `coexist` or
+  `support`. Build and runtime must use the same variables.
+- **Negative controls.** These use `@playwright/test` directly, against a
+  cross-origin loopback control server. The resource must be blocked by the
+  browser itself, not only refused inside `page.evaluate`. A security-policy
+  violation must be recorded, and the control server must never receive the
+  request. The controls cover:
+  - a script
+  - a `fetch`
+  - framing by another origin
+  - `eval` and `new Function`, run from a page timer, because code run
+    synchronously by DevTools is exempt
+  - `<base>`
+  - a form submission
+  - an `<object>`
+
+  The positive controls are a reachable control server and a same-origin
+  request. An injected inline script still runs, which documents the
+  `'unsafe-inline'` limitation.
+- **Before M2.** All header and blocking tests fail against the pre-M2
+  configuration (lane `v061-M2-baseline`).
+
 ## v0.6.1 M1 missing-resource metadata coverage (DEF-01)
 
 Owners: `src/lib/seo.test.ts`, `src/app/layout.test.tsx`,

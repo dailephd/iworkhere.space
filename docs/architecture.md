@@ -115,6 +115,16 @@ a separately restricted writer for operational evidence. Manual collection is
 validated; automatic health collection is deferred. See
 [observability](OBSERVABILITY.md) and [project status](project-status.md).
 
+Response security headers (v0.6.1 M2, DEF-02) are owned per application by the
+static `headers()` in each `next.config.ts` (root, `dashboard/`, `reporting/`).
+There is no request proxy or middleware. The Vercel edge keeps HSTS. Because
+pages stay statically rendered, the public policy cannot use per-request
+nonces, so `script-src` keeps `'unsafe-inline'`. Hashed `/_next/static/` output
+carries no policy, which leaves module workers unrestricted. Changing either
+needs planner-authorized architecture: a proxy with dynamic rendering, and a
+CSP-compatible HEIC decoder entry. Policy details are in
+[DEPLOYMENT.md](DEPLOYMENT.md#response-security-headers-v061-m2-def-02).
+
 ## Calculator same-document query updates (A02)
 
 ToolClientFrame remains the query synchronization owner. Its existing setQuery
