@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased — v0.6.0 — Time & Everyday Calculators
+
+Local implementation candidate. Not versioned, published or deployed; the package remains `0.5.0`.
+
+### Added
+
+- Timestamp / Date Converter: explicit Unix seconds or milliseconds and Gregorian date, time and UTC offset, with UTC, browser-local and Unix results.
+- Age Calculator: calendar years, months and days, completed periods and the next birthday on a chosen date.
+- Percentage Calculator: five calculation types with bounded exact decimal arithmetic. Its operands request the text keyboard so negative values can be typed on mobile devices.
+
+### Changed
+
+- Time now holds three tools and Math two, with updated category guidance and one new Guide finder question for each. The catalog is 30 tools and 48 canonical sitemap URLs.
+- Search, related links, usage guides, catalog icons and the dashboard's generated reporting identity include the three tools.
+- All three tools are client-only, persist nothing, share no query state and are excluded from AdSense.
+
+### Fixed
+
+- Long Time Arithmetic results stay inside the result panel at narrow widths. Calculation and `HH:MM` output are unchanged.
+
+### Testing
+
+- Unit, component, browser, offline, privacy and telemetry coverage for the three tools.
+- Regression coverage for operation-only loading of the HEIC, Markdown / HTML and HTML parsing runtimes.
+- Test-only synchronization correction for the advertising-isolation journeys.
+
+### Architecture
+
+- Completed the measured [post-catalog checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md). Shared client JavaScript grew by 36,956 decoded bytes per route; that and the other findings are deferred follow-ups, not changes in this version.
+
 ## v0.5.0 — Developer & Text Utility Suite — 2026-12-03
 
 Published as the numbered GitHub Release. Production deployment identity and live advertising activation are separate records.

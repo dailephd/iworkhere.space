@@ -167,7 +167,7 @@ export function TimeArithmeticTool({ toolId }: ToolComponentProp) {
 
             <ToolSurface kind="result" aria-label="Time result">
                 <div className="text-sm text-[var(--text-muted)]">Result</div>
-                <div className="mt-2 text-2xl font-semibold text-[var(--text)]">
+                <div className="mt-2 text-2xl font-semibold text-[var(--text)] [overflow-wrap:anywhere]">
                     {result || "--:--"}
                 </div>
             </ToolSurface>

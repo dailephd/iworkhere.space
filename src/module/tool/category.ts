@@ -59,13 +59,14 @@ export const tool_category_definition_list = [
     {
         id: "math",
         title: "Math Tools",
-        description: "Evaluate arithmetic expressions with a calculator.",
+        description: "Evaluate arithmetic expressions and calculate percentages.",
         guidance: {
-            task: "Work out an arithmetic expression made of numbers, + - * / and parentheses.",
+            task: "Choose a calculator for arithmetic or percentage calculations.",
             choice: [
-                { toolId: "calculator", when: "You want to evaluate a typed expression and see the result." },
+                { toolId: "calculator", when: "Evaluate expressions with addition, subtraction, multiplication, division and parentheses." },
+                { toolId: "percentage-calculator", when: "Calculate a percentage, change, adjustment or difference using explicit inputs." },
             ],
-            limitation: "Calculator uses ordinary JavaScript numbers, not arbitrary-precision arithmetic, so it should not be relied on to verify exact mathematical results. It supports only + - * / and parentheses.",
+            limitation: "The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed. These tools are not general symbolic or arbitrary-precision calculators.",
         },
     },
     {
@@ -84,13 +85,15 @@ export const tool_category_definition_list = [
     {
         id: "time",
         title: "Time Tools",
-        description: "Add and subtract durations written as HH:MM.",
+        description: "Add or subtract durations, convert Unix timestamps and dates, and calculate calendar age.",
         guidance: {
-            task: "Add or subtract durations written as HH:MM, for example to total several spans of time or to work out what remains after taking one away.",
+            task: "Choose a tool for durations, timestamps and dates, or age and birthdays.",
             choice: [
-                { toolId: "time-arithmetic", when: "You have two HH:MM values to add together or subtract." },
+                { toolId: "time-arithmetic", when: "Add or subtract durations in HH:MM." },
+                { toolId: "timestamp-date-converter", when: "Convert Unix seconds or milliseconds and calendar dates with an explicit UTC offset." },
+                { toolId: "age-calculator", when: "Calculate calendar age and the next birthday on a chosen reference date." },
             ],
-            limitation: "Time Arithmetic works on durations only. It does not convert time zones, handle dates or calendars, or show a world clock, and a subtraction that would fall below 00:00 is rejected.",
+            limitation: "Time Arithmetic handles durations only. Timestamp conversion requires explicit units and offsets; named-zone wall-clock input and leap seconds are unsupported. Age uses Gregorian calendar dates and the stated leap-day convention.",
         },
     },
     {

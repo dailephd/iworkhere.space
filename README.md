@@ -3,7 +3,7 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The v0.5.0 source contains 27 utilities across seven categories,
+The published v0.5.0 source contains 27 utilities across seven categories,
 four browser-local workflows and a Guide finder. It adds nine Developer and
 Text utilities and includes bidirectional Markdown / HTML and Text / HTML
 conversion. The public application package is `0.5.0`. See
@@ -11,7 +11,26 @@ conversion. The public application package is `0.5.0`. See
 [utility contracts](docs/modules/Registry.md#v050-utility-contracts)
 for supported inputs and limits.
 
-The numbered [v0.5.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.5.0) was published on 2026-12-03. Deployment identity and operational activation are verified separately. The next planned catalog release is v0.6.0 (three utilities); see the [roadmap](docs/ROADMAP.md).
+The numbered [v0.5.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.5.0) was published on 2026-12-03. Deployment identity and operational activation are verified separately. The next catalog release is v0.6.0; see the [roadmap](docs/ROADMAP.md).
+
+## v0.6.0 local candidate (not released or deployed)
+
+The uncommitted v0.6.0 implementation candidate holds 30 utilities across the
+same seven categories and adds three browser-local tools. The public website
+and the package version remain at v0.5.0.
+
+- **Timestamp / Date Converter** converts Unix seconds or milliseconds to UTC
+  and browser-local time, and converts a Gregorian date, time and explicit UTC
+  offset back to a timestamp. Named time zones and leap seconds are not
+  supported.
+- **Age Calculator** gives calendar age, completed periods and the next
+  birthday between two Gregorian dates. It is not a legal-age decision.
+- **Percentage Calculator** performs five percentage calculations with bounded
+  exact decimal arithmetic, rounded once to at most 12 decimal places.
+
+None of the three stores input, puts it in the page address or sends it to
+analytics, and all three are excluded from advertising. Pre-release readiness,
+release preparation and publication are still pending.
 
 ## Published v0.4.4 and earlier releases
 
@@ -65,8 +84,8 @@ for the initial checkpoint.
 
 The separately validated A3 appearance test patch remains unintegrated.
 The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
-this milestone. The redesign baseline contained 18 individual tools. The v0.5.0 source
-extends the same catalog and navigation:
+this milestone. The redesign baseline contained 18 individual tools. The published v0.5.0 source
+extends the same catalog and navigation (the local v0.6.0 candidate is described above):
 
 - Home (`/`) is the searchable catalog of the 27 individual tools in seven
   categories; it has no task, guide or workflow cards. `/discover` is the
@@ -191,7 +210,8 @@ Each Vitest run writes JSON and JUnit output under a unique
 
 ## Documentation
 
-- [v0.6.0 implementation plan](docs/plans/v0.6.0-implementation-plan.md) — planned three-tool expansion, architecture, acceptance and baseline preparation (not implemented)
+- [v0.6.0 implementation plan](docs/plans/v0.6.0-implementation-plan.md) — three-tool expansion contracts, architecture and acceptance (implemented in the local candidate, not released)
+- [v0.6.0 catalog architecture checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) — measured before/after results and follow-ups
 - `docs/plans/v0.4.3-implementation-plan.md` — frozen five-batch v0.4.3 scope and acceptance
 - `docs/ROADMAP.md` — canonical version-level goals, scope, dependencies,
   exclusions, acceptance, and deferred work

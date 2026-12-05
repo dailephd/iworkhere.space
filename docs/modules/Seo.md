@@ -1,10 +1,11 @@
 # Module: Seo
 
-## Current v0.5.0 route inventory
+## Current route inventory
 
-`src/app/sitemap.ts` derives 45 canonical URLs: five fixed pages, 27 tool
-routes, seven category pages, the workflow hub, four operational workflow
-pages and `/guide`. The Guide finder uses the metadata title `Find the Right
+In the local v0.6.0 candidate, `src/app/sitemap.ts` derives 48 canonical URLs:
+five fixed pages, 30 tool routes, seven category pages, the workflow hub, four
+operational workflow pages and `/guide`. Published v0.5.0 has 45 canonical URLs,
+with 27 tool routes. The Guide finder uses the metadata title `Find the Right
 Tool or Workflow`. The four former guide detail routes permanently redirect
 to their operational workflow counterparts; unknown guide slugs are 404 and
 excluded from the sitemap. The historical Batch 5 contract below describes

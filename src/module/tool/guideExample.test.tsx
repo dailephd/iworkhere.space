@@ -16,6 +16,12 @@ import { extractHtmlText } from "./text/extractHtmlText";
 import { CalculatorTool } from "./math/CalculatorTool";
 import { TimeArithmeticTool } from "./time/TimeArithmeticTool";
 import { calculateTime } from "./time/timeArithmetic";
+import { TimestampDateConverterTool } from "./time/TimestampDateConverterTool";
+import { convertTimestampDate } from "./time/timestampDateConverter";
+import { AgeCalculatorTool } from "./time/AgeCalculatorTool";
+import { calculateAge } from "./time/ageCalculator";
+import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
+import { calculatePercentage } from "./math/percentageCalculator";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -167,6 +173,207 @@ it("verifies the time arithmetic labels, result placeholder and negative-result 
     expect(host.textContent).toContain("--:--");
     expect(guide.instruction.join(" ")).toContain("Time A");
     expect(guide.section.map(section => section.text).join(" ")).toContain("negative time value");
+});
+
+it.each([
+    ["1704067200", "seconds", "2024-01-01T00:00:00.000Z", "1704067200", "1704067200000"],
+    ["-0.001", "seconds", "1969-12-31T23:59:59.999Z", "-0.001", "-1"],
+    ["-1", "seconds", "1969-12-31T23:59:59.000Z", "-1", "-1000"],
+] as const)("verifies the timestamp guide example %s %s -> %s through convertTimestampDate", (timestamp, unit, utcIso, seconds, milliseconds) => {
+    const result = convertTimestampDate({ mode: "timestamp-to-date", unit, timestamp });
+    expect(result.ok && [result.value.utcIso, result.value.unixSeconds, result.value.unixMilliseconds]).toEqual([utcIso, seconds, milliseconds]);
+    const prose = proseOf("timestamp-date-converter");
+    expect(prose).toContain(timestamp);
+    expect(prose).toContain(utcIso);
+});
+
+it("verifies the timestamp guide date example and that the unit is never guessed", () => {
+    const result = convertTimestampDate({ mode: "date-to-timestamp", date: "2024-01-01", time: "08:00", offset: "+08:00" });
+    expect(result.ok && [result.value.utcIso, result.value.unixSeconds]).toEqual(["2024-01-01T00:00:00.000Z", "1704067200"]);
+    const prose = proseOf("timestamp-date-converter");
+    for (const text of ["Date 2024-01-01, Time 08:00 and UTC offset +08:00", "2024-01-01T00:00:00.000Z", "1704067200 seconds", "1704067200000"]) expect(prose).toContain(text);
+    const asMilliseconds = convertTimestampDate({ mode: "timestamp-to-date", unit: "milliseconds", timestamp: "1704067200" });
+    expect(asMilliseconds.ok && asMilliseconds.value.utcIso).toBe("1970-01-20T17:21:07.200Z");
+});
+
+it.each([
+    [{ mode: "date-to-timestamp", date: "2024-01-01", time: "08:00", offset: "-00:00" }, "negative-zero-offset", "offset"],
+    [{ mode: "date-to-timestamp", date: "2024-01-01", time: "08:00", offset: "z" }, "invalid-format", "offset"],
+    [{ mode: "date-to-timestamp", date: "2024-01-01", time: "24:00", offset: "Z" }, "invalid-format", "time"],
+    [{ mode: "date-to-timestamp", date: "2024-01-01", time: "23:59:60", offset: "Z" }, "invalid-format", "time"],
+    [{ mode: "date-to-timestamp", date: "0001-01-01", time: "00:00", offset: "+00:01" }, "out-of-range", "date"],
+    [{ mode: "timestamp-to-date", unit: "seconds", timestamp: "1,704,067,200" }, "invalid-format", "timestamp"],
+    [{ mode: "timestamp-to-date", unit: "seconds", timestamp: "1.7e9" }, "invalid-format", "timestamp"],
+    [{ mode: "timestamp-to-date", unit: "milliseconds", timestamp: "253402300800000" }, "out-of-range", "timestamp"],
+] as const)("verifies the timestamp guide input-format and range claim %#", (input, code, field) => {
+    expect(convertTimestampDate(input)).toEqual({ ok: false, code, field });
+});
+
+it("verifies the timestamp guide's supported range boundaries", () => {
+    const first = convertTimestampDate({ mode: "timestamp-to-date", unit: "milliseconds", timestamp: "-62135596800000" });
+    const last = convertTimestampDate({ mode: "timestamp-to-date", unit: "milliseconds", timestamp: "253402300799999" });
+    expect(first.ok && first.value.utcIso).toBe("0001-01-01T00:00:00.000Z");
+    expect(last.ok && last.value.utcIso).toBe("9999-12-31T23:59:59.999Z");
+    const prose = proseOf("timestamp-date-converter");
+    expect(prose).toContain("0001-01-01T00:00:00.000Z to 9999-12-31T23:59:59.999Z");
+});
+
+it("labels the timestamp converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(TimestampDateConverterTool, { toolId: "timestamp-date-converter" })));
+    const instruction = getToolGuide("timestamp-date-converter")!.instruction.join(" ");
+    const labelText = () => [...host.querySelectorAll("label")].map(label => label.textContent!.trim());
+    expect(labelText()).toEqual(["Conversion mode", "Unix timestamp", "Timestamp unit"]);
+    const mode = host.querySelector<HTMLSelectElement>("#timestamp-mode")!;
+    expect([...mode.options].map(option => option.textContent)).toEqual(["Timestamp to date", "Date to timestamp"]);
+    expect([...host.querySelector<HTMLSelectElement>("#timestamp-unit")!.options].map(option => option.textContent)).toEqual(["Seconds", "Milliseconds"]);
+    const buttonText = [...host.querySelectorAll("button")].map(button => button.textContent!.trim());
+    for (const name of ["Convert", "Use now"]) expect(buttonText).toContain(name);
+    await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(mode, "date-to-timestamp");
+        mode.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(labelText()).toEqual(["Conversion mode", "Date", "Time", "UTC offset"]);
+    for (const name of ["Conversion mode", "Timestamp to date", "Date to timestamp", "Unix timestamp", "Timestamp unit", "Seconds", "Milliseconds", "Date", "Time", "UTC offset", "Convert", "Use now", "Copy"]) {
+        expect(instruction).toContain(name);
+    }
+});
+
+it.each([
+    ["1990-06-15", "2026-12-03", "36 years, 5 months and 18 days", [36, 5, 18]],
+    ["2025-01-31", "2025-02-28", "one month is completed on 2025-02-28", [0, 1, 0]],
+    ["2025-01-31", "2025-03-31", "two months on 2025-03-31", [0, 2, 0]],
+    ["2020-02-29", "2021-02-28", "1 year, 0 months and 0 days", [1, 0, 0]],
+] as const)("verifies the age guide example %s to %s through calculateAge", (birth, reference, phrase, expected) => {
+    const result = calculateAge(birth, reference);
+    expect(result.ok && [result.value.years, result.value.months, result.value.days]).toEqual(expected);
+    const prose = proseOf("age-calculator");
+    expect(prose).toContain(birth);
+    expect(prose).toContain(reference);
+    expect(prose).toContain(phrase);
+});
+
+it("verifies the age guide's completed-month, elapsed-period and birthday claims through calculateAge", () => {
+    const prose = proseOf("age-calculator");
+    const worked = calculateAge("1990-06-15", "2026-12-03");
+    expect(worked.ok && worked.value.totalMonths).toBe(437);
+    expect(prose).toContain("the 437th month is completed on 2026-11-15, and 18 days follow it");
+    expect(worked.ok && worked.value.nextBirthday).toEqual({ year: 2027, month: 6, day: 15 });
+    expect(worked.ok && worked.value.daysUntilBirthday).toBe(194);
+    expect(prose).toContain("the next birthday is 2027-06-15, 194 days later");
+
+    const week = calculateAge("2024-01-01", "2024-01-08");
+    expect(week.ok && [week.value.totalDays, week.value.totalWeeks]).toEqual([7, 1]);
+    expect(prose).toContain("From 2024-01-01 to 2024-01-08 there are 7 elapsed days and 1 completed week");
+    const sixDays = calculateAge("2024-01-01", "2024-01-07");
+    expect(sixDays.ok && [sixDays.value.totalDays, sixDays.value.totalWeeks]).toEqual([6, 0]);
+    expect(prose).toContain("6 elapsed days make 0 completed weeks");
+    const leap = calculateAge("2024-02-28", "2024-03-01");
+    expect(leap.ok && leap.value.totalDays).toBe(2);
+    expect(prose).toContain("From 2024-02-28 to 2024-03-01 there are 2 elapsed days");
+
+    const nonLeapBirthday = calculateAge("2020-02-29", "2021-02-28");
+    expect(nonLeapBirthday.ok && nonLeapBirthday.value.birthdayToday).toBe(true);
+    expect(nonLeapBirthday.ok && nonLeapBirthday.value.daysUntilBirthday).toBe(0);
+    expect(prose).toContain("Birthday today and a countdown of 0");
+    const leapAgain = calculateAge("2020-02-29", "2023-03-01");
+    expect(leapAgain.ok && leapAgain.value.nextBirthday).toEqual({ year: 2024, month: 2, day: 29 });
+    expect(prose).toContain("on February 29 in leap years");
+
+    expect(calculateAge("2023-02-29", "2024-01-01")).toEqual({ ok: false, code: "invalid-date", field: "birth" });
+    expect(prose).toContain("impossible dates such as 2023-02-29");
+    expect(calculateAge("2024-01-02", "2024-01-01")).toEqual({ ok: false, code: "reference-before-birth", field: "reference" });
+    const range = calculateAge("0001-01-01", "9999-12-31");
+    expect(range.ok && range.value.nextBirthday).toBeNull();
+    expect(prose).toContain("from 0001-01-01 to 9999-12-31");
+    expect(prose).toContain("outside the supported date range");
+    expect(prose).toContain("not a legal age or eligibility decision");
+});
+
+it("labels the age calculator controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(AgeCalculatorTool, { toolId: "age-calculator" })));
+    const instruction = getToolGuide("age-calculator")!.instruction.join(" ");
+    expect([...host.querySelectorAll("label")].map(label => label.textContent!.trim())).toEqual(["Date of birth", "Age on"]);
+    const buttonText = [...host.querySelectorAll("button")].map(button => button.textContent!.trim());
+    expect(buttonText).toEqual(["Calculate age", "Use today", "Reset"]);
+    for (const name of ["Date of birth", "Age on", "Calculate age", "Use today", "Reset", "Copy summary"]) {
+        expect(instruction).toContain(name);
+    }
+});
+
+it.each([
+    [{ mode: "percent-of", a: "15", b: "240" }, "15% of 240 is 36", "36"],
+    [{ mode: "part-of-whole", a: "45", b: "180" }, "45 is 25% of 180", "25"],
+    [{ mode: "percent-change", a: "80", b: "100" }, "from 80 to 100 is a 25% increase", "25"],
+    [{ mode: "percent-change", a: "100", b: "80" }, "from 100 to 80 is a 20% decrease, shown as -20%", "-20"],
+    [{ mode: "adjust-by-percent", a: "250", b: "20", direction: "decrease" }, "250 decreased by 20% is 200", "200"],
+    [{ mode: "adjust-by-percent", a: "250", b: "20", direction: "increase" }, "250 increased by 20% is 300", "300"],
+    [{ mode: "percent-difference", a: "80", b: "100" }, "80 and 100 have a percentage difference of approximately 22.222222222222%", "22.222222222222"],
+    [{ mode: "percent-difference", a: "100", b: "80" }, "gives the same answer in either order", "22.222222222222"],
+    [{ mode: "part-of-whole", a: "-10", b: "20" }, "-10 as a percentage of 20 is -50%", "-50"],
+    [{ mode: "percent-change", a: "100", b: "-50" }, "100 to -50 is a 150% decrease", "-150"],
+    [{ mode: "adjust-by-percent", a: "250", b: "120", direction: "decrease" }, "250 decreased by 120% is -50", "-50"],
+    [{ mode: "percent-of", a: "0.1", b: "0.3" }, "0.1% of 0.3 is exactly 0.0003", "0.0003"],
+    [{ mode: "part-of-whole", a: "1", b: "3" }, "1 as a percentage of 3 shows 33.333333333333%", "33.333333333333"],
+] as const)("verifies the percentage guide example %j through calculatePercentage", (input, phrase, value) => {
+    const result = calculatePercentage(input);
+    expect(result.ok && result.value).toBe(value);
+    expect(proseOf("percentage-calculator")).toContain(phrase);
+});
+
+it("verifies the percentage guide's rounding, direction, rejection and limit claims through calculatePercentage", () => {
+    const prose = proseOf("percentage-calculator");
+    const exact = calculatePercentage({ mode: "percent-of", a: "0.1", b: "0.3" });
+    expect(exact.ok && exact.rounded).toBe(false);
+    const repeating = calculatePercentage({ mode: "part-of-whole", a: "1", b: "3" });
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(prose).toContain("Rounded to 12 decimal places, even if the displayed value is 0");
+    const tiny = calculatePercentage({ mode: "percent-of", a: "0.000000000001", b: "0.000000000001" });
+    expect(tiny.ok && [tiny.value, tiny.rounded]).toEqual(["0", true]);
+    const tinyDecrease = calculatePercentage({ mode: "percent-change", a: "999999999999999.999999999999", b: "999999999999999.999999999998" });
+    expect(tinyDecrease.ok && [tinyDecrease.value, tinyDecrease.comparison]).toEqual(["0", "decrease"]);
+    expect(prose).toContain("a tiny decrease that displays as 0% is still labelled Decrease");
+    const tie = calculatePercentage({ mode: "percent-of", a: "0.00000000005", b: "1" });
+    expect(tie.ok && tie.value).toBe("0.000000000001");
+    expect(prose).toContain("with halves rounded away from zero");
+    expect(calculatePercentage({ mode: "part-of-whole", a: "10", b: "0" })).toEqual({ ok: false, code: "zero-denominator", field: "b" });
+    expect(prose).toContain("The whole cannot be zero");
+    expect(calculatePercentage({ mode: "percent-change", a: "-100", b: "-50" })).toEqual({ ok: false, code: "domain-violation", field: "a" });
+    expect(prose).toContain("Percentage change needs an original value greater than zero");
+    expect(calculatePercentage({ mode: "percent-difference", a: "0", b: "0" })).toEqual({ ok: false, code: "zero-denominator", field: "a" });
+    expect(prose).toContain("not both zero");
+    for (const accepted of ["15", "-15", "0.125", ".5", "1."]) {
+        expect(calculatePercentage({ mode: "percent-of", a: accepted, b: "1" }).ok).toBe(true);
+        expect(prose).toContain(accepted);
+    }
+    for (const rejected of ["1,000", "1e3", "15%", "1 5"]) {
+        expect(calculatePercentage({ mode: "percent-of", a: rejected, b: "1" })).toEqual({ ok: false, code: "invalid-operand", field: "a" });
+    }
+    expect(prose).toContain("exponents such as 1e3");
+    expect(calculatePercentage({ mode: "percent-of", a: "1".repeat(16), b: "1" })).toEqual({ ok: false, code: "too-many-integer-digits", field: "a" });
+    expect(calculatePercentage({ mode: "percent-of", a: `0.${"1".repeat(13)}`, b: "1" })).toEqual({ ok: false, code: "too-many-fraction-digits", field: "a" });
+    expect(prose).toContain("up to 15 digits before the decimal point and 12 after it");
+    expect(calculatePercentage({ mode: "percent-of", a: " ".repeat(63) + "15", b: "1" })).toEqual({ ok: false, code: "operand-too-long", field: "a" });
+    expect(prose).toContain("at most 64 characters including surrounding spaces");
+    const largest = calculatePercentage({ mode: "percent-change", a: "0.000000000001", b: "-999999999999999.999999999999" });
+    expect(largest.ok && largest.value.replace("-", "")).toHaveLength(30);
+    expect(prose).toContain("up to 30 digits before the decimal point");
+    expect(prose).not.toContain("locally in your browser");
+});
+
+it("labels the percentage calculator controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(PercentageCalculatorTool, { toolId: "percentage-calculator" })));
+    const instruction = getToolGuide("percentage-calculator")!.instruction.join(" ");
+    const prose = proseOf("percentage-calculator");
+    expect([...host.querySelectorAll("label")].map(label => label.textContent!.trim())).toEqual(["Calculation type", "Percentage (%)", "Number"]);
+    const optionText = [...host.querySelectorAll<HTMLSelectElement>("#percentage-mode option")].map(option => option.textContent!);
+    for (const name of optionText) expect(prose).toContain(name);
+    expect([...host.querySelectorAll("button")].map(button => button.textContent!.trim())).toEqual(["Calculate", "Reset"]);
+    for (const name of ["Calculation type", "Adjustment direction", "Increase or decrease by a percentage", "Calculate", "Copy result", "Reset", "Percentage of a number"]) {
+        expect(instruction).toContain(name);
+    }
+    const select = host.querySelector<HTMLSelectElement>("#percentage-mode")!;
+    await act(async () => { select.value = "adjust-by-percent"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    expect([...host.querySelectorAll("label")].map(label => label.textContent!.trim())).toEqual(["Calculation type", "Adjustment direction", "Original value", "Percentage (%)"]);
 });
 
 const proseOf = (id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");

@@ -1,5 +1,104 @@
 # TESTING
 
+## v0.6.0 acceptance structure and reliability (B1-F1, B4)
+
+Canonical Playwright settings are one worker and zero retries
+(`playwright.config.ts`); these were not changed.
+
+Frontend acceptance is split by appearance. Original Light uses executable
+Frontend Observer checks plus Playwright. Original Dark and One Dark use
+detailed executable Playwright assertions on the selected theme. All thirteen
+appearances have Playwright functional coverage. There are no dark-theme
+Observer captures: Observer 0.10.1 state metadata is declarative and does not set
+application state. Its candidate requirements were limited to visibility,
+not-clipped, width bounds and document width (catalog-growth comparisons also use
+`property-increases` for main height and footer position, with horizontal and
+size protections kept). New routes used a two-stage method: a post-creation
+observation, which is not a pre-edit baseline, then an executable check.
+Observer observations of an empty page do not prove calculation correctness;
+populated, error and long-output states are verified by Playwright.
+
+- `v060-heavy-runtime-isolation.spec.ts`: cold routes receive no HEIC or
+  Markdown / HTML engine, and real operations prove delivery in their workers.
+  Reported 8/8.
+- Advertising journeys in `v060-catalog-privacy.spec.ts` wait for the document
+  stamp and hydration signal and re-check non-execution after network idle. The
+  earlier failures (filled before hydration, identity read before
+  DOMContentLoaded) are preserved in the batch evidence. The controlled lane then
+  passed 10/10 three times. It uses a stub; real ad delivery is not verified.
+- Merge PDF 10-file limit: one timing failure under 4 workers; three canonical
+  runs passed 8/8. The precise cause was not established.
+
+## v0.6.0 B3 Percentage Calculator coverage
+
+`percentageCalculator.test.ts` checks the frozen grammar (raw 64-character
+limit before trimming, ASCII sign, 15 integer and 12 fraction digits as
+entered, Unicode digits, spaces and minus signs rejected), every mode and
+error field, ties away from zero, near ties, values beyond
+`Number.MAX_SAFE_INTEGER`, the largest products and quotients, the frozen
+30-digit boundary and the `unsupported-arithmetic` path with `BigInt`
+removed. Expected values come from an independent exact parser and long
+division in the test, never from floating point. `PercentageCalculatorTool.test.tsx`
+covers labels, direction, mode reset, per-field errors and focus, Enter,
+Reset, copy success and failure, stale-copy guards, identity-only telemetry
+and the absence of address or storage writes. Guide worked examples are
+recomputed through `calculatePercentage` in `guideExample.test.tsx`.
+Inventory tests move to 30 tools, 48 sitemap URLs, 42 title entries, 42
+finder nodes (eight questions, including the Math question) and 12
+explicitly ad-ineligible identities; Math becomes a two-tool category.
+
+`v060-percentage-calculator.spec.ts` covers server render without hydration
+warnings, every documented example and formula, exact arithmetic, rounding,
+the boundary, relabelling, validation, Reset, keyboard order, exact copy
+text, a rejected clipboard with a fixed content-free diagnostic, the guide
+and related link, all thirteen appearances and detailed checks at 1280x720,
+1440x900, 390x844 and 320x844. The shared `v060-catalog-privacy.spec.ts`,
+`v060-offline.spec.ts` and `test/telemetry/tool-open.spec.ts` gain catalog,
+search, finder, privacy, advertising, offline and identity-only telemetry
+cases.
+
+## v0.6.0 B2 Age Calculator coverage
+
+Unit tests (`ageCalculator.test.ts`, `AgeCalculatorTool.test.tsx`) are
+host-time-zone independent: the domain takes date text only, and the
+component fixes a local-time `Date` and spies on local getters to prove that
+"today" never comes from the UTC date. They cover worked examples, month-end
+clamping, February 29, the year-9999 null birthday, every validation message,
+server/client first-render parity, Use today, Reset, copy and telemetry. Guide
+worked examples are recomputed through `calculateAge` in
+`guideExample.test.tsx`. Inventory tests move to 29 tools, 47 sitemap URLs, 41
+title entries, 40 finder nodes and 11 explicitly ad-ineligible identities.
+
+`v060-age-calculator.spec.ts` asserts browser-local today under America/New_York
+(2026-12-02) and Asia/Tokyo (2026-12-03) at 2026-12-03T02:00:00.000Z, midnight
+rollover and DST days under fixed Playwright clocks, the copy text, server render
+without hydration warnings, all thirteen appearances and detailed checks at
+1440x900, 390x844 and 320x844. The shared `v060-catalog-privacy.spec.ts`,
+`v060-offline.spec.ts` and `test/telemetry/tool-open.spec.ts` gain Age
+Calculator catalog, search, finder, related-link, privacy, advertising,
+offline and identity-only telemetry cases.
+
+## v0.6.0 B1 Timestamp / Date Converter coverage
+
+Unit tests (`calendarDate.test.ts`, `timestampDateConverter.test.ts`,
+`TimestampDateConverterTool.test.tsx`) do not depend on the host time zone:
+browser-local behavior is driven by spies on local `Date` getters and
+`Intl.DateTimeFormat`. Guide worked examples are checked through
+`convertTimestampDate` in `guideExample.test.tsx`. Registry advertising
+assertions use explicit tool identities rather than list positions.
+
+Browser acceptance uses three specs. `v060-timestamp-date-converter.spec.ts`
+sets Playwright `timezoneId` (UTC, America/New_York including both 01:30
+instants on 2024-11-03, Asia/Kathmandu, Europe/Paris 1900) and a fixed
+Playwright clock for Use now. It covers all thirteen appearances and detailed
+44 px target, focus, contrast and containment checks at 1440x900, 390x844 and
+320x844. `v060-catalog-privacy.spec.ts` covers catalog, search, Guide finder
+and privacy sentinels. Its advertising-isolation scenario runs only in the
+controlled enabled build (`E2E_ADS_ENABLED=true` and
+`NEXT_PUBLIC_ADSENSE_ENABLED=true` at build and runtime) with a stubbed
+AdSense script. `v060-offline.spec.ts` covers warmed service-worker offline
+use and records that a cold offline load is not supported.
+
 ## v0.5.0 acceptance evidence
 
 The implementation checkpoint uses the four aggregate local gates in
