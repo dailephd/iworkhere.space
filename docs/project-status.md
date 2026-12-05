@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0, M1 and M1-R1, 2026-12-05)
+## v0.6.1 maintenance — in progress (M0, M1, M1-R1 and M2, 2026-12-05)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -21,9 +21,19 @@
   negative controls. The test now takes about 0.1 s instead of 2.3–3.0 s, and
   canonical `npm run verify` passes locally (3811 unit tests). Hosted CI on the
   exact candidate has not run.
-- Known open defects include missing security headers (DEF-02), shared tool
-  JavaScript on every route (DEF-03) and environment-sensitive contact tests
-  (DEF-27).
+- M2 (DEF-02): the public app, Dashboard and Reporting now set response
+  security headers in their own `next.config.ts`. This is source state, not
+  deployed; live responses are unchanged. DEF-02 stays IN_PROGRESS because
+  `script-src` still allows `'unsafe-inline'` (static pages, no nonce
+  architecture), workers carry no policy, and live provider and Stytch sources
+  are unqualified.
+- DEF-05 (Dashboard) and DEF-06 (Reporting MCP) authenticated production
+  acceptance are BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE. Each needs an
+  attended, authorized sign-in.
+- Known open defects include incomplete security-header protection (DEF-02),
+  shared tool JavaScript on every route (DEF-03), environment-sensitive
+  contact tests (DEF-27) and the pre-existing AdSense-lane catalog failures
+  (DEF-28).
 
 ## Current source — v0.6.0 — Time & Everyday Calculators
 
