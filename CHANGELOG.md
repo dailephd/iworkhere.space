@@ -25,6 +25,11 @@ Local implementation candidate. Not versioned, published or deployed; the packag
 - Unit, component, browser, offline, privacy and telemetry coverage for the three tools.
 - Regression coverage for operation-only loading of the HEIC, Markdown / HTML and HTML parsing runtimes.
 - Test-only synchronization correction for the advertising-isolation journeys.
+- Updated remaining browser inventory expectations to 30 tools and 48 sitemap URLs and registered the three new journey owners.
+
+### Security
+
+- Development dependencies only: `cross-spawn` 7.1.2 (GHSA-w3gc-668g-rf8f) and `minimatch` 11.0.10 (GHSA-3924-r96c-gp9w) in the public application, Dashboard and Reporting. Production dependencies are unchanged.
 
 ### Architecture
 

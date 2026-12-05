@@ -59,10 +59,13 @@
     "vitest": "^4.0.18"
   },
   "overrides": {
+    "eslint": {
+      "cross-spawn": "7.1.2"
+    },
     "source-map-js": "1.2.2",
     "typescript-eslint": "8.74.0",
     "@typescript-eslint/typescript-estree@8.74.0": {
-      "minimatch": "11.0.8"
+      "minimatch": "11.0.10"
     }
   }
 }

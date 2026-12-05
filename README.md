@@ -15,7 +15,7 @@ The numbered [v0.5.0 GitHub Release](https://github.com/dailephd/iworkhere.space
 
 ## v0.6.0 local candidate (not released or deployed)
 
-The uncommitted v0.6.0 implementation candidate holds 30 utilities across the
+The unreleased v0.6.0 implementation candidate holds 30 utilities across the
 same seven categories and adds three browser-local tools. The public website
 and the package version remain at v0.5.0.
 

@@ -812,3 +812,11 @@ Container gate: `script/publicRouteInventory.ts` listed 30 public URLs while the
 ## Sitewide redesign candidate verification (Prompts 1-9)
 
 Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. On Windows, `E2E_DISABLE_TCP_PORT_RANDOMIZATION_WIN=true` is an opt-in loopback mitigation for intermittent socket failures; a run that passes with it does not prove default-Windows stability. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
+
+## v0.6.0 current-inventory expectations
+
+Browser release guards state the inventory independently of the registry: 30
+tools and 48 sitemap URLs. When the catalog changes, update every such guard,
+including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
+`JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
+specifications does not replace the complete readiness suite.

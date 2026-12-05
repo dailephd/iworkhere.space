@@ -8,7 +8,29 @@ was published on 2026-12-03 at annotated tag target
 release was published on 2026-11-28. These GitHub records do not establish
 current Vercel deployment identity, health or live advertising activation.
 
+## v0.6.0 local candidate — R1-C1 pre-release correction, 2026-12-05
+
+- Published application: v0.5.0. Package version: `0.5.0`. v0.6.0 is not
+  released, pushed or deployed.
+- The committed candidate `0f0b89760482494ecb8f9066915afc44d4bc7672` was
+  rejected by the local pre-release audit (`NEEDS_CORRECTION`).
+- Corrected: browser specifications that still expected the v0.5.0 inventory
+  (27 tools, 45 sitemap URLs), including three missing journey owners.
+- Corrected: development-only dependencies `cross-spawn` 7.1.2
+  (GHSA-w3gc-668g-rf8f) and `minimatch` 11.0.10 (GHSA-3924-r96c-gp9w) through
+  scoped overrides in all three applications. Production resolutions are
+  unchanged.
+- Production source is unchanged from the rejected candidate. The replacement
+  commit identity is recorded in the local R1-C1 readiness handoff.
+- Pending: the complete readiness audit on the replacement commit, including
+  Docker-backed database, container and permission gates, nine hosted workflows
+  and a preview-deployment control decision.
+- CodeQL is not configured for this repository; it is not applicable and is not
+  claimed as passed.
+
 ## v0.6.0 local candidate — B5-R1 correction, 2026-12-05
+
+Historical record of the then-uncommitted candidate.
 
 - Published application: v0.5.0, release commit
   `a60dbddca9fba5a1d514f975bdcc5af53cfab151`. Package version: `0.5.0`.
