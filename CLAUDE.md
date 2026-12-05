@@ -162,6 +162,11 @@ companion keyed by existing ToolId. It is not another identity registry and must
 not enter client catalog payloads. Related IDs resolve through metadata.ts;
 generic lib/seo never imports guide data.
 
+Gregorian calendar primitives belong in the private
+`src/module/tool/time/calendarDate.ts`, shared only by sibling Time tools. It
+has no barrel, no `src/lib` abstraction and no clock access; do not create
+another date framework.
+
 The Guide finder is owned by `src/module/content/toolFinder.ts` (frozen decision graph that stores only ToolId and WorkflowSlug references) and `src/module/content/ToolFinderClient.tsx` (in-memory path stack, Back, Start over, focus). `src/app/guide/page.tsx` resolves targets from the registries. Search is owned by `src/component/common/ToolSearch.tsx` with the pure matcher `src/component/common/toolSearchMatch.ts`; neither holds a second tool list.
 
 The Guide finder is owned by `src/module/content/toolFinder.ts` (frozen decision graph that stores only ToolId and WorkflowSlug references) and `src/module/content/ToolFinderClient.tsx` (in-memory path stack, Back, Start over, focus). `src/app/guide/page.tsx` resolves targets from the registries. Search is owned by `src/component/common/ToolSearch.tsx` with the pure matcher `src/component/common/toolSearchMatch.ts`; neither holds a second tool list.
@@ -176,7 +181,7 @@ ToolClientFrame in src/component/tool/ToolClientFrame.tsx supplies query and set
 
 ### Theming
 
-Base CSS custom properties live in src/app/global.css, while registry-defined theme overrides live in src/style/theme.css. The legacy `ThemeId` contract retains System, Light, Dark, and One Dark for compatibility. The current appearance system separately supports six named palettes (`original`, `mineral`, `oxblood`, `signal`, `cobalt`, `amber`) with System/Light/Dark modes, plus fixed-dark legacy One Dark. Palette and mode preferences use the existing theme registry/storage/runtime; selecting an appearance changes visual tokens, not layout.
+Base CSS custom properties live in src/app/global.css, while registry-defined theme overrides live in src/style/theme.css. The legacy `ThemeId` contract retains System, Light, Dark, and One Dark for compatibility. The current appearance system separately supports six named palettes (`original`, `mineral`, `oxblood`, `signal`, `cobalt`, `amber`) with System/Light/Dark modes, plus fixed-dark legacy One Dark. Palette and mode preferences use the existing theme registry/storage/runtime; selecting an appearance may change presentation and geometry under the Styling Rules below, while preserving content, control order, functionality, persistence and accessibility.
 
 ## Analytics and Observability Policy
 

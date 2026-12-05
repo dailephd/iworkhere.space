@@ -220,7 +220,7 @@ test.describe("controlled TinyAdz demo", () => {
             const sitemap = await page.request.get("/sitemap.xml");
             expect(sitemap.ok()).toBe(true);
             const tools = [...(await sitemap.text()).matchAll(/<loc>https?:\/\/[^/]+(\/tool\/[^<]+)<\/loc>/g)].map(match => match[1]);
-            expect(tools).toHaveLength(27);
+            expect(tools).toHaveLength(30);
             const paths = index === 0 ? tools.slice(0, 14) : [...tools.slice(14), ...protectedRoutes];
             for (const href of paths) {
                 await page.goto(href);

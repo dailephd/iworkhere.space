@@ -1,5 +1,16 @@
 # Module: Seo
 
+## Current route inventory
+
+In v0.6.0, `src/app/sitemap.ts` derives 48 canonical URLs:
+five fixed pages, 30 tool routes, seven category pages, the workflow hub, four
+operational workflow pages and `/guide`. v0.5.0 had 45 canonical URLs,
+with 27 tool routes. The Guide finder uses the metadata title `Find the Right
+Tool or Workflow`. The four former guide detail routes permanently redirect
+to their operational workflow counterparts; unknown guide slugs are 404 and
+excluded from the sitemap. The historical Batch 5 contract below describes
+superseded manual guide routes, not the current public route inventory.
+
 **Kind:** Module
 **Scope:** Multi-file logical unit (2 source files)
 **Group:** src/lib
@@ -94,6 +105,6 @@ Tests that required the uniform title were replaced with exact expected titles.
 The five planned guide URLs extend the current 30-route sitemap to 35; this
 is planned inventory and is not a claim about current deployment.
 
-## v0.4.4 Batch 5 guide metadata
+## Historical v0.4.4 Batch 5 guide metadata (superseded public routes)
 
-`src/lib/seo.ts` is unchanged and still imports no content registry. The hub exports `buildPageMetadata({ title: "Practical File Workflows", description, canonicalPath: "/guide" })`; each detail route's `generateMetadata` calls `buildPageMetadata({ title: guide.title, description: guide.description, canonicalPath: "/guide/<slug>" })`, giving titles such as `Assemble an Ordered PDF Packet - iworkhere` with exactly one suffix and aligned canonical, description, Open Graph and robots values (index and follow only in production). An unknown guide slug returns `{}` from `generateMetadata` and `notFound()` from the page: HTTP 404 with Next's `noindex`, no sitemap entry and no advertising. The sitemap now lists 35 unique canonical URLs: 5 fixed, 18 tools, 7 categories, `/guide` and four guides.
+`src/lib/seo.ts` is unchanged and still imports no content registry. The hub exports `buildPageMetadata({ title: "Practical File Workflows", description, canonicalPath: "/guide" })`; each detail route's `generateMetadata` calls `buildPageMetadata({ title: guide.title, description: guide.description, canonicalPath: "/guide/<slug>" })`, giving titles such as `Assemble an Ordered PDF Packet - iworkhere` with exactly one suffix and aligned canonical, description, Open Graph and robots values (index and follow only in production). An unknown guide slug returns `{}` from `generateMetadata` and `notFound()` from the page: HTTP 404 with Next's `noindex`, no sitemap entry and no advertising. At that historical checkpoint the sitemap listed 35 unique canonical URLs: 5 fixed, 18 tools, 7 categories, `/guide` and four guides.

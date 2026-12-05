@@ -4,15 +4,32 @@
 
 `src/module/tool/guide.ts` owns typed operation-specific explanatory sections,
 short instructions and related canonical ToolId lists. Coverage includes all
-27 registered tools. Earlier cohorts include image and document tools, JSON
+30 registered tools. Earlier cohorts include image and document tools, JSON
 Formatter / Validator, Word / Character Counter, QR Code Generator, Slugify,
 Length Converter, Weight Converter, Calculator and Time Arithmetic. The
 v0.5.0 additions cover the nine new utilities and the updated Text / HTML guide
-retains its original tool identity.
+retains its original tool identity. v0.6.0 B1 adds the Timestamp / Date
+Converter guide (six sections, related tool `time-arithmetic` only); its
+worked examples (1704067200 seconds, 2024-01-01 08:00 +08:00, -0.001 seconds)
+are verified through `convertTimestampDate` in `guideExample.test.tsx`.
+v0.6.0 B2 changes the converter's related list to `time-arithmetic`,
+`age-calculator` and adds the Age Calculator guide (seven sections, related
+`timestamp-date-converter` then `time-arithmetic`); its worked examples
+(1990-06-15 to 2026-12-03, month ends, February 29, weeks and the next
+birthday) are verified through `calculateAge` in `guideExample.test.tsx`.
+v0.6.0 B3 adds the Percentage Calculator guide (related tool `calculator`
+only; the Calculator's own related list is unchanged); its worked examples
+(15% of 240, 45 of 180, 80 to 100, 250 decreased by 20%, the 80/100
+difference) are verified through `calculatePercentage` in
+`guideExample.test.tsx`. No file-value example is added (nine remain).
 
-The separate Guide finder graph in `src/module/content/toolFinder.ts` has six
-question nodes (one root and five task questions), 27 tool recommendations and
-four operational workflow recommendations. `/guide` resolves identities through
+The separate Guide finder graph in `src/module/content/toolFinder.ts` has
+eight question nodes (one root and seven task questions), 30 tool
+recommendations and four operational workflow recommendations (42 nodes).
+Time asks "What time or date task do you need?" (durations, Unix timestamps
+and dates, or "Calculate an age or birthday"); Math asks "Which calculation do
+you need?" (`arithmetic`, "Evaluate an arithmetic expression", or `percentage`,
+"Calculate percentages"). `/guide` resolves identities through
 the registries.
 `getToolGuide(toolId)` returns optional guide content. It defines no slug, category, component, status, or route identity. It is imported only by server composition/tests, never by a client catalog or generic lib helper. Related identities resolve through metadata.ts. Privacy prose distinguishes local processing from ordinary site asset/optional telemetry traffic. Image-family limits remain 25 MiB and 30 MP; no bulk, target-size, metadata-preservation or unsupported-format claims are introduced for that family.
 

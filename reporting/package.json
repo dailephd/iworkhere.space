@@ -39,7 +39,10 @@
   },
   "overrides": {
     "eslint": {
-      "cross-spawn": "7.1.0"
+      "cross-spawn": "7.1.2"
+    },
+    "@typescript-eslint/typescript-estree@8.73.0": {
+      "minimatch": "11.0.10"
     }
   }
 }

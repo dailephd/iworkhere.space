@@ -10,7 +10,7 @@ const FEATURED = [
     { slug: "image-converter", name: "JPG / PNG / WebP Converter" },
 ] as const;
 const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"] as const;
-const TOOL_COUNT = 27;
+const TOOL_COUNT = 30;
 
 async function expectNoHorizontalOverflow(page: import("@playwright/test").Page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -26,7 +26,7 @@ async function expectFooterReachable(page: import("@playwright/test").Page) {
 }
 
 test.describe("home page catalog entry points", () => {
-    test("is the catalog only: all 27 cards after search, with no featured-task or workflow sections", async ({ page }) => {
+    test("is the catalog only: all 30 cards after search, with no featured-task or workflow sections", async ({ page }) => {
         expect((await page.goto("/"))?.status()).toBe(200);
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         await expect(page.getByRole("region", { name: "Start with a common task", exact: true })).toHaveCount(0);
@@ -96,7 +96,7 @@ test.describe("home page catalog entry points", () => {
 });
 
 test.describe("discover page", () => {
-    test("explains search versus category browsing, links the seven categories and keeps all 27 tools", async ({ page, request }) => {
+    test("explains search versus category browsing, links the seven categories and keeps all 30 tools", async ({ page, request }) => {
         expect((await page.goto("/discover"))?.status()).toBe(200);
         await expect(page.getByRole("heading", { level: 1, name: "All tools", exact: true })).toBeVisible();
         const main = page.getByRole("main");
@@ -135,7 +135,8 @@ test.describe("category task guidance", () => {
             expect((await page.goto(`/category/${id}`))?.status()).toBe(200);
             await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
             // Prompt 8 (AUD-024): one-tool categories show "Before you use it" instead of restating the task and a one-item list.
-            const guidance = page.getByRole("region", { name: id === "math" || id === "time" ? "Before you use it" : "Choosing a tool", exact: true });
+            // B1/B2/B3: Time has three tools and Math two after B3, so every category uses "Choosing a tool".
+            const guidance = page.getByRole("region", { name: "Choosing a tool", exact: true });
             await expect(guidance).toBeVisible();
             await expect(guidance).toContainText("Keep in mind:");
             await expect(guidance.getByRole("link")).toHaveCount(0);
@@ -164,13 +165,16 @@ test.describe("category task guidance", () => {
         expect(text.size).toBe(CATEGORY.length);
     });
 
-    test("Math and Time stay honest one-tool categories and the historical converter route still redirects", async ({ page, request }) => {
+    test("Math states its two tools' honest limits, Time states its three tools' limits, and the historical converter route still redirects", async ({ page, request }) => {
         await page.goto("/category/math");
-        await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(1);
-        await expect(page.getByRole("main")).toContainText("not arbitrary-precision arithmetic");
+        expect(await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/calculator", "/tool/percentage-calculator"]);
+        await expect(page.getByRole("main")).toContainText("The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed.");
+        await expect(page.getByRole("main")).toContainText("not general symbolic or arbitrary-precision calculators");
         await page.goto("/category/time");
-        await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(1);
-        await expect(page.getByRole("main")).toContainText("does not convert time zones");
+        expect(await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/time-arithmetic", "/tool/timestamp-date-converter", "/tool/age-calculator"]);
+        await expect(page.getByRole("main")).toContainText("Time Arithmetic handles durations only.");
+        await expect(page.getByRole("main")).toContainText("named-zone wall-clock input and leap seconds are unsupported");
+        await expect(page.getByRole("main")).toContainText("Age uses Gregorian calendar dates and the stated leap-day convention.");
         const redirect = await request.get("/category/everyday", { maxRedirects: 0 });
         expect(redirect.status()).toBe(308);
         expect(redirect.headers().location).toBe("/category/converter");

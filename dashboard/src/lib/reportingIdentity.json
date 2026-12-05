@@ -1,6 +1,10 @@
 {
   "tool": [
     {
+      "id": "age-calculator",
+      "route": "/tool/age-calculator"
+    },
+    {
       "id": "base64-encoder-decoder",
       "route": "/tool/base64-encoder-decoder"
     },
@@ -69,6 +73,10 @@
       "route": "/tool/pdf-to-image"
     },
     {
+      "id": "percentage-calculator",
+      "route": "/tool/percentage-calculator"
+    },
+    {
       "id": "qr-code-generator",
       "route": "/tool/qr-code-generator"
     },
@@ -91,6 +99,10 @@
     {
       "id": "time-arithmetic",
       "route": "/tool/time-arithmetic"
+    },
+    {
+      "id": "timestamp-date-converter",
+      "route": "/tool/timestamp-date-converter"
     },
     {
       "id": "url-encoder-decoder",
@@ -123,6 +135,7 @@
     "/discover",
     "/guide",
     "/privacy",
+    "/tool/age-calculator",
     "/tool/base64-encoder-decoder",
     "/tool/calculator",
     "/tool/compress-pdf",
@@ -140,12 +153,14 @@
     "/tool/merge-pdf",
     "/tool/password-generator",
     "/tool/pdf-to-image",
+    "/tool/percentage-calculator",
     "/tool/qr-code-generator",
     "/tool/regex-tester",
     "/tool/slugify",
     "/tool/split-pdf",
     "/tool/text-diff",
     "/tool/time-arithmetic",
+    "/tool/timestamp-date-converter",
     "/tool/url-encoder-decoder",
     "/tool/uuid-generator",
     "/tool/weight-converter",

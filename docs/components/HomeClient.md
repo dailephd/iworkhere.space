@@ -53,8 +53,9 @@ category identity; no duplicate catalog or palette.
 
 HomeClient renders one presentation-only SectionIsland for each populated
 registry category in canonical order. Tool membership is registry-derived, and
-all 27 tools appear exactly once in the unfiltered catalog. The direct All tools link navigates to
-Discover. Metadata selection and ToolGrid remain local; SectionIsland owns no
+every registered tool appears exactly once in the unfiltered catalog: 30 in
+v0.6.0, 27 in v0.5.0. The header's All tools
+link navigates to Discover. Metadata selection and ToolGrid remain local; SectionIsland owns no
 category, tool, search or routing behavior. Shared section styling is consistent
 across categories and appearance palettes.
 
@@ -65,11 +66,11 @@ across categories and appearance palettes.
 
 The five featured tasks (`compress-pdf`, `pdf-to-image`, `images-to-pdf`, `image-resizer`, `image-converter`) come from the existing value-example owner (`getFeaturedValueExample()`: the five records whose `featuredOnHome` is true; nine tools have examples, and the home page deliberately does not list the four added in v0.4.4); each tool is resolved through `getToolByIdList()`. Each item shows the example task, the supported outcome and the first recorded limitation, and links once to `/tool/<slug>`. These are editorial entry points, not catalog cards: they do not carry `.catalog-card`, are not inside a `SectionIsland`, and are not labelled popular, trending or recommended. The introduction states only documented capabilities: local browser processing where a tool says so, and that results depend on file, browser and limits.
 
-### Practical file workflows section (v0.4.4 Batch 5)
+### Historical practical file workflows section (v0.4.4 Batch 5)
 
 `src/app/page.tsx` (server) renders a compact "Practical file workflows" section (`data-workflow-section`) after the five featured tasks and before `HomeClient`. It lists the four guides from `getAllTaskGuide()` (title as a link to `/guide/<slug>` and the expected outcome). `HomeClient` is unchanged and remains the only client owner of search and the 18-tool catalog; guide records are never passed to it, the five-featured projection is unchanged, and the catalog card count stays 18.
 
-### Approved Colorfield homepage presentation (2026-10-28; implemented as a visual candidate, pending user review)
+### Historical Colorfield homepage presentation (2026-10-28; original candidate, superseded by the sitewide redesign)
 
 The user selected an adaptation of Colorfield design 03 to the **existing** homepage rather than replacement of the site layout. `docs/DESIGN.md` ("Approved homepage Colorfield adaptation") owns the binding detailed visual, copy, ordering, theme, accessibility and acceptance contract. Historical v0.4.3/v0.4.4 task-first ordering recorded above remains historical until the new candidate is implemented and verified.
 
@@ -83,7 +84,7 @@ The homepage uses the sitewide DM Sans face. Featured tasks and workflow guides 
 
 ## Sitewide redesign update (Prompts 7-8, 2026-10-31)
 
-The 2026-10-28 featured-task and workflow-guide sections described above no longer render. `src/app/page.tsx` is the individual utility catalog only (no task, guide or workflow cards); `HomeClient` remains the only client owner of search and the 18-tool catalog, grouped by the seven canonical categories. Search uses the pure matcher `src/component/common/toolSearchMatch.ts`, which scores name, slug, description, category label and tags using a small fixed lexical normalization and filler-word removal (no synonyms or fuzzy matching), so it is no longer substring-only. Workflows and the Guide finder are separate header destinations (`/workflows`, `/guide`).
+The 2026-10-28 featured-task and workflow-guide sections described above no longer render. `src/app/page.tsx` is the individual utility catalog only (no task, guide or workflow cards); `HomeClient` remains the only client owner of search and the registry-derived catalog (18 tools at the redesign checkpoint, 27 in v0.5.0), grouped by the seven canonical categories. Search uses the pure matcher `src/component/common/toolSearchMatch.ts`, which scores name, slug, description, category label and tags using a small fixed lexical normalization and filler-word removal (no synonyms or fuzzy matching), so it is no longer substring-only. Workflows and the Guide finder are separate header destinations (`/workflows`, `/guide`).
 
 ### Board layout (P09 correction, 2026-10-31)
 

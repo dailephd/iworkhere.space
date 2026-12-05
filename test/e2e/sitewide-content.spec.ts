@@ -17,6 +17,7 @@ const TOOL_SLUG = [
     "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter",
     "word-character-counter", "qr-code-generator",
     "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html",
+    "timestamp-date-converter", "age-calculator", "percentage-calculator",
 ];
 const WITH_EXAMPLE = ["compress-pdf", "pdf-to-image", "images-to-pdf", "image-resizer", "image-converter", "merge-pdf", "split-pdf", "image-compressor", "heic-converter"];
 const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
@@ -187,13 +188,13 @@ test.describe("tool page content order and hierarchy (AUD-009, 017, 018, 037)", 
 });
 
 test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
-    test("all seven canonical categories and 27 plain-language descriptions are intact", async ({ page }) => {
+    test("all seven canonical categories and 30 plain-language descriptions are intact", async ({ page }) => {
         await page.goto("/discover");
         const title = await page.locator("#discover-category-title ~ ul h3").allTextContents();
         expect(title).toEqual(["PDF Tools", "Text Tools", "Math Tools", "Converters", "Time Tools", "Image Tools", "Developer Tools"]);
         await page.goto("/");
         const description = await page.locator('main a[href^="/tool/"]').evaluateAll(list => list.map(a => (a.textContent ?? "").replace(/\s+/g, " ").trim()));
-        expect(description).toHaveLength(27);
+        expect(description).toHaveLength(30);
         const localDescription = "Convert Markdown to HTML or HTML to Markdown locally in your browser.";
         const localCopy = description.filter(text => text.includes("locally in your browser"));
         expect(localCopy).toHaveLength(1);
@@ -203,23 +204,23 @@ test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
         await expect(page.getByText("Combine several PDF files into one PDF, in the order you choose.").first()).toBeVisible();
     });
 
-    for (const category of ["math", "time"]) {
-        test(`/category/${category}: the single tool card is reachable in the first viewport and the prose is not restated`, async ({ page }) => {
-            await page.goto(`/category/${category}`);
-            const view = page.viewportSize()!;
-            const card = page.locator('main a[href^="/tool/"]');
-            await expect(card).toHaveCount(1);
-            const box = (await card.boundingBox())!;
-            expect(box.y + box.height, "the card is fully inside the first viewport").toBeLessThanOrEqual(view.height);
-            await expect(page.locator("#category-guidance-title")).toHaveText("Before you use it");
-            await expect(page.locator("#category-guidance-title ~ ul")).toHaveCount(0);
-            await expect(page.locator("#category-guidance-title").locator("..")).toContainText("Keep in mind:");
-            const guidance = (await page.locator("#category-guidance-title").locator("..").innerText()).toLowerCase();
-            const intro = (await page.locator("h1 + p").innerText()).toLowerCase();
-            expect(guidance).not.toContain(intro.slice(0, 30));
-            expect(await noOverflow(page)).toBe(true);
-        });
-    }
+    // B3: Math now holds Calculator and Percentage Calculator, so no category is a one-tool category and Math uses the
+    // multi-tool "Choosing a tool" guidance with one non-link choice per tool.
+    test("/category/math: the first tool card is reachable in the first viewport and both tools are explained without links", async ({ page }) => {
+        await page.goto("/category/math");
+        const view = page.viewportSize()!;
+        const card = page.locator('main a[href^="/tool/"]');
+        expect(await card.evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/calculator", "/tool/percentage-calculator"]);
+        const box = (await card.first().boundingBox())!;
+        expect(box.y + box.height, "the first card is fully inside the first viewport").toBeLessThanOrEqual(view.height);
+        await expect(page.locator("#category-guidance-title")).toHaveText("Choosing a tool");
+        const guidance = page.locator("#category-guidance-title").locator("..");
+        await expect(guidance.locator("li")).toHaveCount(2);
+        await expect(guidance.getByRole("link")).toHaveCount(0);
+        await expect(guidance).toContainText("Keep in mind:");
+        await expect(guidance).toContainText("not general symbolic or arbitrary-precision calculators");
+        expect(await noOverflow(page)).toBe(true);
+    });
 
     test("a multi-tool category keeps its choice list", async ({ page }) => {
         await page.goto("/category/converter");
@@ -413,7 +414,7 @@ test.describe("workflow links and Guide recommendation (Prompt 7 carry-forward)"
         await expect(section.getByRole("link", { name: "Open Image Resizer" })).toHaveAttribute("href", "/tool/image-resizer");
     });
 
-    test("all 37 nodes remain reachable: the decision graph still has seven families", async ({ page }) => {
+    test("all 40 nodes remain reachable: the decision graph still has seven families", async ({ page }) => {
         await page.goto("/guide");
         const finder = page.locator("[data-guide-finder]");
         for (const family of ["Image", "PDF", "Text", "Converters", "Developer", "Math", "Time"]) await expect(finder.getByRole("button", { name: family, exact: true })).toBeVisible();

@@ -13,11 +13,11 @@ function childId(one: GuideNode): string[] {
 }
 
 describe("guide graph contract (TST-001)", () => {
-    it("has 37 unique nodes: one root, five task questions and 31 recommendations", () => {
-        expect(node).toHaveLength(37);
-        expect(new Set(node.map(one => one.id)).size).toBe(37);
-        expect(question.map(one => one.id)).toEqual(["start", "image-task", "pdf-task", "text-task", "converter-task", "developer-task"]);
-        expect(recommendation).toHaveLength(31);
+    it("has 42 unique nodes: one root, seven task questions and 34 recommendations", () => {
+        expect(node).toHaveLength(42);
+        expect(new Set(node.map(one => one.id)).size).toBe(42);
+        expect(question.map(one => one.id)).toEqual(["start", "image-task", "pdf-task", "text-task", "converter-task", "developer-task", "time-task", "math-task"]);
+        expect(recommendation).toHaveLength(34);
         expect(GUIDE_ROOT_NODE_ID).toBe("start");
     });
 
@@ -32,8 +32,8 @@ describe("guide graph contract (TST-001)", () => {
             { id: "text", label: "Text", nextNodeId: "text-task" },
             { id: "converter", label: "Converters", nextNodeId: "converter-task" },
             { id: "developer", label: "Developer", nextNodeId: "developer-task" },
-            { id: "math", label: "Math", nextNodeId: "recommend-tool-calculator" },
-            { id: "time", label: "Time", nextNodeId: "recommend-tool-time-arithmetic" },
+            { id: "math", label: "Math", nextNodeId: "math-task" },
+            { id: "time", label: "Time", nextNodeId: "time-task" },
         ]);
     });
 
@@ -45,6 +45,8 @@ describe("guide graph contract (TST-001)", () => {
             "text-task": ["What text task do you need?", ["url-slug", "html-text", "count-text", "diff", "markdown"]],
             "converter-task": ["What do you want to convert?", ["length", "weight"]],
             "developer-task": ["Which developer task?", ["json", "qr", "password", "uuid", "base64", "url-codec", "jwt", "regex", "hash"]],
+            "time-task": ["What time or date task do you need?", ["duration", "timestamp", "age"]],
+            "math-task": ["Which calculation do you need?", ["arithmetic", "percentage"]],
         });
     });
 
@@ -73,12 +75,12 @@ describe("guide graph contract (TST-001)", () => {
             for (const next of current ? childId(current) : []) visit(next, [...ancestor, nodeId]);
         }
         visit(GUIDE_ROOT_NODE_ID, []);
-        expect(visited.size).toBe(37);
+        expect(visited.size).toBe(42);
     });
 
     it("gives every recommendation one target, a one-sentence rationale and an id derived from that target", () => {
         const rationale = recommendation.map(one => one.rationale);
-        expect(new Set(rationale).size).toBe(31);
+        expect(new Set(rationale).size).toBe(34);
         for (const one of recommendation) {
             expect(one.id).toBe(one.target.kind === "tool" ? `recommend-tool-${one.target.toolId}` : `recommend-workflow-${one.target.workflowSlug}`);
             expect(one.rationale.endsWith("."), one.id).toBe(true);
@@ -100,15 +102,15 @@ describe("guide graph contract (TST-001)", () => {
         }
         expect(() => { (getAllGuideNode() as GuideNode[]).pop(); }).toThrow(TypeError);
         expect(getGuideNode("start")).toBe(root);
-        expect(getAllGuideNode()).toHaveLength(37);
+        expect(getAllGuideNode()).toHaveLength(42);
     });
 });
 
 describe("guide targets resolve through the registries (TST-002)", () => {
-    it("covers each of the 27 registered tools exactly once", () => {
+    it("covers each of the 30 registered tools exactly once", () => {
         const toolTarget = recommendation.flatMap(one => one.target.kind === "tool" ? [one.target.toolId] : []);
-        expect(toolTarget).toHaveLength(27);
-        expect(new Set(toolTarget).size).toBe(27);
+        expect(toolTarget).toHaveLength(30);
+        expect(new Set(toolTarget).size).toBe(30);
         expect([...toolTarget].sort()).toEqual(getAllTool().map(tool => tool.id).sort());
     });
 
@@ -143,9 +145,42 @@ describe("one-choice recommendations (TST-003)", () => {
         return task.nextNodeId;
     }
 
-    it("recommends Math and Time directly after the family choice", () => {
-        expect(pathTo("math")).toBe("recommend-tool-calculator");
-        expect(pathTo("time")).toBe("recommend-tool-time-arithmetic");
+    it("asks one Math question that leads to arithmetic or percentages", () => {
+        expect(() => pathTo("math")).toThrow("math needs a task");
+        expect(() => pathTo("time")).toThrow("time needs a task");
+        expect(pathTo("math", "arithmetic")).toBe("recommend-tool-calculator");
+        expect(pathTo("math", "percentage")).toBe("recommend-tool-percentage-calculator");
+        const mathTask = getGuideNode("math-task");
+        expect(mathTask?.kind === "question" && mathTask.prompt).toBe("Which calculation do you need?");
+        expect(mathTask?.kind === "question" && mathTask.choice.map(choice => choice.label)).toEqual(["Evaluate an arithmetic expression", "Calculate percentages"]);
+        const calculator = getGuideNode("recommend-tool-calculator");
+        expect(calculator?.kind === "recommendation" && calculator.rationale).toBe("Does basic arithmetic on ordinary JavaScript numbers.");
+        const percentage = getGuideNode("recommend-tool-percentage-calculator");
+        expect(percentage?.kind === "recommendation" && percentage.target).toEqual({ kind: "tool", toolId: "percentage-calculator" });
+        expect(percentage?.kind === "recommendation" && percentage.rationale).toBe("Calculates five kinds of percentage operations with bounded exact decimal arithmetic and a clearly rounded result when needed.");
+    });
+
+    it("asks one Time question that leads to durations, timestamp conversion or age", () => {
+        expect(pathTo("time", "duration")).toBe("recommend-tool-time-arithmetic");
+        expect(pathTo("time", "timestamp")).toBe("recommend-tool-timestamp-date-converter");
+        expect(pathTo("time", "age")).toBe("recommend-tool-age-calculator");
+        const timeTask = getGuideNode("time-task");
+        expect(timeTask?.kind === "question" && timeTask.prompt).toBe("What time or date task do you need?");
+        expect(timeTask?.kind === "question" && timeTask.choice.map(choice => choice.label)).toEqual(["Add or subtract durations", "Convert Unix timestamps and dates", "Calculate an age or birthday"]);
+        const converter = getGuideNode("recommend-tool-timestamp-date-converter");
+        expect(converter?.kind === "recommendation" && converter.rationale).toBe("Converts Unix timestamps and explicitly offset dates, with UTC and browser-local output.");
+        const age = getGuideNode("recommend-tool-age-calculator");
+        expect(age?.kind === "recommendation" && age.target).toEqual({ kind: "tool", toolId: "age-calculator" });
+        expect(age?.kind === "recommendation" && age.rationale).toBe("Calculates Gregorian calendar age, completed periods and the next birthday from two dates.");
+    });
+
+    it("needs at most two questions to reach any recommendation", () => {
+        function depth(nodeId: string): number {
+            const current = getGuideNode(nodeId);
+            if (!current || current.kind === "recommendation") return 0;
+            return 1 + Math.max(...current.choice.map(choice => depth(choice.nextNodeId)));
+        }
+        expect(depth(GUIDE_ROOT_NODE_ID)).toBe(2);
     });
 
     it("reaches each recommendation within one task choice after the family", () => {

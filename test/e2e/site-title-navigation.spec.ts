@@ -1,6 +1,6 @@
 import { test, expect } from "./support/fixture";
 
-// The sitemap is the existing list of public routes: 5 site pages, 27 tools, 7 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
+// The sitemap is the existing list of public routes: 5 site pages, 30 tools, 7 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
 async function publicPath(request: import("@playwright/test").APIRequestContext): Promise<string[]> {
     const response = await request.get("/sitemap.xml");
     expect(response.ok()).toBe(true);
@@ -8,7 +8,7 @@ async function publicPath(request: import("@playwright/test").APIRequestContext)
     return [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
 }
 
-// Independent expectation for all 45 sitemap identities; production code keeps no second title table.
+// Independent expectation for all 47 sitemap identities; production code keeps no second title table.
 const expectedTitle: Record<string, string> = {
     "/": "Browser Tools for PDFs, Images and Text - iworkhere",
     "/discover": "All Tools - iworkhere",
@@ -49,6 +49,9 @@ const expectedTitle: Record<string, string> = {
     "/tool/hash-generator": "Hash Generator - iworkhere",
     "/tool/text-diff": "Text Diff Checker - iworkhere",
     "/tool/markdown-to-html": "Markdown and HTML Converter - iworkhere",
+    "/tool/timestamp-date-converter": "Unix Timestamp and Date Converter - iworkhere",
+    "/tool/age-calculator": "Age Calculator by Birth Date - iworkhere",
+    "/tool/percentage-calculator": "Percentage Calculator - iworkhere",
     "/workflows": "Workflows - iworkhere",
     "/workflows/prepare-image-for-upload": "Prepare an Image for Upload - iworkhere",
     "/workflows/heic-photos-to-pdf": "HEIC Photos to PDF - iworkhere",
@@ -60,10 +63,10 @@ const notFoundTitle = "Page Not Found - iworkhere";
 
 test("every public URL has its descriptive browser title in initial HTML and the live DOM, with its own canonical path and description", async ({ page, request }) => {
     const pathList = await publicPath(request);
-    expect(pathList).toHaveLength(45);
-    expect(new Set(pathList).size).toBe(45);
+    expect(pathList).toHaveLength(48);
+    expect(new Set(pathList).size).toBe(48);
     expect([...pathList].sort()).toEqual(Object.keys(expectedTitle).sort());
-    expect(new Set(Object.values(expectedTitle)).size).toBe(45);
+    expect(new Set(Object.values(expectedTitle)).size).toBe(48);
     const descriptionList = new Set<string>();
     for (const path of pathList) {
         const html = await (await request.get(path)).text();

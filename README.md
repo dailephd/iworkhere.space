@@ -3,13 +3,41 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The v0.5.0 source contains 27 utilities across seven categories,
-four browser-local workflows and a Guide finder. It adds nine Developer and
-Text utilities and includes bidirectional Markdown / HTML and Text / HTML
-conversion. The public application package is `0.5.0`. See
-[project status](docs/project-status.md) and the
+The v0.6.0 source — Time & Everyday Calculators — contains 30 utilities across
+seven categories, four browser-local workflows and a Guide finder. The public
+application package is `0.6.0`. See [project status](docs/project-status.md)
+and [the changelog](CHANGELOG.md).
+
+v0.6.0 adds three browser-local tools:
+
+- **Timestamp / Date Converter** converts Unix seconds or milliseconds to UTC
+  and browser-local time, and converts a Gregorian date, time and explicit UTC
+  offset back to a timestamp. Named time zones and leap seconds are not
+  supported.
+- **Age Calculator** gives calendar age, completed periods and the next
+  birthday between two Gregorian dates. It is not a legal-age decision.
+- **Percentage Calculator** performs five percentage calculations with bounded
+  exact decimal arithmetic, rounded once to at most 12 decimal places.
+
+None of the three stores input, puts it in the page address or sends it to
+analytics, and all three are excluded from advertising. Percentage Calculator
+operands request the text keyboard so that negative values can be typed; the
+keys shown on physical iPhone and Android devices have not been verified.
+v0.6.0 also keeps long Time Arithmetic results inside the result panel.
+
+GitHub Release and deployment records are verified separately from the source
+version.
+
+## Published v0.5.0 release
+
+The published v0.5.0 source contains 27 utilities across seven categories,
+four browser-local workflows and a Guide finder. It added nine Developer and
+Text utilities, including bidirectional Markdown / HTML and Text / HTML
+conversion. See the
 [utility contracts](docs/modules/Registry.md#v050-utility-contracts)
-for supported inputs and limits.
+for supported inputs and limits. The numbered
+[v0.5.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.5.0)
+was published on 2026-12-03.
 
 ## Published v0.4.4 and earlier releases
 
@@ -63,10 +91,10 @@ for the initial checkpoint.
 
 The separately validated A3 appearance test patch remains unintegrated.
 The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
-this milestone. The redesign baseline contained 18 individual tools. The v0.5.0 source
+this milestone. The redesign baseline contained 18 individual tools. The v0.6.0 source
 extends the same catalog and navigation:
 
-- Home (`/`) is the searchable catalog of the 27 individual tools in seven
+- Home (`/`) is the searchable catalog of the 30 individual tools in seven
   categories; it has no task, guide or workflow cards. `/discover` is the
   single-list search page, and each category has a page under `/category/<id>`.
 - `/workflows` and four detail pages (`prepare-image-for-upload`,
@@ -77,8 +105,8 @@ extends the same catalog and navigation:
   `src/module/content/toolFinder.ts`) that recommends a tool or a workflow. The
   four former `/guide/<slug>` URLs permanently redirect (HTTP 308) to the
   matching workflow; any other `/guide/<slug>` is a 404.
-- The v0.5.0 sitemap lists 45 canonical URLs (Home, Discover, About, Contact,
-  Privacy, `/guide`, `/workflows`, 4 workflow pages, 27 tools, 7 categories).
+- The v0.6.0 sitemap lists 48 canonical URLs (Home, Discover, About, Contact,
+  Privacy, `/guide`, `/workflows`, 4 workflow pages, 30 tools, 7 categories).
 - Seven palettes (Original, Mineral, Oxblood, Signal, Cobalt, Amber, One Dark)
   resolve to 13 appearances: six palettes in light and dark, plus fixed-dark
   One Dark; System follows the operating system. Themes may differ in color,
@@ -189,6 +217,8 @@ Each Vitest run writes JSON and JUnit output under a unique
 
 ## Documentation
 
+- [v0.6.0 implementation plan](docs/plans/v0.6.0-implementation-plan.md) — three-tool expansion contracts, architecture and acceptance (implemented in the v0.6.0 source)
+- [v0.6.0 catalog architecture checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) — measured before/after results and follow-ups
 - `docs/plans/v0.4.3-implementation-plan.md` — frozen five-batch v0.4.3 scope and acceptance
 - `docs/ROADMAP.md` — canonical version-level goals, scope, dependencies,
   exclusions, acceptance, and deferred work

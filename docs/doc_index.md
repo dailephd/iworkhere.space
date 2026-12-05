@@ -2,6 +2,56 @@
 
 # Documentation Index
 
+### docs/modules/CalendarDate.md
+
+**Summary:** v0.6.0 B1 private Gregorian calendar primitive for Time tools:
+integer day ordinals for years 0001–9999, strict YYYY-MM-DD parsing and clamped
+month addition, with no clock, zone or `Date` access.
+**When to read:** Changing any Time tool's calendar arithmetic.
+
+### docs/modules/TimestampDateConverter.md
+
+**Summary:** v0.6.0 B1 pure conversion between Unix seconds/milliseconds,
+explicitly offset dates and UTC; strict grammar, supported range, error codes
+and the browser-local description contract.
+**When to read:** Changing Timestamp / Date Converter logic.
+
+### docs/components/TimestampDateConverterTool.md
+
+**Summary:** v0.6.0 B1 client UI for Timestamp / Date Converter: modes, Use
+now, Reset, per-field errors and focus, Copy, telemetry and privacy.
+**When to read:** Changing the converter's interface or its browser tests.
+
+### docs/modules/AgeCalculator.md
+
+**Summary:** v0.6.0 B2 pure Gregorian calendar age between a date of birth and
+an Age on date: strict two-date validation, direct clamped monthly
+anniversaries, elapsed days and weeks, the February 29 birthday convention and
+the year-9999 limit.
+**When to read:** Changing Age Calculator logic.
+
+### docs/components/AgeCalculatorTool.md
+
+**Summary:** v0.6.0 B2 client UI for Age Calculator: post-mount browser-local
+today, Use today, Reset, per-field errors and focus, Copy summary, telemetry
+and privacy.
+**When to read:** Changing the age calculator's interface or its browser tests.
+
+### docs/modules/PercentageCalculator.md
+
+**Summary:** v0.6.0 B3 private exact percentage arithmetic: the bounded
+decimal grammar, five frozen formulas, BigInt rational arithmetic under the
+ES2017 target, single rounding to 12 places with ties away from zero, and the
+30-digit defensive bound.
+**When to read:** Changing Percentage Calculator logic.
+
+### docs/components/PercentageCalculatorTool.md
+
+**Summary:** v0.6.0 B3 client UI for Percentage Calculator: calculation type,
+adjustment direction, relabelled values, per-field errors and focus, result,
+formula and rounding notice, Copy result, Reset, telemetry and privacy.
+**When to read:** Changing the percentage calculator's interface or its browser tests.
+
 ### docs/modules/CompressPdf.md
 
 **Summary:** Lossless structural QPDF compression, strict independent PDF.js
@@ -50,12 +100,14 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The current public application source is version 0.5.0. The previous v0.4.3
-GitHub Release was published on 2026-10-21; publication and Vercel deployment
-remain separate records. Its [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
+The current public application source is v0.6.0; GitHub Release and deployment
+records are verified separately. The v0.5.0 GitHub Release was published
+2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
+v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
 preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md)
 records the preceding site-quality milestone. The v0.5.0 source includes the
-Developer and Text catalog. The planned v0.6.0 catalog remains unchanged.
+Developer and Text catalog. The v0.6.0 source adds Timestamp / Date Converter,
+Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit
@@ -88,7 +140,7 @@ Current v0.3.1 Vercel Web Analytics lifecycle references:
 - `project-status.md` and `ROADMAP.md`: current source and version-level plan.
   v0.4.3 was published on 2026-10-21; production deployment status is tracked
   separately. Master includes later maintenance. v0.4.4 is implemented and
-  validated as release source. The v0.5.0 source expands the catalog to 27 tools.
+  validated as release source. The v0.6.0 source expands the catalog to 30 tools.
   Deployment identity and health require
   their own evidence; historical launch records remain date-scoped.
 
@@ -106,8 +158,8 @@ Current persistent-observability references:
 
 Current integration and deployment authority:
 
-- `ROADMAP.md` owns v0.2.0 scope, including explicitly authorized repository
-  extensions. `project-status.md` owns current implementation/deployment/release
+- `ROADMAP.md` owns version-level scope, including historical v0.2.0 and
+  explicitly authorized repository extensions. `project-status.md` owns current implementation/deployment/release
   state and the next workflow.
 - `DESIGN.md` is the canonical visual authority, including the current
   workspace-first layout, six palettes, Light/Dark/System modes, fixed-dark
@@ -162,14 +214,36 @@ yet, do not invent batches from the roadmap; prepare the plan first.
 **Relations:** Subordinate to the roadmap's version-level scope. It is planning
 authority, not evidence that a batch or version was implemented.
 
+### plans/v0.6.0-implementation-plan.md
+
+**Summary:** Planner-defined Time & Everyday Calculators specification following
+bounded v0.5.0 source retrieval. Owns the three utility contracts, calendar and
+exact-decimal ownership, UI and integration behavior, test responsibilities,
+path boundaries, measured catalog checkpoint and implementation batches.
+The three tools are implemented in the v0.6.0 source.
+The document keeps every dated planner amendment and a B5 record.
+**When to read:** Before any change to v0.6.0 behavior.
+**Relations:** [Implementation plan](plans/v0.6.0-implementation-plan.md),
+ROADMAP.md, project-status.md, architecture.md, DESIGN.md, modules/Registry.md,
+TESTING.md and ADVERTISING.md. Current-state contracts must be reconciled as
+features are implemented, not changed prematurely.
+
+### reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md
+
+**Summary:** [Measured post-catalog checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md)
+comparing v0.5.0 with the 30-tool candidate, test-reliability findings, the
+B4-R1 build diagnostic, disposition, follow-ups and limitations.
+**When to read:** Before catalog growth, bundle-loading changes or build-time investigation.
+
 ### plans/v0.4.4-implementation-plan.md
 
 **Summary:** Frozen Site Quality & Search Recovery implementation plan. Contains nine ranked
 priorities, six implementation batches, exact owner/path contracts, corrected
 arithmetic semantics, four additional file examples, four multi-tool task
 guides, advertising/cache boundaries, acceptance tests and production review
-handoff. All new additions belong to this release. Current implementation is
-still 0.4.3; the plan is not implementation evidence.
+handoff. All new additions belong to this historical release. At the original planning
+checkpoint the implementation was 0.4.3; v0.4.4 is now published, and the
+plan itself is not implementation evidence.
 **When to read:** Before implementing any new quality or search-recovery work.
 **Relations:** [Detailed plan](plans/v0.4.4-implementation-plan.md),
 ROADMAP.md, project-status.md, DESIGN.md, architecture.md and modules/Seo.md.
@@ -181,7 +255,7 @@ The frozen v0.5.0/v0.6.0 catalog scopes are preserved.
 plus separate public HTTP observations. Distinguishes confirmed title/arithmetic
 defects, existing content strengths, source risks and unverified account/traffic
 state. Includes official Google references and nine prioritized recommendations.
-**When to read:** To understand why v0.4.4 is immediate and what evidence supports it.
+**When to read:** To understand why v0.4.4 was prioritized and what evidence supports it.
 **Relations:** [Audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md),
 the v0.4.4 plan and current project status. Earlier dated audits are historical.
 
