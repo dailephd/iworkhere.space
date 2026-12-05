@@ -24,7 +24,7 @@ Browser-title recovery, arithmetic corrections, task examples and guides,
 privacy safeguards, and search improvements belong to this release. GitHub
 Release publication and Vercel Production deployment are separately verified
 records. The v0.5.0 source includes the completed Developer and Text catalog.
-The v0.6.0 catalog is implemented in a local, uncommitted candidate and is not released.
+The v0.6.0 catalog is implemented in a local, unreleased candidate. Complete release readiness is pending.
 
 The original v0.1.0 product baseline provides six registered utilities:
 
@@ -1112,14 +1112,15 @@ records the planner-defined feature contracts, architecture, test responsibiliti
 and measured catalog checkpoint following bounded repository retrieval.
 P0 and P0-R1 prepared the baseline and acceptance infrastructure. The agent
 reported B1-F1 corrected and B1, B2 and B3 accepted. All three planned tools
-are implemented in the local uncommitted 30-tool candidate, not a published
+are implemented in the local, unreleased 30-tool candidate, not a published
 release. B4 and the matched B4-R1 diagnostic are accepted on the reported
 evidence, with targeted performance and shared-bundle follow-ups; no material
 source-attributable build regression was demonstrated. B5 (implementation
 completeness and documentation reconciliation) and the bounded B5-R1
 signed-input keyboard and documentation correction record their results in
-[project status](project-status.md). Next are an authorized exact-candidate
-commit and the separate pre-release readiness workflow. Preserve accepted behavior, future
+[project status](project-status.md). A committed candidate then failed the local
+pre-release audit; its bounded correction is recorded there, and the complete
+readiness workflow must restart on the replacement commit. Preserve accepted behavior, future
 scope and all historical measurements, and exclude the separate blocked v0.5.1
 maintenance work. The approved catalog scope remains Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, preserving the existing time/math
