@@ -5,9 +5,12 @@ import { getAllTool, getAvailableCategory } from "@/module/tool/metadata";
 describe("public sitemap", () => {
     it("enumerates the canonical registry and only populated categories once", () => {
         const urls = sitemap().map(entry => entry.url);
-        expect(getAllTool()).toHaveLength(27);
+        expect(getAllTool()).toHaveLength(30);
         expect(getAvailableCategory()).toHaveLength(7);
-        expect(urls).toHaveLength(45);
+        expect(urls).toHaveLength(48);
+        expect(urls.filter(url => url === "https://iworkhere.space/tool/timestamp-date-converter")).toHaveLength(1);
+        expect(urls.filter(url => url === "https://iworkhere.space/tool/age-calculator")).toHaveLength(1);
+    expect(urls.filter(url => url === "https://iworkhere.space/tool/percentage-calculator")).toHaveLength(1);
         expect(urls).toHaveLength(5 + getAllTool().length + getAvailableCategory().length + 1 + 4 + 1);
         expect(new Set(urls).size).toBe(urls.length);
         expect(urls).toContain("https://iworkhere.space/");

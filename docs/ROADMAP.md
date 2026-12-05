@@ -24,7 +24,7 @@ Browser-title recovery, arithmetic corrections, task examples and guides,
 privacy safeguards, and search improvements belong to this release. GitHub
 Release publication and Vercel Production deployment are separately verified
 records. The v0.5.0 source includes the completed Developer and Text catalog.
-The v0.6.0 catalog remains planned.
+The v0.6.0 catalog is implemented in a local, uncommitted candidate and is not released.
 
 The original v0.1.0 product baseline provides six registered utilities:
 
@@ -751,7 +751,13 @@ v0.5.0 is complete when:
 
 ## Version 0.6.0 — Time & Everyday Calculators
 
-Status: Planned
+Status: Feature scope implemented in the local candidate; not released
+
+- Architecture checkpoint: accepted with targeted follow-up
+- Implementation completeness: see the B5 record in [project status](project-status.md)
+- Pre-release readiness: pending
+- Release preparation: pending
+- Publication: pending
 
 The version title retains the original roadmap wording. The public `everyday`
 category was replaced by `converter` in v0.4.1; this planned version's time
@@ -823,6 +829,12 @@ The checkpoint should inspect measured evidence for:
 - storage-key ownership/versioning needs;
 - SEO crawl/discovery infrastructure;
 - dependency cost of file-processing tools.
+
+The v0.6.0 [checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) is complete with disposition
+`CONTINUE_WITH_TARGETED_FOLLOWUP`. Deferred, unimplemented and not assigned to a numbered version:
+shared client-bundle scalability (route-specific component loading and metadata ownership that keep one
+canonical registry), the workspace-associated build overhead, shared clipboard behavior, Merge PDF
+timing reliability under load, and authorized cleanup of benchmark resources.
 
 This checkpoint does not presume a redesign. The v0.1.1 architecture investigation found the current architecture appropriate for the next several dozen utilities and identified larger-scale catalog/search/component-loading evolution as a later evidence-driven concern.
 
@@ -1098,12 +1110,18 @@ Where a version has unresolved planning decisions, resolve them before its imple
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
 records the planner-defined feature contracts, architecture, test responsibilities
 and measured catalog checkpoint following bounded repository retrieval.
-Implementation has not started. P0 reported partial preparation with baseline
-measurements and a clean local starting branch. P0-R1 subsequently reported qualified executable Observer controls and identified
-an existing 320 px Time Arithmetic long-result containment defect. The next
-action is the bounded B1-F1 correction in the implementation plan, before the
-Timestamp / Date Converter feature slice. Preserve historical baseline evidence
-and exclude the separate blocked v0.5.1 maintenance work. The approved catalog scope remains Timestamp / Date Converter,
+P0 and P0-R1 prepared the baseline and acceptance infrastructure. The agent
+reported B1-F1 corrected and B1, B2 and B3 accepted. All three planned tools
+are implemented in the local uncommitted 30-tool candidate, not a published
+release. B4 and the matched B4-R1 diagnostic are accepted on the reported
+evidence, with targeted performance and shared-bundle follow-ups; no material
+source-attributable build regression was demonstrated. B5 (implementation
+completeness and documentation reconciliation) and the bounded B5-R1
+signed-input keyboard and documentation correction record their results in
+[project status](project-status.md). Next are an authorized exact-candidate
+commit and the separate pre-release readiness workflow. Preserve accepted behavior, future
+scope and all historical measurements, and exclude the separate blocked v0.5.1
+maintenance work. The approved catalog scope remains Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, preserving the existing time/math
 architecture, seven categories and all 27 existing tools. The post-catalog
 architecture checkpoint remains required. Converter expansion proposals and

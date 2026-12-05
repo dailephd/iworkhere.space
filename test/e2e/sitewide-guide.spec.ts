@@ -29,8 +29,11 @@ const OUTCOME: Outcome[] = [
     { family: "Converters", task: "Weight or mass", href: "/tool/weight-converter" },
     { family: "Developer", task: "Format or validate JSON", href: "/tool/json-formatter" },
     { family: "Developer", task: "Generate a QR code", href: "/tool/qr-code-generator" },
-    { family: "Math", href: "/tool/calculator" },
-    { family: "Time", href: "/tool/time-arithmetic" },
+    { family: "Math", task: "Evaluate an arithmetic expression", href: "/tool/calculator" },
+    { family: "Math", task: "Calculate percentages", href: "/tool/percentage-calculator" },
+    { family: "Time", task: "Add or subtract durations", href: "/tool/time-arithmetic" },
+    { family: "Time", task: "Convert Unix timestamps and dates", href: "/tool/timestamp-date-converter" },
+    { family: "Time", task: "Calculate an age or birthday", href: "/tool/age-calculator" },
 ];
 const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
 const FAMILY = ["Image", "PDF", "Text", "Converters", "Developer", "Math", "Time"];
@@ -98,15 +101,15 @@ test.describe("hub metadata, sitemap and direct links (TST-007)", () => {
         } finally { await context.close(); }
     });
 
-    test("the sitemap has exactly 45 unique canonical URLs: no redirecting guide URL, hubs once, four workflows, 27 tools, 7 categories", async ({ request }) => {
+    test("the sitemap has exactly 48 unique canonical URLs: no redirecting guide URL, hubs once, four workflows, 30 tools, 7 categories", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(45);
-        expect(new Set(location).size).toBe(45);
+        expect(location).toHaveLength(48);
+        expect(new Set(location).size).toBe(48);
         expect(location.filter(url => url.includes("/guide"))).toEqual(["https://iworkhere.space/guide"]);
         expect(location.filter(url => url === "https://iworkhere.space/workflows")).toHaveLength(1);
         expect(location.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual(WORKFLOW_SLUG.map(slug => `https://iworkhere.space/workflows/${slug}`));
-        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(27);
+        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(30);
         expect(location.filter(url => url.includes("/category/"))).toHaveLength(7);
         for (const url of ["/", "/discover", "/privacy", "/about", "/contact"]) expect(location).toContain(`https://iworkhere.space${url}`);
     });
@@ -149,14 +152,9 @@ test.describe("finder behavior (TST-003, TST-005)", () => {
         });
     }
 
-    test("every branch needs only one task choice after the family, and Math and Time need none", async ({ page }) => {
+    test("every branch needs exactly one task choice after the family, including Math since B3", async ({ page }) => {
         await page.goto("/guide");
-        for (const family of ["Math", "Time"]) {
-            await choice(page, family).click();
-            await expect(page.locator("[data-guide-recommendation]")).toBeVisible();
-            await finder(page).getByRole("button", { name: "Start over" }).click();
-        }
-        for (const [family, count] of [["Image", 6], ["PDF", 7], ["Text", 5], ["Converters", 2], ["Developer", 9]] as const) {
+        for (const [family, count] of [["Image", 6], ["PDF", 7], ["Text", 5], ["Converters", 2], ["Developer", 9], ["Math", 2], ["Time", 3]] as const) {
             await choice(page, family).click();
             await expect(finder(page).locator("[data-guide-choice]")).toHaveCount(count);
             await expect(page.locator("[data-guide-recommendation]")).toHaveCount(0);
@@ -224,6 +222,7 @@ test.describe("state, keyboard and accessibility (TST-004)", () => {
         await expect(page.locator("[data-guide-announcement]")).toHaveAttribute("role", "status");
         await expect(page.locator("[data-guide-announcement]")).toHaveText("");
         await choice(page, "Math").click();
+        await choice(page, "Evaluate an arithmetic expression").click();
         await expect(page.locator("[data-guide-announcement]")).toContainText("Recommendation: Calculator");
         await finder(page).getByRole("button", { name: "Start over" }).click();
         await expect(page.locator("[data-guide-announcement]")).toHaveText("");
@@ -411,8 +410,8 @@ test.describe("appearances: computed contrast, reading and screenshots (TST-009)
 
             const recommendationRow: ContrastRow[] = [];
             const result: Array<[Outcome, string]> = [
-                [{ family: "Math", href: "" }, "math-result"],
-                [{ family: "Time", href: "" }, "time-result"],
+                [{ family: "Math", task: "Evaluate an arithmetic expression", href: "" }, "math-result"],
+                [{ family: "Time", task: "Convert Unix timestamps and dates", href: "" }, "time-result"],
                 [{ family: "Image", task: "Meet format, dimensions and maximum-byte rules", href: "" }, "workflow-prepare-image-result"],
                 [{ family: "Image", task: "Combine HEIC photos into one PDF", href: "" }, "workflow-heic-photos-result"],
                 [{ family: "PDF", task: "Assemble selected PDF pages and images in a chosen order", href: "" }, "workflow-assemble-packet-result"],

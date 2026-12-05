@@ -24,12 +24,18 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "word-character-counter": <><path d="M3 6h18M3 11h11M3 16h18" /><path d="M17 9v4M20 9v4M16 20h5" /></>,
     // numeric keypad
     "calculator": <><rect x="5" y="3" width="14" height="18" rx="2" /><rect x="8" y="6" width="8" height="3" rx="0.5" /><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01" /></>,
+    // percent sign
+    "percentage-calculator": <><path d="M19 5L5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>,
     // ruler
     "length-converter": <><rect x="2" y="8" width="20" height="8" rx="1.5" /><path d="M6 8v3M10 8v4M14 8v3M18 8v4" /></>,
     // weighing scale
     "weight-converter": <><path d="M12 4v16M7 20h10M5 7h14" /><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z" /></>,
     // clock
     "time-arithmetic": <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
+    // clock and calendar with exchange arrows
+    "timestamp-date-converter": <><circle cx="7" cy="7" r="4.5" /><path d="M7 4.8V7l1.5 1" /><rect x="12.5" y="12.5" width="9" height="8.5" rx="1.5" /><path d="M12.5 15.5h9M15 11v2.5M19 11v2.5" /><path d="M14 4h5l-2-2M10 20H5l2 2" /></>,
+    // calendar with a birthday candle
+    "age-calculator": <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 9.5h18M8 3v4M16 3v4" /><path d="M12 12c.9.8.9 1.8 0 2.4-.9-.6-.9-1.6 0-2.4zM12 14.4V18M9 18h6" /></>,
     // resize handles
     "image-resizer": <><rect x="5" y="5" width="14" height="14" /><path d="M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z" /></>,
     // image with compression arrows

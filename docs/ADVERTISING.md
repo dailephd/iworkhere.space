@@ -121,12 +121,14 @@ Verification does not require live ads. These identifiers are public configurati
 
 ## Page eligibility
 
-Nine registered utilities set `adsEligible: false` for page-level AdSense
+Twelve registered utilities set `adsEligible: false` for page-level AdSense
 injection: Password Generator, Base64 Encoder / Decoder, URL Encoder /
 Decoder, JWT Decoder, Regex Tester, Hash Generator, Text Diff, Markdown /
-HTML Converter, and Text / HTML Converter. UUID Generator omits the flag,
-so it retains default eligibility subject to the deployment gate. All 27
-utilities are excluded from TinyAdz. Both providers use the shared document
+HTML Converter, Text / HTML Converter, (v0.6.0 B1) Timestamp / Date
+Converter, (v0.6.0 B2) Age Calculator and (v0.6.0 B3) Percentage Calculator.
+The general Calculator keeps its inherited default eligibility. UUID Generator omits the flag, so it retains default eligibility
+subject to the deployment gate. All 30 utilities are excluded from TinyAdz.
+Registry tests assert eligibility by tool identity, never by list position. Both providers use the shared document
 navigation policy when they are effectively enabled.
 
 Advertising is default-deny at the page level. Manual slots and the AdSense script are composed by `AdSenseEligiblePage`, which is used only by `ToolPageTemplate` after `/tool/[slug]` resolves a registered tool. A valid tool page includes its registered title and description, working tool UI, and related guide content where available. Unknown tool slugs call `notFound()` before the ad frame is rendered.

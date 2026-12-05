@@ -14,14 +14,37 @@ and release-specific sections preserve their original evidence and decisions;
 the later integrated design supersedes contradictory earlier requirements.
 The isolated A3 test patch is not part of the integrated redesign.
 
-### Planned v0.6.0 design extension (not implemented)
+### v0.6.0 design extension (implemented locally, not released)
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) defines
 the three new tool interfaces and their visual acceptance, using the existing
-ToolSurface, semantic controls, theme roles and page shell. Math and Time
-currently recommend their single utility immediately; the planned additional
-utilities require one follow-up question per populated family while preserving
-the maximum two-question Guide journey. Current counts, routes, visual evidence
+ToolSurface, semantic controls, theme roles and page shell. After B2 (local,
+unreleased), Time asks one follow-up question ("What time or date task do you
+need?") with three choices, Time Arithmetic, Timestamp / Date Converter and Age
+Calculator ("Calculate an age or birthday"). After B3 (local, unreleased), Math
+asks "Which calculation do you need?" with two choices, Calculator ("Evaluate an
+arithmetic expression") and Percentage Calculator ("Calculate percentages").
+Age Calculator uses the same work/result
+ToolSurface pair, two plain YYYY-MM-DD fields, three 44 px actions, a
+three-column Years/Months/Days result row and wrapping secondary rows, with no
+new token, color or animation; its catalog icon is a calendar with a candle.
+Timestamp / Date Converter uses the same work/result ToolSurface pair: a native
+conversion-mode select, mode-specific plain text fields (with a Seconds or
+Milliseconds select for timestamps), Convert, Use now and Reset actions, and a
+result list of UTC, browser-local, Unix seconds and Unix milliseconds values,
+each wrapping and with its own Copy action. Its catalog icon is a clock and
+calendar with exchange arrows.
+Percentage Calculator uses the same work/result ToolSurface pair: a native
+"Calculation type" select (five modes), two mode-labelled plain text operand
+fields, a native "Adjustment direction" select shown only in the adjustment
+mode, Calculate and Reset 44 px actions, and a result surface with the
+canonical value (percent suffix only in percentage-unit modes), a separate
+Increase/Decrease/No change label, a distinct "Rounded to 12 decimal places"
+notice, the formula as plain text and one Copy action. Long exact values wrap
+([overflow-wrap:anywhere], the F1 precedent) instead of truncating, hiding
+overflow or scrolling the page. Its catalog icon is a percent sign. No new
+token, color or animation. Each populated family
+keeps the maximum two-question Guide journey. Current counts, routes, visual evidence
 and the historical finder descriptions remain valid for the v0.5.0 baseline.
 Update the affected current design contracts before their corresponding feature
 edits; do not present planned UI as released behavior.
@@ -474,7 +497,7 @@ Historical status at Prompt 6: IMPLEMENTED on the then-local candidate (unreleas
 Historical status at Prompt 7: IMPLEMENTED on the then-local candidate (unreleased, uncommitted at that time). Written before implementation and reconciled below with what the browser run proved. Nothing here changes color, shadow, animation or any token.
 
 - /guide becomes a deterministic "Which tool or workflow should I use?" finder under the unbranded title "Find the Right Tool or Workflow". One H1 comes from the existing PageHeader. The Server Component renders the H1, the introduction, plain /discover and /workflows links that work without JavaScript, and the initial root choice group.
-- Flow: choose one of seven task families (Image, PDF, Text, Converters, Developer, Math, Time). Families with several distinct outcomes ask exactly one more question; Math and Time recommend their single tool immediately. A recommendation shows the real name, one sentence of rationale and one "Open <name>" link to the canonical /tool/* or /workflows/* path. Nothing navigates automatically.
+- Flow: choose one of seven task families (Image, PDF, Text, Converters, Developer, Math, Time). Families with several distinct outcomes ask exactly one more question; Time asks "What time or date task do you need?" (durations, Unix timestamps and dates, or an age or birthday), and Math asks "Which calculation do you need?" (an arithmetic expression, or percentages; v0.6.0 B3). A recommendation shows the real name, one sentence of rationale and one "Open <name>" link to the canonical /tool/* or /workflows/* path. Nothing navigates automatically.
 - The authored graph lives in src/module/content/toolFinder.ts and stores only ToolId and WorkflowSlug references plus questions, choice labels and rationales. Names and paths are resolved by the Server Component from the tool and workflow registries and passed to the client as plain data.
 - Choices are real buttons (tool-action-secondary family, full width, left aligned, at least 44px tall) inside a tool-work panel; the recommendation uses a tool-result panel and a tool-action-primary link. A button never contains a link and a link never contains a button. Choice cards are visually distinct from catalog tool cards and from workflow stage lists.
 - State is one in-memory path stack starting at "start". Back pops one level, Start over resets it. No URL query, storage, upload, network call, ranking or AI is involved. After each change focus moves to the new question or recommendation heading (tabIndex -1), and a polite status region announces the recommendation.

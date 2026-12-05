@@ -55,6 +55,12 @@ storage are owned by the tool. `ToolPageTemplate` passes
 `eligible={tool.adsEligible !== false}` to the AdSense wrapper, leaving omitted
 values eligible subject to the provider and deployment gates.
 
+Tags are lowercase and match `^[a-z0-9-]+$` (`registry.test.ts`); a multi-word tag
+uses hyphens, such as `time-zone` on Timestamp / Date Converter or `birth-date`
+on Age Calculator. Search tokenizes tags, so `time-zone` matches the query
+`time zone` and `birth-date` matches `birth date`. Percentage Calculator (v0.6.0
+B3) uses single-word tags only, such as `percent`, `discount` and `difference`.
+
 ### Allowed Category Values
 
 `document` | `text` | `math` | `converter` | `time` | `image` | `developer`

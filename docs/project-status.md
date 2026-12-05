@@ -8,9 +8,41 @@ was published on 2026-12-03 at annotated tag target
 release was published on 2026-11-28. These GitHub records do not establish
 current Vercel deployment identity, health or live advertising activation.
 
+## v0.6.0 local candidate — B5-R1 correction, 2026-12-05
+
+- Published application: v0.5.0, release commit
+  `a60dbddca9fba5a1d514f975bdcc5af53cfab151`. Package version: `0.5.0`.
+- Local branch `feature/v0.6.0-time-math-calculators` at `f2c058b7b2aec53b925b4eee83f2355d971cb05f`
+  plus an uncommitted tree. HEAD alone does not identify the candidate; the
+  complete file-hash identity is in the local B5-R1 `candidate-identity.json`.
+- Implemented: Timestamp / Date Converter, Age Calculator, Percentage Calculator
+  and the Time Arithmetic long-result containment correction (B1-F1).
+- Architecture checkpoint and B4-R1 diagnostic accepted:
+  `CONTINUE_WITH_TARGETED_FOLLOWUP`. Planning authority:
+  commit `5cd565cf45742bdd736b537239834691a751807b` (content reconciled, not merged).
+- B5: documentation reconciled; product source, tests, dependencies and
+  configuration unchanged. Its verdict and run identities are in the local B5
+  report.
+- B5-R1: both Percentage Calculator operands request the text keyboard
+  (`inputMode="text"`) so a minus key is available; the two stale inventory
+  documents are corrected. Results are in the local B5-R1 report.
+- Next: a separately authorized exact-candidate commit, then pre-release
+  readiness.
+- Pending: pre-release readiness, release preparation, publication. Hosted CI,
+  CodeQL, container, database, support and full browser gates have not run for
+  this candidate. Local tests do not verify any production deployment.
+- Deferred, not implemented: shared client-bundle scalability (+36,956 decoded
+  bytes per route), the unexplained workspace-associated Turbopack build
+  overhead, shared clipboard behavior, and benchmark-resource cleanup.
+- Test history: a Merge PDF limit timing failure under 4 workers passed on
+  canonical reruns; its precise cause was not established. Advertising journey
+  timing failures were corrected in test code only.
+- Unverified: the keys shown by physical mobile virtual keyboards.
+- The separate v0.5.1 work remains excluded and TinyAdz stays off.
+
 ## v0.6.0 planning checkpoint — 2026-12-03
 
-Status: feature and behavior design specified; implementation not started.
+Historical status at planning: feature and behavior design specified; implementation not started.
 The [implementation plan](plans/v0.6.0-implementation-plan.md) records the
 three-tool scope, architecture, integration and tests, and the post-catalog
 measurement contract. Bounded my-dev-kit 1.16.1 retrieval inspected the clean
@@ -19,17 +51,52 @@ The evidence is sufficient for planning, not runtime acceptance. The local
 architecture retrieval report records retrieval and filesystem deviations;
 no clean execution-compliance or implementation verdict is claimed.
 
-Next action: B1-F1 — bounded Time Arithmetic long-result containment correction before Timestamp / Date Converter implementation. P0-R1 reported Observer executable positive and negative controls qualified, restored positive PASS, and 50/52 dark-theme checks passing. The two failures expose an existing 320 px long-duration result-panel overflow, also present in Original Light. No correction has yet been implemented. The updated implementation plan specifies the protected behavior, limited file scope and mandatory regression/recheck. Preserve the immutable historical evidence and current catalog. P0-R1 reported residual filesystem deviations; do not claim full compliance. The local documentation baseline was reported clean at `6523686`; remote master remains separate. v0.5.1 remains excluded and TinyAdz off. No version bump, remote integration, release or deployment is authorized here.
+B1 implementation checkpoint (local, uncommitted): Timestamp / Date Converter is
+implemented on `feature/v0.6.0-time-math-calculators` with its calendar
+primitive, registry, category, Guide, Guide finder and icon integration, unit
+tests and three v0.6.0 browser specs. Its acceptance verdict and run identities
+are recorded in the local B1 implementation report.
 
-## Current application inventory
+B2 implementation checkpoint (local, uncommitted): Age Calculator is
+implemented on the same branch with its domain module, client UI, registry,
+final three-tool Time category, Guide (including the converter's reciprocal
+related link), Guide finder, icon, regenerated reporting identity, unit tests
+and browser coverage, without changing the calendar primitive. Its acceptance
+verdict and run identities are recorded in the local B2 implementation report.
+
+B3 implementation checkpoint (local, uncommitted): Percentage Calculator is
+implemented on the same branch with a private exact-decimal domain module
+(native BigInt under the ES2017 target, no floating-point fallback), client
+UI, registry, final two-tool Math category, Guide, a Math question in the Guide
+finder, percent icon, regenerated reporting identity, unit tests and browser
+coverage, without changing the general Calculator. Its acceptance verdict and
+run identities are recorded in the local B3 implementation report. At that
+point B4 had not started.
+
+B4 and B4-R1 checkpoint (2026-12-04): the planner accepted the agent-reported
+`PASS_B4_READY_FOR_B5`. The original build medians of 18.13 s (v0.5.0) and
+30.31 s (candidate) remain recorded. Matched rounds gave median paired
+differences of +2.175 s for candidate versus v0.5.0 source in clean worktrees
+and +6.915 s for the implementation worktree versus its clean equivalent. No
+material source-attributable build regression was demonstrated; the exact
+workspace mechanism is open. Raw local artifacts were not independently audited
+by the planner.
+
+Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long-result containment correction before Timestamp / Date Converter implementation. P0-R1 reported Observer executable positive and negative controls qualified, restored positive PASS, and 50/52 dark-theme checks passing. The two failures expose an existing 320 px long-duration result-panel overflow, also present in Original Light. No correction has yet been implemented. The updated implementation plan specifies the protected behavior, limited file scope and mandatory regression/recheck. Preserve the immutable historical evidence and current catalog. P0-R1 reported residual filesystem deviations; do not claim full compliance. The local documentation baseline was reported clean at `6523686`; remote master remains separate. v0.5.1 remains excluded and TinyAdz off. No version bump, remote integration, release or deployment is authorized here.
+
+## Published and candidate application inventory
 
 The public application package is `0.5.0` and uses Next.js 16.4.6.
 Dashboard and Reporting are independent applications at `0.1.0`.
 
-The catalog contains 27 tools, including nine Developer and five Text tools,
-across seven categories. The sitemap contains 45 canonical URLs. The 39-title
-contract covers tools, categories and five core pages. The Guide finder has 37 nodes (six
-questions, 27 tool recommendations and four workflow recommendations).
+The released v0.5.0 catalog contains 27 tools, including nine Developer and five
+Text tools, across seven categories, with 45 canonical sitemap URLs. The B1,
+B2 and B3 working source adds Timestamp / Date Converter and Age Calculator in
+Time and Percentage Calculator in Math: 30 tools, seven categories, three Time
+tools, two Math tools, 48 sitemap URLs and a 42-title contract covering tools,
+categories and five core pages. Its Guide finder has 42 nodes (eight
+questions, 30 tool recommendations and four workflow recommendations); twelve
+tools are advertising-ineligible.
 See [tool contracts](modules/Registry.md#v050-utility-contracts) and the
 [roadmap](ROADMAP.md).
 

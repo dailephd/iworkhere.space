@@ -101,7 +101,8 @@ describe("category task guidance", () => {
             const guidanceEnd = html.indexOf("</section>", guidance);
             expect(html.indexOf("</h1>"), definition.id).toBeLessThan(available);
             expect(available, definition.id).toBeLessThan(guidance);
-            // One-tool categories (Math, Time) do not restate the task or a one-item choice list next to the card.
+            // A one-tool category would not restate the task or a one-item choice list next to the card; after B3 every
+            // category has at least two tools.
             if (tools.length > 1) expect(html).toContain(escaped(definition.guidance.task));
             else expect(html).not.toContain(escaped(definition.guidance.task));
             expect(html).toContain(escaped(definition.guidance.limitation));
@@ -127,12 +128,24 @@ describe("category task guidance", () => {
         }
     });
 
-    it("keeps Math and Time as honest one-tool categories that remain indexable", async () => {
+    it("keeps Math as an honest two-tool category and Time as a three-tool category, both indexable", async () => {
         const math = await render("math"), time = await render("time");
         expect(math).toContain('href="/tool/calculator"');
-        expect(math).toContain("not arbitrary-precision arithmetic");
+        expect(math).toContain('href="/tool/percentage-calculator"');
+        expect(math.indexOf('href="/tool/calculator"')).toBeLessThan(math.indexOf('href="/tool/percentage-calculator"'));
+        expect(math).toContain('data-tool-icon="percentage-calculator"');
+        expect(math).toContain("Choosing a tool");
+        expect(math).toContain("The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed.");
+        expect(math).toContain("not general symbolic or arbitrary-precision calculators");
+        expect(math).not.toMatch(/href="\/tool\/age-calculator"|timestamp-date-converter/);
         expect(time).toContain('href="/tool/time-arithmetic"');
-        expect(time).toContain("does not convert time zones");
+        expect(time).toContain('href="/tool/timestamp-date-converter"');
+        expect(time).toContain('href="/tool/age-calculator"');
+        expect(time.indexOf('href="/tool/timestamp-date-converter"')).toBeLessThan(time.indexOf('href="/tool/age-calculator"'));
+        expect(time).toContain('data-tool-icon="age-calculator"');
+        expect(time).toContain("Time Arithmetic handles durations only.");
+        expect(time).toContain("named-zone wall-clock input and leap seconds are unsupported");
+        expect(time).toContain("Age uses Gregorian calendar dates and the stated leap-day convention.");
         for (const category of ["math", "time"]) {
             const metadata = await generateMetadata({ params: Promise.resolve({ category }) });
             expect(metadata.alternates?.canonical).toBe(`https://iworkhere.space/category/${category}`);
@@ -143,7 +156,7 @@ describe("category task guidance", () => {
 
     it("builds Time metadata from the corrected category description", async () => {
         const metadata = await generateMetadata({ params: Promise.resolve({ category: "time" }) });
-        expect(metadata.description).toBe("Add and subtract durations written as HH:MM.");
+        expect(metadata.description).toBe("Add or subtract durations, convert Unix timestamps and dates, and calculate calendar age.");
     });
 });
 

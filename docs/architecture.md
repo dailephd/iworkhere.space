@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-## Current v0.5.0 implementation
+## Published v0.5.0 implementation
 
 The canonical registry owns 27 tools in seven ordered categories, including
 nine Developer and five Text entries. The category owner supplies definitions
@@ -34,7 +34,7 @@ effectively enabled. Registry declarations still determine tool eligibility.
 Shared support configuration suppresses both providers.
 See [advertising](ADVERTISING.md).
 
-## Planned v0.6.0 architecture extension (not implemented)
+## v0.6.0 architecture extension (implemented locally, not released)
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) specifies
 three client tool components with private domain logic, a shared Gregorian
@@ -43,9 +43,64 @@ arithmetic inside the Percentage Calculator module. The existing registry,
 category definitions, usage guides, Guide finder and generated dashboard
 reporting identity are the integration owners. No new application layer,
 calculation framework, backend, persistence or provider is planned. The
-existing Calculator and Time Arithmetic remain unchanged. These are planned
-contracts; the current implementation and inventory above remain authoritative
-until each slice is implemented and verified.
+existing Calculator and Time Arithmetic calculation behavior remain unchanged;
+Time Arithmetic received only the presentation-level result-wrapping correction.
+All three slices below are implemented in the local candidate. The inventory
+above remains authoritative for the published release. The existing dynamic tool
+route, ToolPageTemplate, ToolClientFrame and ToolSurface are reused, with no new
+runtime dependency or calculation framework. The B1 and B2 paragraphs describe
+the state at the end of each batch.
+
+Measured limitation (checkpoint): tool UI components share one client chunk that
+every route loads, so each route grew by 36,956 decoded bytes (about 5%). No
+heavy engine entered that chunk. Route-specific component loading is a deferred
+investigation, not part of the current design. See the
+[checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md).
+
+B1 (local, unreleased) implements the first slice. `src/module/tool/time/calendarDate.ts`
+is the private Gregorian calendar owner shared only by sibling Time tools (no
+barrel, no `src/lib` abstraction, no clock access). `timestampDateConverter.ts`
+owns strict timestamp/date/time/offset parsing and exact integer-millisecond
+conversion; `TimestampDateConverterTool.tsx` owns form state, explicit device
+clock sampling, clipboard and identity-only telemetry. The registry gains one
+appended `timestamp-date-converter` entry (time category, ad-ineligible, no
+persistence or shareable query). The Time category is transitional with two
+choices, and the Guide finder's Time root choice now leads to one follow-up
+question (`time-task`) with two recommendations; Math still recommends its
+single tool immediately.
+
+B2 (local, unreleased) implements the Age Calculator slice on the unchanged
+calendar owner. `ageCalculator.ts` owns strict two-date parsing, direct
+clamped monthly anniversaries, ordinal elapsed days and the next birthday
+(February 29 falls on February 28 in years without it); `AgeCalculatorTool.tsx`
+owns form state, the post-mount browser-local "today" snapshot (empty in the
+server render), Use today, Reset, copy and identity-only telemetry. The
+registry appends `age-calculator` after `timestamp-date-converter` (time
+category, ad-ineligible, no persistence or shareable query), giving 29 tools
+and 47 sitemap URLs. Time is final with three category choices, and
+`time-task` has three recommendations (40 finder nodes). The converter's guide
+gains the one planned reciprocal related link to Age Calculator.
+
+B3 (local, unreleased) implements the Percentage Calculator slice in the Math
+module. `src/module/tool/math/percentageCalculator.ts` is the single owner of
+strict bounded decimal parsing (64-character raw cap, 15 integer and 12
+fractional digits), operand domains, the five frozen formulas, exact
+integer/rational arithmetic with native `BigInt()` constructors, final
+ties-away-from-zero rounding to 12 fractional digits, canonical formatting and
+result unit/direction. Its exact helpers are private (not exported, no shared
+decimal package, no `src/lib` abstraction); no BigInt value is created at module
+load, so an engine without BigInt returns a fixed unsupported-arithmetic failure
+at calculation time without breaking the registry or other tools. The ES2017
+TypeScript target is unchanged (no bigint literals or bigint exponentiation).
+`PercentageCalculatorTool.tsx` owns mode, direction and operand state, explicit
+Calculate/Enter, validation presentation, formula text, result presentation,
+clipboard and identity-only telemetry. The general Calculator keeps its own
+floating-point parser, shareable query and UI unchanged. The registry appends
+`percentage-calculator` after `age-calculator` (math category, ad-ineligible, no
+persistence or shareable query), giving 30 tools and 48 sitemap URLs. Math is
+final with two category choices, and the Guide finder's Math root choice leads
+to `math-task` with two recommendations (42 finder nodes: eight questions, 30
+tool and four workflow recommendations).
 
 ## Current production boundaries — 2026-11-18
 

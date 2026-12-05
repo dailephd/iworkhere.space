@@ -2,10 +2,36 @@
 
 ## v0.5.0 utility contracts
 
-`src/module/tool/registry.ts` owns the 27 tool identities, display names,
-categories, metadata and component registrations. The nine additions occupy
+`src/module/tool/registry.ts` owns the 30 tool identities, display names,
+categories, metadata and component registrations. The nine v0.5.0 additions occupy
 seven Developer entries and two Text entries. Text / HTML Converter expands an
 existing entry. The slug in each row resolves through `/tool/[slug]`.
+
+v0.6.0 B1 appends Timestamp / Date Converter · `timestamp-date-converter`
+(category `time`, SEO title "Unix Timestamp and Date Converter",
+`client-only` + `offline`, `statePolicy: { persist: "none", shareableQuery:
+false }`, `adsEligible: false`) after the 27 v0.5.0 entries, whose order is
+unchanged. Its tags use the registry's lowercase hyphenated form (`utc`,
+`time-zone`). Processing is owned by `timestampDateConverter.ts` and
+`calendarDate.ts`; see [TimestampDateConverter](TimestampDateConverter.md).
+
+v0.6.0 B2 appends Age Calculator (`age-calculator`) after Timestamp / Date
+Converter: category `time`, SEO title "Age Calculator by Birth Date", tags
+`age`, `birthday`, `birth-date`, `calendar`, `years`, `months`, `days`,
+`weeks`, `client-only` + `offline`, `statePolicy: { persist: "none",
+shareableQuery: false }`, `adsEligible: false`. Processing is owned by
+`ageCalculator.ts` and the unchanged `calendarDate.ts`; see
+[AgeCalculator](AgeCalculator.md).
+
+v0.6.0 B3 appends Percentage Calculator (`percentage-calculator`) after Age
+Calculator: category `math`, SEO title "Percentage Calculator", description
+"Calculate percentages, percentage change, increases, decreases and percentage
+differences.", tags `percentage`, `percent`, `discount`, `increase`,
+`decrease`, `change`, `difference`, `ratio`, `client-only` + `offline`,
+`statePolicy: { persist: "none", shareableQuery: false }`, `adsEligible:
+false`. Processing, including the private exact rational arithmetic, is owned by
+`percentageCalculator.ts`; see [PercentageCalculator](PercentageCalculator.md).
+No earlier registration moves.
 
 | Tool and slug | Processing owner | Contract |
 |---|---|---|

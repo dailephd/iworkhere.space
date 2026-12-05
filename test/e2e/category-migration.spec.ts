@@ -33,8 +33,8 @@ test("homepage groups every discoverable tool exactly once and keyboard navigati
     // Registry cards only: the featured task links are separate entry points and are checked in v0.4.3-discovery.spec.ts.
     const links = main.locator('a.catalog-card[href^="/tool/"]');
     const home = await links.evaluateAll(elements => elements.map(element => element.getAttribute("href")));
-    expect(new Set(home).size).toBe(27);
-    expect(home).toHaveLength(27);
+    expect(new Set(home).size).toBe(30);
+    expect(home).toHaveLength(30);
     expect([...home].sort()).toEqual([...catalog].sort());
     const section = page.getByRole("region", { name: "Converters", exact: true });
     await expect(section.locator('a[href^="/tool/"]')).toHaveCount(2);
