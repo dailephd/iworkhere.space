@@ -1,5 +1,49 @@
-import { describe, it, expect } from "vitest"
-import { buildBrowserTitle, buildToolMetadata, buildCategoryMetadata, buildPageMetadata, canonicalUrl, isIndexable } from "./seo"
+import { afterEach, describe, it, expect, vi } from "vitest"
+import { buildBrowserTitle, buildToolMetadata, buildCategoryMetadata, buildNotFoundMetadata, buildPageMetadata, canonicalUrl, isIndexable } from "./seo"
+
+afterEach(() => vi.unstubAllEnvs())
+
+const environmentCase = [
+    { name: "Vercel production", vercel: "production", node: "production", indexable: true },
+    { name: "generic production", vercel: undefined, node: "production", indexable: true },
+    { name: "Vercel preview", vercel: "preview", node: "production", indexable: false },
+    { name: "Vercel development", vercel: "development", node: "production", indexable: false },
+    { name: "local development", vercel: undefined, node: "development", indexable: false },
+]
+
+describe("buildNotFoundMetadata", () => {
+    it.each(environmentCase)("never indexes or follows a missing resource in $name", ({ vercel, node }) => {
+        vi.stubEnv("VERCEL_ENV", vercel)
+        vi.stubEnv("NODE_ENV", node)
+        expect(buildNotFoundMetadata().robots).toEqual({ index: false, follow: false })
+    })
+
+    it("supplies only the not-found title and robots policy", () => {
+        expect(buildNotFoundMetadata()).toEqual({
+            title: "Page Not Found - iworkhere",
+            robots: { index: false, follow: false },
+        })
+    })
+
+    it("never carries Home or any other page's canonical, description or social metadata", () => {
+        const metadata = buildNotFoundMetadata()
+        expect(metadata.alternates).toBeUndefined()
+        expect(metadata.description).toBeUndefined()
+        expect(metadata.openGraph).toBeUndefined()
+        expect(metadata.twitter).toBeUndefined()
+    })
+})
+
+describe("valid-resource robots semantics", () => {
+    it.each(environmentCase)("tool, category and page metadata follow the indexing boundary in $name", ({ vercel, node, indexable }) => {
+        vi.stubEnv("VERCEL_ENV", vercel)
+        vi.stubEnv("NODE_ENV", node)
+        const expected = { index: indexable, follow: indexable }
+        expect(buildPageMetadata({ title: "Page", description: "Purpose", canonicalPath: "/" }).robots).toEqual(expected)
+        expect(buildToolMetadata({ title: "Tool", description: "Purpose", canonicalPath: "/tool/calculator" }).robots).toEqual(expected)
+        expect(buildCategoryMetadata("math", "Math Tools", "Purpose").robots).toEqual(expected)
+    })
+})
 
 describe("buildToolMetadata", () => {
     const seo = {

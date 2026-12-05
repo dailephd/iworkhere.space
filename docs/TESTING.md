@@ -1,5 +1,37 @@
 # TESTING
 
+## v0.6.1 M1 missing-resource metadata coverage (DEF-01)
+
+Owners: `src/lib/seo.test.ts`, `src/app/layout.test.tsx`,
+`src/app/not-found.test.tsx`, `src/app/category/[category]/page.test.ts`,
+`src/module/content/taskGuide.test.ts` and
+`test/e2e/site-title-navigation.spec.ts`.
+
+- Unit: `buildNotFoundMetadata()` is exactly the not-found title plus
+  `robots: { index: false, follow: false }` in Vercel production, generic
+  production, preview, Vercel development and local development, and carries no
+  canonical, description or social field. Valid tool, category and page builders
+  keep the production/preview/development robots boundary. Root metadata keys
+  are exactly `manifest`, `metadataBase` and `other`. The Home title stays
+  protected in `src/app/page.test.tsx`.
+- Browser: for `/no-such-page`, `/tool/xyz`, `/category/xyz`, `/guide/xyz` and
+  `/workflows/xyz` — direct HTTP 404 with the HTML parsed in a JavaScript-
+  disabled page; direct navigation and reload after hydration; actual App Router
+  client navigation through `window.next.router.push` from a valid page, then
+  back and forward; and client navigation from the missing resource to a valid
+  page. Seven deeper and malformed paths are also covered.
+- Robots evaluation uses normalized exact tokens across every robots and
+  googlebot meta element and any `X-Robots-Tag` header. A missing resource must
+  include `noindex` and `nofollow` and no `index`, `follow` or `all`. Negative
+  controls prove rejection of `index, follow` beside `noindex, nofollow`, and
+  of `noindex, follow`. A mutation recorder fails the test if any affirmative
+  directive is inserted or rewritten at any point, including streamed metadata.
+- Synchronization is state-based: hydration (the Themes control enables), no
+  pending streamed Suspense boundary, then the expected document title.
+- All 48 sitemap URLs assert the exact production robots tokens (`index`,
+  `follow`), or `noindex`, `nofollow` when `VERCEL_ENV` is `preview` or
+  `development` for both the build and the server.
+
 ## v0.6.0 acceptance structure and reliability (B1-F1, B4)
 
 Canonical Playwright settings are one worker and zero retries

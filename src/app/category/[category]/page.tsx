@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getToolByCategory } from "@/module/tool/registry";
-import { buildCategoryMetadata } from "@/lib/seo";
+import { buildCategoryMetadata, buildNotFoundMetadata } from "@/lib/seo";
 import { getToolCategoryDefinition, isToolCategory } from "@/module/tool/category";
 import Link from "next/link";
 import { HomeToolIcon, HomeWorkflowIcon } from "@/app/HomeToolIcon";
@@ -21,7 +21,7 @@ interface CategoryPageProp {
 export async function generateMetadata({ params }: CategoryPageProp): Promise<Metadata> {
     const { category } = await params;
     if (category === "everyday") permanentRedirect("/category/converter");
-    if (!isToolCategory(category)) return {};
+    if (!isToolCategory(category)) return buildNotFoundMetadata();
     const definition = getToolCategoryDefinition(category);
     return buildCategoryMetadata(category, definition.title, definition.description);
 }

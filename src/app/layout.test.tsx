@@ -52,8 +52,14 @@ it("derives the separate category destinations from the registry with canonical 
     expect(categoryNavItem.map(item => item.label)).toEqual(["PDF Tools", "Converters", "Developer Tools"]);
 });
 
-it("uses the descriptive browser title for the root default metadata", () => {
-    expect(metadata.title).toBe("Browser Tools for PDFs, Images and Text - iworkhere");
+// The root owns only site-wide metadata. Page identity (title, description, canonical, social, robots)
+// belongs to each page, so a missing resource can never inherit the Home page's indexable metadata.
+it("root metadata contains only site-wide fields and no page identity or robots directive", () => {
+    expect(Object.keys(metadata).sort()).toEqual(["manifest", "metadataBase", "other"]);
+    expect(String(metadata.metadataBase)).toBe("https://iworkhere.space/");
+    for (const field of ["title", "description", "robots", "alternates", "openGraph", "twitter"] as const) {
+        expect(metadata[field], field).toBeUndefined();
+    }
 });
 
 it("always exposes the exact verification metadata", () => {

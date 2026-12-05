@@ -13,7 +13,7 @@ import {ReactNode} from "react";
 import { ADSENSE_CLIENT, adsensePageEnabled, resolveTinyAdzMode } from "@/module/ad/config";
 import { WebVitals } from "@/component/common/WebVitals";
 import { VercelWebAnalytics } from "@/component/observability/VercelWebAnalytics";
-import { buildPageMetadata, SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "@/lib/seo";
 import { THEME_INIT_SCRIPT } from "@/module/theme/themeRuntime.client";
 import { DEFAULT_APPEARANCE } from "@/module/theme/themeRegistry";
 import { SupportCoordinator } from "@/module/support/SupportCoordinator";
@@ -22,8 +22,9 @@ import { contextSource } from "@/module/support/projection";
 /* One self-hosted public interface typeface; theme.css maps --font-sans to this variable. */
 const siteSans = DM_Sans({ subsets: ["latin"], variable: "--site-font-dm-sans", display: "swap" })
 
+/* Site-wide metadata only. Every page owns its title, description, canonical, social fields and robots,
+   so a missing resource never inherits the Home page's indexable identity. */
 export const metadata: Metadata = {
-  ...buildPageMetadata({ title: "Browser Tools for PDFs, Images and Text", description: "Browser tools for PDFs, images, text, unit conversion, calculation, time values and developer tasks.", canonicalPath: "/" }),
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(SITE_URL),
   other: { "google-adsense-account": ADSENSE_CLIENT },

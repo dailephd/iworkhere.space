@@ -1,5 +1,24 @@
 # PROJECT STATUS
 
+## v0.6.1 maintenance — in progress (M0 and M1, 2026-12-05)
+
+- Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
+  commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
+  release-ready, not deployed. Package version remains `0.6.0`.
+- The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
+  authoritative maintenance ledger (DEF-01 to DEF-27) and sequence (M0–M9).
+- M0: published repository, release and production deployment identities were
+  verified; the v0.6.0 native evidence was recovered and preserved locally with
+  verified hashes. Recorded gaps are listed in the plan's M0 record.
+- M1 (DEF-01): missing-resource metadata is corrected in source. The root layout
+  now owns only site-wide metadata, and every missing resource uses
+  `buildNotFoundMetadata()`. Local production-style and preview evidence is in
+  the plan's M1 record. The live production site still serves the defect until
+  an authorized release deploys the correction.
+- Known open defects include missing security headers (DEF-02), shared tool
+  JavaScript on every route (DEF-03) and the Age Calculator unit-test timeout
+  (DEF-07), which recurred during M1 validation.
+
 ## Current source — v0.6.0 — Time & Everyday Calculators
 
 - Public application package `0.6.0`. Dashboard and Reporting remain `0.1.0`.

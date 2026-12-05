@@ -55,9 +55,12 @@ describe("category route", () => {
             expect(html).toContain(`>${title}</h1>`);
         }
     });
-    it("calls notFound for an unknown category and returns no metadata for it", async () => {
+    it("calls notFound for an unknown category and returns only the noindex, nofollow not-found metadata", async () => {
         await expect(CategoryPage({ params: Promise.resolve({ category: "unknown" }) })).rejects.toThrow();
-        expect(await generateMetadata({ params: Promise.resolve({ category: "unknown" }) })).toEqual({});
+        expect(await generateMetadata({ params: Promise.resolve({ category: "unknown" }) })).toEqual({
+            title: "Page Not Found - iworkhere",
+            robots: { index: false, follow: false },
+        });
     });
     it("builds canonical metadata for developer from the category owner", async () => {
         const metadata = await generateMetadata({ params: Promise.resolve({ category: "developer" }) });
