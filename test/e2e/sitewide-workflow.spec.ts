@@ -162,7 +162,7 @@ test.describe("prepare-image-for-upload: route and server content", () => {
         await expectNoHorizontalOverflow(page, "workflows landing");
     });
 
-    test("redirects the former manual guides permanently and keeps the sitemap contract: 45 URLs with four workflow detail URLs", async ({ request }) => {
+    test("redirects the former manual guides permanently and keeps the sitemap contract: 48 URLs with four workflow detail URLs", async ({ request }) => {
         for (const slug of ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"]) {
             const response = await request.get(`/guide/${slug}`, { maxRedirects: 0 });
             expect(response.status(), `/guide/${slug} redirects permanently`).toBe(308);
@@ -170,15 +170,15 @@ test.describe("prepare-image-for-upload: route and server content", () => {
         }
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(45);
-        expect(new Set(location).size).toBe(45);
+        expect(location).toHaveLength(48);
+        expect(new Set(location).size).toBe(48);
         expect(location.filter(url => url.includes("/workflows/"))).toEqual([
             "https://iworkhere.space/workflows/prepare-image-for-upload",
             "https://iworkhere.space/workflows/heic-photos-to-pdf",
             "https://iworkhere.space/workflows/assemble-pdf-packet",
             "https://iworkhere.space/workflows/pdf-pages-for-slides",
         ]);
-        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(27);
+        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(30);
     });
 
     for (const [slug, title, control] of [

@@ -60,6 +60,27 @@ selector, and a result panel.
   `docs/TESTING.md` "no silent fallback" principle for validation but does not
   throw, since this is UI-facing input validation rather than a module
   boundary contract violation.
+
+## Result presentation
+
+- The result value is rendered exactly as `calculateTime` formats it
+  (`HH:MM`, unbounded hours): never truncated, abbreviated, rounded,
+  ellipsized, scrolled or hidden. The empty state is `--:--`.
+- Long results, up to the largest accepted value `150119987579016:31`, must
+  stay inside the result panel's content box at every supported width,
+  including 320 px, in every appearance. The result line keeps the ordinary
+  `text-2xl font-semibold` typography and carries the tool-local
+  `[overflow-wrap:anywhere]` utility, so an unbreakable digit run wraps onto
+  a second line instead of overflowing the panel. The fix belongs to this
+  component only; `ToolSurface` and global styles are unchanged.
+- Regression ownership: `test/e2e/calculator-time-guides.spec.ts` (v0.6.0
+  B1-F1) produces `150000000000000:00` and `150119987579016:31` through the
+  real inputs. It selects Original Light, Original Dark and One Dark through
+  the real Themes picker and checks the rendered text range against the
+  panel's content box at 320x844, 390x844, 1280x720 and 1440x900. The same
+  spec covers panel and document overflow, the absence of clipping and
+  ellipsis, input usability, header and footer reachability, limits, errors,
+  recovery, and that inputs and results survive theme changes.
 - Slug (`"time-arithmetic"`) is hardcoded in two `trackEvent` call sites
   inside the component rather than derived from `toolId`/routing — a minor,
   low-risk duplication versus deriving it from `pathname` the way

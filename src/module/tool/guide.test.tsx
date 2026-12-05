@@ -94,6 +94,63 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         heading: ["Markdown and HTML conversion", "Local processing and limits"],
         related: ["html-text-extractor", "text-diff"],
     },
+    "timestamp-date-converter": {
+        instruction: [
+            "Choose Timestamp to date or Date to timestamp in Conversion mode.",
+            "For a timestamp, enter the Unix timestamp and choose Seconds or Milliseconds in Timestamp unit.",
+            "For a date, enter Date as YYYY-MM-DD, Time as HH:mm (seconds and milliseconds are optional) and UTC offset as Z or a signed offset such as +08:00.",
+            "Select Convert or press Enter, or select Use now to convert the current moment from this device's clock.",
+            "Read the UTC, browser-local, Unix seconds and Unix milliseconds results, and use Copy next to the value you need.",
+        ],
+        heading: [
+            "Convert a Unix timestamp to a date",
+            "Convert a date and offset to a timestamp",
+            "Negative values and millisecond precision",
+            "UTC and browser-local results",
+            "Use now, Copy and the supported range",
+            "Input format and privacy",
+        ],
+        // B2 adds the one planned reciprocal link to the Age Calculator after the unchanged Time Arithmetic link.
+        related: ["time-arithmetic", "age-calculator"],
+    },
+    "age-calculator": {
+        instruction: [
+            "Enter Date of birth as YYYY-MM-DD, such as 1990-06-15.",
+            "Check Age on, which starts as today's date on this device. Enter another YYYY-MM-DD date, or select Use today to set it to today again.",
+            "Select Calculate age or press Enter.",
+            "Read the years, months and days, then the completed months, completed weeks, elapsed days and next birthday.",
+            "Select Copy summary to copy the results as plain text, or Reset to clear the date of birth and start again.",
+        ],
+        heading: [
+            "Date of birth and the Age on date",
+            "Years, months and days",
+            "Month ends and February 29",
+            "Completed weeks and elapsed days",
+            "Next birthday and countdown",
+            "Supported dates and validation",
+            "Copy summary, privacy and limits",
+        ],
+        related: ["timestamp-date-converter", "time-arithmetic"],
+    },
+    "percentage-calculator": {
+        instruction: [
+            "Choose the calculation in Calculation type; the two value labels change to match it.",
+            "Enter both values as plain decimal numbers, such as 15, -2.5 or .75. For Increase or decrease by a percentage, also choose Increase or Decrease in Adjustment direction.",
+            "Select Calculate or press Enter.",
+            "Read the result, the formula used and, where shown, the Increase, Decrease or No change label and the rounding notice.",
+            "Select Copy result to copy the displayed value, or Reset to clear the values and return to Percentage of a number.",
+        ],
+        heading: [
+            "Five calculation types",
+            "Difference versus change",
+            "Negative values, zero and decreases beyond 100%",
+            "Exact arithmetic and rounding",
+            "Input format and limits",
+            "Copy, Reset and privacy",
+        ],
+        // B3: the one planned related link; the Calculator's own related list is unchanged.
+        related: ["calculator"],
+    },
 };
 
 describe("server guide and breadcrumb composition", () => {

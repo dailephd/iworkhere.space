@@ -22,20 +22,20 @@ test("home loads with one main landmark", async ({ page }) => {
     for (const slug of ["image-resizer", "image-compressor", "image-converter", "heic-converter"]) {
         await expect(imageSection.locator(`a[href="/tool/${slug}"]`)).toHaveCount(1);
     }
-    // The 27 registry cards appear exactly once each; Home has no other tool entry points.
-    await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(27);
+    // The 29 registry cards appear exactly once each; Home has no other tool entry points.
+    await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(30);
     await expect(page.getByRole("main").locator('a.catalog-card').filter({ hasText: /Image Resizer/ })).toHaveAttribute("href", "/tool/image-resizer");
     await expect(page.getByRole("main").locator('[data-featured-task]')).toHaveCount(0);
-    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(27);
+    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(30);
 });
 
-test("discover exposes all 27 registered tools and reachable routes", async ({ page }) => {
+test("discover exposes all 30 registered tools and reachable routes", async ({ page }) => {
     expect((await page.goto("/discover"))?.status()).toBe(200);
     const catalog = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(catalog).toHaveCount(27);
+    await expect(catalog).toHaveCount(30);
     test.setTimeout(60_000);
     const reached = new Set<string>();
-    for (let index = 0; index < 27; index += 1) {
+    for (let index = 0; index < 30; index += 1) {
         if (index > 0) await page.goto("/discover");
         await expect(page.getByRole("button", { name: "Themes", exact: true })).toBeEnabled();
         await catalog.nth(index).click();
@@ -46,7 +46,8 @@ test("discover exposes all 27 registered tools and reachable routes", async ({ p
     expect([...reached].sort()).toEqual([
         "/tool/calculator", "/tool/compress-pdf", "/tool/heic-converter", "/tool/html-text-extractor", "/tool/image-compressor", "/tool/image-converter", "/tool/image-resizer",
         "/tool/images-to-pdf", "/tool/json-formatter", "/tool/length-converter", "/tool/merge-pdf", "/tool/pdf-to-image", "/tool/qr-code-generator", "/tool/slugify", "/tool/split-pdf", "/tool/time-arithmetic", "/tool/weight-converter", "/tool/word-character-counter",
-        "/tool/password-generator", "/tool/uuid-generator", "/tool/base64-encoder-decoder", "/tool/url-encoder-decoder", "/tool/jwt-decoder", "/tool/regex-tester", "/tool/hash-generator", "/tool/text-diff", "/tool/markdown-to-html",
+        "/tool/password-generator", "/tool/uuid-generator", "/tool/base64-encoder-decoder", "/tool/url-encoder-decoder", "/tool/jwt-decoder", "/tool/regex-tester", "/tool/hash-generator", "/tool/text-diff", "/tool/markdown-to-html", "/tool/timestamp-date-converter", "/tool/age-calculator",
+        "/tool/percentage-calculator",
     ].sort());
 });
 

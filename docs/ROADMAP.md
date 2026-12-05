@@ -4,8 +4,10 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current public application source is `0.5.0`. The dashboard and reporting
-packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
+The current public application source is `0.6.0` — Time & Everyday
+Calculators. GitHub Release and deployment records are verified separately;
+`v0.5.0` was published as a numbered GitHub Release on 2026-12-03. The
+dashboard and reporting packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
 #39 at `854477488ca5dddad9a47cc4a5036b3fba1bbf37`. Production deployment and
 Contact operation were verified separately from source integration. GitHub
@@ -16,12 +18,13 @@ validation and deployment evidence.
 > Current maintenance supersession (2026-10-24): the header is fixed and the footer is ordinary document-flow content. Retractable controls and footer preference state have been removed. Older v0.4.2/v0.4.3 statements below preserve their historical decisions.
 
 **v0.4.4 — Site Quality & Search Recovery** was planned on 2026-10-26
-and is now implemented and validated as application package `0.4.4`.
+and was implemented, validated and published as the numbered GitHub Release
+on 2026-11-28.
 Browser-title recovery, arithmetic corrections, task examples and guides,
 privacy safeguards, and search improvements belong to this release. GitHub
 Release publication and Vercel Production deployment are separately verified
 records. The v0.5.0 source includes the completed Developer and Text catalog.
-The v0.6.0 catalog remains planned.
+The v0.6.0 source completes the 30-tool Priority A+B catalog.
 
 The original v0.1.0 product baseline provides six registered utilities:
 
@@ -678,11 +681,10 @@ the frozen v0.5.0 Developer & Text Utility Suite. Preserve old plans as history.
 
 ## Version 0.5.0 — Developer & Text Utility Suite
 
-Status: Implemented in v0.5.0.
+Status: Published on 2026-12-03.
 
-The roadmap's 24 new tools and 30 total count from the original six-tool
-baseline. The current sequence is 18 existing tools, 27 at v0.5.0 and 30
-planned at v0.6.0.
+The roadmap adds 24 tools to the original six-tool baseline. The sequence
+is 18 at v0.4.4, 27 at v0.5.0 and 30 at v0.6.0.
 
 ### Goal
 
@@ -749,7 +751,11 @@ v0.5.0 is complete when:
 
 ## Version 0.6.0 — Time & Everyday Calculators
 
-Status: Planned
+Status: Implemented; source version 0.6.0
+
+- Architecture checkpoint: accepted with targeted follow-up
+- Pre-release readiness: passed for the implementation commit recorded in [project status](project-status.md)
+- GitHub Release and deployment records: verified separately
 
 The version title retains the original roadmap wording. The public `everyday`
 category was replaced by `converter` in v0.4.1; this planned version's time
@@ -822,6 +828,12 @@ The checkpoint should inspect measured evidence for:
 - SEO crawl/discovery infrastructure;
 - dependency cost of file-processing tools.
 
+The v0.6.0 [checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) is complete with disposition
+`CONTINUE_WITH_TARGETED_FOLLOWUP`. Deferred, unimplemented and not assigned to a numbered version:
+shared client-bundle scalability (route-specific component loading and metadata ownership that keep one
+canonical registry), the workspace-associated build overhead, shared clipboard behavior, Merge PDF
+timing reliability under load, and authorized cleanup of benchmark resources.
+
 This checkpoint does not presume a redesign. The v0.1.1 architecture investigation found the current architecture appropriate for the next several dozen utilities and identified larger-scale catalog/search/component-loading evolution as a later evidence-driven concern.
 
 ## Cross-version enabling work
@@ -881,7 +893,7 @@ Goal: make the existing tools more useful and visually distinct before expanding
 Delivery 2 extends the accepted pattern across the other three image tools and
 adds the bounded search foundation above. Its public production technical
 launch completed on 2026-10-04. Google Search Console sitemap submission has
-since been completed and the current 23-URL sitemap was re-submitted on
+since been completed and the then-current 23-URL sitemap was re-submitted on
 2026-10-07 after redirect/canonical verification. Bing Webmaster submission
 remains operational follow-up; measurement is future evidence collection, and
 owned-site distribution remains a separate optional task. The owner approved
@@ -1005,11 +1017,11 @@ v0.4.1  UI and Converter updates (released 2026-10-11)
         ↓
 v0.4.2  User Feedback & Retractable Site Chrome (released 2026-10-20)
         ↓
-v0.4.3  Utility Value, Trust & Discoverability (scope complete; merged to master)
+v0.4.3  Utility Value, Trust & Discoverability (released 2026-10-21)
         ↓
-v0.4.4  Site Quality & Search Recovery (GitHub Release published)
+v0.4.4  Site Quality & Search Recovery (released 2026-11-28)
         ↓
-v0.5.0  Developer & Text Utility Suite
+v0.5.0  Developer & Text Utility Suite (released 2026-12-03)
         ↓
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
@@ -1092,6 +1104,27 @@ This roadmap does not authorize a coding agent to:
 Where a version has unresolved planning decisions, resolve them before its implementation plan is frozen.
 
 ## Next planning action
+
+The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
+records the planner-defined feature contracts, architecture, test responsibilities
+and measured catalog checkpoint following bounded repository retrieval.
+P0 and P0-R1 prepared the baseline and acceptance infrastructure. The agent
+reported B1-F1 corrected and B1, B2 and B3 accepted. All three planned tools
+are implemented in the 30-tool v0.6.0 source. B4 and the matched B4-R1
+diagnostic are accepted on the reported evidence, with targeted performance and
+shared-bundle follow-ups; no material source-attributable build regression was
+demonstrated. B5 (implementation completeness and documentation
+reconciliation), the bounded B5-R1 correction and the later pre-release
+correction and readiness records are in [project status](project-status.md).
+Preserve accepted behavior, future scope and all historical measurements, and
+exclude the separate blocked v0.5.1 maintenance work. The approved catalog
+scope remains Timestamp / Date Converter,
+Age Calculator and Percentage Calculator, preserving the existing time/math
+architecture, seven categories and all 27 existing tools. The post-catalog
+architecture checkpoint remains required. Converter expansion proposals and
+Version-TBD work remain outside this release. External advertising and deployment
+follow-up remains separate from the catalog scope.
+
 
 The complete [v0.4.4 Site Quality & Search Recovery plan](plans/v0.4.4-implementation-plan.md)
 shipped in v0.4.4. The v0.5.0 source expands the catalog to 27 tools. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)

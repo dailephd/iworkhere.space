@@ -9,6 +9,9 @@ const toolCase: ToolCase[] = [
     { slug: "weight-converter", name: "Weight Converter" },
     { slug: "time-arithmetic", name: "Time Arithmetic" },
     { slug: "json-formatter", name: "JSON Formatter / Validator" },
+    { slug: "timestamp-date-converter", name: "Timestamp / Date Converter" },
+    { slug: "age-calculator", name: "Age Calculator" },
+    { slug: "percentage-calculator", name: "Percentage Calculator" },
 ];
 
 async function settle(page: Page) {
@@ -65,6 +68,25 @@ for (const tool of toolCase) {
         } else if (tool.slug === "time-arithmetic") {
             await page.getByLabel("Time A", { exact: true }).fill("01:50");
             await page.getByLabel("Time B", { exact: true }).fill("00:20");
+        } else if (tool.slug === "timestamp-date-converter") {
+            // The sentinel contains "123456"; neither it nor its result may reach telemetry.
+            await page.getByLabel("Unix timestamp", { exact: true }).fill("1234567890.123");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#timestamp-result-utc")).toHaveText("2009-02-13T23:31:30.123Z");
+        } else if (tool.slug === "age-calculator") {
+            // Use today only sets the reference field and emits nothing; Calculate age emits one identity-only execution.
+            await page.locator("#age-use-today").click();
+            await page.locator("#age-birth-date").fill("1234-05-06");
+            await page.locator("#age-reference-date").fill("2009-02-13");
+            await page.getByRole("button", { name: "Calculate age", exact: true }).click();
+            await expect(page.locator("#age-result-years")).toHaveText("774");
+        } else if (tool.slug === "percentage-calculator") {
+            // Changing the calculation type emits nothing (there is no tool_mode_changed); Calculate emits one identity-only execution.
+            await page.locator("#percentage-mode").selectOption("part-of-whole");
+            await page.locator("#percentage-a").fill("617.28");
+            await page.locator("#percentage-b").fill("123456");
+            await page.getByRole("button", { name: "Calculate", exact: true }).click();
+            await expect(page.locator("#percentage-result-value")).toHaveText("0.5%");
         } else {
             await page.locator("#json-input").fill('{"private":"synthetic-marker"}');
             await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -77,7 +99,40 @@ for (const tool of toolCase) {
             expect(item).toMatchObject({ event: "tool_executed", prop: { toolId: tool.slug, slug: tool.slug } });
             if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
         }
+        if (tool.slug === "age-calculator") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#age-copy-summary").click();
+            await expect(page.getByText("Summary copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(JSON.stringify(metric)).not.toContain("1234-05-06");
+            expect(JSON.stringify(metric)).not.toContain("2008-05-06");
+        }
+        if (tool.slug === "percentage-calculator") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#percentage-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("617.28");
+            expect(JSON.stringify(metric)).not.toContain("part-of-whole");
+            expect(JSON.stringify(metric)).not.toContain("0.5%");
+        }
         expect(JSON.stringify(metric)).not.toContain("synthetic-marker");
         expect(JSON.stringify(metric)).not.toContain("123456");
+        expect(JSON.stringify(metric)).not.toContain("2009-02-13");
     });
 }

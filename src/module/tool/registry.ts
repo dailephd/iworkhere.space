@@ -27,6 +27,9 @@ import { RegexTesterTool } from "./developer/RegexTesterTool";
 import { HashGeneratorTool } from "./developer/HashGeneratorTool";
 import { TextDiffTool } from "./text/TextDiffTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
+import { TimestampDateConverterTool } from "./time/TimestampDateConverterTool";
+import { AgeCalculatorTool } from "./time/AgeCalculatorTool";
+import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 
 export const tool_definition_list: ToolDefinition[] = [
     {
@@ -456,6 +459,59 @@ export const tool_definition_list: ToolDefinition[] = [
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
         Component: MarkdownToHtmlTool,
+    },
+    {
+        id: "timestamp-date-converter",
+        slug: "timestamp-date-converter",
+        name: "Timestamp / Date Converter",
+        description: "Convert Unix seconds or milliseconds to dates and convert dates with explicit UTC offsets back to timestamps.",
+        category: "time",
+        seo: {
+            title: "Unix Timestamp and Date Converter",
+            description: "Convert Unix seconds or milliseconds to dates and convert dates with explicit UTC offsets back to timestamps.",
+            canonicalPath: "/tool/timestamp-date-converter",
+        },
+        capability: ["client-only", "offline"],
+        // Planner tags UTC and "time zone" in the registry's lowercase hyphenated tag form (search tokens are identical).
+        tag: ["unix", "epoch", "timestamp", "seconds", "milliseconds", "date", "utc", "timezone", "time-zone"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: TimestampDateConverterTool,
+    },
+    {
+        id: "age-calculator",
+        slug: "age-calculator",
+        name: "Age Calculator",
+        description: "Calculate calendar age, elapsed days and the next birthday from a birth date and reference date.",
+        category: "time",
+        seo: {
+            title: "Age Calculator by Birth Date",
+            description: "Calculate calendar age, elapsed days and the next birthday from a birth date and reference date.",
+            canonicalPath: "/tool/age-calculator",
+        },
+        capability: ["client-only", "offline"],
+        // Planner tag "birth date" in the registry's lowercase hyphenated tag form (search tokens are identical).
+        tag: ["age", "birthday", "birth-date", "calendar", "years", "months", "days", "weeks"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: AgeCalculatorTool,
+    },
+    {
+        id: "percentage-calculator",
+        slug: "percentage-calculator",
+        name: "Percentage Calculator",
+        description: "Calculate percentages, percentage change, increases, decreases and percentage differences.",
+        category: "math",
+        seo: {
+            title: "Percentage Calculator",
+            description: "Calculate percentages, percentage change, increases, decreases and percentage differences.",
+            canonicalPath: "/tool/percentage-calculator",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["percentage", "percent", "discount", "increase", "decrease", "change", "difference", "ratio"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+        Component: PercentageCalculatorTool,
     },
 ];
 

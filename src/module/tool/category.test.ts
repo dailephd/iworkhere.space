@@ -21,23 +21,26 @@ describe("canonical category definitions", () => {
     })
 
     it("uses natural public titles and descriptions for the Document, Image and Math categories", () => {
+        // B3: the final two-tool Math description names percentages only because Percentage Calculator is registered there.
         const legacy = {
             document: ["PDF Tools", "Merge, split, convert and compress PDF files in your browser."],
             image: ["Image Tools", "Resize, compress and convert images in your browser."],
-            math: ["Math Tools", "Evaluate arithmetic expressions with a calculator."],
+            math: ["Math Tools", "Evaluate arithmetic expressions and calculate percentages."],
         } as const
         for (const [id, [title, description]] of Object.entries(legacy)) {
             expect(getToolCategoryDefinition(id as keyof typeof legacy)).toMatchObject({ id, title, description })
         }
     })
 
-    it("names Text and Time without claiming code, time zone or calendar features", () => {
-        // v0.4.3: "text and code" (no code tool in Text) and "Timezone, date, and calendar" (the only Time tool adds and subtracts HH:MM) were false.
+    it("names Text without claiming code and describes Time by its registered duration, timestamp and age tools", () => {
+        // v0.4.3: "text and code" (no code tool in Text) and "Timezone, date, and calendar" were false claims.
         expect(getToolCategoryDefinition("text")).toMatchObject({ id: "text", title: "Text Tools", description: "Create slugs, convert between text and HTML, count text, compare lines, or convert between Markdown and HTML." })
-        expect(getToolCategoryDefinition("time")).toMatchObject({ id: "time", title: "Time Tools", description: "Add and subtract durations written as HH:MM." })
-        for (const id of ["text", "time"] as const) {
-            expect(getToolCategoryDefinition(id).description).not.toMatch(/timezone|calendar|\bcode\b/i)
-        }
+        expect(getToolCategoryDefinition("text").description).not.toMatch(/timezone|calendar|\bcode\b/i)
+        // B2: Time holds Time Arithmetic, Timestamp / Date Converter and Age Calculator. "Calendar age" is truthful only
+        // because Age Calculator is registered there; Time still claims no time zone conversion.
+        expect(getToolCategoryDefinition("time")).toMatchObject({ id: "time", title: "Time Tools", description: "Add or subtract durations, convert Unix timestamps and dates, and calculate calendar age." })
+        expect(getToolCategoryDefinition("time").description).not.toMatch(/time ?zone|world clock|legal/i)
+        expect(tool_definition_list.filter((tool) => tool.category === "time").map((tool) => tool.id)).toEqual(["time-arithmetic", "timestamp-date-converter", "age-calculator"])
     })
 
     it("defines developer", () => {
@@ -114,10 +117,31 @@ describe("category guidance", () => {
         }
     })
 
-    it("states the honest limits of the one-tool Math and Time categories", () => {
-        expect(getToolCategoryDefinition("math").guidance.limitation).toMatch(/arbitrary-precision/)
-        expect(getToolCategoryDefinition("time").guidance.limitation).toMatch(/does not convert time zones/)
-        expect(getToolCategoryDefinition("time").guidance.limitation).toMatch(/below 00:00/)
+    it("states the honest limits of the final two-tool Math and three-tool Time categories", () => {
+        expect(getToolCategoryDefinition("math").guidance).toEqual({
+            task: "Choose a calculator for arithmetic or percentage calculations.",
+            choice: [
+                { toolId: "calculator", when: "Evaluate expressions with addition, subtraction, multiplication, division and parentheses." },
+                { toolId: "percentage-calculator", when: "Calculate a percentage, change, adjustment or difference using explicit inputs." },
+            ],
+            limitation: "The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed. These tools are not general symbolic or arbitrary-precision calculators.",
+        })
+        // The limitation states the Calculator's real floating-point precision and denies arbitrary precision for both tools.
+        expect(getToolCategoryDefinition("math").guidance.limitation).toMatch(/JavaScript numbers/)
+        expect(getToolCategoryDefinition("math").guidance.limitation).toMatch(/not general symbolic or arbitrary-precision/)
+        expect(tool_definition_list.filter((tool) => tool.category === "math").map((tool) => tool.id)).toEqual(["calculator", "percentage-calculator"])
+        expect(getToolCategoryDefinition("time").guidance).toEqual({
+            task: "Choose a tool for durations, timestamps and dates, or age and birthdays.",
+            choice: [
+                { toolId: "time-arithmetic", when: "Add or subtract durations in HH:MM." },
+                { toolId: "timestamp-date-converter", when: "Convert Unix seconds or milliseconds and calendar dates with an explicit UTC offset." },
+                { toolId: "age-calculator", when: "Calculate calendar age and the next birthday on a chosen reference date." },
+            ],
+            limitation: "Time Arithmetic handles durations only. Timestamp conversion requires explicit units and offsets; named-zone wall-clock input and leap seconds are unsupported. Age uses Gregorian calendar dates and the stated leap-day convention.",
+        })
+        expect(JSON.stringify(getToolCategoryDefinition("time"))).not.toMatch(/percentage-calculator/i)
+        // "percentage-calculator" contains "age-calculator" as a substring, so match the exact quoted identity.
+        expect(JSON.stringify(getToolCategoryDefinition("math"))).not.toMatch(/"age-calculator"|timestamp/i)
     })
 
     it("keeps the Document, Image and Converter boundaries the batch requires", () => {
@@ -171,6 +195,13 @@ it("uses plural, natural category headings and describes only supported capabili
     for (const definition of tool_category_definition_list) {
         expect(definition.title, definition.id).not.toMatch(/\bTool\b(?!s)/)
         expect(definition.title, definition.id).not.toContain("&")
-        expect(`${definition.description} ${definition.guidance.task}`, definition.id).not.toMatch(/time ?zone|calendar|\bdates?\b|media/i)
+        const claim = `${definition.description} ${definition.guidance.task}`
+        // Dates are a supported Time capability only because Timestamp / Date Converter is registered there, and
+        // calendar age only because Age Calculator is registered there.
+        expect(claim, definition.id).not.toMatch(definition.id === "time" ? /time ?zone|media/i : /time ?zone|calendar|\bdates?\b|media/i)
     }
+    expect(getToolCategoryDefinition("time").description).toMatch(/\bdates\b/)
+    expect(getToolCategoryDefinition("time").description).toMatch(/calendar age/)
+    expect(tool_definition_list.some((tool) => tool.category === "time" && tool.id === "timestamp-date-converter")).toBe(true)
+    expect(tool_definition_list.some((tool) => tool.category === "time" && tool.id === "age-calculator")).toBe(true)
 })

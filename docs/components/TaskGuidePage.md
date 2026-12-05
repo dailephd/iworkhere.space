@@ -1,5 +1,12 @@
 # Component: TaskGuidePage
 
+> Historical v0.4.4 Batch 5 presentation contract. The public manual guide
+> detail route has been superseded: the four known `/guide/<slug>` routes
+> permanently redirect to `/workflows/<slug>` and unknown slugs return 404.
+> The current `/guide` is the interactive finder. The original component
+> contract below is retained for historical/source traceability, not a
+> claim that the old route still renders it.
+
 **Kind:** Component
 
 ## Representative File

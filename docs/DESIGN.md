@@ -1,8 +1,56 @@
 # Design system
 
+## Redesign baseline — v0.5.0
+
+The catalog-only Home and sitewide redesign shipped through PR #51 in v0.4.4;
+v0.5.0 extends the same architecture to 27 tools and 45 canonical URLs. The
+current Home is the H1 and concise factual introduction, search, category
+links and the registry catalog, with no featured-task or workflow-guide
+cards. The Guide finder and four operational workflows are separate routes;
+legacy manual-guide details redirect. The current header is fixed, and the
+footer is normal-flow content. Theme variation follows the 8V closeout rule
+below, not the earlier color-only rule. Dated candidate, pre-implementation,
+and release-specific sections preserve their original evidence and decisions;
+the later integrated design supersedes contradictory earlier requirements.
+The isolated A3 test patch is not part of the integrated redesign.
+
+### v0.6.0 design extension
+
+The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) defines
+the three new tool interfaces and their visual acceptance, using the existing
+ToolSurface, semantic controls, theme roles and page shell. After B2, Time asks one follow-up question ("What time or date task do you
+need?") with three choices, Time Arithmetic, Timestamp / Date Converter and Age
+Calculator ("Calculate an age or birthday"). After B3, Math
+asks "Which calculation do you need?" with two choices, Calculator ("Evaluate an
+arithmetic expression") and Percentage Calculator ("Calculate percentages").
+Age Calculator uses the same work/result
+ToolSurface pair, two plain YYYY-MM-DD fields, three 44 px actions, a
+three-column Years/Months/Days result row and wrapping secondary rows, with no
+new token, color or animation; its catalog icon is a calendar with a candle.
+Timestamp / Date Converter uses the same work/result ToolSurface pair: a native
+conversion-mode select, mode-specific plain text fields (with a Seconds or
+Milliseconds select for timestamps), Convert, Use now and Reset actions, and a
+result list of UTC, browser-local, Unix seconds and Unix milliseconds values,
+each wrapping and with its own Copy action. Its catalog icon is a clock and
+calendar with exchange arrows.
+Percentage Calculator uses the same work/result ToolSurface pair: a native
+"Calculation type" select (five modes), two mode-labelled plain text operand
+fields, a native "Adjustment direction" select shown only in the adjustment
+mode, Calculate and Reset 44 px actions, and a result surface with the
+canonical value (percent suffix only in percentage-unit modes), a separate
+Increase/Decrease/No change label, a distinct "Rounded to 12 decimal places"
+notice, the formula as plain text and one Copy action. Long exact values wrap
+([overflow-wrap:anywhere], the F1 precedent) instead of truncating, hiding
+overflow or scrolling the page. Its catalog icon is a percent sign. No new
+token, color or animation. Each populated family
+keeps the maximum two-question Guide journey. Current counts, routes, visual evidence
+and the historical finder descriptions remain valid for the v0.5.0 baseline.
+Update the affected current design contracts before their corresponding feature
+edits; do not present planned UI as released behavior.
+
 ## Approved homepage Colorfield adaptation — 2026-10-28
 
-Status: APPROVED DESIGN DIRECTION; IMPLEMENTED AS A VISUAL CANDIDATE on `feature/homepage-colorfield-refresh` (pending user review, not released). Reference colors apply to the original palette in Light only (`--home-*` tokens in `src/style/theme.css`); other palettes and modes derive from their own roles. Icons live in `src/app/HomeToolIcon.tsx`, keyed by tool slug with a generic fallback. This is a post-v0.4.4 homepage presentation decision, not an amendment to the released v0.4.3/v0.4.4 implementation history, a new utility release, or a change to the frozen v0.5.0/v0.6.0 catalogs. This section supersedes older homepage layout/order and restrained-category-fill preferences **for the next homepage implementation only**. Historical descriptions below remain historical. The approved direction is a colorful adaptation of the current category-based homepage, not a new website shell or a copy of the standalone prototype.
+Historical status at the 2026-10-28 checkpoint: APPROVED DESIGN DIRECTION; IMPLEMENTED AS A VISUAL CANDIDATE on `feature/homepage-colorfield-refresh` (pending user review, not released). Reference colors apply to the original palette in Light only (`--home-*` tokens in `src/style/theme.css`); other palettes and modes derive from their own roles. Icons live in `src/app/HomeToolIcon.tsx`, keyed by tool slug with a generic fallback. This is a post-v0.4.4 homepage presentation decision, not an amendment to the released v0.4.3/v0.4.4 implementation history, a new utility release, or a change to the frozen v0.5.0/v0.6.0 catalogs. This section supersedes older homepage layout/order and restrained-category-fill preferences **for the next homepage implementation only**. Historical descriptions below remain historical. The approved direction is a colorful adaptation of the current category-based homepage, not a new website shell or a copy of the standalone prototype.
 
 ### Product and information architecture
 
@@ -38,7 +86,7 @@ Use a comfortable three-column card grid when space permits, two columns at medi
 
 ### Screenshot-reviewed typography, secondary-section and dark-color correction — 2026-10-28
 
-Status: APPROVED CORRECTION FOR THE IN-PROGRESS LOCAL COLORFIELD CANDIDATE; visual acceptance and GitHub implementation evidence are not yet established. Eight supplied screenshots show the catalog using colorful icon/name/description cards while the five featured examples and four task-guide cards continue to use plain beige/white cards and underlined links. The screenshots' root backgrounds match Amber & Graphite Dark (#1B201E) and Cobalt & Terracotta Dark (#111A29), respectively, while the document-category panel looks identically plum (#392333) in both; this is evidence of a category fill that does not harmonize with the active palette. Both show muddy brown/mauve hero fills and competing bright accents. The One Dark screenshot was not supplied, so it still requires its own verification. This correction supersedes only the corresponding typography, visual-continuity and dark-homepage colors in the first Colorfield contract above. It does not undo the approved catalog-first sequence, tool descriptions, real search, theme identities, or historical plans.
+Historical status at the 2026-10-28 checkpoint: APPROVED CORRECTION FOR THE IN-PROGRESS LOCAL COLORFIELD CANDIDATE; visual acceptance and GitHub implementation evidence are not yet established. Eight supplied screenshots show the catalog using colorful icon/name/description cards while the five featured examples and four task-guide cards continue to use plain beige/white cards and underlined links. The screenshots' root backgrounds match Amber & Graphite Dark (#1B201E) and Cobalt & Terracotta Dark (#111A29), respectively, while the document-category panel looks identically plum (#392333) in both; this is evidence of a category fill that does not harmonize with the active palette. Both show muddy brown/mauve hero fills and competing bright accents. The One Dark screenshot was not supplied, so it still requires its own verification. This correction supersedes only the corresponding typography, visual-continuity and dark-homepage colors in the first Colorfield contract above. It does not undo the approved catalog-first sequence, tool descriptions, real search, theme identities, or historical plans.
 
 **Typography contract:** Use DM Sans as the one intentional primary public-site interface typeface, including Header/Footer and all homepage elements (intro, search, category board headings, card names/descriptions, featured examples, guides). Use the existing bundled `next/font/google` integration from `src/app/layout.tsx` to self-host a variable DM Sans family with `display: "swap"`, `subsets: ["latin"]`, and one CSS variable such as `--site-font-dm-sans`; set the current `--font-sans` and any actively consumed public sans role to that font with a system fallback. No browser runtime calls to Google Fonts, no external `@import`, no second font library and no bundled font files committed manually. Keep `--font-mono` for code and technical values. Do not introduce different heading/body font families on the homepage. Main headings use 700 with roughly 1.15–1.25 line-height, cards use 600–650 with 1.35–1.45, and body descriptions use 400–500 at a comfortable ~14–16px and 1.45–1.6 line-height. Maintain actual font rendering/fallback in screenshots, not merely an unused font variable. Test after font load and fallback for clipping and layout shift.
 
@@ -88,11 +136,11 @@ The integrated redesign establishes this header and Home composition. Verified b
 - The one semantic header, `HeaderViewportControl` footprint and `--header-height`, the no-JavaScript ordinary-flow fallback and the normal-flow footer are unchanged.
 - Home order: one H1 with at most one short factual sentence about the browser utilities and browser-local file handling, the existing ToolSearch, seven canonical category links, then the registry-driven catalog grouped by category with exactly one whole-card link per registered tool (27 in v0.5.0). The redesign removed the "Start with a common task" and "Practical file workflows" Home sections. The Guide finder and workflows have their own routes. Cards use the presentation-only `UtilityCard` with href, title, description, categoryId and categoryTitle. Category role variables supply their visual identity. At 390 x 844 a tool card is visible in the first viewport.
 - Implementation notes: the Menu below 1024 px and the Categories dropdown from 1024 px are one DOM list shown or hidden with CSS (no duplicated focusable links); the open Menu is a fixed overlay under the header. ThemeToggle keeps its markup and `global.css` raises its header trigger to 44 px. Without JavaScript the `<noscript>` rule shows every destination inline and lets the header row wrap. The unused `.home-hero-note` and `p.home-card-task` rules were removed after a source search found no other reference; `.home-support` selector alternatives remain because other ds-panel consumers share them. `src/app/HomeToolIcon.tsx` is no longer used by Home but is still used by the category route, so it is retained.
-- /workflows is a Server Component that lists the four workflows from `src/module/workflow/registry.ts`. All four (Prepare an Image for Upload, HEIC Photos to PDF, Assemble a PDF Packet, PDF Pages for Slides) are links to their operational detail routes; the "Coming soon" section renders only if the registry ever holds a workflow that is not operational, and none does now. The hub was the 35 to 36 sitemap addition; the four live workflow detail URLs make 40 (see "Workflow route: prepare-image-for-upload" and "Workflow routes: HEIC photos, PDF packet and slides").
+- /workflows is a Server Component that lists the four workflows from `src/module/workflow/registry.ts`. All four (Prepare an Image for Upload, HEIC Photos to PDF, Assemble a PDF Packet, PDF Pages for Slides) are links to their operational detail routes; the "Coming soon" section renders only if the registry ever holds a workflow that is not operational, and none does now. At the historical Prompt 2/6 checkpoints, the hub was the 35 to 36 sitemap addition and the four workflow detail URLs brought the intermediate total to 40 (see "Workflow route: prepare-image-for-upload" and "Workflow routes: HEIC photos, PDF packet and slides").
 
 ## Palette, semantic materials and design-system foundations (Prompt 3 of 9) - 2026-10-29
 
-Status: CURRENT on the local candidate (unreleased, uncommitted); proven by `test/e2e/sitewide-palette-foundation.spec.ts` and a 54-screenshot headless review. One Dark persistence: selecting One Dark stores palette `onedark` and keeps the previously chosen ordinary mode (system, light or dark) in the existing theme key; One Dark always renders fixed dark, the Light/Dark/System radios are disabled while it is active, and leaving it restores that mode, including after reloads. Legacy `theme=onedark` data loads as One Dark with a conservative dark mode. Dark category values for text, math, time, developer and document were retuned (and document, math, developer, time for One Dark) so dark sections separate by at least 20 RGB and labels reach 4.5:1 on every dark panel. Scope is the shared role layer only. The interiors of the 18 tools (controls, previews, statuses, outputs) are applied by Prompt 4 and are not changed here.
+Historical status at the Prompt 3 checkpoint: implemented on the then-local candidate (unreleased, uncommitted); proven by `test/e2e/sitewide-palette-foundation.spec.ts` and a 54-screenshot headless review. One Dark persistence: selecting One Dark stores palette `onedark` and keeps the previously chosen ordinary mode (system, light or dark) in the existing theme key; One Dark always renders fixed dark, the Light/Dark/System radios are disabled while it is active, and leaving it restores that mode, including after reloads. Legacy `theme=onedark` data loads as One Dark with a conservative dark mode. Dark category values for text, math, time, developer and document were retuned (and document, math, developer, time for One Dark) so dark sections separate by at least 20 RGB and labels reach 4.5:1 on every dark panel. Scope is the shared role layer only. The interiors of the 18 tools (controls, previews, statuses, outputs) are applied by Prompt 4 and are not changed here.
 
 - Appearances: exactly thirteen resolved appearances (original, mineral, oxblood, signal, cobalt, amber, each Light and Dark, plus the fixed-dark One Dark). Palette ids, names, default preference, storage keys and the pre-paint initializer are unchanged.
 - Role hierarchy (one token map, no second family): canvas (--background, --text, --text-muted); section/panel (--panel-bg, --panel-border); card (--card-bg, --card-border, --card-hover-bg); editable control (--input-bg, --input-border); preview (--preview-*); result (--result-*); primary action (--accent, --accent-hover, --contrast); secondary action (--secondary-action-*); feedback (--success, --warning, --danger, --danger-soft); focus (--focus-ring); category (--category-<id>, --category-<id>-soft); chrome (header, navigation, search, footer roles). The --home-* and board roles are expressions of these roles, not alternatives.
@@ -105,7 +153,7 @@ Status: CURRENT on the local candidate (unreleased, uncommitted); proven by `tes
 
 ## Tool interiors and cross-route presentation (Prompt 4 of 9) - 2026-10-29
 
-Status: implemented and browser-validated in this worktree (see the Prompt 4 report); not committed.
+Historical status at the Prompt 4 checkpoint: implemented and browser-validated in the then-local worktree (see the Prompt 4 report); not committed at that time.
 
 - All 18 tool interiors consume the P3 semantic roles through one shared set of hooks in global.css: tool-control (text, number, select, textarea), tool-file-input, tool-action-primary, tool-action-secondary, tool-preview, tool-result and tool-feedback (with data-tone success, warning or error). No tool owns a private hexadecimal or violet/teal/gray color.
 - ToolSurface (src/component/tool/ToolSurface.tsx) is a presentation-only section with kind work, preview, result or feedback and tone neutral, success, warning or error. It never fetches, reads files or imports the registry.
@@ -407,7 +455,7 @@ trigger on close. Native controls only; no animation. The dialog sits above ordi
 
 ## v0.4.3 task-first discovery and evidence presentation — 2026-10-18
 
-Status: The v0.4.3 implementation is complete and committed on `feature/v0.4.3-utility-value`; its initial implementation SHA `7a470957956100554d8e96d1aaa15b023b5acdeb` passed all eight required hosted workflows and nine jobs. Each later candidate SHA requires its own exact-SHA validation. v0.4.3 remains unreleased, and production deployment is tracked separately. This dated section records its approved design intent and preserves the existing viewport chrome and reporting controls.
+Historical status at the v0.4.3 implementation checkpoint: the implementation was complete and committed on `feature/v0.4.3-utility-value`; its initial implementation SHA `7a470957956100554d8e96d1aaa15b023b5acdeb` passed all eight required hosted workflows and nine jobs. Each later candidate SHA requires its own exact-SHA validation. v0.4.3 was unreleased at that checkpoint; the numbered release was subsequently published on 2026-10-21. Production deployment is tracked separately. This dated section records its approved design intent and preserves the existing viewport chrome and reporting controls.
 
 The homepage introduces practical tasks with honest, outcome-focused entry points to five *existing* file-processing utilities; it retains all registry-based category browsing, search and registered tool links. These are editorially chosen examples, never labeled as popularity or personalized recommendations without measured evidence. Category pages have genuinely different explanations grounded in present registered tools; minimal/one-tool categories do not receive repeated keyword filler.
 
@@ -419,7 +467,7 @@ v0.4.3 footer navigation (Batch 4, implemented): the existing single fixed, retr
 
 ## Workflow route: prepare-image-for-upload
 
-Status: IMPLEMENTED on the local candidate (Prompt 5, unreleased, uncommitted). Prompt 6 added the other three operational workflows, described in the next section; this workflow's presentation is unchanged.
+Historical status at Prompt 5: IMPLEMENTED on the then-local candidate (unreleased, uncommitted at that time). Prompt 6 added the other three operational workflows, described in the next section; this workflow's presentation is unchanged.
 
 - The route /workflows/prepare-image-for-upload is composed by a Server Component (PageHeader, breadcrumb, manual-guide link) around the client `WorkflowClient`. Processing is browser-local and in memory; nothing is uploaded or persisted.
 - Layout: one column on mobile, form beside progress from the lg breakpoint. The form uses the existing `tool-work` surface and `tool-control`, `tool-action-primary` and `tool-action-secondary` roles; progress uses `StageStepper`, a presentation-only ordered list; success uses the `tool-result` surface with `data-tone="success"`; failure uses the existing `tool-feedback` error role with `role="alert"`.
@@ -432,7 +480,7 @@ Status: IMPLEMENTED on the local candidate (Prompt 5, unreleased, uncommitted). 
 
 ## Workflow routes: HEIC photos, PDF packet and slides
 
-Status: IMPLEMENTED on the local candidate (Prompt 6, unreleased, uncommitted). The registry now holds four operational workflows and `/workflows/heic-photos-to-pdf`, `/workflows/assemble-pdf-packet` and `/workflows/pdf-pages-for-slides` are real routes composed exactly like the first (Server Component with PageHeader, breadcrumb and a manual-guide link around the client `WorkflowClient`). The manual Guides are unchanged and are not redirected. This section was written after the implementation, not before it; it records what is built and was reconciled against the captured screenshots.
+Historical status at Prompt 6: IMPLEMENTED on the then-local candidate (unreleased, uncommitted at that time). The registry now holds four operational workflows and `/workflows/heic-photos-to-pdf`, `/workflows/assemble-pdf-packet` and `/workflows/pdf-pages-for-slides` are real routes composed exactly like the first (Server Component with PageHeader, breadcrumb and a manual-guide link around the client `WorkflowClient`). The manual Guides are unchanged and are not redirected. This section was written after the implementation, not before it; it records what is built and was reconciled against the captured screenshots.
 
 - Presentation is shared with the first workflow and introduces no new color, shadow, animation or token: `tool-work` form surface, `tool-control`, `tool-action-primary` and `tool-action-secondary`, `StageStepper`, `tool-result` with `data-tone="success"`, `tool-feedback` for failures. Controls set their border to the existing `--text-muted` token (danger token when invalid), as the first workflow does. One column on mobile; form beside progress from the lg breakpoint.
 - Every input is chosen before the single Process action. Each form owns only its fields, ordering and request construction; the client owns running, cancelling and downloads. The Process button stays disabled, with a visible hint tied to it by `aria-describedby`, until the request is complete and valid. Nothing runs, and no success surface exists, before a real Process.
@@ -445,10 +493,10 @@ Status: IMPLEMENTED on the local candidate (Prompt 6, unreleased, uncommitted). 
 
 ## Interactive Guide finder and legacy Guide redirects
 
-Status: IMPLEMENTED on the local candidate (Prompt 7, unreleased, uncommitted). Written before implementation and reconciled below with what the browser run proved. Nothing here changes color, shadow, animation or any token.
+Historical status at Prompt 7: IMPLEMENTED on the then-local candidate (unreleased, uncommitted at that time). Written before implementation and reconciled below with what the browser run proved. Nothing here changes color, shadow, animation or any token.
 
 - /guide becomes a deterministic "Which tool or workflow should I use?" finder under the unbranded title "Find the Right Tool or Workflow". One H1 comes from the existing PageHeader. The Server Component renders the H1, the introduction, plain /discover and /workflows links that work without JavaScript, and the initial root choice group.
-- Flow: choose one of seven task families (Image, PDF, Text, Converters, Developer, Math, Time). Families with several distinct outcomes ask exactly one more question; Math and Time recommend their single tool immediately. A recommendation shows the real name, one sentence of rationale and one "Open <name>" link to the canonical /tool/* or /workflows/* path. Nothing navigates automatically.
+- Flow: choose one of seven task families (Image, PDF, Text, Converters, Developer, Math, Time). Families with several distinct outcomes ask exactly one more question; Time asks "What time or date task do you need?" (durations, Unix timestamps and dates, or an age or birthday), and Math asks "Which calculation do you need?" (an arithmetic expression, or percentages; v0.6.0 B3). A recommendation shows the real name, one sentence of rationale and one "Open <name>" link to the canonical /tool/* or /workflows/* path. Nothing navigates automatically.
 - The authored graph lives in src/module/content/toolFinder.ts and stores only ToolId and WorkflowSlug references plus questions, choice labels and rationales. Names and paths are resolved by the Server Component from the tool and workflow registries and passed to the client as plain data.
 - Choices are real buttons (tool-action-secondary family, full width, left aligned, at least 44px tall) inside a tool-work panel; the recommendation uses a tool-result panel and a tool-action-primary link. A button never contains a link and a link never contains a button. Choice cards are visually distinct from catalog tool cards and from workflow stage lists.
 - State is one in-memory path stack starting at "start". Back pops one level, Start over resets it. No URL query, storage, upload, network call, ranking or AI is involved. After each change focus moves to the new question or recommendation heading (tabIndex -1), and a polite status region announces the recommendation.
@@ -466,7 +514,7 @@ Status: SPECIFIED before implementation; reconciled below after verification.
 - Search is one client-local owner, ToolSearch, backed by a pure matcher (src/component/common/toolSearchMatch.ts). It indexes only real fields of the server projection (name, slug, description, canonical category label, category id, registered tags). No second tool list, no server call, no stored or transmitted query.
 - Matching: tokens are lower-cased, stripped of combining marks and punctuation, hyphenated slugs and phrases are split. A short fixed list of plural and verb forms is normalized (images to image, resizer/resizing to resize, and so on). Filler words are ignored unless the query is only filler. Every remaining token must match a field of the same tool (AND, order independent). Rank: name 4, slug 4, tag 3, description 2, category 1 per token, plus 10 for the ordered phrase in the name or slug; ties keep registry order.
 - Controls: a visible "Search" label, a short placeholder ("Search tools or tasks"), one native select "Filter by tag" (All tags plus sorted registered tags) replacing 37 tag buttons, and a stable polite atomic status region ("N tools found", "1 tool found", "No tools found. Try a different name or task."). Category badges show canonical titles from category.ts, never raw ids. Result descriptions are not line-clamped.
-- Home: blank query keeps the seven category entries and the 18 catalog cards. A non-blank query replaces both with one filtered result list; clearing restores them. /discover: search and result list come first, one list only, filtered in place; the category overview follows the results.
+- Home: blank query keeps the seven category entries and the 18 catalog cards. A non-blank query replaces both with one filtered result list; clearing restores them. The 18-card count was the original checkpoint; v0.5.0 has 27 registry entries. /discover: search and result list come first, one list only, filtered in place; the category overview follows the results.
 - Tool page order: header, tool, compact "How to use", "Worked example", deeper reference and limits, "Related tools" (neutral heading for every category) and workflow links. Explanatory prose is limited to about 75ch; tool inputs and results are not.
 - Supporting pages: Contact points only at controls that are actually visible; Privacy gets an "On this page" list linking the nine existing sections (scroll-mt below the fixed header). Messages: quoted UI strings, calm no-reduction compression note, "Enter HTML to extract text." for empty HTML, "1 PDF verified" / "1 image verified", and Time Arithmetic field errors with aria-invalid, aria-describedby and one live error region.
 - Workflow pages link to the /guide finder ("Find another tool or workflow") instead of their own redirecting legacy /guide URL; the hub speaks of four operational workflows, not manual guides.
