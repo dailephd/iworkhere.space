@@ -812,6 +812,37 @@ v0.6.0 is complete when:
 - financial calculators outside separately approved scope
 - server-backed saved history
 
+## Version 0.6.1 — Correctness, Security and Architecture Maintenance
+
+Status: in progress on `feature/v0.6.1-correctness-maintenance` from the
+published v0.6.0 commit `753749145d7a637973bd90d19aa564367a1bd037`. Not
+released, not release-ready and not deployed. The package version stays
+`0.6.0` during maintenance.
+
+### Goal
+
+Resolve the complete known defect backlog recovered from the v0.6.0 evidence
+before any further catalog expansion.
+
+### Scope
+
+The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
+sole authoritative maintenance plan and defect ledger (DEF-01 onward). Its
+frozen sequence is M0 evidence admission, M1 missing-resource robots metadata,
+M2 security headers and authenticated Dashboard/Reporting acceptance, M3
+route-level component loading, M4 service-worker lifecycle (coordinated with
+M3), M5 clipboard and physical-device acceptance, M6 test and CI reliability,
+M7 build-time and authorized resource cleanup, M8 remaining findings, and M9
+closure audit. Readiness, release preparation, publication and closeout follow
+M9 separately.
+
+### Exclusions
+
+- new tools, categories or other product features;
+- the separate unreleased TinyAdz/v0.5.1 provider work;
+- any move of Version TBD feature items other than the security-header
+  defect (DEF-02).
+
 ## Post-v0.6 catalog architecture checkpoint
 
 After the 30-tool A+B catalog is complete, reassess the current architecture before planning a much larger catalog.
@@ -939,6 +970,10 @@ They must not be silently folded into a catalog version without an explicit plan
 
 A security-header policy remains planned.
 
+Assignment (2026-12-05): the missing headers are now ledger defect DEF-02 in
+the [v0.6.1 maintenance plan](plans/v0.6.1-implementation-plan.md), batch M2.
+The requirements below still apply to that work.
+
 Before assignment to a version, define the exact policy, owner, environment differences, compatibility requirements, and validation evidence. This work is likely to become relevant when network/server-backed capabilities materially expand.
 
 ### Recently-used tool integration
@@ -1025,6 +1060,8 @@ v0.5.0  Developer & Text Utility Suite (released 2026-12-03)
         ↓
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
+        ↓
+v0.6.1  Correctness, Security and Architecture Maintenance (in progress)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1104,6 +1141,11 @@ This roadmap does not authorize a coding agent to:
 Where a version has unresolved planning decisions, resolve them before its implementation plan is frozen.
 
 ## Next planning action
+
+Current (2026-12-05): v0.6.1 maintenance follows the
+[v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1
+are recorded there; M2 is next and needs its own authorization. The v0.6.0
+record below is historical.
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
 records the planner-defined feature contracts, architecture, test responsibilities
