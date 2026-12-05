@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased — v0.6.0 — Time & Everyday Calculators
+## v0.6.0 — Time & Everyday Calculators — 2026-12-05
 
-Local implementation candidate. Not versioned, published or deployed; the package remains `0.5.0`.
+Public application package `0.6.0`; Dashboard and Reporting remain `0.1.0`. GitHub Release and production deployment identity are separate records.
 
 ### Added
 
@@ -29,7 +29,7 @@ Local implementation candidate. Not versioned, published or deployed; the packag
 
 ### Security
 
-- Development dependencies only: `cross-spawn` 7.1.2 (GHSA-w3gc-668g-rf8f) and `minimatch` 11.0.10 (GHSA-3924-r96c-gp9w) in the public application, Dashboard and Reporting. Production dependencies are unchanged.
+- Development dependencies only, in the public application, Dashboard and Reporting: `cross-spawn` 7.1.2 (GHSA-w3gc-668g-rf8f) and, under `@typescript-eslint/typescript-estree`, `minimatch` 11.0.10 (GHSA-3924-r96c-gp9w). Production dependencies are unchanged.
 
 ### Architecture
 

@@ -183,9 +183,11 @@ container reports are uploaded with distinct run/attempt artifact names and
 30-day retention. Local aggregate verification
 remains the original four steps; E2E and Container are separate.
 
-For v0.6.0, complete local and exact-SHA hosted readiness are still pending.
-CodeQL is not configured and is not an applicable gate. How to control preview
-deployments created by `validation/**` pushes must be decided before a push.
+For v0.6.0, exact-SHA hosted readiness passed on 2026-12-05 for
+`25f1f52280bac9f775b3bcff0e7bcb76b0d5b6a9`; later commits need
+their own checks. CodeQL is not configured and is not an applicable gate. A
+push can create Vercel preview deployments; decide how to control them before
+pushing a validation or release branch.
 
 Exact-SHA hosted validation passed at `339091c5aaf4ad31be656756a7f4e4c121cc37de`
 on `validation/v0.2.0-heic-license-339091c5`: Typecheck 37092677963, Lint

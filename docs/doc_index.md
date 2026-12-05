@@ -100,14 +100,14 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The current public application source and numbered GitHub Release are v0.5.0
-(published 2026-12-03). The preceding releases were v0.4.4 (2026-11-28) and
+The current public application source is v0.6.0; GitHub Release and deployment
+records are verified separately. The v0.5.0 GitHub Release was published
+2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
 v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
 preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md)
 records the preceding site-quality milestone. The v0.5.0 source includes the
-Developer and Text catalog. The v0.6.0 B1, B2 and B3 working source (not
-released) adds Timestamp / Date Converter, Age Calculator and Percentage
-Calculator, giving 30 tools and 48 sitemap URLs.
+Developer and Text catalog. The v0.6.0 source adds Timestamp / Date Converter,
+Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit
@@ -140,7 +140,7 @@ Current v0.3.1 Vercel Web Analytics lifecycle references:
 - `project-status.md` and `ROADMAP.md`: current source and version-level plan.
   v0.4.3 was published on 2026-10-21; production deployment status is tracked
   separately. Master includes later maintenance. v0.4.4 is implemented and
-  validated as release source. The v0.5.0 source expands the catalog to 27 tools.
+  validated as release source. The v0.6.0 source expands the catalog to 30 tools.
   Deployment identity and health require
   their own evidence; historical launch records remain date-scoped.
 
@@ -220,9 +220,9 @@ authority, not evidence that a batch or version was implemented.
 bounded v0.5.0 source retrieval. Owns the three utility contracts, calendar and
 exact-decimal ownership, UI and integration behavior, test responsibilities,
 path boundaries, measured catalog checkpoint and implementation batches.
-The three tools are implemented in a local candidate; no release is claimed.
+The three tools are implemented in the v0.6.0 source.
 The document keeps every dated planner amendment and a B5 record.
-**When to read:** Before pre-release readiness or any change to v0.6.0 behavior.
+**When to read:** Before any change to v0.6.0 behavior.
 **Relations:** [Implementation plan](plans/v0.6.0-implementation-plan.md),
 ROADMAP.md, project-status.md, architecture.md, DESIGN.md, modules/Registry.md,
 TESTING.md and ADVERTISING.md. Current-state contracts must be reconciled as

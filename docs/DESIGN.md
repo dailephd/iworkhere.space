@@ -1,6 +1,6 @@
 # Design system
 
-## Current release baseline — v0.5.0
+## Redesign baseline — v0.5.0
 
 The catalog-only Home and sitewide redesign shipped through PR #51 in v0.4.4;
 v0.5.0 extends the same architecture to 27 tools and 45 canonical URLs. The
@@ -14,14 +14,13 @@ and release-specific sections preserve their original evidence and decisions;
 the later integrated design supersedes contradictory earlier requirements.
 The isolated A3 test patch is not part of the integrated redesign.
 
-### v0.6.0 design extension (implemented locally, not released)
+### v0.6.0 design extension
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) defines
 the three new tool interfaces and their visual acceptance, using the existing
-ToolSurface, semantic controls, theme roles and page shell. After B2 (local,
-unreleased), Time asks one follow-up question ("What time or date task do you
+ToolSurface, semantic controls, theme roles and page shell. After B2, Time asks one follow-up question ("What time or date task do you
 need?") with three choices, Time Arithmetic, Timestamp / Date Converter and Age
-Calculator ("Calculate an age or birthday"). After B3 (local, unreleased), Math
+Calculator ("Calculate an age or birthday"). After B3, Math
 asks "Which calculation do you need?" with two choices, Calculator ("Evaluate an
 arithmetic expression") and Percentage Calculator ("Calculate percentages").
 Age Calculator uses the same work/result
