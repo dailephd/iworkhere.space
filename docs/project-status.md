@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0 and M1, 2026-12-05)
+## v0.6.1 maintenance — in progress (M0, M1 and M1-R1, 2026-12-05)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -15,9 +15,15 @@
   `buildNotFoundMetadata()`. Local production-style and preview evidence is in
   the plan's M1 record. The live production site still serves the defect until
   an authorized release deploys the correction.
+- M1-R1 (DEF-07): the Age Calculator invariant sweep fell close to or past
+  the 5 s timeout because of per-condition Vitest matcher overhead. It now uses
+  plain test-local checks with the same 12,808 cases and invariants, plus
+  negative controls. The test now takes about 0.1 s instead of 2.3–3.0 s, and
+  canonical `npm run verify` passes locally (3811 unit tests). Hosted CI on the
+  exact candidate has not run.
 - Known open defects include missing security headers (DEF-02), shared tool
-  JavaScript on every route (DEF-03) and the Age Calculator unit-test timeout
-  (DEF-07), which recurred during M1 validation.
+  JavaScript on every route (DEF-03) and environment-sensitive contact tests
+  (DEF-27).
 
 ## Current source — v0.6.0 — Time & Everyday Calculators
 
