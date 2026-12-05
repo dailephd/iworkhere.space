@@ -8,6 +8,10 @@ describe("app not-found", () => {
         expect(metadata.robots).toEqual({ index: false, follow: false });
     });
 
+    it("carries no canonical, description or social metadata to inherit", () => {
+        expect(Object.keys(metadata).sort()).toEqual(["robots", "title"]);
+    });
+
     it("explains the missing page and links to All tools", () => {
         const html = renderToStaticMarkup(<NotFound />);
         expect(html).toContain("Page not found");

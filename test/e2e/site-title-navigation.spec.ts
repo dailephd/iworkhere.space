@@ -8,7 +8,7 @@ async function publicPath(request: import("@playwright/test").APIRequestContext)
     return [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
 }
 
-// Independent expectation for all 47 sitemap identities; production code keeps no second title table.
+// Independent expectation for all 48 sitemap identities; production code keeps no second title table.
 const expectedTitle: Record<string, string> = {
     "/": "Browser Tools for PDFs, Images and Text - iworkhere",
     "/discover": "All Tools - iworkhere",
@@ -79,6 +79,7 @@ test("every public URL has its descriptive browser title in initial HTML and the
         expect(description, path).toBeTruthy();
         descriptionList.add(description!);
         await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", expect.stringMatching(/ — iworkhere\.space$/));
+        expect((await page.evaluate(readDocumentMetadata)).robots.flatMap(robotsToken), path).toEqual(validRobotsToken);
     }
     expect(descriptionList.size, "page-specific descriptions").toBeGreaterThanOrEqual(25);
 });
@@ -151,16 +152,124 @@ test("Guides is the last primary link in keyboard order, the category disclosure
 
 const expected404 = "Failed to load resource: the server responded with a status of 404 (Not Found)";
 
-// A 404 response logs one browser resource message; every other console error or page error still fails.
-// Next adds its own noindex tag beside the page metadata; every robots tag must forbid indexing.
-async function expectOnlyNoindex(page: import("@playwright/test").Page) {
-    const content = await page.locator('meta[name="robots"]').evaluateAll(list => list.map(node => node.getAttribute("content") ?? ""));
-    expect(content.length).toBeGreaterThan(0);
-    for (const value of content) expect(value).toContain("noindex");
+// Valid public pages are indexable only in production; preview and development builds forbid indexing.
+// This expectation is independent of the production isIndexable helper.
+const productionIndexing = process.env.VERCEL_ENV === undefined || process.env.VERCEL_ENV === "production";
+const validRobotsToken = productionIndexing ? ["index", "follow"] : ["noindex", "nofollow"];
+const affirmativeRobotsToken = new Set(["index", "follow", "all"]);
+
+// Normalized exact directive tokens: "NoIndex , nofollow" -> ["noindex", "nofollow"].
+// Exact tokens keep "index" distinct from "noindex" and "follow" distinct from "nofollow".
+function robotsToken(content: string): string[] {
+    return content.split(",").map(token => token.trim().toLowerCase()).filter(token => token.length > 0);
 }
 
+// Every reason a missing resource's robots directives (all meta elements plus any X-Robots-Tag header)
+// are not an unambiguous noindex and nofollow. "none" means both. An empty result is the only pass.
+function missingResourceRobotsViolation(directiveList: string[]): string[] {
+    const token = directiveList.flatMap(robotsToken);
+    const violation: string[] = [];
+    if (token.length === 0) violation.push("no robots directive");
+    if (!token.includes("noindex") && !token.includes("none")) violation.push("noindex missing");
+    if (!token.includes("nofollow") && !token.includes("none")) violation.push("nofollow missing");
+    for (const value of token) {
+        if (affirmativeRobotsToken.has(value)) violation.push(`affirmative directive "${value}"`);
+    }
+    return violation;
+}
+
+interface DocumentMetadata {
+    title: string;
+    robots: string[];
+    canonical: string[];
+    description: string[];
+    social: string[];
+}
+
+// Runs inside the page: reads parsed document metadata, never the serialized React payload.
+function readDocumentMetadata(): DocumentMetadata {
+    const attribute = (selector: string, name: string) => Array.from(document.querySelectorAll(selector)).map(node => node.getAttribute(name) ?? "");
+    return {
+        title: document.title,
+        robots: attribute('meta[name="robots"], meta[name="googlebot"]', "content"),
+        canonical: attribute('link[rel="canonical"]', "href"),
+        description: attribute('meta[name="description"]', "content"),
+        social: Array.from(document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]')).map(node => `${node.getAttribute("property") ?? node.getAttribute("name")}=${node.getAttribute("content")}`),
+    };
+}
+
+// Installed before any document parses: records every robots directive ever inserted or rewritten in place,
+// including streamed metadata.
+function recordRobotsHistory() {
+    const history: string[] = [];
+    (window as unknown as { __robotsHistory: string[] }).__robotsHistory = history;
+    const selector = 'meta[name="robots"], meta[name="googlebot"]';
+    const record = (node: Node) => {
+        if (!(node instanceof Element)) return;
+        const candidate = node.matches(selector) ? [node] : Array.from(node.querySelectorAll(selector));
+        for (const meta of candidate) history.push(meta.getAttribute("content") ?? "");
+    };
+    new MutationObserver(list => {
+        for (const mutation of list) {
+            if (mutation.type === "attributes") record(mutation.target);
+            else mutation.addedNodes.forEach(record);
+        }
+    }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["content", "name"] });
+}
+
+// Counts React Suspense boundaries still waiting for streamed content.
+function pendingStreamBoundaryCount(): number {
+    const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
+    let count = 0;
+    while (walker.nextNode()) if ((walker.currentNode as Comment).data === "$?") count += 1;
+    return count;
+}
+
+type Page = import("@playwright/test").Page;
+
+// Metadata is complete when the app has hydrated (the Themes control enables after hydration),
+// no streamed boundary is pending, and the document title has reached the expected value.
+async function settleMetadata(page: Page, title: string) {
+    await expect(page.getByRole("button", { name: "Themes", exact: true })).toBeEnabled();
+    await expect.poll(() => page.evaluate(pendingStreamBoundaryCount)).toBe(0);
+    await expect.poll(() => page.title()).toBe(title);
+}
+
+function expectMissingResourceMetadata(metadata: DocumentMetadata, label: string) {
+    expect(metadata.title, `${label} title`).toBe(notFoundTitle);
+    expect(missingResourceRobotsViolation(metadata.robots), `${label} robots ${JSON.stringify(metadata.robots)}`).toEqual([]);
+    expect(metadata.canonical, `${label} inherits no canonical`).toEqual([]);
+    expect(metadata.description, `${label} inherits no description`).toEqual([]);
+    expect(metadata.social, `${label} inherits no social metadata`).toEqual([]);
+}
+
+async function expectRobotsHistoryOnlyMissingResource(page: Page, label: string) {
+    const history = await page.evaluate(() => (window as unknown as { __robotsHistory: string[] }).__robotsHistory);
+    expect(missingResourceRobotsViolation(history), `${label} robots history ${JSON.stringify(history)}`).toEqual([]);
+}
+
+async function resetRobotsHistory(page: Page) {
+    await page.evaluate(() => { (window as unknown as { __robotsHistory: string[] }).__robotsHistory.length = 0; });
+}
+
+// Actual App Router client-side navigation through the router Next exposes on window; not a document load.
+async function routerPush(page: Page, href: string) {
+    await page.evaluate(target => (window as unknown as { next: { router: { push(href: string): void } } }).next.router.push(target), href);
+}
+
+const validStartPath = "/tool/calculator";
+
+async function expectValidMetadata(page: Page, path: string) {
+    await settleMetadata(page, expectedTitle[path]);
+    const metadata = await page.evaluate(readDocumentMetadata);
+    expect(metadata.robots.flatMap(robotsToken), `${path} robots`).toEqual(validRobotsToken);
+    expect(metadata.canonical, `${path} canonical`).toEqual([`https://iworkhere.space${path}`]);
+}
+
+// A 404 response logs one browser resource message; every other console error or page error still fails.
 async function openInvalidPage(browser: import("@playwright/test").Browser, viewport: import("@playwright/test").ViewportSize | null) {
     const context = await browser.newContext({ viewport });
+    await context.addInitScript(recordRobotsHistory);
     const page = await context.newPage();
     const unexpected: string[] = [];
     page.on("pageerror", error => unexpected.push(error.message));
@@ -170,27 +279,110 @@ async function openInvalidPage(browser: import("@playwright/test").Browser, view
     return { context, page, unexpected };
 }
 
-test("a directly requested invalid URL returns 404 with the exact title and noindex", async ({ browser, request }, testInfo) => {
-    const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
-    const response = await page.goto("/no-such-page");
-    expect(response?.status()).toBe(404);
-    expect(await page.title()).toBe(notFoundTitle);
-    await expectOnlyNoindex(page);
-    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-    const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).not.toContain("no-such-page");
-    expect(unexpected).toEqual([]);
-    await context.close();
+test("robots evaluation uses exact tokens and rejects contradictory or partial missing-resource directives", () => {
+    expect(robotsToken(" NoIndex ,nofollow ")).toEqual(["noindex", "nofollow"]);
+    expect(missingResourceRobotsViolation(["noindex", "noindex, nofollow"])).toEqual([]);
+    expect(missingResourceRobotsViolation(["none"])).toEqual([]);
+    // Negative controls: the inherited affirmative tag beside a negative one, and a partial negative.
+    expect(missingResourceRobotsViolation(["index, follow", "noindex, nofollow"])).toEqual(['affirmative directive "index"', 'affirmative directive "follow"']);
+    expect(missingResourceRobotsViolation(["noindex, follow"])).toEqual(["nofollow missing", 'affirmative directive "follow"']);
+    expect(missingResourceRobotsViolation(["noindex"])).toEqual(["nofollow missing"]);
+    expect(missingResourceRobotsViolation([])).toEqual(["no robots directive", "noindex missing", "nofollow missing"]);
+    // Substring matching would wrongly accept "index" via "noindex"; exact tokens do not.
+    expect(robotsToken("noindex, nofollow")).not.toContain("index");
+    expect(robotsToken("noindex, nofollow")).not.toContain("follow");
 });
 
-test("client-side navigation to an invalid URL keeps the exact title and noindex", async ({ browser }, testInfo) => {
+const invalidRoute = [
+    { family: "unmatched site path", path: "/no-such-page" },
+    { family: "tool", path: "/tool/xyz" },
+    { family: "category", path: "/category/xyz" },
+    { family: "guide", path: "/guide/xyz" },
+    { family: "workflow", path: "/workflows/xyz" },
+];
+
+for (const { family, path } of invalidRoute) {
+    test.describe(`missing ${family} resource ${path}`, () => {
+        test("direct HTTP response is 404 and its parsed HTML forbids indexing without inherited Home metadata", async ({ browser, request }) => {
+            const response = await request.get(path, { maxRedirects: 0 });
+            expect(response.status()).toBe(404);
+            const header = response.headers()["x-robots-tag"];
+            const html = await response.text();
+            const context = await browser.newContext({ javaScriptEnabled: false });
+            const parser = await context.newPage();
+            await parser.setContent(html, { waitUntil: "domcontentloaded" });
+            const metadata = await parser.evaluate(readDocumentMetadata);
+            await context.close();
+            if (header !== undefined) expect(missingResourceRobotsViolation([header]), "X-Robots-Tag").toEqual([]);
+            expectMissingResourceMetadata(metadata, `${path} initial HTML`);
+            const sitemap = await (await request.get("/sitemap.xml")).text();
+            expect(sitemap).not.toContain(path);
+        });
+
+        test("direct navigation and reload keep only negative directives through hydration and streaming", async ({ browser }, testInfo) => {
+            const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
+            expect((await page.goto(path))?.status()).toBe(404);
+            await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+            await settleMetadata(page, notFoundTitle);
+            expectMissingResourceMetadata(await page.evaluate(readDocumentMetadata), `${path} final DOM`);
+            await expectRobotsHistoryOnlyMissingResource(page, path);
+            expect((await page.reload())?.status()).toBe(404);
+            await settleMetadata(page, notFoundTitle);
+            expectMissingResourceMetadata(await page.evaluate(readDocumentMetadata), `${path} after reload`);
+            await expectRobotsHistoryOnlyMissingResource(page, `${path} after reload`);
+            expect(unexpected).toEqual([]);
+            await context.close();
+        });
+
+        test("client-side App Router navigation from a valid page, then back and forward", async ({ browser }, testInfo) => {
+            const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
+            expect((await page.goto(validStartPath))?.status()).toBe(200);
+            await expectValidMetadata(page, validStartPath);
+            await resetRobotsHistory(page);
+            const documentRequest: string[] = [];
+            page.on("request", request => { if (request.resourceType() === "document") documentRequest.push(new URL(request.url()).pathname); });
+            await routerPush(page, path);
+            await expect(page).toHaveURL(url => url.pathname === path);
+            await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+            await settleMetadata(page, notFoundTitle);
+            // Next may fall back to a document load for a route it cannot match on the client; record which happened.
+            testInfo.annotations.push({ type: "router-transition", description: documentRequest.length === 0 ? "soft (no document request)" : `hard fallback: ${documentRequest.join(", ")}` });
+            expectMissingResourceMetadata(await page.evaluate(readDocumentMetadata), `${path} after client navigation`);
+            // After a soft transition the history holds only directives inserted since the reset; after a hard fallback it is the new document's own.
+            await expectRobotsHistoryOnlyMissingResource(page, `${path} after client navigation`);
+            await page.goBack();
+            await expect(page).toHaveURL(url => url.pathname === validStartPath);
+            await expectValidMetadata(page, validStartPath);
+            await page.goForward();
+            await expect(page).toHaveURL(url => url.pathname === path);
+            await settleMetadata(page, notFoundTitle);
+            expectMissingResourceMetadata(await page.evaluate(readDocumentMetadata), `${path} after forward`);
+            expect(unexpected).toEqual([]);
+            await context.close();
+        });
+
+        test("client-side App Router navigation from the missing resource to a valid page restores indexable metadata", async ({ browser }, testInfo) => {
+            const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
+            expect((await page.goto(path))?.status()).toBe(404);
+            await settleMetadata(page, notFoundTitle);
+            await routerPush(page, validStartPath);
+            await expect(page).toHaveURL(url => url.pathname === validStartPath);
+            await expectValidMetadata(page, validStartPath);
+            expect(unexpected).toEqual([]);
+            await context.close();
+        });
+    });
+}
+
+test("deeper and malformed invalid paths return 404 and forbid indexing in HTML and the hydrated DOM", async ({ browser, request }, testInfo) => {
     const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
-    await page.goto("/");
-    await page.evaluate(() => (window as unknown as { next: { router: { push(href: string): void } } }).next.router.push("/no-such-page"));
-    await expect(page).toHaveURL(/\/no-such-page$/);
-    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-    await expect.poll(() => page.title()).toBe(notFoundTitle);
-    await expectOnlyNoindex(page);
+    for (const path of ["/tool/xyz/deeper", "/category/xyz/deeper", "/guide/xyz/deeper", "/workflows/xyz/deeper", "/no-such/deeper/path", "/tool/XYZ%20bad", "/category/%00"]) {
+        const response = await request.get(path, { maxRedirects: 0 });
+        expect(response.status(), path).toBe(404);
+        expect((await page.goto(path))?.status(), path).toBe(404);
+        await settleMetadata(page, notFoundTitle);
+        expectMissingResourceMetadata(await page.evaluate(readDocumentMetadata), `${path} final DOM`);
+    }
     expect(unexpected).toEqual([]);
     await context.close();
 });

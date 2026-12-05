@@ -831,11 +831,31 @@ Dynamic metadata generation from tool definitions.
 - `buildToolMetadata(seo)` — generates Next.js `Metadata` from tool SEO data
 - `buildCategoryMetadata(slug, title, description)` — generates metadata for
   category pages
+- `buildPageMetadata(seo)` — title, description, canonical, social fields and
+  the environment robots policy for any valid page
+- `buildNotFoundMetadata()` — the not-found title and
+  `robots: { index: false, follow: false }` only (v0.6.1 M1, DEF-01)
+
+### Metadata ownership (v0.6.1 M1)
+- The root layout owns only site-wide metadata: `metadataBase`, `manifest` and
+  the `google-adsense-account` verification value. It sets no title,
+  description, canonical, social fields or robots directive.
+- Every valid page owns its own page metadata through the builders above; the
+  Home page owns the Home title, description, canonical and social fields.
+- Missing resources use `buildNotFoundMetadata()`: `src/app/not-found.tsx` and
+  the `generateMetadata` fallback of the tool, category, guide and workflow
+  dynamic routes. Next.js streams route metadata and applies it after
+  hydration, so a fallback must never be `{}` (that resolved to inherited
+  metadata and overrode the not-found metadata).
+- Native `notFound()`, the HTTP 404 status, the permanent redirects and workflow
+  `dynamicParams = false` are unchanged. There is no middleware or client-side
+  metadata repair.
 
 ### Rules
 - No hardcoded SEO in page files
 - Tool pages export `generateMetadata` that calls `buildToolMetadata`
 - Category pages export `generateMetadata` that calls `buildCategoryMetadata`
+- Missing-resource fallbacks return `buildNotFoundMetadata()`
 - Scales automatically when new tools are added to registry
 
 ---

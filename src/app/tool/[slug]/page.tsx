@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getToolBySlug } from "@/module/tool/registry";
-import { buildToolMetadata } from "@/lib/seo";
+import { buildNotFoundMetadata, buildToolMetadata } from "@/lib/seo";
 import { ToolPageTemplate } from "@/component/tool/ToolPageTemplate";
 import { ToolClientFrame } from "@/component/tool/ToolClientFrame";
 import { getToolGuide } from "@/module/tool/guide";
@@ -17,7 +17,7 @@ interface ToolPageProp {
 export async function generateMetadata({ params }: ToolPageProp): Promise<Metadata> {
     const { slug } = await params;
     const tool = getToolBySlug(slug);
-    if (!tool) return {};
+    if (!tool) return buildNotFoundMetadata();
     return buildToolMetadata(tool.seo);
 }
 

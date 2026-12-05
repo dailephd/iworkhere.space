@@ -63,3 +63,15 @@ export function buildCategoryMetadata(
 ): Metadata {
     return buildPageMetadata({ title, description, canonicalPath: `/category/${slug}` })
 }
+
+/**
+ * Metadata for every missing resource: the not-found page and the generateMetadata fallback of
+ * dynamic routes that call notFound(). It never indexes or follows, in every environment, and it
+ * carries no canonical, description or social fields, so nothing from another page can apply.
+ */
+export function buildNotFoundMetadata(): Metadata {
+    return {
+        title: buildBrowserTitle("Page Not Found"),
+        robots: { index: false, follow: false },
+    }
+}
