@@ -1104,9 +1104,11 @@ are now reported implemented in the local uncommitted 30-tool candidate, not a
 published release. B4 and the matched B4-R1 diagnostic are accepted on the
 reported evidence, with targeted performance and shared-bundle follow-ups;
 no material source-attributable build regression was demonstrated. The next
-action is B5 (implementation completeness and documentation reconciliation),
-then separate pre-release readiness. Preserve accepted behavior, future scope,
-and all historical measurements. Preserve historical evidence and
+action is B5-R1: the reported B5 completeness audit is accepted subject to a
+bounded signed-input keyboard hint correction and two stale-document fixes.
+Then establish an authorized exact-candidate commit and perform separate
+pre-release readiness. Preserve accepted behavior, future scope and all
+historical measurements. Preserve historical evidence and
 exclude the separate blocked v0.5.1 maintenance work. The approved catalog scope remains Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, preserving the existing time/math
 architecture, seven categories and all 27 existing tools. The post-catalog
