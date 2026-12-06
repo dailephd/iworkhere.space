@@ -49,7 +49,7 @@ other external provider. Every Playwright test runs inside two boundaries:
 - **Not covered.** Requests a service worker makes itself may bypass Playwright
   context routes; they still go through the network boundary. Docker-dependent lanes
   (`test:support-e2e` database journeys, Reporting `test:permissions`) need a
-  running Docker engine.
+  running Docker engine and use disposable PostgreSQL containers.
 
 ## v0.6.1 M2-R1 document nonces and worker policy (DEF-02)
 

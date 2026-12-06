@@ -41,7 +41,7 @@
   AdSense, TinyAdz, combined, preview, support and worker/offline lanes pass
   locally with zero network-boundary attempts. Test and documentation changes
   only. The Docker-dependent support journeys and Reporting `test:permissions`
-  were not run: the Docker engine is not running.
+  pass against disposable PostgreSQL.
 - DEF-05 (Dashboard) and DEF-06 (Reporting MCP) authenticated production
   acceptance are BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE. Each needs an
   attended, authorized sign-in.
