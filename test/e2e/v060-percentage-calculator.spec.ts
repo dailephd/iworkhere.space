@@ -284,9 +284,9 @@ test("copies exactly the displayed value, including the percent sign for percent
     expect(await lastWritten()).toBe("33.333333333333%");
 });
 
-test("shows a recoverable message when the clipboard rejects the write, with only a fixed content-free diagnostic", async ({ browser }, testInfo) => {
+test("shows a recoverable message when the clipboard rejects the write, with only a fixed content-free diagnostic", async ({ createIsolatedContext }, testInfo) => {
     // Own context: the expected captureError diagnostic is asserted exactly here instead of by the shared fixture.
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
     const consoleError: string[] = [];
     const pageError: string[] = [];
     try {

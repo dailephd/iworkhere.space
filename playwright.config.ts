@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { defineConfig } from "@playwright/test";
+import { configuredLaunchProxy } from "./test/e2e/support/networkBoundary";
 
 const runId = process.env.E2E_RUN_ID ?? `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomBytes(4).toString("hex")}`;
 process.env.E2E_RUN_ID = runId;
@@ -8,6 +9,7 @@ const reportDir = path.resolve("test-report", "e2e", runId);
 const externalBaseUrl = process.env.E2E_BASE_URL;
 // Opt-in Windows-only diagnostic for Chromium loopback ERR_NO_BUFFER_SPACE; off unless the variable is exactly "true".
 const useWindowsLoopbackMitigation = process.platform === "win32" && process.env.E2E_DISABLE_TCP_PORT_RANDOMIZATION_WIN === "true";
+const baseURL = externalBaseUrl ?? "http://127.0.0.1:3100";
 
 process.stdout.write(`E2E_RUN_ID: ${runId}\nE2E report: ${reportDir}\n`);
 
@@ -15,6 +17,8 @@ export default defineConfig({
     testDir: "./test/e2e",
     // The reporting journey needs a support-enabled build, disposable storage and provider doubles; `npm run test:support-e2e` provisions them.
     testIgnore: process.env.E2E_SUPPORT_RUN === "true" ? [] : ["**/support-report.spec.ts"],
+    // Provider isolation (DEF-28): the deny-by-default network boundary and the lane identity check.
+    globalSetup: "./test/e2e/support/networkBoundary.setup.ts",
     fullyParallel: false,
     workers: 1,
     retries: 0,
@@ -26,13 +30,17 @@ export default defineConfig({
         ["html", { outputFolder: path.join(reportDir, "html"), open: "never" }],
     ],
     use: {
-        baseURL: externalBaseUrl ?? "http://127.0.0.1:3100",
+        baseURL,
         browserName: "chromium",
         headless: true,
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
         video: "off",
-        ...(useWindowsLoopbackMitigation ? { launchOptions: { args: ["--disable-features=TcpPortRandomizationWin"] } } : {}),
+        // Every launched Chromium sends non-loopback traffic only to the deny proxy; it never forwards.
+        launchOptions: {
+            proxy: configuredLaunchProxy(baseURL),
+            ...(useWindowsLoopbackMitigation ? { args: ["--disable-features=TcpPortRandomizationWin"] } : {}),
+        },
     },
     projects: [
         { name: "desktop-chromium", use: { viewport: { width: 1280, height: 720 } } },

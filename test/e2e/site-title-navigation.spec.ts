@@ -1,4 +1,4 @@
-import { test, expect } from "./support/fixture";
+import { test, expect, type CreateIsolatedContext } from "./support/fixture";
 
 // The sitemap is the existing list of public routes: 5 site pages, 30 tools, 7 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
 async function publicPath(request: import("@playwright/test").APIRequestContext): Promise<string[]> {
@@ -267,8 +267,8 @@ async function expectValidMetadata(page: Page, path: string) {
 }
 
 // A 404 response logs one browser resource message; every other console error or page error still fails.
-async function openInvalidPage(browser: import("@playwright/test").Browser, viewport: import("@playwright/test").ViewportSize | null) {
-    const context = await browser.newContext({ viewport });
+async function openInvalidPage(createIsolatedContext: CreateIsolatedContext, viewport: import("@playwright/test").ViewportSize | null) {
+    const context = await createIsolatedContext({ viewport });
     await context.addInitScript(recordRobotsHistory);
     const page = await context.newPage();
     const unexpected: string[] = [];
@@ -303,12 +303,12 @@ const invalidRoute = [
 
 for (const { family, path } of invalidRoute) {
     test.describe(`missing ${family} resource ${path}`, () => {
-        test("direct HTTP response is 404 and its parsed HTML forbids indexing without inherited Home metadata", async ({ browser, request }) => {
+        test("direct HTTP response is 404 and its parsed HTML forbids indexing without inherited Home metadata", async ({ createIsolatedContext, request }) => {
             const response = await request.get(path, { maxRedirects: 0 });
             expect(response.status()).toBe(404);
             const header = response.headers()["x-robots-tag"];
             const html = await response.text();
-            const context = await browser.newContext({ javaScriptEnabled: false });
+            const context = await createIsolatedContext({ javaScriptEnabled: false });
             const parser = await context.newPage();
             await parser.setContent(html, { waitUntil: "domcontentloaded" });
             const metadata = await parser.evaluate(readDocumentMetadata);
@@ -319,8 +319,8 @@ for (const { family, path } of invalidRoute) {
             expect(sitemap).not.toContain(path);
         });
 
-        test("direct navigation and reload keep only negative directives through hydration and streaming", async ({ browser }, testInfo) => {
-            const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
+        test("direct navigation and reload keep only negative directives through hydration and streaming", async ({ createIsolatedContext }, testInfo) => {
+            const { context, page, unexpected } = await openInvalidPage(createIsolatedContext, testInfo.project.use.viewport ?? null);
             expect((await page.goto(path))?.status()).toBe(404);
             await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
             await settleMetadata(page, notFoundTitle);
@@ -334,8 +334,8 @@ for (const { family, path } of invalidRoute) {
             await context.close();
         });
 
-        test("client-side App Router navigation from a valid page, then back and forward", async ({ browser }, testInfo) => {
-            const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
+        test("client-side App Router navigation from a valid page, then back and forward", async ({ createIsolatedContext }, testInfo) => {
+            const { context, page, unexpected } = await openInvalidPage(createIsolatedContext, testInfo.project.use.viewport ?? null);
             expect((await page.goto(validStartPath))?.status()).toBe(200);
             await expectValidMetadata(page, validStartPath);
             await resetRobotsHistory(page);
@@ -361,8 +361,8 @@ for (const { family, path } of invalidRoute) {
             await context.close();
         });
 
-        test("client-side App Router navigation from the missing resource to a valid page restores indexable metadata", async ({ browser }, testInfo) => {
-            const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
+        test("client-side App Router navigation from the missing resource to a valid page restores indexable metadata", async ({ createIsolatedContext }, testInfo) => {
+            const { context, page, unexpected } = await openInvalidPage(createIsolatedContext, testInfo.project.use.viewport ?? null);
             expect((await page.goto(path))?.status()).toBe(404);
             await settleMetadata(page, notFoundTitle);
             await routerPush(page, validStartPath);
@@ -374,8 +374,8 @@ for (const { family, path } of invalidRoute) {
     });
 }
 
-test("deeper and malformed invalid paths return 404 and forbid indexing in HTML and the hydrated DOM", async ({ browser, request }, testInfo) => {
-    const { context, page, unexpected } = await openInvalidPage(browser, testInfo.project.use.viewport ?? null);
+test("deeper and malformed invalid paths return 404 and forbid indexing in HTML and the hydrated DOM", async ({ createIsolatedContext, request }, testInfo) => {
+    const { context, page, unexpected } = await openInvalidPage(createIsolatedContext, testInfo.project.use.viewport ?? null);
     for (const path of ["/tool/xyz/deeper", "/category/xyz/deeper", "/guide/xyz/deeper", "/workflows/xyz/deeper", "/no-such/deeper/path", "/tool/XYZ%20bad", "/category/%00"]) {
         const response = await request.get(path, { maxRedirects: 0 });
         expect(response.status(), path).toBe(404);

@@ -1,5 +1,56 @@
 # TESTING
 
+## v0.6.1 M2-R2 provider isolation in automated E2E (DEF-28)
+
+Automated browser acceptance never contacts a live advertising, support or
+other external provider. Every Playwright test runs inside two boundaries:
+
+- **Network boundary.** `playwright.config.ts` `globalSetup`
+  (`test/e2e/support/networkBoundary.setup.ts`) starts a loopback
+  deny-by-default proxy (`networkBoundary.ts`) and points every Chromium launch
+  at it through the launch `proxy` option. Loopback hosts (the application and
+  local fixture servers) bypass it. The proxy has no forwarding code: plain
+  HTTP gets 403 with `x-e2e-network-boundary: denied`, CONNECT is refused before
+  TLS, and only host, port, method and query-free path are recorded. Windows
+  proxy, DNS, firewall and certificate settings are untouched. Each worker
+  proves with a canary request that its browser is routed through the proxy,
+  and a run fails at teardown if any non-canary request reached it
+  (`test-report/e2e/<RUN_ID>/network-boundary.json`).
+- **Browser boundary.** `test/e2e/support/fixture.ts` exports `isolatedTest`
+  (boundary only, for specs with their own console policy) and `test` (boundary
+  plus the zero console-error, page-error and hydration contract). Both install
+  a context route before the first navigation. It fulfills only the lane's
+  exact loader URLs with local doubles (`providerIsolation.ts`; the Turnstile
+  double stays in `turnstileWidget.ts`) and aborts and records every other
+  non-loopback request. A test fails on any blocked request and on any request
+  that escaped to the network boundary during it.
+- **Lanes.** `test/e2e/support/providerLane.ts` resolves the lane from the
+  existing variables (`E2E_ADS_ENABLED`, `E2E_TINYADZ_MODE`, `E2E_SUPPORT_RUN`,
+  and preview from `NEXT_PUBLIC_ADSENSE_ENABLED` with a non-production
+  `VERCEL_ENV`). Inconsistent combinations throw. The global setup compares the
+  lane with what the server serves (CSP `script-src` and whether an eligible
+  tool renders the AdSense loader) and refuses to run on a mismatch. Specs skip
+  on the complete lane (`lane.adsense`, `lane.tinyAdz`, `lane.id`), never on one
+  variable.
+- **Rules for specs.** Import `test` or `isolatedTest` from `./support/fixture`,
+  never the base `@playwright/test` `test`. Make extra contexts only with the
+  `createIsolatedContext` fixture. A spec's own catch-all route ends with
+  `route.fallback()` for destinations it does not own, so the boundary still
+  records them; `route.continue()` to a non-loopback host is refused by the
+  network boundary.
+- **Controls.** `test/e2e/provider-isolation.spec.ts` proves both boundaries in
+  every lane: proxied worker and ad-hoc browsers, an unguarded positive control
+  that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
+  attempts, an unisolated manual context, pages, popups and navigations, a
+  conflicting broad `continue()` route, per-lane loader tables, lane resolution,
+  and a served-identity mismatch. It also checks that all 30 tools render the
+  AdSense double exactly where eligible and that the 12 ineligible tools never
+  observe the loader across history, reload and fresh documents.
+- **Not covered.** Requests a service worker makes itself may bypass Playwright
+  context routes; they still go through the network boundary. Docker-dependent lanes
+  (`test:support-e2e` database journeys, Reporting `test:permissions`) need a
+  running Docker engine.
+
 ## v0.6.1 M2-R1 document nonces and worker policy (DEF-02)
 
 Owners: `test/e2e/security-headers.spec.ts`, `src/proxy.test.ts` (public proxy policy
@@ -48,7 +99,7 @@ are written independently of the `next.config.ts` files.
 - **Provider modes.** The expected policy follows the existing lane variables:
   `E2E_ADS_ENABLED`, and `E2E_TINYADZ_MODE` set to `demo`, `coexist` or
   `support`. Build and runtime must use the same variables.
-- **Negative controls.** These use `@playwright/test` directly, against a
+- **Negative controls.** These use `isolatedTest` (their own console policy), against a
   cross-origin loopback control server. The resource must be blocked by the
   browser itself, not only refused inside `page.evaluate`. A security-policy
   violation must be recorded, and the control server must never receive the

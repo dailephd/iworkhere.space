@@ -1,9 +1,11 @@
-import { test as rawTest, type Page } from "@playwright/test";
-import { expect, test } from "./support/fixture";
+import type { Page } from "@playwright/test";
+import { expect, isolatedTest as rawTest, test } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
 import { interceptTurnstileWidget } from "./support/turnstileWidget";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 
 const mode = process.env.E2E_TINYADZ_MODE ?? "off";
+const lane = resolveProviderLane();
 const script = "https://cdn.apitiny.net/scripts/v2.0/main.js";
 const slot = "[ta-ad-container]";
 const marker = "[data-synthetic-tinyadz]";
@@ -61,14 +63,17 @@ async function assertNoTinyAdz(page: Page) {
 }
 
 test("default off keeps the catalog free of TinyAdz markup and preserves client navigation", async ({ page }) => {
-    test.skip(mode !== "off", "Requires the default production build");
+    // Any lane where TinyAdz does not render. With AdSense rendering, the shell deliberately turns catalog
+    // navigation into a new document (requiresAdvertisingDocument), so the document must change instead.
+    test.skip(lane.tinyAdz, "Requires a lane in which TinyAdz does not render");
     const requests = await mockProvider(page);
     await page.goto("/");
     await assertNoTinyAdz(page);
     const catalogDocument = await token(page);
     await page.getByRole("button", { name: "Search tools" }).click();
     await expect(page).toHaveURL(/\/discover#tool-search$/);
-    expect(await token(page)).toBe(catalogDocument);
+    if (lane.adsense) expect(await token(page)).not.toBe(catalogDocument);
+    else expect(await token(page)).toBe(catalogDocument);
     await assertNoTinyAdz(page);
     expect(requests).toEqual([]);
 });
@@ -321,7 +326,8 @@ test.describe("controlled TinyAdz demo", () => {
 });
 
 // A blocked resource deliberately emits a browser console error. Capture the expected
-// failure separately from app console/hydration errors in the usual shared fixture.
+// failure separately from app console/hydration errors in the usual shared fixture; the provider
+// isolation boundary still applies (isolatedTest), and the spec's own route answers the loader.
 rawTest.describe("TinyAdz script failures", () => {
     rawTest.use({ serviceWorkers: "block" });
     for (const failure of ["blocked", "unavailable"] as const) {
