@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1 and M2-R2, 2026-12-06)
+## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1, M2-R2 and M2-R3, 2026-12-06)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -42,9 +42,14 @@
   locally with zero network-boundary attempts. Test and documentation changes
   only. The Docker-dependent support journeys and Reporting `test:permissions`
   pass against disposable PostgreSQL.
-- DEF-05 (Dashboard) and DEF-06 (Reporting MCP) authenticated production
-  acceptance are BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE. Each needs an
-  attended, authorized sign-in.
+- M2-R3 (DEF-05, DEF-06): authenticated production acceptance is reconciled.
+  - Reporting MCP: two authorized `observability_report` reads (24h and 7d)
+    succeeded in production through an existing authenticated connection
+    (planner-observed, 2026-12-06). DEF-06 is IN_PROGRESS. Still open:
+    production negative authorization cases, coverage of all 30 tool
+    identities, and acceptance of the deployed v0.6.1 candidate.
+  - Dashboard: DEF-05 stays BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE, pending
+    an attended Vercel SSO sign-in.
 - Known open defects include incomplete security-header protection (DEF-02),
   shared tool JavaScript on every route (DEF-03), environment-sensitive
   contact tests (DEF-27) and enabled-mode lanes absent from hosted CI (DEF-20).
