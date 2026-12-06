@@ -1,5 +1,25 @@
 # TESTING
 
+## v0.6.1 M3 catalog loading isolation (DEF-03)
+
+- `src/module/tool/componentRegistry.client.test.ts`: independent binding parity. An
+  oracle table of id, module and export proves every registered id has exactly one
+  correct binding and no orphan binding exists, including a swapped binding that keeps
+  the key set intact.
+- `src/module/tool/toolLoadingBoundary.test.ts`: permanent architecture guard. No
+  metadata-only consumer (pages other than the tool route, layout, sitemap, scripts and
+  catalog modules) may reach a tool implementation or the resolver, directly or
+  transitively; type-only imports are exempt. It includes negative controls.
+- `src/component/tool/ToolClientFrame.binding.test.tsx`: an unbound id and a rejected
+  implementation load both reach `ToolErrorBoundary`; the injected-component seam is
+  kept; tool-open telemetry fires once.
+- `test/e2e/catalog-loading.spec.ts`: catalog routes receive no tool implementation and a
+  tool route receives only its own (module witnesses, desktop and mobile).
+- `test/e2e/m3-measure.spec.ts`: measurement harness, skipped unless `M3_MEASURE_DIR` is
+  set. It records resources, timing and CSP events and asserts nothing about size.
+- Qualification targets (recover the 36,956-byte growth and cut median non-tool decoded
+  JavaScript by 10%) are recorded in the plan, not asserted in CI.
+
 ## v0.6.1 M2-R2 provider isolation in automated E2E (DEF-28)
 
 Automated browser acceptance never contacts a live advertising, support or

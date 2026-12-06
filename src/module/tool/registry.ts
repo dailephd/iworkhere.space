@@ -1,37 +1,11 @@
 import type { ToolDefinition } from "./type";
-import { SlugifyTool } from "./text/SlugifyTool";
-import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
-import { CalculatorTool } from "@/module/tool/math/CalculatorTool";
-import { LengthConverterTool } from "./everyday/LengthConverterTool";
-import { WeightConverterTool } from "./everyday/WeightConverterTool";
-import { TimeArithmeticTool } from "./time/TimeArithmeticTool";
-import { ImageResizerTool } from "./image/ImageResizerTool";
-import { ImageCompressorTool } from "./image/ImageCompressorTool";
-import { ImageConverterTool } from "./image/ImageConverterTool";
-import { HeicConverterTool } from "./image/HeicConverterTool";
-import { MergePdfTool } from "./document/MergePdfTool";
-import { SplitPdfTool } from "./document/SplitPdfTool";
-import { ImagesToPdfTool } from "./document/ImagesToPdfTool";
-import { PdfToImageTool } from "./document/PdfToImageTool";
-import { CompressPdfTool } from "./document/CompressPdfTool";
-import { JsonFormatterTool } from "./developer/JsonFormatterTool";
-import { WordCharacterCounterTool } from "./text/WordCharacterCounterTool";
-import { QrCodeGeneratorTool } from "./everyday/QrCodeGeneratorTool";
 
-import { PasswordGeneratorTool } from "./developer/PasswordGeneratorTool";
-import { UuidGeneratorTool } from "./developer/UuidGeneratorTool";
-import { Base64Tool } from "./developer/Base64Tool";
-import { UrlCodecTool } from "./developer/UrlCodecTool";
-import { JwtDecoderTool } from "./developer/JwtDecoderTool";
-import { RegexTesterTool } from "./developer/RegexTesterTool";
-import { HashGeneratorTool } from "./developer/HashGeneratorTool";
-import { TextDiffTool } from "./text/TextDiffTool";
-import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
-import { TimestampDateConverterTool } from "./time/TimestampDateConverterTool";
-import { AgeCalculatorTool } from "./time/AgeCalculatorTool";
-import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
+/* Keeps each id as a literal type so RegisteredToolId is derived from this declaration and never maintained by hand. */
+function defineTool<const T extends readonly ToolDefinition[]>(list: T): T {
+    return list;
+}
 
-export const tool_definition_list: ToolDefinition[] = [
+const registered_tool = defineTool([
     {
         id: "merge-pdf", slug: "merge-pdf", name: "Merge PDF",
         description: "Combine several PDF files into one PDF, in the order you choose.",
@@ -40,7 +14,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["pdf", "document", "merge", "combine", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: MergePdfTool,
     },
     {
         id: "split-pdf", slug: "split-pdf", name: "Split PDF",
@@ -50,7 +23,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["pdf", "document", "split", "pages", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: SplitPdfTool,
     },
     {
         id: "images-to-pdf", slug: "images-to-pdf", name: "Images to PDF",
@@ -60,7 +32,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["pdf", "document", "image", "jpg", "jpeg", "png", "convert", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: ImagesToPdfTool,
     },
     {
         id: "pdf-to-image", slug: "pdf-to-image", name: "PDF to JPG / PNG",
@@ -70,7 +41,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["pdf", "document", "image", "jpg", "jpeg", "png", "convert", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: PdfToImageTool,
     },
     {
         id: "compress-pdf", slug: "compress-pdf", name: "Compress PDF",
@@ -80,7 +50,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["pdf", "document", "compress", "optimize", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: CompressPdfTool,
     },
     {
         id: "slugify",
@@ -96,7 +65,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["text", "utility"],
         popularity: 10,
-        Component: SlugifyTool,
     },
 
     {
@@ -120,7 +88,6 @@ export const tool_definition_list: ToolDefinition[] = [
                 expr: "",
             },
         },
-        Component: CalculatorTool,
     },
 
     {
@@ -137,7 +104,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["unit-converter", "converter"],
         popularity: 15,
-        Component: LengthConverterTool,
     },
 
     {
@@ -156,7 +122,6 @@ export const tool_definition_list: ToolDefinition[] = [
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
         popularity: 14,
-        Component: HtmlTextExtractorTool,
     },
 
     {
@@ -173,7 +138,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["unit-converter", "converter"],
         popularity: 12,
-        Component: WeightConverterTool,
     },
 
     {
@@ -194,7 +158,6 @@ export const tool_definition_list: ToolDefinition[] = [
             persist: "none",
             shareableQuery: false,
         },
-        Component: TimeArithmeticTool,
     },
     {
         id: "image-resizer",
@@ -210,7 +173,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["image", "resize", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: ImageResizerTool,
     },
     {
         id: "image-compressor",
@@ -226,7 +188,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["image", "compress", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: ImageCompressorTool,
     },
     {
         id: "image-converter",
@@ -242,7 +203,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["image", "converter", "jpg", "png", "webp"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: ImageConverterTool,
     },
     {
         id: "heic-converter",
@@ -258,7 +218,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["image", "converter", "heic", "heif", "jpg", "png"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: HeicConverterTool,
     },
     {
         id: "json-formatter",
@@ -274,7 +233,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["json", "developer", "format", "validate", "minify", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: JsonFormatterTool,
     },
     {
         id: "word-character-counter",
@@ -290,7 +248,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["text", "word", "character", "counter", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: WordCharacterCounterTool,
     },
     {
         id: "qr-code-generator",
@@ -306,7 +263,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["qr", "code", "generator", "url", "developer", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: QrCodeGeneratorTool,
     },
     {
         id: "password-generator",
@@ -323,7 +279,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["password", "generate", "random", "security", "developer"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: PasswordGeneratorTool,
     },
     {
         id: "uuid-generator",
@@ -339,7 +294,6 @@ export const tool_definition_list: ToolDefinition[] = [
         capability: ["client-only", "offline"],
         tag: ["uuid", "guid", "generate", "identifier", "developer"],
         statePolicy: { persist: "none", shareableQuery: false },
-        Component: UuidGeneratorTool,
     },
     {
         id: "base64-encoder-decoder",
@@ -356,7 +310,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["base64", "encode", "decode", "utf8", "developer"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: Base64Tool,
     },
     {
         id: "url-encoder-decoder",
@@ -373,7 +326,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["url", "encode", "decode", "percent", "developer"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: UrlCodecTool,
     },
     {
         id: "jwt-decoder",
@@ -390,7 +342,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["jwt", "token", "decode", "json", "developer"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: JwtDecoderTool,
     },
     {
         id: "regex-tester",
@@ -407,7 +358,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["regex", "regular", "expression", "match", "developer"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: RegexTesterTool,
     },
     {
         id: "hash-generator",
@@ -424,7 +374,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["hash", "sha256", "sha384", "sha512", "digest", "developer"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: HashGeneratorTool,
     },
     {
         id: "text-diff",
@@ -441,7 +390,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["text", "diff", "compare", "lines", "changes"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: TextDiffTool,
     },
     {
         id: "markdown-to-html",
@@ -458,7 +406,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["markdown", "html", "convert", "commonmark", "text"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: MarkdownToHtmlTool,
     },
     {
         id: "timestamp-date-converter",
@@ -476,7 +423,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["unix", "epoch", "timestamp", "seconds", "milliseconds", "date", "utc", "timezone", "time-zone"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: TimestampDateConverterTool,
     },
     {
         id: "age-calculator",
@@ -494,7 +440,6 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["age", "birthday", "birth-date", "calendar", "years", "months", "days", "weeks"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: AgeCalculatorTool,
     },
     {
         id: "percentage-calculator",
@@ -511,9 +456,14 @@ export const tool_definition_list: ToolDefinition[] = [
         tag: ["percentage", "percent", "discount", "increase", "decrease", "change", "difference", "ratio"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
-        Component: PercentageCalculatorTool,
     },
-];
+]);
+
+/** The ids declared above; the only closed identity type for registered tools. */
+export type RegisteredToolId = (typeof registered_tool)[number]["id"];
+
+/** Metadata only. Tool implementations are bound to these ids by componentRegistry.client.tsx. */
+export const tool_definition_list: ToolDefinition[] = [...registered_tool];
 
 export function getToolBySlug(slug: string) {
     return tool_definition_list.find(t => t.slug === slug);
