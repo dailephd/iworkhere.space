@@ -319,6 +319,16 @@ Agents must assume CI will enforce all four.
 
 SectionIsland is presentation-only (heading, optional description, children), with no data/search/category/routing ownership. Light/Dark/System remain solid; One Dark selectively uses structural glass and restrained local neomorphic depth. Geometry may differ between artistic themes (see the Styling Rules theme rule). See DESIGN.md for fallbacks and contrast.
 
+### Response security policy (v0.6.1 M2-R1)
+
+Each application's `src/proxy.ts` owns the document Content-Security-Policy,
+with a fresh nonce per request. It never reads or changes authorization, and no
+other proxy or middleware layer exists. `next.config.ts` owns all other headers
+and the policy of paths the proxy does not match, such as the public worker
+policy. Never accept a nonce from input, never add `'unsafe-inline'` or
+`'unsafe-eval'` to script sources, and never emit a policy from both owners for
+one response. See docs/DEPLOYMENT.md.
+
 ## Production integration policy
 
 Persistent measurements extend module/observability through the server-only

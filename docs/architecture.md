@@ -115,15 +115,26 @@ a separately restricted writer for operational evidence. Manual collection is
 validated; automatic health collection is deferred. See
 [observability](OBSERVABILITY.md) and [project status](project-status.md).
 
-Response security headers (v0.6.1 M2, DEF-02) are owned per application by the
-static `headers()` in each `next.config.ts` (root, `dashboard/`, `reporting/`).
-There is no request proxy or middleware. The Vercel edge keeps HSTS. Because
-pages stay statically rendered, the public policy cannot use per-request
-nonces, so `script-src` keeps `'unsafe-inline'`. Hashed `/_next/static/` output
-carries no policy, which leaves module workers unrestricted. Changing either
-needs planner-authorized architecture: a proxy with dynamic rendering, and a
-CSP-compatible HEIC decoder entry. Policy details are in
-[DEPLOYMENT.md](DEPLOYMENT.md#response-security-headers-v061-m2-def-02).
+Response security headers (v0.6.1 M2 and M2-R1, DEF-02) have two owners per
+application, and no response carries policies from both:
+
+- `src/proxy.ts` (and `dashboard/src/proxy.ts`, `reporting/src/proxy.ts`) owns
+  the document `Content-Security-Policy`. It creates a fresh 128-bit nonce for
+  every request, replaces any caller-supplied `x-nonce` or policy request
+  header, forwards the nonce to rendering, and sets the response policy. It
+  never reads or changes authorization. It is the only proxy layer.
+- Each `next.config.ts` `headers()` owns the non-CSP headers for every response
+  and the policy of paths the proxy does not match. For the public app that is
+  the worker policy on `/_next/static/`, `/vendor/` and `/sw.js`.
+
+The root layout reads the nonce through `headers()` and attaches it to the
+theme initialization script; a missing or malformed value leaves the script
+without one, so it is blocked. Reading request headers makes every page dynamic:
+the year-long edge cache of the formerly static pages is gone and each document
+is rendered per request. Next.js attaches the nonce to its own scripts. The HEIC
+worker imports the `heic-to/csp` entry, which runs without string evaluation.
+The Vercel edge keeps HSTS. Policy details are in
+[DEPLOYMENT.md](DEPLOYMENT.md#response-security-headers-v061-m2-and-m2-r1-def-02).
 
 ## Calculator same-document query updates (A02)
 

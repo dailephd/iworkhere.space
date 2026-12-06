@@ -1,71 +1,29 @@
 import type { NextConfig } from "next";
 
 /*
- * Response security headers (v0.6.1 M2, DEF-02). This file is their only owner for the public
- * application; HSTS stays with the Vercel edge. Values are composed when the configuration loads
- * (build and server start) from the same public provider flags that decide whether a provider can
- * render, so a provider origin is allowed only in a deployment that can load that provider.
+ * Response security headers (v0.6.1 M2 and M2-R1, DEF-02). HSTS stays with the Vercel edge.
+ * This file owns the headers every response carries and the policy of worker-capable resources.
+ * The document policy, with its request-specific nonce, belongs to src/proxy.ts; the path sets are
+ * complementary, so no response carries two policies.
  *
- * script-src keeps 'unsafe-inline': every statically rendered page carries Next.js inline payload
- * scripts plus the theme initialization script, and a per-request nonce would require dynamic
- * rendering of every route. That limitation is recorded in the v0.6.1 maintenance plan (DEF-02).
+ * A response policy governs only a document or a worker global, so on /_next/static/, /vendor/ and
+ * /sw.js it takes effect exactly when the resource becomes a worker. Turbopack serves every
+ * application worker through one shared bootstrap (/_next/static/chunks/turbopack-worker-*.js, the
+ * entry in the URL fragment), so a single policy covers all workers: same-origin scripts, WebAssembly
+ * compilation (QPDF, HEIC), same-origin and blob: reads, nested blob workers (the HEIC decoder) and
+ * nothing else. No worker may evaluate strings. Per-worker narrowing needs distinct worker resource
+ * identities, which the shared bootstrap does not provide (recorded under DEF-02).
  */
-const SELF = "'self'";
-const ADSENSE_SOURCE = "https:"; // Google documents no AdSense origin list; it supports only a nonce or a scheme source.
-const TINYADZ_ORIGIN = "https://cdn.apitiny.net";
-const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
-
-interface ProviderFlag {
-    adsense: boolean;
-    tinyAdz: boolean;
-    turnstile: boolean;
-    development: boolean;
-}
-
-function readProviderFlag(): ProviderFlag {
-    return {
-        adsense: process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true",
-        tinyAdz: process.env.TINYADZ_MODE === "demo" || process.env.TINYADZ_MODE === "live",
-        turnstile: process.env.NEXT_PUBLIC_SUPPORT_ENABLED === "true",
-        development: process.env.NODE_ENV === "development",
-    };
-}
-
-function buildContentSecurityPolicy(flag: ProviderFlag): string {
-    const scriptSource = [SELF, "'unsafe-inline'"];
-    // blob: URLs exist only when this origin's own script creates them (tool results and previews).
-    const connectSource = [SELF, "blob:"];
-    const imageSource = [SELF, "blob:", "data:"];
-    const frameSource: string[] = [];
-    if (flag.development) scriptSource.push("'unsafe-eval'"); // React development diagnostics only.
-    if (flag.adsense) {
-        scriptSource.push(ADSENSE_SOURCE);
-        connectSource.push(ADSENSE_SOURCE);
-        imageSource.push(ADSENSE_SOURCE);
-        frameSource.push(ADSENSE_SOURCE);
-    }
-    if (flag.tinyAdz) scriptSource.push(TINYADZ_ORIGIN);
-    if (flag.turnstile) {
-        scriptSource.push(TURNSTILE_ORIGIN);
-        frameSource.push(TURNSTILE_ORIGIN);
-    }
-    const directive: [string, string[]][] = [
-        ["default-src", [SELF]],
-        ["script-src", scriptSource],
-        ["style-src", [SELF, "'unsafe-inline'"]],
-        ["img-src", imageSource],
-        ["font-src", [SELF]],
-        ["connect-src", connectSource],
-        ["worker-src", [SELF]],
-        ["frame-src", frameSource.length ? frameSource : ["'none'"]],
-        ["object-src", ["'none'"]],
-        ["base-uri", [SELF]],
-        ["form-action", [SELF]],
-        ["frame-ancestors", ["'none'"]],
-        ["manifest-src", [SELF]],
-    ];
-    return directive.map(([name, source]) => `${name} ${source.join(" ")}`).join("; ");
-}
+const WORKER_POLICY = [
+    "default-src 'none'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "connect-src 'self' blob:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+].join("; ");
 
 // Capabilities no tool uses. Clipboard and other used features keep the browser default.
 const PERMISSIONS_POLICY = [
@@ -98,13 +56,10 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
         ],
       },
-      {
-        // Hashed build output is excluded, as the Next.js CSP guide recommends. A policy on those
-        // files only takes effect when one becomes a module worker; the HEIC decoder worker
-        // (heic-to/next) creates functions from strings, so worker policy is an open DEF-02 decision.
-        source: "/((?!_next/static/).*)",
-        headers: [{ key: "Content-Security-Policy", value: buildContentSecurityPolicy(readProviderFlag()) }],
-      },
+      ...["/_next/static/:path*", "/vendor/:path*", "/sw.js"].map(source => ({
+        source,
+        headers: [{ key: "Content-Security-Policy", value: WORKER_POLICY }],
+      })),
     ];
   },
 };
