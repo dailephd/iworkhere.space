@@ -173,8 +173,8 @@ test("changing the theme does not move the header or the page", async ({ page })
     expect(await headerBox(page)).toEqual(before);
 });
 
-test("the header stays readable in ordinary flow when JavaScript is disabled", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
+test("the header stays readable in ordinary flow when JavaScript is disabled", async ({ createIsolatedContext, baseURL }) => {
+    const context = await createIsolatedContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     try {
         await page.goto(new URL("/contact", baseURL).toString());

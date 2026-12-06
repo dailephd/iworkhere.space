@@ -1,5 +1,5 @@
-import { test, expect } from "./support/fixture";
-import type { Browser, Page, TestInfo } from "@playwright/test";
+import { test, expect, type CreateIsolatedContext } from "./support/fixture";
+import type { Page, TestInfo } from "@playwright/test";
 import path from "node:path";
 
 const CACHE_NAME = "iworkhere-shell-v0.4.4";
@@ -23,8 +23,8 @@ async function cachedKeyList(page: Page, name = CACHE_NAME): Promise<string[]> {
 
 // A separate context keeps deliberate 404 and offline resource failures out of
 // the default fixture's zero-error contract; each test asserts explicitly.
-async function openPlainContext(browser: Browser, testInfo: TestInfo) {
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+async function openPlainContext(createIsolatedContext: CreateIsolatedContext, testInfo: TestInfo) {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
     return { context, page: await context.newPage() };
 }
 
@@ -42,8 +42,8 @@ test("production registers the served JavaScript service worker", async ({ page,
     expect(registration.script).toBe(`${pageOrigin}/sw.js`);
 });
 
-test("caches only clean HTML pages and allowlisted assets in the versioned cache", async ({ browser }, testInfo) => {
-    const { page } = await openPlainContext(browser, testInfo);
+test("caches only clean HTML pages and allowlisted assets in the versioned cache", async ({ createIsolatedContext }, testInfo) => {
+    const { page } = await openPlainContext(createIsolatedContext, testInfo);
     await page.goto("/");
     await waitForControl(page);
 
@@ -108,8 +108,8 @@ test("online navigation stays fresh and replaces the cached page", async ({ page
     }, CACHE_NAME)).toBe(false);
 });
 
-test("offline serves only the previously cached same page and otherwise reports unavailability", async ({ browser }, testInfo) => {
-    const { context, page } = await openPlainContext(browser, testInfo);
+test("offline serves only the previously cached same page and otherwise reports unavailability", async ({ createIsolatedContext }, testInfo) => {
+    const { context, page } = await openPlainContext(createIsolatedContext, testInfo);
     try {
         await page.goto("/");
         await waitForControl(page);

@@ -163,9 +163,9 @@ const isStaticScript = (url: string) => {
     return pathname.startsWith("/_next/static/") && pathname.endsWith(".js");
 };
 
-test("the uqr encoder chunk is requested only by the QR route, never by unrelated routes", async ({ browser, baseURL }) => {
+test("the uqr encoder chunk is requested only by the QR route, never by unrelated routes", async ({ createIsolatedContext, baseURL }) => {
     for (const route of UNRELATED_ROUTES) {
-        const context = await browser.newContext({ baseURL });
+        const context = await createIsolatedContext({ baseURL });
         const page = await context.newPage();
         const bodies: Array<Promise<string>> = [];
         page.on("response", response => { if (isStaticScript(response.url())) bodies.push(response.text()); });
@@ -176,7 +176,7 @@ test("the uqr encoder chunk is requested only by the QR route, never by unrelate
         await context.close();
     }
 
-    const context = await browser.newContext({ baseURL });
+    const context = await createIsolatedContext({ baseURL });
     const page = await context.newPage();
     const encoderLoaded = page.waitForResponse(async response => isStaticScript(response.url()) && (await response.text()).includes(UQR_SIGNATURE));
     await page.goto("/tool/qr-code-generator", { waitUntil: "networkidle" });

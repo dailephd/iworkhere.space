@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, isolatedTest as test } from "./support/fixture";
 
 const newTool = [
     ["password-generator", "developer"],
@@ -32,7 +32,7 @@ test("routed text comparison keeps synthetic content local across run and reset"
     const sent: string[] = [];
     const diagnostic: string[] = [];
     const secret = "BATCH7-PRIVATE-TEXT-DIFF-SENTINEL";
-    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort());
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
     page.on("request", request => sent.push(request.url() + (request.postData() ?? "")));
     page.on("console", message => diagnostic.push(message.text()));
     await page.goto("/tool/text-diff");
@@ -75,12 +75,12 @@ test("search and Guide finder navigate to each new canonical tool", async ({ pag
     }
 });
 
-test("an executed AdSense document cannot observe input on any excluded utility", async ({ browser }, testInfo) => {
+test("an executed AdSense document cannot observe input on any excluded utility", async ({ createIsolatedContext }, testInfo) => {
     const origin = process.env.V050_ADS_BASE_URL;
     test.skip(!origin, "The ads-enabled lane is run against its dedicated, intercepted production server.");
     test.setTimeout(120_000);
 
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, serviceWorkers: "block" });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, serviceWorkers: "block" });
     const scriptUrl = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
     const adRequests: string[] = [];
     const sent: string[] = [];
@@ -105,7 +105,7 @@ test("an executed AdSense document cannot observe input on any excluded utility"
             });
         }
         if (url.startsWith(origin + "/")) return route.continue();
-        return route.abort();
+        return route.fallback();
     });
 
     const excluded = [...newTool, ["html-text-extractor", "text"]] as const;
@@ -196,11 +196,11 @@ test("an executed AdSense document cannot observe input on any excluded utility"
     }
 });
 
-test("enabled telemetry reports tool identity while the nine routed inputs and results stay local", async ({ browser }, testInfo) => {
+test("enabled telemetry reports tool identity while the nine routed inputs and results stay local", async ({ createIsolatedContext }, testInfo) => {
     const origin = process.env.V050_ADS_BASE_URL;
     test.skip(!origin, "The controlled production telemetry lane uses the configured test endpoint.");
     test.setTimeout(90_000);
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport });
     const posts: { url: string; body: string }[] = [];
     const diagnostics: string[] = [];
     let sentinel = "";
@@ -216,7 +216,7 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
             posts.push({ url: request.url(), body: request.postData() ?? "" });
             return route.fulfill({ status: 204 });
         }
-        return request.url().startsWith(origin + "/") ? route.continue() : route.abort();
+        return request.url().startsWith(origin + "/") ? route.continue() : route.fallback();
     });
     try {
         const page = await context.newPage();

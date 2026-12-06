@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2 and M2-R1, 2026-12-06)
+## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1 and M2-R2, 2026-12-06)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -33,15 +33,21 @@
   Workers run under their own policy, and the HEIC worker uses `heic-to/csp`.
   This is source state, not deployed. DEF-02 stays IN_PROGRESS for the live
   provider and Stytch qualification, per-worker policies (an M3 dependency) and
-  production verification. M2-R2 (DEF-28 provider-lane test isolation) is
-  mandatory before M3.
+  production verification.
+- M2-R2 (DEF-28): automated browser acceptance is provider-isolated. A
+  loopback deny-by-default proxy on every test browser and a browser-side
+  boundary of exact local doubles mean no lane contacts a live provider, and the
+  served build is checked against the lane before tests run. Default-off,
+  AdSense, TinyAdz, combined, preview, support and worker/offline lanes pass
+  locally with zero network-boundary attempts. Test and documentation changes
+  only. The Docker-dependent support journeys and Reporting `test:permissions`
+  were not run: the Docker engine is not running.
 - DEF-05 (Dashboard) and DEF-06 (Reporting MCP) authenticated production
   acceptance are BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE. Each needs an
   attended, authorized sign-in.
 - Known open defects include incomplete security-header protection (DEF-02),
   shared tool JavaScript on every route (DEF-03), environment-sensitive
-  contact tests (DEF-27) and the pre-existing AdSense-lane catalog failures
-  (DEF-28).
+  contact tests (DEF-27) and enabled-mode lanes absent from hosted CI (DEF-20).
 
 ## Current source — v0.6.0 — Time & Everyday Calculators
 

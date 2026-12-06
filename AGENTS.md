@@ -279,6 +279,10 @@ Requirements:
    - Error boundary behavior
    - SSR safety where applicable
 
+8. Browser tests are provider-isolated
+   - Import `test` or `isolatedTest` from `test/e2e/support/fixture.ts`; make extra contexts only with `createIsolatedContext`
+   - Automated runs never contact live advertising, support or external providers (docs/TESTING.md, DEF-28)
+
 Testing philosophy:
 
 - Tests verify behavior, not implementation details

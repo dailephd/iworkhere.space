@@ -23,8 +23,8 @@ async function cacheKeyList(page: Page): Promise<string[]> {
 
 test.use({ timezoneId: "UTC" });
 
-test("warmed controlled converter converts, validates, uses now, resets and recovers offline without navigation", async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
+test("warmed controlled converter converts, validates, uses now, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
     const page = await context.newPage();
     const requestList: string[] = [];
     const failureList: string[] = [];
@@ -94,8 +94,8 @@ test("warmed controlled converter converts, validates, uses now, resets and reco
 
 const AGE_PATH = "/tool/age-calculator";
 
-test("warmed controlled Age Calculator calculates, validates, uses today, copies, resets and recovers offline without navigation", async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
+test("warmed controlled Age Calculator calculates, validates, uses today, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const page = await context.newPage();
     const requestList: string[] = [];
@@ -165,9 +165,9 @@ test("warmed controlled Age Calculator calculates, validates, uses today, copies
     }
 });
 
-test("a cold offline load of the converter is not claimed to work", async ({ browser }, testInfo) => {
+test("a cold offline load of the converter is not claimed to work", async ({ createIsolatedContext }, testInfo) => {
     // Offline support is for a page this browser has already loaded; a never-visited, uncontrolled context has nothing cached.
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
     try {
         const page = await context.newPage();
         await context.setOffline(true);
@@ -181,8 +181,8 @@ test("a cold offline load of the converter is not claimed to work", async ({ bro
 
 const PERCENT_PATH = "/tool/percentage-calculator";
 
-test("warmed controlled Percentage Calculator calculates every kind, validates, copies, resets and recovers offline without navigation", async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
+test("warmed controlled Percentage Calculator calculates every kind, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const page = await context.newPage();
     const requestList: string[] = [];

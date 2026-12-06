@@ -238,8 +238,8 @@ test.describe("Home catalog", () => {
         await expect(page.locator("input#tool-search")).toBeVisible();
     });
 
-    test("the catalog is complete in the server HTML without JavaScript filtering", async ({ browser, baseURL }) => {
-        const context = await browser.newContext({ javaScriptEnabled: false });
+    test("the catalog is complete in the server HTML without JavaScript filtering", async ({ createIsolatedContext, baseURL }) => {
+        const context = await createIsolatedContext({ javaScriptEnabled: false });
         const page = await context.newPage();
         try {
             await page.goto(new URL("/", baseURL).toString());

@@ -1,6 +1,10 @@
 import { test, expect } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
+
+const lane = resolveProviderLane();
 
 test("verification is available while ads and telemetry remain disabled", async ({ page, request }) => {
+    test.skip(lane.adsense, "Requires a lane in which AdSense does not render on tools");
     const telemetry: string[] = [];
     page.on("request", request => { if (/\/api\/(metric|log)$/.test(new URL(request.url()).pathname)) telemetry.push(request.url()); });
     await page.goto("/tool/image-resizer?private=secret#local");

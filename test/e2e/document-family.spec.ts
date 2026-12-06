@@ -130,10 +130,10 @@ test("document family: warmed service worker preserves each operation offline", 
     await info.attach("document-offline-local-processing", { body: JSON.stringify({ tools: flows.map(value => value.slug), methods: [...new Set(methods)] }), contentType: "application/json" });
 });
 
-test("document family: independent cold contexts isolate heavy runtimes on all four routes", async ({ browser }, info) => {
+test("document family: independent cold contexts isolate heavy runtimes on all four routes", async ({ createIsolatedContext }, info) => {
     const evidence: Record<string, string[]> = {};
     for (const route of ["/", "/discover", "/tool/image-converter", "/tool/calculator"]) {
-        const context = await browser.newContext(), page = await context.newPage();
+        const context = await createIsolatedContext(), page = await context.newPage();
         try {
             const urls: string[] = [], scripts: Promise<string>[] = [];
             const failures: string[] = [];

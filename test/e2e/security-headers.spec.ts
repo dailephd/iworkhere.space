@@ -2,27 +2,29 @@ import { readdirSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { test as rawTest, type APIRequestContext, type APIResponse, type Page } from "@playwright/test";
-import { expect, test } from "./support/fixture";
+import type { APIRequestContext, APIResponse, Page } from "@playwright/test";
+import { expect, isolatedTest as rawTest, test } from "./support/fixture";
+import { expectedServedIdentity, resolveProviderLane } from "./support/providerLane";
 
 /*
  * v0.6.1 M2 / M2-R1 (DEF-02): response security headers on real production-build responses, and
  * browser proof that the enforced policies block what they claim to block. Documents carry a
  * request-specific nonce policy (src/proxy.ts); worker-capable resources carry the worker policy
  * (next.config.ts). Expected values are written here independently of both owners. The provider
- * composition follows the existing lane variables: E2E_ADS_ENABLED (AdSense build) and
- * E2E_TINYADZ_MODE (demo, coexist and support builds).
+ * composition follows the lane's policy facts (test/e2e/support/providerLane.ts): policy sources
+ * follow the build flags, so a preview build with NEXT_PUBLIC_ADSENSE_ENABLED=true carries the
+ * AdSense sources although it never renders the loader (M2-R2, DEF-28).
  */
 
 /** Stands for the request-specific nonce source when comparing policies. */
 const NONCE = "'nonce-*'";
 const NONCE_SOURCE = /^'nonce-([A-Za-z0-9+/]{22}==)'$/;
 
-const tinyAdzMode = process.env.E2E_TINYADZ_MODE ?? "off";
+const policyFact = expectedServedIdentity(resolveProviderLane());
 const provider = {
-    adsense: process.env.E2E_ADS_ENABLED === "true" || tinyAdzMode === "coexist" || tinyAdzMode === "support",
-    tinyAdz: tinyAdzMode === "demo" || tinyAdzMode === "coexist" || tinyAdzMode === "support",
-    turnstile: tinyAdzMode === "support",
+    adsense: policyFact.adsensePolicy,
+    tinyAdz: policyFact.tinyAdzPolicy,
+    turnstile: policyFact.supportPolicy,
 };
 
 function expectedDocumentPolicy(): Record<string, string[]> {
