@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { test as base, expect, type APIRequestContext, type Page } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
+import { expect, isolatedTest as base } from "./support/fixture";
 import type { ProviderState } from "./support/providerDouble";
 
 /**
@@ -24,6 +25,7 @@ const test = base.extend({
             if (/hydrat|did not match|server rendered html/i.test(message.text())) failures.push(`hydration diagnostic: ${message.text()}`);
         });
         // Only the browser-side widget script is substituted; the server still verifies against the verifier double.
+        // Registered after the shared provider isolation boundary (isolatedTest), so it answers the widget first.
         await context.route("https://challenges.cloudflare.com/**", route => route.fulfill({ contentType: "application/javascript", body: `
             let callback = null;
             const issue = () => setTimeout(() => callback && callback("${VALID_TOKEN}"), 30);
