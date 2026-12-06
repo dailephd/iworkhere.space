@@ -448,6 +448,8 @@ graph TD
     metadata -->|"delegates"| registry
     serverPage -->|"renders"| tcf
     tcf --> teb
+    tcf -->|"resolveToolComponent(id)"| binding["tool/componentRegistry.client.tsx"]
+    binding -->|"dynamic import of one tool"| toolImpl
     teb --> toolImpl
     toolImpl -->|"trackEvent / logEvent"| obs
     obs --> analytics
@@ -552,9 +554,20 @@ in `src/module/tool/registry.ts` via the `tool_definition_list` array.
   (`[data-category]`); see DESIGN.md.
 
 ### Registry (`src/module/tool/registry.ts`)
-- Single source of truth for all tool definitions
+- Single source of truth for all tool definitions (metadata only, since v0.6.1 M3)
 - Provides low-level queries: `getToolBySlug()`, `getToolByCategory()`
-- All tools are explicitly imported and registered
+- Imports no tool implementation and never imports the component resolver
+- Exports `RegisteredToolId`, derived from its own declared ids
+
+### Component binding (`src/module/tool/componentRegistry.client.tsx`)
+- Runtime binding owner: one top-level `next/dynamic` import per registered id,
+  with a literal path and explicit named export
+- `Record<RegisteredToolId, ...>` makes the table exhaustive at compile time;
+  `resolveToolComponent(id)` returns a stable component or `undefined`
+- Reached only through `ToolClientFrame` from the tool route. Home, Discover, category,
+  Guide, sitemap, layout, scripts and metadata never import it
+  (`toolLoadingBoundary.test.ts` enforces this)
+- Not a second catalog: it holds no metadata
 
 ### Metadata index (`src/module/tool/metadata.ts`)
 - Higher-level query layer wrapping the registry

@@ -41,7 +41,6 @@ export default async function ToolPage({ params }: ToolPageProp) {
             toolUi={
                 <ToolClientFrame
                     toolId={tool.id}
-                    ToolComponent={tool.Component}
                     defaultQuery={tool.statePolicy?.defaultQuery}
                 />
             }

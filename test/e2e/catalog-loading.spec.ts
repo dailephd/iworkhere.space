@@ -1,0 +1,64 @@
+import type { Page } from "@playwright/test";
+import { expect, isolatedTest as test } from "./support/fixture";
+
+// v0.6.1 M3 (DEF-03): catalog pages must not receive tool implementations, and a tool route receives only its own.
+// A witness is a string literal that exists in exactly one tool implementation, so attribution never depends on
+// chunk file names. Service workers are blocked so every script comes from the network of this run.
+test.use({ serviceWorkers: "block" });
+
+const WITNESS: Record<string, string> = {
+    "merge-pdf": "PDF merge order",
+    "compress-pdf": "Compression actions",
+    "regex-tester": "Choose only the supported regular-expression flags.",
+    "markdown-to-html": "Markdown input exceeds the 128 KiB UTF-8 limit.",
+    "age-calculator": "Enter a date of birth as YYYY-MM-DD.",
+    "json-formatter": "Paste strict JSON here...",
+    "timestamp-date-converter": "The resulting UTC date must be between 0001-01-01 and 9999-12-31.",
+    "password-generator": "Choose a whole-number password length from 8 to 128.",
+};
+
+async function loadedScriptText(page: Page, route: string): Promise<string> {
+    const pending: Promise<string>[] = [];
+    page.on("response", response => {
+        const url = new URL(response.url());
+        if (url.pathname.endsWith(".js") && url.pathname.startsWith("/_next/")) {
+            pending.push(response.text().catch(() => ""));
+        }
+    });
+    expect(await page.goto(route, { waitUntil: "networkidle" })).not.toBeNull();
+    return (await Promise.all(pending)).join("\n");
+}
+
+function witnessIn(text: string): string[] {
+    return Object.entries(WITNESS).filter(([, value]) => text.includes(value) || text.includes(JSON.stringify(value).slice(1, -1))).map(([id]) => id);
+}
+
+for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/category/document", "/no-such-page"]) {
+    test(`${route} receives no tool implementation`, async ({ page }) => {
+        const text = await loadedScriptText(page, route);
+        expect(text.length).toBeGreaterThan(0);
+        expect(witnessIn(text)).toEqual([]);
+    });
+}
+
+for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter"]) {
+    test(`/tool/${toolId} receives only its own implementation and renders it`, async ({ page }) => {
+        const text = await loadedScriptText(page, `/tool/${toolId}`);
+        expect(witnessIn(text)).toEqual([toolId]);
+        await expect(page.locator("[data-tool-ui] input, [data-tool-ui] textarea, [data-tool-ui] select, [data-tool-ui] button").first()).toBeVisible();
+    });
+}
+
+test("client navigation from a catalog page loads the selected tool and no other", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const pending: Promise<string>[] = [];
+    page.on("response", response => {
+        if (new URL(response.url()).pathname.endsWith(".js")) pending.push(response.text().catch(() => ""));
+    });
+    await page.locator('a[href="/tool/age-calculator"]').first().click();
+    await page.waitForURL("**/tool/age-calculator");
+    await expect(page.locator("[data-tool-ui] input, [data-tool-ui] button").first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const added = witnessIn((await Promise.all(pending)).join("\n"));
+    expect(added.filter(id => id !== "age-calculator")).toEqual([]);
+});

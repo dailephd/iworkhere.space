@@ -3,7 +3,8 @@
 ## v0.5.0 utility contracts
 
 `src/module/tool/registry.ts` owns the 30 tool identities, display names,
-categories, metadata and component registrations. The nine v0.5.0 additions occupy
+categories and metadata. Since v0.6.1 M3 it holds no component registrations: the
+implementations are bound to these ids by `componentRegistry.client.tsx`. The nine v0.5.0 additions occupy
 seven Developer entries and two Text entries. Text / HTML Converter expands an
 existing entry. The slug in each row resolves through `/tool/[slug]`.
 

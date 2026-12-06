@@ -87,7 +87,6 @@ describe("registry invariants", () => {
             capability: ["client-only", "offline"], tag: ["image", "resize", "utility"],
             statePolicy: { persist: "none", shareableQuery: false },
         })
-        expect(tool?.Component).toBeDefined()
         expect(getToolByCategory("image")).toContain(tool)
     })
     it("all tools have unique ids", () => {
@@ -120,7 +119,6 @@ describe("registry invariants", () => {
             expect(tool.seo.description).toBeDefined()
             expect(tool.seo.canonicalPath).toBeDefined()
             expect(tool.capability).toBeDefined()
-            expect(tool.Component).toBeDefined()
         }
     })
 
@@ -155,7 +153,6 @@ describe("registry invariants", () => {
             persist: "none",
             shareableQuery: false,
         })
-        expect(tool?.Component).toBeDefined()
     })
 
     it("resolves the time arithmetic tool by slug", () => {
@@ -303,7 +300,6 @@ it("registers Timestamp / Date Converter with its exact local, offline, non-shar
         adsEligible: false,
     })
     expect(tool?.popularity).toBeUndefined()
-    expect(tool?.Component).toBeDefined()
     expect(getToolByCategory("time").map(entry => entry.id)).toEqual(["time-arithmetic", "timestamp-date-converter", "age-calculator"])
     expect(tool_definition_list.map(entry => entry.id).at(-1)).toBe("percentage-calculator")
 })
@@ -324,8 +320,6 @@ it("registers Age Calculator with its exact local, offline, non-shareable time c
         adsEligible: false,
     })
     expect(tool?.popularity).toBeUndefined()
-    expect(tool?.Component).toBeDefined()
-    expect(tool?.Component.name).toBe("AgeCalculatorTool")
     expect(tool_definition_list.map(entry => entry.id).indexOf("age-calculator")).toBe(tool_definition_list.map(entry => entry.id).indexOf("timestamp-date-converter") + 1)
     expect(tool_definition_list.filter(entry => entry.category === "math").map(entry => entry.id)).toEqual(["calculator", "percentage-calculator"])
 })
@@ -346,7 +340,6 @@ it("registers Percentage Calculator with its exact local, offline, non-shareable
         adsEligible: false,
     })
     expect(tool?.popularity).toBeUndefined()
-    expect(tool?.Component.name).toBe("PercentageCalculatorTool")
     for (const tag of tool?.tag ?? []) expect(tag).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
     const ids = tool_definition_list.map(entry => entry.id)
     expect(ids.indexOf("percentage-calculator")).toBe(ids.indexOf("age-calculator") + 1)

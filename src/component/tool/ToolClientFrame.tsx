@@ -4,15 +4,17 @@ import React, { useCallback, useEffect, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ToolComponentProp, ToolQueryOption } from "@/module/tool/type";
 import { logEvent, captureError, trackEvent } from "@/module/observability";
+import { resolveToolComponent } from "@/module/tool/componentRegistry.client";
 
 export interface ToolClientFrameProp {
     toolId: string;
-    ToolComponent: React.ComponentType<ToolComponentProp>;
+    /** Test seam. Production routes omit it and the registered implementation for toolId is resolved. */
+    ToolComponent?: React.ComponentType<ToolComponentProp>;
     defaultQuery?: Record<string, string>;
 }
 
 export function ToolClientFrame(prop: ToolClientFrameProp) {
-    const { toolId, ToolComponent, defaultQuery } = prop;
+    const { toolId, ToolComponent: injected, defaultQuery } = prop;
 
     const router = useRouter();
     const pathname = usePathname();
@@ -72,5 +74,11 @@ export function ToolClientFrame(prop: ToolClientFrameProp) {
         [router, pathname, searchParams, toolId]
     );
 
-    return <ToolComponent toolId={toolId} query={query} setQuery={setQuery} />;
+    // An unbound id is a defect, not a fallback: the surrounding ToolErrorBoundary captures it.
+    const ToolComponent = injected ?? resolveToolComponent(toolId);
+    if (!ToolComponent) throw new Error("No implementation is bound to the requested tool.");
+
+    // The binding is a stable module-level identity, not a component created here; createElement keeps the
+    // react-hooks/static-components rule from misreading the lookup as an inline component definition.
+    return React.createElement(ToolComponent, { toolId, query, setQuery });
 }

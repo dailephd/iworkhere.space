@@ -50,8 +50,15 @@
     identities, and acceptance of the deployed v0.6.1 candidate.
   - Dashboard: DEF-05 stays BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE, pending
     an attended Vercel SSO sign-in.
+- M3 (DEF-03): catalog metadata is separated from tool implementation loading.
+  `registry.ts` holds metadata only, and `componentRegistry.client.tsx` binds each
+  of the 30 ids to a lazily loaded implementation. Home, Discover, category and
+  other non-tool pages no longer receive tool code (median decoded JavaScript on
+  non-tool routes fell from 770,547 to 548,614 bytes); each tool route receives
+  only its own. The worker bootstrap limitation (DEF-02) is unchanged. Local state,
+  not deployed. DEF-03 is IN_PROGRESS pending hosted verification.
 - Known open defects include incomplete security-header protection (DEF-02),
-  shared tool JavaScript on every route (DEF-03), environment-sensitive
+  environment-sensitive
   contact tests (DEF-27) and enabled-mode lanes absent from hosted CI (DEF-20).
 
 ## Current source — v0.6.0 — Time & Everyday Calculators
