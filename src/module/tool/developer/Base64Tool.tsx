@@ -4,13 +4,14 @@ import type React from "react";
 import { useCallback, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import {
     decodeBase64Utf8,
     encodeBase64Utf8,
     type Base64Alphabet,
     type Base64ErrorCode,
 } from "./base64Codec";
-import { trackEvent, captureError } from "@/module/observability";
+import { trackEvent } from "@/module/observability";
 
 const slug = "base64-encoder-decoder";
 
@@ -22,6 +23,7 @@ const BASE64_ERROR_MESSAGE = {
 } as const satisfies Record<Base64ErrorCode, string>;
 
 const EMPTY_INPUT_MESSAGE = "Enter text to convert.";
+const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
 
 export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
     const [input, setInput] = useState("");
@@ -29,15 +31,18 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
     const [alphabet, setAlphabet] = useState<Base64Alphabet>("standard");
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const inputRef = useRef<HTMLTextAreaElement>(null);
+    const clipboard = useClipboardResult({ toolId, slug, boundary: "Base64Tool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    // Copy failure keeps the existing presentation: the shared alert and the input's aria-invalid.
+    const shownError = error ?? (clipboard.status.kind === "failed" ? COPY_FAILED_MESSAGE : null);
 
     const clearResult = useCallback(() => {
         setOutput("");
         setError(null);
         setNotice(null);
-        setCopied(false);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const handleInputChange = useCallback((value: string) => {
         setInput(value);
@@ -50,7 +55,7 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
     }, [clearResult]);
 
     const handleConvert = useCallback((action: "encode" | "decode") => {
-        setCopied(false);
+        invalidateCopy();
         setNotice(null);
         if (input === "") {
             setOutput("");
@@ -69,21 +74,12 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
         setError(null);
         setOutput(result.value);
         trackEvent("tool_executed", { toolId, slug });
-    }, [input, alphabet, toolId]);
+    }, [input, alphabet, toolId, invalidateCopy]);
 
-    const handleCopy = useCallback(async () => {
-        try {
-            await navigator.clipboard.writeText(output);
-            setError(null);
-            setCopied(true);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "Base64Tool.handleCopy" });
-            setCopied(false);
-            setError("Failed to copy to clipboard.");
-        }
-    }, [output, toolId]);
+    const handleCopy = useCallback(() => {
+        if (!output) return;
+        void copy("result", output);
+    }, [output, copy]);
 
     const handleReset = useCallback(() => {
         setInput("");
@@ -128,7 +124,7 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
                         spellCheck={false}
                         autoComplete="off"
                         autoCapitalize="off"
-                        aria-invalid={error ? true : undefined}
+                        aria-invalid={shownError ? true : undefined}
                         className="tool-control h-48 resize-y font-mono text-sm"
                     />
                 </div>
@@ -149,8 +145,8 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
             </div>
 
             <div role="alert" className="min-h-0">
-                {error && <p data-tone="error" className="tool-feedback text-sm">{error}</p>}
-                {!error && notice && <p className="tool-feedback text-sm">{notice}</p>}
+                {shownError && <p data-tone="error" className="tool-feedback text-sm">{shownError}</p>}
+                {!shownError && notice && <p className="tool-feedback text-sm">{notice}</p>}
             </div>
 
             <div className="flex flex-wrap gap-3">
@@ -161,7 +157,7 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
                     Decode
                 </button>
                 <button type="button" onClick={handleCopy} disabled={!output} className={buttonClass}>
-                    {copied ? "Copied!" : "Copy result"}
+                    {clipboard.status.kind === "copied" ? "Copied!" : "Copy result"}
                 </button>
                 <button type="button" onClick={handleReset} className={buttonClass}>
                     Reset

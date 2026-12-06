@@ -4,7 +4,8 @@ import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { captureError, trackEvent } from "@/module/observability";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
+import { trackEvent } from "@/module/observability";
 import { formatCalendarDate, isValidCalendarDate } from "./calendarDate";
 import { calculateAge, type AgeCalculation, type AgeErrorCode, type AgeField } from "./ageCalculator";
 
@@ -68,20 +69,17 @@ export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactEle
     const [reference, setReference] = useState("");
     const [result, setResult] = useState<AgeResult | null>(null);
     const [error, setError] = useState<FieldError | null>(null);
-    const [copied, setCopied] = useState(false);
-    const [copyFailed, setCopyFailed] = useState(false);
     const [focusRequest, setFocusRequest] = useState<{ field: AgeField; sequence: number } | null>(null);
-    const resultVersionRef = useRef(0);
+    const clipboard = useClipboardResult({ toolId, slug, boundary: "AgeCalculatorTool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    const copied = clipboard.status.kind === "copied";
+    const copyFailed = clipboard.status.kind === "failed";
     const referenceEditedRef = useRef(false);
 
     useEffect(() => {
         // One snapshot of today; it never follows the clock, so a page left open across midnight keeps its date.
         const today = localTodayText();
         setReference(current => (referenceEditedRef.current || current !== "" ? current : today));
-        return () => {
-            // A clipboard promise that settles after unmount must not update anything.
-            resultVersionRef.current += 1;
-        };
     }, []);
 
     useEffect(() => {
@@ -95,12 +93,10 @@ export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactEle
     }, []);
 
     const clearResult = useCallback(() => {
-        resultVersionRef.current += 1;
         setResult(null);
         setError(null);
-        setCopied(false);
-        setCopyFailed(false);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const handleSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -141,29 +137,12 @@ export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactEle
         clearResult();
     }, [clearResult]);
 
-    const handleCopy = useCallback(async () => {
+    const handleCopy = useCallback(() => {
         if (!result) {
             return;
         }
-        const version = resultVersionRef.current;
-        try {
-            await navigator.clipboard.writeText(ageSummaryText(result.referenceText, result.value));
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            setCopyFailed(false);
-            setCopied(true);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "AgeCalculatorTool.handleCopy" });
-            setCopied(false);
-            setCopyFailed(true);
-        }
-    }, [result, toolId]);
+        void copy("result", ageSummaryText(result.referenceText, result.value));
+    }, [result, copy]);
 
     const describedBy = (field: AgeField) =>
         error?.field === field ? `${FIELD_ID[field]}-error ${FIELD_ID[field]}-hint` : `${FIELD_ID[field]}-hint`;

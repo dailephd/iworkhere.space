@@ -1,10 +1,11 @@
 "use client";
 
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { captureError, trackEvent } from "@/module/observability";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
+import { trackEvent } from "@/module/observability";
 import {
     convertTimestampDate,
     formatUnixSeconds,
@@ -85,17 +86,11 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
     const [offset, setOffset] = useState(DEFAULT_OFFSET);
     const [result, setResult] = useState<TimestampDateConversion | null>(null);
     const [error, setError] = useState<FieldError | null>(null);
-    const [copied, setCopied] = useState<ResultField | null>(null);
-    const [copyFailed, setCopyFailed] = useState(false);
     const [focusRequest, setFocusRequest] = useState<{ field: TimestampDateField; sequence: number } | null>(null);
-    const resultVersionRef = useRef(0);
-
-    useEffect(() => {
-        return () => {
-            // A clipboard promise that settles after unmount must not update anything.
-            resultVersionRef.current += 1;
-        };
-    }, []);
+    const clipboard = useClipboardResult<ResultField>({ toolId, slug, boundary: "TimestampDateConverterTool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    const copied = clipboard.status.kind === "copied" ? clipboard.status.target : null;
+    const copyFailed = clipboard.status.kind === "failed";
 
     useEffect(() => {
         if (focusRequest) {
@@ -108,12 +103,10 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
     }, []);
 
     const clearResult = useCallback(() => {
-        resultVersionRef.current += 1;
         setResult(null);
         setError(null);
-        setCopied(null);
-        setCopyFailed(false);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const applyConversion = useCallback((input: TimestampDateInput) => {
         clearResult();
@@ -177,26 +170,9 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
         clearResult();
     }, [clearResult]);
 
-    const handleCopy = useCallback(async (field: ResultField, value: string) => {
-        const version = resultVersionRef.current;
-        try {
-            await navigator.clipboard.writeText(value);
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            setCopyFailed(false);
-            setCopied(field);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "TimestampDateConverterTool.handleCopy" });
-            setCopied(null);
-            setCopyFailed(true);
-        }
-    }, [toolId]);
+    const handleCopy = useCallback((field: ResultField, value: string) => {
+        void copy(field, value);
+    }, [copy]);
 
     const describedBy = (field: TimestampDateField, hintId: string) =>
         error?.field === field ? `${FIELD_ID[field]}-error ${hintId}` : hintId;
