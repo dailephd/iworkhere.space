@@ -69,6 +69,10 @@
   - Two-generation browser transitions with real artifacts pass, as do 13 unit
     and 2 browser negative controls. Local state, not deployed. DEF-04 is
     IN_PROGRESS pending hosted verification and deployment.
+  - Canonical verify and the container gate pass on the committed source.
+  - The container gate exposed DEF-29: the sitemap inventory test could not
+    parse the M3 registry shape. The test oracle is corrected; DEF-29 is
+    IN_PROGRESS pending hosted CI.
   - The DEF-02 per-worker policy item is recommended
     NOT_A_DEFECT_WITH_REPRODUCIBLE_EVIDENCE; DEF-02's provider and production
     obligations remain.
