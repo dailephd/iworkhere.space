@@ -168,7 +168,8 @@ Disclosure evidence is owned by `metric.ts`, `logSafety.ts`, `diagnostic.ts`,
 `persistence.server.ts`, the database maintenance contracts, and
 `vercelWebAnalytics.client.ts`. Local preferences are owned by `themeStorage.ts`
 and `recentlyUsed.ts`; URL state by ToolClientFrame and the registry; offline
-page caching by `public/sw.js`, which caches only eligible clean-path HTML pages
+page caching by the served worker (`src/app/sw.js/`, v0.6.1 M4; formerly
+`public/sw.js`), which caches only eligible clean-path HTML pages
 and allowlisted static assets and excludes query-bearing requests (disclosed in
 the October 27, 2026 policy text). Tool processing remains local. The policy
 does not promise that hosting providers never process IP addresses, that all

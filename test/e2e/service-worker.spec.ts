@@ -1,16 +1,30 @@
 import { test, expect, type CreateIsolatedContext } from "./support/fixture";
-import type { Page, TestInfo } from "@playwright/test";
+import type { APIRequestContext, Page, TestInfo } from "@playwright/test";
 import path from "node:path";
 
-const CACHE_NAME = "iworkhere-shell-v0.4.4";
 const STATIC_PREFIX_LIST = ["/_next/static/", "/vendor/pdfjs/6.4.299/", "/vendor/qpdf/12.4.2/", "/examples/v0.4.3/", "/examples/v0.4.4/"];
+const INSTALL_RECORD = "/__offline/install-record";
 
+// v0.6.1 M4 (DEF-04): each build serves a worker naming its own offline generation, which scopes its cache.
+async function generationOf(request: APIRequestContext): Promise<string> {
+    const source = await (await request.get("/sw.js")).text();
+    const generation = /^var GENERATION = "([0-9a-f]{32})";/.exec(source)?.[1];
+    expect(generation, "served worker names its generation").toBeDefined();
+    return generation!;
+}
+
+async function cacheNameOf(request: APIRequestContext): Promise<string> {
+    return `iworkhere-shell-g1-${await generationOf(request)}`;
+}
+
+// The worker never claims open pages: the page that installs it stays uncontrolled until it navigates.
 async function waitForControl(page: Page) {
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await page.reload();
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
 }
 
-async function cachedKeyList(page: Page, name = CACHE_NAME): Promise<string[]> {
+async function cachedKeyList(page: Page, name: string): Promise<string[]> {
     return page.evaluate(async cacheName => {
         if (!(await caches.has(cacheName))) return [];
         const cache = await caches.open(cacheName);
@@ -28,21 +42,31 @@ async function openPlainContext(createIsolatedContext: CreateIsolatedContext, te
     return { context, page: await context.newPage() };
 }
 
-test("production registers the served JavaScript service worker", async ({ page, request }) => {
+test("production registers the served generation-specific worker without taking over the open page", async ({ page, request }) => {
     const response = await request.get("/sw.js");
     expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toMatch(/(?:application|text)\/javascript/);
-    await page.goto("/");
+    expect(response.headers()["content-type"]).toMatch(/^application\/javascript/);
+    expect(response.headers()["cache-control"]).toBe("no-cache");
+    const generation = await generationOf(request);
+    expect(await (await request.get("/sw.js")).text()).toBe(await response.text());
+
+    const document = await page.goto("/");
+    expect(document!.headers()["x-offline-generation"]).toBe(generation);
     const registration = await page.evaluate(async () => {
         const ready = await navigator.serviceWorker.ready;
-        return { scope: ready.scope, script: ready.active?.scriptURL };
+        return { scope: ready.scope, script: ready.active?.scriptURL, controlled: Boolean(navigator.serviceWorker.controller) };
     });
     const pageOrigin = new URL(page.url()).origin;
     expect(registration.scope).toBe(`${pageOrigin}/`);
     expect(registration.script).toBe(`${pageOrigin}/sw.js`);
+    expect(registration.controlled, "the installing page is never claimed").toBe(false);
+    // Installation stores only the verified shell and its install record.
+    expect((await cachedKeyList(page, `iworkhere-shell-g1-${generation}`)).sort()).toEqual(["/", INSTALL_RECORD, "/discover"]);
+    expect(await page.evaluate(() => caches.keys())).toEqual([`iworkhere-shell-g1-${generation}`]);
 });
 
-test("caches only clean HTML pages and allowlisted assets in the versioned cache", async ({ createIsolatedContext }, testInfo) => {
+test("caches only clean HTML pages and allowlisted assets in the generation cache", async ({ createIsolatedContext, request }, testInfo) => {
+    const cacheName = await cacheNameOf(request);
     const { page } = await openPlainContext(createIsolatedContext, testInfo);
     await page.goto("/");
     await waitForControl(page);
@@ -72,10 +96,10 @@ test("caches only clean HTML pages and allowlisted assets in the versioned cache
     // A trailing slash redirects; only the final clean page may be stored.
     await page.goto("/privacy/");
     await expect(page).toHaveURL(/\/privacy$/);
-    await expect.poll(() => cachedKeyList(page)).toContain("/privacy");
+    await expect.poll(() => cachedKeyList(page, cacheName)).toContain("/privacy");
 
-    const keyList = await cachedKeyList(page);
-    const htmlPathList = ["/", "/discover", "/tool/json-formatter", "/privacy"];
+    const keyList = await cachedKeyList(page, cacheName);
+    const htmlPathList = ["/", "/discover", "/tool/json-formatter", "/privacy", INSTALL_RECORD];
     for (const key of keyList) {
         const allowed = htmlPathList.includes(key) || STATIC_PREFIX_LIST.some(prefix => key.startsWith(prefix));
         expect(allowed, `unexpected cache entry ${key}`).toBe(true);
@@ -89,37 +113,43 @@ test("caches only clean HTML pages and allowlisted assets in the versioned cache
     expect(keyList.some(key => key.includes("adsbygoogle") || key.includes("googlesyndication"))).toBe(false);
 });
 
-test("online navigation stays fresh and replaces the cached page", async ({ page }) => {
+test("online navigation stays fresh and replaces the cached page", async ({ page, request }) => {
+    const cacheName = await cacheNameOf(request);
     await page.goto("/");
     await waitForControl(page);
     await page.goto("/privacy");
-    await expect.poll(() => cachedKeyList(page)).toContain("/privacy");
-    await page.evaluate(async cacheName => {
-        const cache = await caches.open(cacheName);
+    await expect.poll(() => cachedKeyList(page, cacheName)).toContain("/privacy");
+    await page.evaluate(async name => {
+        const cache = await caches.open(name);
         await cache.put("/privacy", new Response("<!doctype html><title>Stale privacy copy</title>", { headers: { "content-type": "text/html; charset=utf-8" } }));
-    }, CACHE_NAME);
+    }, cacheName);
 
     await page.goto("/privacy");
     await expect(page).toHaveTitle("Privacy Policy - iworkhere");
     await expect(page.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeVisible();
-    await expect.poll(() => page.evaluate(async cacheName => {
-        const cache = await caches.open(cacheName);
+    await expect.poll(() => page.evaluate(async name => {
+        const cache = await caches.open(name);
         return (await (await cache.match("/privacy"))!.text()).includes("Stale privacy copy");
-    }, CACHE_NAME)).toBe(false);
+    }, cacheName)).toBe(false);
 });
 
-test("offline serves only the previously cached same page and otherwise reports unavailability", async ({ createIsolatedContext }, testInfo) => {
+test("offline serves only the previously cached same page and otherwise reports unavailability", async ({ createIsolatedContext, request }, testInfo) => {
+    const cacheName = await cacheNameOf(request);
     const { context, page } = await openPlainContext(createIsolatedContext, testInfo);
     try {
         await page.goto("/");
         await waitForControl(page);
         await page.goto("/privacy");
-        await expect.poll(() => cachedKeyList(page)).toContain("/privacy");
+        await expect.poll(() => cachedKeyList(page, cacheName)).toContain("/privacy");
 
         await context.setOffline(true);
-        await page.goto("/privacy");
+        const replayed = await page.goto("/privacy");
         await expect(page).toHaveTitle("Privacy Policy - iworkhere");
         await expect(page.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeVisible();
+        // The replayed body arrives with the policy whose nonce it carries.
+        const policyNonce = /'nonce-([^']+)'/.exec(replayed!.headers()["content-security-policy"] ?? "")?.[1];
+        expect(policyNonce).toBeDefined();
+        expect(await replayed!.text()).toContain(` nonce="${policyNonce}"`);
 
         const unwarmed = await page.goto("/about");
         expect(unwarmed!.status()).toBe(503);
@@ -127,7 +157,7 @@ test("offline serves only the previously cached same page and otherwise reports 
         expect(page.url()).toMatch(/\/about$/);
         await expect(page).not.toHaveTitle(/Privacy Policy/);
 
-        expect(await cachedKeyList(page)).not.toContain("/about");
+        expect(await cachedKeyList(page, cacheName)).not.toContain("/about");
 
         // Query-bearing navigations are network only, so offline they fail.
         await expect(page.goto("/tool/calculator?expr=1%2B1")).rejects.toThrow();
@@ -137,24 +167,26 @@ test("offline serves only the previously cached same page and otherwise reports 
     }
 });
 
-test("activation deletes only owned stale caches and keeps unrelated cache names", async ({ page }) => {
+test("activation retires legacy owned caches and keeps unrelated cache names", async ({ page, request }) => {
+    const cacheName = await cacheNameOf(request);
     // A plain text route registers no worker, so the stale caches exist before
     // the first install and activation of the current worker.
     await page.goto("/robots.txt");
     await page.evaluate(async () => {
-        for (const name of ["app-shell-v1", "iworkhere-shell-v0.4.3", "unrelated-cache-v1", "other-app-shell-v1"]) {
+        for (const name of ["app-shell-v1", "iworkhere-shell-v0.4.3", "iworkhere-shell-v0.4.4", "unrelated-cache-v1", "other-app-shell-v1"]) {
             const cache = await caches.open(name);
             await cache.put("/synthetic", new Response("synthetic"));
         }
     });
     await page.goto("/");
     await waitForControl(page);
-    await expect.poll(() => page.evaluate(() => caches.keys().then(list => list.sort()))).toEqual(["iworkhere-shell-v0.4.4", "other-app-shell-v1", "unrelated-cache-v1"]);
+    await expect.poll(() => page.evaluate(() => caches.keys().then(list => list.sort()))).toEqual([cacheName, "other-app-shell-v1", "unrelated-cache-v1"].sort());
 });
 
 test("worker bootstrap exception preserves warmed HEIC operation offline", async ({ page, context }) => {
     await page.goto("/tool/heic-converter");
-    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    // Operations begin under the controlling worker, which arrives with the next navigation.
+    await waitForControl(page);
     const fixture = path.resolve("test/fixtures/images/heic-source.heic");
     await page.getByLabel("Choose HEIC image").setInputFiles(fixture);
     await expect(page.getByAltText("Selected HEIC source preview")).toBeVisible();

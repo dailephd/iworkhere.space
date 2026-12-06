@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { OFFLINE_GENERATION_HEADER, readOfflineGeneration } from "./app/sw.js/workerSource";
 
 /*
  * Document security policy owner for the public application (v0.6.1 M2-R1, DEF-02).
@@ -13,6 +14,9 @@ import { NextResponse, type NextRequest } from "next/server";
  * Worker-capable resources (/_next/static/, /vendor/, /sw.js) are not matched: next.config.ts gives
  * them the worker policy, so no response carries two policies. Provider sources widen only when the
  * same flags that let a provider render are set.
+ *
+ * Every matched response also names the build's offline generation (v0.6.1 M4, DEF-04), so the service
+ * worker stores and replays only documents of its own deployment, each with the policy it was sent with.
  */
 
 const SELF = "'self'";
@@ -93,6 +97,8 @@ export function proxy(request: NextRequest): NextResponse {
     requestHeaders.set("content-security-policy", policy);
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("Content-Security-Policy", policy);
+    const generation = readOfflineGeneration();
+    if (generation !== undefined) response.headers.set(OFFLINE_GENERATION_HEADER, generation);
     return response;
 }
 

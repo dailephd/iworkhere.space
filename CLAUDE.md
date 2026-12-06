@@ -5,7 +5,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 ## Build & Development Commands
 
 npm run dev          # Start dev server (localhost:3000)
-npm run build        # Production build
+npm run build        # Production build (script/build.ts: creates the build's offline generation)
 npm run lint         # ESLint
 npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
@@ -332,6 +332,19 @@ and the policy of paths the proxy does not match, such as the public worker
 policy. Never accept a nonce from input, never add `'unsafe-inline'` or
 `'unsafe-eval'` to script sources, and never emit a policy from both owners for
 one response. See docs/DEPLOYMENT.md.
+
+### Offline generation and service worker (v0.6.1 M4)
+
+`script/build.ts` (`npm run build`) creates one immutable offline generation per
+build; `next.config.ts` compiles it into server code and refuses a production
+build without it. `src/app/sw.js/workerSource.ts` owns the generation contract
+and the worker; `src/app/sw.js/route.ts` alone serves `/sw.js`;
+`ServiceWorkerRegister` alone registers it. The worker never calls
+`skipWaiting` or `clients.claim`, caches only in
+`iworkhere-shell-g1-<generation>`, and stores documents only for its own
+generation with a coherent nonce policy. Never read the generation from runtime
+environment, use deployment IDs for it, or precache tool implementations. See
+docs/components/ServiceWorkerRegister.md.
 
 ## Production integration policy
 

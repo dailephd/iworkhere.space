@@ -1,5 +1,45 @@
 # TESTING
 
+## v0.6.1 M4 service-worker lifecycle and deployment consistency (DEF-04)
+
+- `script/serviceWorker.test.ts`: the served worker (`buildWorkerSource`) in a VM
+  with an in-memory Cache Storage whose responses keep type, URL and redirect
+  flag. It covers:
+  - network-only classes, document admission (generation, single nonce policy,
+    body nonces, status, redirect, type, path, content type) and same-path
+    same-generation replay;
+  - installation that writes nothing on failure and orders install sequences;
+  - retirement by install sequence (never by name) that keeps newer and
+    unrelated caches;
+  - foreign-page asset bypass, the lineage bound, and the bootstrap rewrap;
+  - no `skipWaiting` and no `clients.claim`.
+- `script/build.test.ts`, `src/app/sw.js/route.test.ts`, `src/proxy.test.ts`:
+  - the generation format and a new generation per build;
+  - byte-stable worker per generation, `no-cache`, and 404 without a
+    generation;
+  - the `x-offline-generation` document header;
+  - `next.config.ts` refuses a production build without a valid generation and
+    embeds it only through `compiler.defineServer`.
+- `test/e2e/service-worker-transition.spec.ts` (ignored unless
+  `E2E_TRANSITION_ROOT` names retained standalone artifacts `generation-a`,
+  `generation-b`, `generation-c` and `legacy`):
+  - Playwright starts `test/e2e/support/generationRouter.ts`, a loopback router
+    on `127.0.0.1:3200` with control port 3299. It forwards only to the active
+    artifact's own `node server.js`, runs at most two artifact servers, gives
+    them a decoy runtime generation, and can strip `/discover`'s policy to
+    produce a failed installation.
+  - Scenarios A–K run with real workers, Cache Storage and tabs in one context
+    per scenario. Tags select lanes: `[identity]` (A, B), `[transition]`
+    (C–G, J, K), `[rollback]` (H) and `[legacy]` (I).
+  - Lifecycle is viewport-independent, so the lanes run
+    `--project=desktop-chromium`.
+  - Generation b must be built with a temporary Calculator witness attribute
+    (`data-transition-witness`) so its resources are attributable. Restore the
+    source byte-identically afterwards.
+- `script/containerSmoke.ts` checks that the packaged worker and documents name
+  the same generation, plus `no-cache`, the worker policy, the document nonce
+  policy and byte stability.
+
 ## v0.6.1 M3 catalog loading isolation (DEF-03)
 
 - `src/module/tool/componentRegistry.client.test.ts`: independent binding parity. An
@@ -577,13 +617,18 @@ E2E tests verify what users actually experience in a browser.
 
 **Service worker:**
 
-- In production builds, `/sw.js` is served with the correct content type.
+- In production builds, `/sw.js` is served as `application/javascript` with
+  `Cache-Control: no-cache`, the worker CSP and the build's generation.
 - `ServiceWorkerRegister` does not register the SW in development mode.
 - Registration alone is not sufficient evidence. Browser tests must read
   Cache Storage keys and prove clean pages are cached, query-bearing, RSC,
   API, root-file and error responses are not, an online refresh replaces stale
   HTML, offline serves only the same cached page, activation removes only owned
   stale caches, and the warmed HEIC bootstrap works offline.
+- The worker never claims an open page: a test that needs control waits for
+  `navigator.serviceWorker.ready`, navigates (or reloads) and only then expects
+  a controller. Cache names come from the served worker's generation, never a
+  constant.
 - Advertising has three separate build modes (default-off, preview denial with
   `NEXT_PUBLIC_ADSENSE_ENABLED=true` plus `VERCEL_ENV=preview`, and enabled with
   `E2E_ADS_ENABLED=true`). Set the same variables for build and runtime; one

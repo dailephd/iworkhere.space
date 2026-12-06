@@ -1,3 +1,4 @@
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD, PHASE_PRODUCTION_SERVER } from "next/constants";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../next.config";
@@ -87,9 +88,53 @@ describe("public document nonce proxy", () => {
     });
 });
 
+// v0.6.1 M4 (DEF-04): documents name the build's offline generation next to their own nonce policy.
+describe("offline generation header", () => {
+    const GENERATION = "0123456789abcdef0123456789abcdef";
+
+    it("sends the artifact's generation with every document and keeps each nonce fresh", () => {
+        vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", GENERATION);
+        const response = [proxy(request("/tool/calculator")), proxy(request("/tool/calculator"))];
+        expect(response.map(item => item.headers.get("x-offline-generation"))).toEqual([GENERATION, GENERATION]);
+        const nonce = response.map(item => NONCE.exec(item.headers.get("content-security-policy") ?? "")?.[1]);
+        expect(nonce[0]).not.toBe(nonce[1]);
+    });
+
+    it.each([["missing", undefined], ["uppercase", GENERATION.toUpperCase()], ["short", "abc123"], ["development marker", "development"]])("omits the header for a %s generation", (_label, value) => {
+        if (value === undefined) vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", undefined as unknown as string);
+        else vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", value);
+        expect(proxy(request()).headers.get("x-offline-generation")).toBeNull();
+    });
+});
+
+describe("next.config.ts offline generation", () => {
+    const GENERATION = "fedcba9876543210fedcba9876543210";
+
+    it("compiles a valid generation into server code only in the production build phase", () => {
+        vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", GENERATION);
+        expect(nextConfig(PHASE_PRODUCTION_BUILD).compiler).toEqual({ defineServer: { "process.env.IWORKHERE_OFFLINE_GENERATION": GENERATION } });
+        // No client define: browsers never receive the generation from the bundle.
+        expect(nextConfig(PHASE_PRODUCTION_BUILD).compiler?.define).toBeUndefined();
+        expect(nextConfig(PHASE_PRODUCTION_BUILD).env).toBeUndefined();
+    });
+
+    it.each([["missing", undefined], ["malformed", "not-a-generation"], ["uppercase", GENERATION.toUpperCase()]])("refuses a production build with a %s generation", (_label, value) => {
+        if (value === undefined) vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", undefined as unknown as string);
+        else vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", value);
+        expect(() => nextConfig(PHASE_PRODUCTION_BUILD)).toThrow(/IWORKHERE_OFFLINE_GENERATION.*npm run build/);
+    });
+
+    it.each([PHASE_PRODUCTION_SERVER, PHASE_DEVELOPMENT_SERVER])("neither requires nor embeds a generation in the %s phase", phase => {
+        vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", undefined as unknown as string);
+        expect(nextConfig(phase).compiler).toBeUndefined();
+        vi.stubEnv("IWORKHERE_OFFLINE_GENERATION", GENERATION);
+        expect(nextConfig(phase).compiler).toBeUndefined();
+    });
+});
+
 describe("next.config.ts security headers", () => {
     it("sets no document policy and gives worker-capable resources the worker policy", async () => {
-        const rule = await nextConfig.headers!();
+        const rule = await nextConfig(PHASE_PRODUCTION_SERVER).headers!();
         const all = Object.fromEntries(rule.find(item => item.source === "/:path*")!.headers.map(item => [item.key, item.value]));
         expect(all["Content-Security-Policy"]).toBeUndefined();
         expect(all["X-Content-Type-Options"]).toBe("nosniff");

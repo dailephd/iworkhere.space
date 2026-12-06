@@ -35,8 +35,9 @@ test("warmed controlled converter converts, validates, uses now, resets and reco
         await page.clock.setFixedTime(new Date("2024-03-10T12:34:56.789Z"));
         await page.goto(PATH);
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === PATH)).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
@@ -107,8 +108,9 @@ test("warmed controlled Age Calculator calculates, validates, uses today, copies
         await page.clock.setFixedTime(new Date("2024-03-10T12:34:56.789Z"));
         await page.goto(AGE_PATH);
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === AGE_PATH)).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
@@ -193,8 +195,9 @@ test("warmed controlled Percentage Calculator calculates every kind, validates, 
     try {
         await page.goto(PERCENT_PATH);
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === PERCENT_PATH)).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);

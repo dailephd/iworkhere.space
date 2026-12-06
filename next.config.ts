@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { OFFLINE_GENERATION_VARIABLE, isOfflineGeneration } from "./src/app/sw.js/workerSource";
 
 /*
  * Response security headers (v0.6.1 M2 and M2-R1, DEF-02). HSTS stays with the Vercel edge.
@@ -31,7 +33,22 @@ const PERMISSIONS_POLICY = [
     "hid=()", "bluetooth=()", "midi=()", "display-capture=()", "xr-spatial-tracking=()",
 ].join(", ");
 
-const nextConfig: NextConfig = {
+/*
+ * Offline generation (v0.6.1 M4, DEF-04). `npm run build` (script/build.ts) gives every production build a
+ * new random generation in IWORKHERE_OFFLINE_GENERATION. The production build phase refuses to run without
+ * a valid one and compiles it into server code (compiler.defineServer), so the document header, the /sw.js
+ * bytes and the worker's cache name never depend on the environment of `next start`, a replica or a
+ * container. Other phases (development, `next start`) embed nothing and never require it.
+ */
+function readBuildGeneration(): string {
+    const value = process.env.IWORKHERE_OFFLINE_GENERATION;
+    if (!isOfflineGeneration(value)) {
+        throw new Error(`Production builds need a valid ${OFFLINE_GENERATION_VARIABLE} (32 lowercase hexadecimal characters). Build with "npm run build", which creates one.`);
+    }
+    return value;
+}
+
+const sharedConfig: NextConfig = {
   output: "standalone",
   experimental: {
     agentUpgrade: "security",
@@ -64,4 +81,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function nextConfig(phase: string): NextConfig {
+  if (phase !== PHASE_PRODUCTION_BUILD) return sharedConfig;
+  return {
+    ...sharedConfig,
+    compiler: { defineServer: { [`process.env.${OFFLINE_GENERATION_VARIABLE}`]: readBuildGeneration() } },
+  };
+}

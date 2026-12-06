@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1, M2-R2 and M2-R3, 2026-12-06)
+## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1, M2-R2, M2-R3, M3 and M4, 2026-12-06)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -57,6 +57,21 @@
   non-tool routes fell from 770,547 to 548,614 bytes); each tool route receives
   only its own. The worker bootstrap limitation (DEF-02) is unchanged. Local state,
   not deployed. DEF-03 is IN_PROGRESS pending hosted verification.
+- M4 (DEF-04): offline caching is deployment-generation aware.
+  - Every `npm run build` creates one immutable offline generation, compiled
+    into server code. Documents send it as `x-offline-generation`, and the
+    route-served `/sw.js` (replacing `public/sw.js`) embeds it.
+  - The only cache is `iworkhere-shell-g1-<generation>`. Documents are stored
+    only for their own generation and with a coherent nonce policy.
+  - The worker no longer calls `skipWaiting` or `clients.claim`: a new
+    deployment waits for the previous deployment's tabs to close, then
+    retires older caches by install order.
+  - Two-generation browser transitions with real artifacts pass, as do 13 unit
+    and 2 browser negative controls. Local state, not deployed. DEF-04 is
+    IN_PROGRESS pending hosted verification and deployment.
+  - The DEF-02 per-worker policy item is recommended
+    NOT_A_DEFECT_WITH_REPRODUCIBLE_EVIDENCE; DEF-02's provider and production
+    obligations remain.
 - Known open defects include incomplete security-header protection (DEF-02),
   environment-sensitive
   contact tests (DEF-27) and enabled-mode lanes absent from hosted CI (DEF-20).
