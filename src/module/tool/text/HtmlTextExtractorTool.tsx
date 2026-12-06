@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { trackEvent } from "@/module/observability";
 import type { ToolComponentProp } from "../type";
 import {
@@ -53,6 +54,11 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
     const [running, setRunning] = useState(false);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
+    const clipboard = useClipboardResult({ toolId, slug: SLUG, boundary: "HtmlTextExtractorTool.copy" });
+    const { invalidate: invalidateCopy, copy: copyText } = clipboard;
+    // The copy outcome shares the tool's alert and status regions; any later message invalidates it first.
+    const shownError = clipboard.status.kind === "failed" ? "Failed to copy to clipboard." : error;
+    const shownNotice = clipboard.status.kind === "copied" ? "Result copied." : notice;
     const extracting = direction === "html-to-text";
 
     useEffect(() => () => {
@@ -63,6 +69,7 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
 
     function invalidate() {
         revision.current++;
+        invalidateCopy();
         active.current?.cancel();
         active.current = null;
         setRunning(false);
@@ -136,24 +143,16 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
         }
     }
 
-    async function copy() {
+    function copy() {
         if (!output || !outputRef.current) return;
-        const value = outputRef.current.value;
-        const current = ++revision.current;
         setError("");
         setNotice("");
-        try {
-            await navigator.clipboard.writeText(value);
-            if (current !== revision.current) return;
-            setNotice("Result copied.");
-            trackEvent("tool_result_copied", { toolId, slug: SLUG });
-        } catch {
-            if (current === revision.current) setError("Failed to copy to clipboard.");
-        }
+        void copyText("result", outputRef.current.value);
     }
 
     function download() {
         if (!output || !outputRef.current) return;
+        invalidateCopy();
         setError("");
         setNotice("");
         let url: string | undefined;
@@ -248,8 +247,8 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
                     inputRef.current?.focus();
                 }}>Reset</button>
             </div>
-            <div role="alert" className={error ? "tool-feedback text-sm" : undefined} data-tone={error ? "error" : undefined}>{error}</div>
-            <div role="status" className="text-sm">{notice}</div>
+            <div role="alert" className={shownError ? "tool-feedback text-sm" : undefined} data-tone={shownError ? "error" : undefined}>{shownError}</div>
+            <div role="status" className="text-sm">{shownNotice}</div>
         </ToolSurface>
     );
 }

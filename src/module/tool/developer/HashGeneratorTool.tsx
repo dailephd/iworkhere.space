@@ -4,8 +4,9 @@ import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { hashText, type HashAlgorithm, type HashErrorCode } from "./hashText";
-import { trackEvent, captureError } from "@/module/observability";
+import { trackEvent } from "@/module/observability";
 
 const slug = "hash-generator";
 
@@ -23,6 +24,7 @@ const HASH_ERROR_MESSAGE = {
 const ALGORITHM_OPTION: readonly HashAlgorithm[] = ["SHA-256", "SHA-384", "SHA-512"];
 const DEFAULT_ALGORITHM: HashAlgorithm = "SHA-256";
 const EMPTY_INPUT_MESSAGE = "Enter text to hash.";
+const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
 const DISCLOSURE = "A cryptographic hash is not encryption and an ordinary SHA digest is not suitable for password storage.";
 
 function isHashAlgorithm(value: string): value is HashAlgorithm {
@@ -35,10 +37,14 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
     const [output, setOutput] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     // Identifies the latest request or invalidation; a digest that finishes under an older value is discarded.
     const requestIdRef = useRef(0);
+    const clipboard = useClipboardResult({ toolId, slug, boundary: "HashGeneratorTool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    const copied = clipboard.status.kind === "copied";
+    // Copy failure keeps the existing presentation: the shared alert and the input's aria-invalid.
+    const shownError = error ?? (clipboard.status.kind === "failed" ? COPY_FAILED_MESSAGE : null);
 
     useEffect(() => {
         return () => {
@@ -51,8 +57,8 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
         setOutput("");
         setError(null);
         setNotice(null);
-        setCopied(false);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const handleInputChange = useCallback((value: string) => {
         setInput(value);
@@ -89,25 +95,10 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
         trackEvent("tool_executed", { toolId, slug });
     }, [algorithm, clearResult, input, toolId]);
 
-    const handleCopy = useCallback(async () => {
-        const requestId = requestIdRef.current;
-        try {
-            await navigator.clipboard.writeText(output);
-            if (requestId !== requestIdRef.current) {
-                return;
-            }
-            setError(null);
-            setCopied(true);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "HashGeneratorTool.handleCopy" });
-            if (requestId === requestIdRef.current) {
-                setCopied(false);
-                setError("Failed to copy to clipboard.");
-            }
-        }
-    }, [output, toolId]);
+    const handleCopy = useCallback(() => {
+        if (!output) return;
+        void copy("result", output);
+    }, [output, copy]);
 
     const handleReset = useCallback(() => {
         setInput("");
@@ -153,7 +144,7 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
                         spellCheck={false}
                         autoComplete="off"
                         autoCapitalize="off"
-                        aria-invalid={error ? true : undefined}
+                        aria-invalid={shownError ? true : undefined}
                         className="tool-control h-48 resize-y font-mono text-sm"
                     />
                 </div>
@@ -174,11 +165,11 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
             </div>
 
             <div role="alert" className="min-h-0">
-                {error && <p data-tone="error" className="tool-feedback text-sm">{error}</p>}
+                {shownError && <p data-tone="error" className="tool-feedback text-sm">{shownError}</p>}
             </div>
             <div role="status" className="min-h-0">
-                {!error && copied && <p className="tool-feedback text-sm">Copied to the clipboard.</p>}
-                {!error && !copied && notice && <p className="tool-feedback text-sm">{notice}</p>}
+                {!shownError && copied && <p className="tool-feedback text-sm">Copied to the clipboard.</p>}
+                {!shownError && !copied && notice && <p className="tool-feedback text-sm">{notice}</p>}
             </div>
 
             <div className="flex flex-wrap gap-3">

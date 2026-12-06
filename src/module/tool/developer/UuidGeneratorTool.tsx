@@ -4,8 +4,9 @@ import type React from "react";
 import { useCallback, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { UUID_DEFAULT_COUNT, UUID_MAX_COUNT, generateUuids } from "./uuidGenerator";
-import { trackEvent, captureError } from "@/module/observability";
+import { trackEvent } from "@/module/observability";
 
 const slug = "uuid-generator";
 
@@ -15,6 +16,8 @@ const UUID_ERROR_MESSAGE = {
     "secure-random-unavailable":
         "Secure UUID generation is unavailable in this browser."
 } as const;
+
+const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
 
 /** Strictly a run of ASCII digits; fractions, signs, exponents and blanks become NaN. */
 function parseWholeNumber(text: string): number {
@@ -26,17 +29,18 @@ export function UuidGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
     const [output, setOutput] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const countRef = useRef<HTMLInputElement>(null);
-    const resultVersionRef = useRef(0);
+    const clipboard = useClipboardResult({ toolId, slug, boundary: "UuidGeneratorTool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    const copied = clipboard.status.kind === "copied";
+    const shownError = error ?? (clipboard.status.kind === "failed" ? COPY_FAILED_MESSAGE : null);
 
     const clearResult = useCallback(() => {
-        resultVersionRef.current += 1;
         setOutput("");
         setError(null);
         setNotice(null);
-        setCopied(false);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const handleCountChange = useCallback((value: string) => {
         setCountText(value);
@@ -55,25 +59,10 @@ export function UuidGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
         trackEvent("tool_executed", { toolId, slug });
     }, [clearResult, countText, toolId]);
 
-    const handleCopy = useCallback(async () => {
-        const version = resultVersionRef.current;
-        try {
-            await navigator.clipboard.writeText(output);
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            setError(null);
-            setCopied(true);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "UuidGeneratorTool.handleCopy" });
-            if (version === resultVersionRef.current) {
-                setCopied(false);
-                setError("Failed to copy to clipboard.");
-            }
-        }
-    }, [output, toolId]);
+    const handleCopy = useCallback(() => {
+        if (!output) return;
+        void copy("result", output);
+    }, [output, copy]);
 
     const handleReset = useCallback(() => {
         setCountText(String(UUID_DEFAULT_COUNT));
@@ -125,11 +114,11 @@ export function UuidGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
             </div>
 
             <div role="alert" className="min-h-0">
-                {error && <p data-tone="error" className="tool-feedback text-sm">{error}</p>}
+                {shownError && <p data-tone="error" className="tool-feedback text-sm">{shownError}</p>}
             </div>
             <div role="status" className="min-h-0">
-                {!error && copied && <p className="tool-feedback text-sm">Copied to the clipboard.</p>}
-                {!error && !copied && notice && <p className="tool-feedback text-sm">{notice}</p>}
+                {!shownError && copied && <p className="tool-feedback text-sm">Copied to the clipboard.</p>}
+                {!shownError && !copied && notice && <p className="tool-feedback text-sm">{notice}</p>}
             </div>
 
             <div className="flex flex-wrap gap-3">

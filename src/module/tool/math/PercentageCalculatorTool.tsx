@@ -1,10 +1,11 @@
 "use client";
 
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { captureError, trackEvent } from "@/module/observability";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
+import { trackEvent } from "@/module/observability";
 import {
     calculatePercentage,
     type AdjustmentDirection,
@@ -211,17 +212,11 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
     const [outcome, setOutcome] = useState<PercentageOutcome | null>(null);
     const [error, setError] = useState<FieldError | null>(null);
     const [generalError, setGeneralError] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
-    const [copyFailed, setCopyFailed] = useState(false);
     const [focusRequest, setFocusRequest] = useState<{ field: PercentageField; sequence: number } | null>(null);
-    const resultVersionRef = useRef(0);
-
-    useEffect(() => {
-        return () => {
-            // A clipboard promise that settles after unmount must not update anything.
-            resultVersionRef.current += 1;
-        };
-    }, []);
+    const clipboard = useClipboardResult({ toolId, slug, boundary: "PercentageCalculatorTool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    const copied = clipboard.status.kind === "copied";
+    const copyFailed = clipboard.status.kind === "failed";
 
     useEffect(() => {
         if (focusRequest) {
@@ -234,13 +229,11 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
     }, []);
 
     const clearResult = useCallback(() => {
-        resultVersionRef.current += 1;
         setOutcome(null);
         setError(null);
         setGeneralError(null);
-        setCopied(false);
-        setCopyFailed(false);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const handleSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -302,29 +295,12 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
         requestFocus("a");
     }, [clearResult, requestFocus]);
 
-    const handleCopy = useCallback(async () => {
+    const handleCopy = useCallback(() => {
         if (!outcome) {
             return;
         }
-        const version = resultVersionRef.current;
-        try {
-            await navigator.clipboard.writeText(displayedValue(outcome));
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            setCopyFailed(false);
-            setCopied(true);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "PercentageCalculatorTool.handleCopy" });
-            setCopied(false);
-            setCopyFailed(true);
-        }
-    }, [outcome, toolId]);
+        void copy("result", displayedValue(outcome));
+    }, [outcome, copy]);
 
     const definition = modeDefinition(mode);
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { trackEvent } from "@/module/observability";
 import type { ToolComponentProp } from "../type";
 import { isMarkdownDirection, type MarkdownDirection, type MarkdownErrorCode } from "./markdown.workerType";
@@ -34,7 +35,6 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const outputRef = useRef<HTMLTextAreaElement>(null);
     const pending = useRef<ReturnType<typeof startMarkdownOperation> | null>(null);
-    const clipboardAttempt = useRef<symbol | null>(null);
     const [direction, setDirection] = useState<MarkdownDirection>("markdown-to-html");
     const [source, setSource] = useState("");
     const [output, setOutput] = useState("");
@@ -46,16 +46,20 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
     const inputFormat = forward ? "Markdown" : "HTML";
     const outputFormat = forward ? "HTML" : "Markdown";
     const errorMessage = forward ? MARKDOWN_ERROR_MESSAGE : HTML_ERROR_MESSAGE;
+    const clipboard = useClipboardResult({ toolId, slug: "markdown-to-html", boundary: "MarkdownToHtmlTool.copy" });
+    const { invalidate: invalidateCopy, copy: copyText } = clipboard;
+    // The copy outcome shares the tool's alert and status regions; every other message invalidates it first.
+    const shownError = clipboard.status.kind === "failed" ? "Failed to copy to clipboard." : error;
+    const shownStatus = clipboard.status.kind === "copied" ? `${outputFormat} copied.` : status;
 
     useEffect(() => () => {
-        clipboardAttempt.current = null;
         const operation = pending.current;
         pending.current = null;
         operation?.cancel();
     }, []);
 
     function invalidate() {
-        clipboardAttempt.current = null;
+        invalidateCopy();
         const operation = pending.current;
         pending.current = null;
         operation?.cancel();
@@ -102,21 +106,11 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
         trackEvent("tool_executed", { toolId, slug: "markdown-to-html" });
     }
 
-    async function copy() {
+    function copy() {
         if (!output || !outputRef.current) return;
-        const attempt = Symbol();
-        clipboardAttempt.current = attempt;
         setError("");
         setStatus("");
-        try {
-            await navigator.clipboard.writeText(outputRef.current.value);
-        } catch {
-            if (clipboardAttempt.current === attempt) setError("Failed to copy to clipboard.");
-            return;
-        }
-        if (clipboardAttempt.current !== attempt) return;
-        setStatus(`${outputFormat} copied.`);
-        trackEvent("tool_result_copied", { toolId, slug: "markdown-to-html" });
+        void copyText("result", outputRef.current.value);
     }
 
     return (
@@ -168,9 +162,9 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
                 }}>Reset</button>
             </div>
             <div role="alert">
-                {error && <p className="tool-feedback text-sm" data-tone="error">{error}</p>}
+                {shownError && <p className="tool-feedback text-sm" data-tone="error">{shownError}</p>}
             </div>
-            <div role="status" className="text-sm">{status}</div>
+            <div role="status" className="text-sm">{shownStatus}</div>
         </ToolSurface>
     );
 }

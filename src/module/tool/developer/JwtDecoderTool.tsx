@@ -4,8 +4,9 @@ import type React from "react";
 import { useCallback, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { decodeJwt, type JwtDecoded, type JwtErrorCode } from "./jwtDecode";
-import { trackEvent, captureError } from "@/module/observability";
+import { trackEvent } from "@/module/observability";
 
 const slug = "jwt-decoder";
 
@@ -21,6 +22,7 @@ const JWT_ERROR_MESSAGE = {
 } as const satisfies Record<JwtErrorCode, string>;
 
 const EMPTY_INPUT_MESSAGE = "Paste a token to decode.";
+const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
 const VERIFICATION_WARNING = "Decoded only. Signature, issuer, expiration and claims have NOT been verified.";
 
 type CopiedPart = "header" | "payload";
@@ -30,15 +32,19 @@ export function JwtDecoderTool({ toolId }: ToolComponentProp): React.ReactElemen
     const [decoded, setDecoded] = useState<JwtDecoded | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const [copied, setCopied] = useState<CopiedPart | null>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
+    const clipboard = useClipboardResult<CopiedPart>({ toolId, slug, boundary: "JwtDecoderTool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    const copied = clipboard.status.kind === "copied" ? clipboard.status.target : null;
+    // Copy failure keeps the existing presentation: the shared alert and the input's aria-invalid.
+    const shownError = error ?? (clipboard.status.kind === "failed" ? COPY_FAILED_MESSAGE : null);
 
     const clearResult = useCallback(() => {
         setDecoded(null);
         setError(null);
         setNotice(null);
-        setCopied(null);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const handleInputChange = useCallback((value: string) => {
         setInput(value);
@@ -60,22 +66,12 @@ export function JwtDecoderTool({ toolId }: ToolComponentProp): React.ReactElemen
         trackEvent("tool_executed", { toolId, slug });
     }, [input, toolId, clearResult]);
 
-    const handleCopy = useCallback(async (part: CopiedPart) => {
+    const handleCopy = useCallback((part: CopiedPart) => {
         if (!decoded) {
             return;
         }
-        try {
-            await navigator.clipboard.writeText(part === "header" ? decoded.headerJson : decoded.payloadJson);
-            setError(null);
-            setCopied(part);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "JwtDecoderTool.handleCopy" });
-            setCopied(null);
-            setError("Failed to copy to clipboard.");
-        }
-    }, [decoded, toolId]);
+        void copy(part, part === "header" ? decoded.headerJson : decoded.payloadJson);
+    }, [decoded, copy]);
 
     const handleReset = useCallback(() => {
         setInput("");
@@ -105,14 +101,14 @@ export function JwtDecoderTool({ toolId }: ToolComponentProp): React.ReactElemen
                     spellCheck={false}
                     autoComplete="off"
                     autoCapitalize="off"
-                    aria-invalid={error ? true : undefined}
+                    aria-invalid={shownError ? true : undefined}
                     className="tool-control h-32 resize-y break-all font-mono text-sm"
                 />
             </div>
 
             <div role="alert" className="min-h-0">
-                {error && <p data-tone="error" className="tool-feedback text-sm">{error}</p>}
-                {!error && notice && <p className="tool-feedback text-sm">{notice}</p>}
+                {shownError && <p data-tone="error" className="tool-feedback text-sm">{shownError}</p>}
+                {!shownError && notice && <p className="tool-feedback text-sm">{notice}</p>}
             </div>
 
             <div className="flex flex-wrap gap-3">
