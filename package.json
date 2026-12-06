@@ -9,7 +9,7 @@
     "docker:ready": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Start-DockerDesktop.ps1",
     "dev:docker": "npm run docker:ready && docker compose up --build -d",
     "dev:docker:down": "npm run docker:ready && docker compose down --remove-orphans",
-    "build": "next build",
+    "build": "tsx script/build.ts",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",

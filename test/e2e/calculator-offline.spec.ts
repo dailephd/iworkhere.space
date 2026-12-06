@@ -32,9 +32,10 @@ test("warmed controlled Calculator edits, evaluates, clears and recovers offline
     try {
         await page.goto("/tool/calculator");
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         // Warm the real page and its runtime through the controlling worker.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === "/tool/calculator")).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);

@@ -170,7 +170,20 @@ try {
     }
   }
   summary.httpSmokeResult = routeResults;
-  summary.serviceWorkerResult = routeResults["/sw.js"] === 200 ? "PASS" : "FAIL";
+  // v0.6.1 M4 (DEF-04): the packaged artifact serves its own generation-specific worker, revalidated on
+  // every update check and under the worker policy, and names the same generation on its documents.
+  const home = await fetch(`${baseUrl}/`);
+  const workerResponse = await fetch(`${baseUrl}/sw.js`);
+  const workerSource = await workerResponse.text();
+  const workerGeneration = /^var GENERATION = "([0-9a-f]{32})";/.exec(workerSource)?.[1] ?? null;
+  const workerPolicy = workerResponse.headers.get("content-security-policy") ?? "";
+  summary.offlineGeneration = workerGeneration;
+  if (workerGeneration === null || home.headers.get("x-offline-generation") !== workerGeneration) throw new Error("Document and worker offline generations are missing or differ.");
+  if (workerResponse.headers.get("cache-control") !== "no-cache") throw new Error("Service worker script is not revalidated on update checks.");
+  if (!workerPolicy.includes("script-src 'self' 'wasm-unsafe-eval'") || workerPolicy.includes("nonce-")) throw new Error("Service worker policy mismatch.");
+  if (!/'nonce-[A-Za-z0-9+/]{22}=='/.test(home.headers.get("content-security-policy") ?? "")) throw new Error("Document nonce policy is missing.");
+  if (await (await fetch(`${baseUrl}/sw.js`)).text() !== workerSource) throw new Error("Service worker bytes are not stable within one artifact.");
+  summary.serviceWorkerResult = "PASS";
   summary.heicRuntimeResult = routeResults["/tool/heic-converter"] === 200 && routeResults["/licenses/heic-to-LICENSE.txt"] === 200 && routeResults["/licenses/libheif-COPYING.txt"] === 200 ? "ROUTE_PASS_E2E_PENDING" : "FAIL";
 
   const runtimePaths = await runChecked("docker", ["exec", containerName, "node", "-e", "const fs=require('node:fs'); const absent=['/app/src','/app/test','/app/docs','/app/.git','/app/.github','/app/test-report','/app/.my-dev-kit-context','/app/.my-dev-kit-workflow','/app/.my-dev-kit-orchestrator','/app/.frontend-observer','/app/.env','/app/.env.local','/app/.env.production','/app/.env.production.local','/app/.env.development','/app/.env.test','/app/node_modules/@playwright/test','/app/node_modules/playwright','/app/node_modules/playwright-core']; const missing=['/app/THIRD_PARTY_NOTICES.md','/app/public/licenses/heic-to-LICENSE.txt','/app/public/licenses/libheif-COPYING.txt','/app/public/licenses/uqr-0.1.3-LICENSE.txt']; const present=absent.filter(fs.existsSync); const absentRequired=missing.filter(path=>!fs.existsSync(path)); if(present.length||absentRequired.length){console.error(JSON.stringify({unexpected:present,missing:absentRequired}));process.exit(1)}"]);

@@ -149,7 +149,8 @@ that file becomes a worker. Every Turbopack worker starts from one shared
 bootstrap file, with the entry named in the URL fragment, so all workers share
 this policy. `'wasm-unsafe-eval'` serves the QPDF, HEIC and PDF.js WebAssembly
 and permits no string evaluation. `blob:` covers the HEIC decoder's nested
-worker. Static files are cached as before (`immutable`); `sw.js` is not.
+worker. Static files are cached as before (`immutable`); `sw.js` is not: since
+v0.6.1 M4 it is served with `Cache-Control: no-cache`.
 
 Caching and rendering: every document is rendered per request and sent with
 `private, no-cache, no-store`. `/`, `/discover`, `/privacy`, `/about`,
@@ -183,8 +184,24 @@ conversion endpoint. PDF assets cache on demand and are not shell precache.
 Batch 6 validated these candidate assets in the non-root standalone container;
 that evidence does not deploy v0.3 or describe current live production assets.
 
-The service worker and manifest are served from the application origin. The
-v0.4.4 worker (`public/sw.js`, cache `iworkhere-shell-v0.4.4`) is network first
+The service worker and manifest are served from the application origin.
+
+v0.6.1 M4 (DEF-04) replaced the static worker. Builds must run through
+`npm run build`. It creates the build's offline generation; a bare `next build`
+without `IWORKHERE_OFFLINE_GENERATION` fails. The generation is compiled into
+the server code, so standalone servers, containers and `next start` serve the
+same generation on every restart and replica, and nothing must be set at
+runtime. `/sw.js` (route handler, `no-cache`) embeds it, and documents send
+`x-offline-generation`. The single cache is `iworkhere-shell-g1-<generation>`.
+A new deployment's worker installs in the background and waits until the
+visitor's tabs of the previous deployment are closed. No tab is claimed or
+reloaded. It then retires older and legacy caches, so pages warmed under an
+earlier deployment must be visited online again before offline use. Vercel
+deployment IDs and Skew Protection are not used. The paragraph below describes
+the v0.4.4 policy, which the generation worker keeps except where noted in
+docs/components/ServiceWorkerRegister.md.
+
+The v0.4.4 worker (formerly `public/sw.js`, cache `iworkhere-shell-v0.4.4`) is network first
 for clean same-origin HTML pages, so a deployment's new titles and copy appear
 online without waiting for the cache; it serves a stored copy only for the same
 pathname after a network failure and otherwise returns an honest 503. It is

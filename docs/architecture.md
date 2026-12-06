@@ -122,7 +122,9 @@ application, and no response carries policies from both:
   the document `Content-Security-Policy`. It creates a fresh 128-bit nonce for
   every request, replaces any caller-supplied `x-nonce` or policy request
   header, forwards the nonce to rendering, and sets the response policy. It
-  never reads or changes authorization. It is the only proxy layer.
+  never reads or changes authorization. It is the only proxy layer. The public
+  app's proxy also sends the build's offline generation as
+  `x-offline-generation` (v0.6.1 M4; see Service worker below).
 - Each `next.config.ts` `headers()` owns the non-CSP headers for every response
   and the policy of paths the proxy does not match. For the public app that is
   the worker policy on `/_next/static/`, `/vendor/` and `/sw.js`.
@@ -815,27 +817,59 @@ registry and runtime ownership.
 
 ---
 
-## Service worker (`public/sw.js`)
+## Service worker (`src/app/sw.js/`, v0.6.1 M4, DEF-04)
 
-Minimal offline caching for PWA support.
+Minimal offline caching for PWA support, aware of deployment generations.
+
+### Offline generation
+- `npm run build` runs `script/build.ts`, which creates one random generation
+  per build (16 bytes, 32 lowercase hex) and runs `next build` with it.
+- `next.config.ts` is a phase function. In `PHASE_PRODUCTION_BUILD` it requires a
+  valid generation (otherwise the build fails) and compiles it into server code
+  only (`compiler.defineServer`); no client bundle carries it. `next start`,
+  standalone servers and containers never read it from their environment.
+- `workerSource.ts` owns the contract (`readOfflineGeneration`,
+  `isOfflineGeneration`, `buildWorkerSource`). `src/proxy.ts` sends it on every
+  document as `x-offline-generation`; the route handler `route.ts` (dynamic, the
+  only owner of `/sw.js`) serves `var GENERATION = "<g>";` plus the fixed worker
+  body as `application/javascript`, `Cache-Control: no-cache`, under the worker
+  CSP from `next.config.ts`; without a generation (development) it answers 404.
 
 ### Strategy
-- **Install**: Precaches `/` and `/discover`
-- **Navigation requests**: Network first, cache fallback (stale-while-offline)
-- **Static assets**: Cache first, network fallback
+- **Cache**: one cache, `iworkhere-shell-g1-<generation>`.
+- **Install**: fetches and verifies `/` and `/discover`, then writes an install
+  record (`/__offline/install-record`, sequence = highest recorded + 1) and the
+  documents; nothing is written or deleted when verification fails.
+- **Lifecycle**: no `skipWaiting`, no `clients.claim`, no forced reload. A new
+  generation waits until the previous generation's pages are closed.
+- **Activation**: retires legacy (`app-shell-v1`, `iworkhere-shell-v*`) and
+  malformed owned caches and generation caches with a lower or missing install
+  sequence; keeps newer generations and unrelated names; never orders by name.
+- **Navigation requests**: network first. Stored only when the response proves
+  this generation and carries one coherent nonce policy matching every body
+  nonce; offline, the same path of this generation's cache is replayed with its
+  stored headers, otherwise 503.
+- **Static assets**: cache first for content-addressed allowlisted prefixes;
+  pages that received another generation's document use the network only.
 - **Turbopack worker bootstrap**: Reconstruct cached responses without the
   stored response URL. Different entries share its pathname and use fragment
   parameters, which Cache API keys cannot distinguish. The worker retains its
   constructor URL/fragment while the bootstrap remains available offline.
-  Runtime assets cache on demand; no PDF asset is precached.
-- **API routes**: Network only (no caching)
-- **Activation**: Cleans old caches, claims all clients
+  Runtime assets cache on demand; no PDF asset or tool implementation is
+  precached.
+- **API, RSC, prefetch, data, query-bearing and root control requests**:
+  network only (no caching).
 
 ### Registration
 - `ServiceWorkerRegister` (`src/component/layout/ServiceWorkerRegister.tsx`) —
   Client component
-- Registers `/sw.js` on mount, fails silently
+- Registers `/sw.js` on mount with `scope: "/"` and `updateViaCache: "none"`,
+  fails silently
 - Included in root `layout.tsx`
+
+Details and the transition evidence are in
+[ServiceWorkerRegister.md](components/ServiceWorkerRegister.md) and
+[TESTING.md](TESTING.md).
 
 ---
 
