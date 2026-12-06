@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1, M2-R2, M2-R3, M3 and M4, 2026-12-06)
+## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1, M2-R2, M2-R3, M3, M4 and M5, 2026-12-06)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -76,6 +76,23 @@
   - The DEF-02 per-worker policy item is recommended
     NOT_A_DEFECT_WITH_REPRODUCIBLE_EVIDENCE; DEF-02's provider and production
     obligations remain.
+- M5 (DEF-11, DEF-14): one shared clipboard result lifecycle.
+  - `src/component/tool/useClipboardResult.ts` owns the native write and its
+    outcome for all 12 copying tools. Only the latest attempt for the result
+    still shown by a mounted tool may change the copy feedback or report
+    telemetry. Telemetry stays content-free.
+  - Each tool keeps its payloads, labels and messages. Intentional
+    harmonization: Markdown and HTML now report the fixed copy failure; Hash,
+    Password and UUID no longer report stale failures; the JSON formatter no
+    longer reports the raw exception.
+  - Hook, all-consumer and browser lifecycle tests pass, including negative
+    controls against the pre-M5 consumers. Visual output is unchanged from the
+    pre-edit snapshots. Non-tool routes ship identical JavaScript.
+  - DEF-11 is IN_PROGRESS pending hosted CI. DEF-14 is
+    BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE: physical iPhone and Android
+    devices and an authorized HTTPS candidate deployment. Viewport emulation
+    passes and is supplementary only.
+  - The DEF-02 per-worker policy item is NOT_A_DEFECT_WITH_REPRODUCIBLE_EVIDENCE.
 - Known open defects include incomplete security-header protection (DEF-02),
   environment-sensitive
   contact tests (DEF-27) and enabled-mode lanes absent from hosted CI (DEF-20).

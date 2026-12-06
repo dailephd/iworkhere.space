@@ -69,8 +69,9 @@ calculator"`):
   Success shows the `role="status"` notice `Summary copied to the clipboard.`;
   failure shows `Copying failed. Select the results above and copy them
   manually.` as `role="alert"` and calls `captureError` with a fixed,
-  content-free error. A clipboard promise that settles after the result
-  changed or the component unmounted is ignored.
+  content-free error. The shared `useClipboardResult` hook (v0.6.1 M5) ignores
+  a clipboard promise that settles after the result changed, after a newer
+  copy, or after unmount.
 
 ## Telemetry and privacy
 

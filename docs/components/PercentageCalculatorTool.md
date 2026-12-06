@@ -72,9 +72,10 @@ containment precedent); nothing is truncated or hidden.
   operands. Success shows "Result copied to the clipboard." and emits one
   `tool_result_copied` with the same identity. A rejected write keeps the result
   and shows "Copying failed. Select the result above and copy it manually.";
-  only the fixed `Clipboard write failed` error is captured. A result-version
-  guard discards copy completions after an edit, mode or direction change,
-  Reset, a new calculation or unmount, without telemetry.
+  only the fixed `Clipboard write failed` error is captured. The shared
+  `useClipboardResult` hook (v0.6.1 M5) discards copy completions after an
+  edit, mode or direction change, Reset, a new calculation, a newer copy or
+  unmount, without telemetry.
 - No `tool_mode_changed` event; the frame owns `tool_opened`.
 
 ## Icon

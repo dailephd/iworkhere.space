@@ -61,9 +61,10 @@ ignored. It renders a `noValidate` form inside `ToolSurface`:
 - Each **Copy** button writes exactly the displayed value. Success shows the
   `role="status"` notice `<label> copied to the clipboard.`; failure shows the
   `role="alert"` notice `Copying failed. Select the value above and copy it
-  manually.` and calls `captureError` with a fixed, content-free error. A
-  clipboard promise that settles after the result changed or the component
-  unmounted is ignored.
+  manually.` and calls `captureError` with a fixed, content-free error. The
+  shared `useClipboardResult` hook (v0.6.1 M5) ignores a clipboard promise that
+  settles after the result changed, after a newer copy (of any row), or after
+  unmount; only the latest copied row shows `Copied`.
 
 ## Telemetry and privacy
 
