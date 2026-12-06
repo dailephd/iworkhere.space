@@ -1,5 +1,37 @@
 # TESTING
 
+## v0.6.1 M5 shared clipboard lifecycle (DEF-11) and mobile acceptance (DEF-14)
+
+- `src/component/tool/useClipboardResult.test.tsx`: the hook with a deferred
+  clipboard fake and synthetic sentinel text. It covers current success and
+  failure, permission denial, a missing API, a synchronous throw, the
+  synchronous native call, invalidation before settlement, unmount, remount,
+  StrictMode, out-of-order attempts for one target and across targets, and
+  telemetry exceptions. Telemetry, captured errors and storage are inspected
+  for content.
+- `src/module/tool/clipboardConsumer.test.tsx`: every one of the 12 consumers
+  through its real component. Each target's exact payload is checked against an
+  independent expectation. The test covers the tool's own success and failure
+  feedback, the fixed failure report, and stale success and failure after each
+  applicable edit, mode change, result replacement, Reset (and Html's download)
+  and unmount. It also covers out-of-order attempts, remount and copy without a
+  result. A table test pins the consumer set.
+- Negative controls (local evidence, not committed): the 12 pre-M5 consumer
+  files, restored temporarily and byte-identically, fail 69 of the consumer
+  tests (every consumer fails at least one). Removing the hook's generation or
+  attempt check fails 121 and 16 tests.
+- `test/e2e/v061-clipboard-lifecycle.spec.ts`: the production build with real
+  Chromium clipboard writes. It covers direct load, multiple result fields,
+  Reset, worker-produced output, and client and tool-to-tool navigation. It
+  also covers a copy still pending during navigation or reload (a pass-through
+  gate delays only the settlement of the issued native write), rejection with
+  only the fixed diagnostic, and warmed offline copying. Readback in the harness
+  checks the exact payload. Windows stores clipboard text with CRLF, so readback
+  there is compared in that representation, and the written argument is
+  compared exactly.
+- DEF-14 physical iPhone/Android acceptance is not automated. Viewport emulation
+  (`mobile-chromium`) is supplementary evidence only.
+
 ## v0.6.1 M4 service-worker lifecycle and deployment consistency (DEF-04)
 
 - `script/serviceWorker.test.ts`: the served worker (`buildWorkerSource`) in a VM

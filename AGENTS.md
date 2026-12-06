@@ -375,6 +375,19 @@ generation with a coherent nonce policy. Never read the generation from runtime
 environment, use deployment IDs for it, or precache tool implementations. See
 docs/components/ServiceWorkerRegister.md.
 
+### Clipboard result lifecycle (v0.6.1 M5)
+
+`src/component/tool/useClipboardResult.ts` is the single owner of a tool's
+clipboard write and its asynchronous outcome. Tools pass an opaque toolId,
+slug and boundary label, call `copy(target, text)` with their exact payload and
+`invalidate()` at every result transition (edit, mode change, new result,
+Reset), and derive their own labels and messages from `status`. Only the latest
+attempt of the current result of a mounted instance updates status or emits
+`tool_result_copied` { toolId, slug } or the fixed
+`Error("Clipboard write failed")`. Never call `navigator.clipboard` from a tool,
+read the clipboard, add hidden-textarea or `execCommand` fallbacks, or pass raw
+clipboard exceptions or copied text to telemetry.
+
 ## Production integration policy
 
 Persistent measurements extend module/observability through the server-only

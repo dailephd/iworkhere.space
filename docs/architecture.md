@@ -513,7 +513,9 @@ graph TD
 - `layout/` — App shell, header, footer, navigation and optional ad slots,
   layout types, ServiceWorkerRegister
 - `tool/` — Tool-specific presentation components (ToolPageTemplate,
-  ToolClientFrame, ToolSection, ToolErrorBoundary)
+  ToolClientFrame, ToolSection, ToolErrorBoundary) and the shared clipboard
+  lifecycle hook `useClipboardResult` (v0.6.1 M5). Like ToolErrorBoundary, it
+  receives the tool identity as an opaque string for telemetry only.
 
 ### lib/
 - Generic helpers (SEO helpers, formatting utilities, storage abstraction)
@@ -712,6 +714,33 @@ Combined facade unifying analytics and logging.
    thread.
 
 ---
+
+## Clipboard result lifecycle (`src/component/tool/useClipboardResult.ts`, v0.6.1 M5, DEF-11)
+
+All 12 tools that copy a result use one client hook instead of their own
+`navigator.clipboard` handling:
+
+- The tool owns its result, the exact text of each copy target, its result
+  transitions and every visible message. The hook owns the native write, the
+  current status (`idle`, `copied` or `failed`, with the target) and telemetry.
+- `copy(target, text)` calls `navigator.clipboard.writeText` synchronously in
+  the click handler (transient user activation is kept). A missing API, a
+  synchronous throw and a rejection are all failures; `copy` never rejects.
+- Identity: each `copy` is a new attempt, and `invalidate()` or unmount starts a
+  new result generation. Only the latest attempt of the current generation of a
+  mounted instance changes status or reports. Earlier attempts still settle
+  (an issued native write cannot be cancelled) but are ignored.
+- `invalidate()` returns the status to idle synchronously. Tools call it at
+  every result transition: edit, mode change, new result and Reset. Html and
+  Markdown also call it before any other message reuses their shared status
+  and alert regions.
+- Telemetry is best-effort and content-free: `tool_result_copied` { toolId,
+  slug } on success, `captureError(new Error("Clipboard write failed"),
+  { toolId, boundary })` on failure. A telemetry exception never changes the
+  outcome.
+- There is no global store, no clipboard reading, no fallback copy mechanism,
+  and ToolClientFrame is not involved. The hook is imported only by tool
+  implementations, so it stays inside route-lazy tool chunks (M3).
 
 ## Error Handling Policy
 

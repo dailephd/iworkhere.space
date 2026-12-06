@@ -25,7 +25,10 @@ precedent; no new shared UI abstraction.
   success show output; on expected validation failure show the bounded error
   and leave output empty.
 - Copy: disabled without current output; copies exactly the displayed output;
-  clipboard failure shows a safe message without content.
+  clipboard failure shows a safe message without content and captures only the
+  fixed `Clipboard write failed` error (v0.6.1 M5; previously the raw exception
+  was passed to `captureError`). Completions after an edit, a new result, Reset,
+  a newer copy or unmount are ignored (shared `useClipboardResult` hook).
 - Reset clears input, output, error and copied state and returns focus to the
   input.
 
