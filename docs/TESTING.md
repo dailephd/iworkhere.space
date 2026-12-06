@@ -1,5 +1,34 @@
 # TESTING
 
+## v0.6.1 M2-R1 document nonces and worker policy (DEF-02)
+
+Owners: `test/e2e/security-headers.spec.ts`, `src/proxy.test.ts` (public proxy policy
+shapes and the `next.config.ts` worker policy), `src/app/layout.test.tsx`,
+`dashboard/src/lib/dashboard.test.tsx`, `reporting/src/proxy.test.ts` and both
+runtime smokes. The M2 rules below still apply, with these additions:
+
+- **Nonces.** Two requests for the same document carry different 16-byte
+  nonces. Every `<script>` tag in each body carries that response's nonce. A
+  caller-supplied `x-nonce` or policy request header never appears in the
+  response. The layout test renders the theme script with the proxy nonce, and
+  without one when the value is missing or malformed.
+- **Injection controls.** Injected markup (an inline script, a cross-origin
+  script and an `onerror` handler in the served HTML) never runs under any
+  provider policy. In builds without `'strict-dynamic'`, scripts created
+  through DOM APIs with no nonce or a wrong nonce never run, while one with the
+  page nonce does. In AdSense builds a separate test records that such scripts
+  inherit trust (the `'strict-dynamic'` residual).
+- **Worker policy.** A probe worker served with the real bootstrap's response
+  headers checks the policy. Inside it, `eval` and `new Function` throw, a
+  cross-origin `importScripts` and `fetch` fail without reaching the control
+  server, a same-origin request works and WebAssembly compiles. Blob and data
+  URL workers created by a page are refused. The real HEIC, QPDF, pdf-lib,
+  PDF.js and text workers run their existing journeys.
+- **Before M2-R1.** On the M2 configuration, 14 of these tests fail (lane
+  `v061-M2-R1-baseline`).
+- **Lane variables.** TinyAdz demo builds need `VERCEL_ENV` unset or set to
+  `development`. Under any other value `resolveTinyAdzMode` turns TinyAdz off.
+
 ## v0.6.1 M2 response security headers (DEF-02)
 
 Owners: `test/e2e/security-headers.spec.ts` (public app),

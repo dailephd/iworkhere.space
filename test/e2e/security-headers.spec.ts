@@ -6,11 +6,17 @@ import { test as rawTest, type APIRequestContext, type APIResponse, type Page } 
 import { expect, test } from "./support/fixture";
 
 /*
- * v0.6.1 M2 (DEF-02): response security headers on real production-build responses, and browser
- * proof that the enforced policy blocks what it claims to block. Expected values are written here
- * independently of next.config.ts. The provider composition follows the existing lane variables:
- * E2E_ADS_ENABLED (AdSense build) and E2E_TINYADZ_MODE (demo, coexist and support builds).
+ * v0.6.1 M2 / M2-R1 (DEF-02): response security headers on real production-build responses, and
+ * browser proof that the enforced policies block what they claim to block. Documents carry a
+ * request-specific nonce policy (src/proxy.ts); worker-capable resources carry the worker policy
+ * (next.config.ts). Expected values are written here independently of both owners. The provider
+ * composition follows the existing lane variables: E2E_ADS_ENABLED (AdSense build) and
+ * E2E_TINYADZ_MODE (demo, coexist and support builds).
  */
+
+/** Stands for the request-specific nonce source when comparing policies. */
+const NONCE = "'nonce-*'";
+const NONCE_SOURCE = /^'nonce-([A-Za-z0-9+/]{22}==)'$/;
 
 const tinyAdzMode = process.env.E2E_TINYADZ_MODE ?? "off";
 const provider = {
@@ -19,18 +25,22 @@ const provider = {
     turnstile: tinyAdzMode === "support",
 };
 
-function expectedPolicy(): Record<string, string[]> {
-    const script = ["'self'", "'unsafe-inline'"];
+function expectedDocumentPolicy(): Record<string, string[]> {
+    const script = ["'self'", NONCE];
     const connect = ["'self'", "blob:"];
     const image = ["'self'", "blob:", "data:"];
     const frame: string[] = [];
     if (provider.adsense) {
-        script.push("https:");
+        // Trust propagates only from nonced loaders; Google documents no AdSense host list.
+        script.push("'strict-dynamic'");
         connect.push("https:");
         image.push("https:");
         frame.push("https:");
     }
-    if (provider.tinyAdz) script.push("https://cdn.apitiny.net");
+    if (provider.tinyAdz) {
+        script.push("https://cdn.apitiny.net");
+        connect.push("https://cdn.apitiny.net");
+    }
     if (provider.turnstile) {
         script.push("https://challenges.cloudflare.com");
         frame.push("https://challenges.cloudflare.com");
@@ -52,18 +62,37 @@ function expectedPolicy(): Record<string, string[]> {
     };
 }
 
+/** Worker-capable resources: application workers, the PDF.js worker, QPDF and the service worker. */
+const WORKER_POLICY: Record<string, string[]> = {
+    "default-src": ["'none'"],
+    "script-src": ["'self'", "'wasm-unsafe-eval'"],
+    "connect-src": ["'self'", "blob:"],
+    "worker-src": ["'self'", "blob:"],
+    "object-src": ["'none'"],
+    "base-uri": ["'none'"],
+    "form-action": ["'none'"],
+    "frame-ancestors": ["'none'"],
+};
+
 const DISABLED_FEATURE = ["camera", "microphone", "geolocation", "payment", "usb", "serial", "hid", "bluetooth", "midi", "display-capture", "xr-spatial-tracking"];
 
-/** Parses one serialized policy into directive -> sorted source list; a repeated directive is an error. */
+/** Parses one serialized policy into directive -> sorted source list; a repeated directive is an error.
+ *  A nonce source is replaced by NONCE after its format is checked. */
 function parsePolicy(value: string): Record<string, string[]> {
     const policy: Record<string, string[]> = {};
     for (const part of value.split(";").map(item => item.trim()).filter(Boolean)) {
         const [name, ...source] = part.split(/\s+/);
         const key = name.toLowerCase();
         if (key in policy) throw new Error(`duplicate directive ${key}`);
-        policy[key] = [...source].sort();
+        policy[key] = source.map(item => item.startsWith("'nonce-") ? (NONCE_SOURCE.test(item) ? NONCE : `malformed ${item}`) : item).sort();
     }
     return policy;
+}
+
+/** The nonce of one document policy header. */
+function policyNonce(value: string): string {
+    const source = value.split(/[;\s]+/).find(item => item.startsWith("'nonce-")) ?? "";
+    return NONCE_SOURCE.exec(source)?.[1] ?? "";
 }
 
 const sortedPolicy = (policy: Record<string, string[]>) =>
@@ -73,14 +102,17 @@ function headerValues(response: APIResponse, name: string): string[] {
     return response.headersArray().filter(header => header.name.toLowerCase() === name).map(header => header.value);
 }
 
-/** Hashed /_next/static/ output carries every header except the policy (see next.config.ts). */
-function expectSecurityHeaders(response: APIResponse, label: string, policyExpected = true) {
+type PolicyKind = "document" | "worker";
+
+function expectSecurityHeaders(response: APIResponse, label: string, kind: PolicyKind = "document") {
     const policy = headerValues(response, "content-security-policy");
-    if (policyExpected) {
-        expect(policy, `${label}: exactly one enforced policy`).toHaveLength(1);
-        expect(parsePolicy(policy[0]), `${label}: enforced policy`).toEqual(sortedPolicy(expectedPolicy()));
-    } else {
-        expect(policy, `${label}: no policy on hashed build output`).toEqual([]);
+    expect(policy, `${label}: exactly one enforced policy`).toHaveLength(1);
+    const expected = kind === "document" ? expectedDocumentPolicy() : WORKER_POLICY;
+    expect(parsePolicy(policy[0]), `${label}: ${kind} policy`).toEqual(sortedPolicy(expected));
+    if ((response.headers()["content-type"] ?? "").startsWith("text/html")) {
+        // A nonce-bearing document must never be stored by a shared cache and replayed to another request.
+        expect(response.headers()["cache-control"] ?? "", `${label}: document is not publicly cacheable`).not.toMatch(/\bpublic\b|s-maxage/);
+        expect(response.headers()["cache-control"] ?? "", `${label}: document is not stored`).toMatch(/no-store/);
     }
     expect(headerValues(response, "content-security-policy-report-only"), `${label}: no report-only policy`).toEqual([]);
     expect(headerValues(response, "x-content-type-options"), label).toEqual(["nosniff"]);
@@ -98,6 +130,13 @@ function expectSecurityHeaders(response: APIResponse, label: string, policyExpec
 async function get(request: APIRequestContext, url: string): Promise<APIResponse> {
     return request.get(url, { maxRedirects: 0 });
 }
+
+/** Turbopack serves every application worker through one shared bootstrap with the entry in the fragment. */
+const workerBootstrap = (): string => {
+    const name = readdirSync(path.resolve(".next", "static", "chunks")).find(item => /^turbopack-worker-.+\.js$/.test(item));
+    expect(name, "production build contains the Turbopack worker bootstrap").toBeTruthy();
+    return `/_next/static/chunks/${name}`;
+};
 
 const vendorFile = (directory: string, pattern: RegExp): string => {
     const root = path.resolve("public", "vendor", directory);
@@ -127,7 +166,6 @@ test.describe("response security headers", () => {
             ["/sitemap.xml", 200, /^application\/xml/],
             ["/manifest.webmanifest", 200, /^application\/manifest\+json/],
             ["/ads.txt", 200, /^text\/plain/],
-            ["/sw.js", 200, /^application\/javascript/],
         ];
         for (const [url, status, type] of surface) {
             const response = await get(request, url);
@@ -135,6 +173,10 @@ test.describe("response security headers", () => {
             expect(response.headers()["content-type"] ?? "", url).toMatch(type);
             expectSecurityHeaders(response, url);
         }
+        // The service worker is a worker: it carries the worker policy, not a document nonce.
+        const serviceWorker = await get(request, "/sw.js");
+        expect(serviceWorker.headers()["content-type"] ?? "").toMatch(/^application\/javascript/);
+        expectSecurityHeaders(serviceWorker, "/sw.js", "worker");
         const redirect = await get(request, "/category/everyday");
         expect(redirect.headers().location).toBe("/category/converter");
     });
@@ -144,17 +186,21 @@ test.describe("response security headers", () => {
         const script = page.match(/\/_next\/static\/[^"']+\.js/)?.[0];
         const style = page.match(/\/_next\/static\/[^"']+\.css/)?.[0];
         expect(script && style, "page references hashed script and style").toBeTruthy();
-        const surface: [string, RegExp, boolean][] = [
-            [script!, /^application\/javascript/, false],
-            [style!, /^text\/css/, false],
-            [vendorFile("pdfjs", /^pdf\.worker\.mjs$/), /^application\/javascript/, true],
-            [vendorFile("qpdf", /\.wasm$/), /^application\/wasm$/, true],
+        const surface: [string, RegExp][] = [
+            [script!, /^application\/javascript/],
+            [style!, /^text\/css/],
+            [workerBootstrap(), /^application\/javascript/],
+            [vendorFile("pdfjs", /^pdf\.worker\.mjs$/), /^application\/javascript/],
+            [vendorFile("qpdf", /^qpdf\.js$/), /^application\/javascript/],
+            [vendorFile("qpdf", /\.wasm$/), /^application\/wasm$/],
         ];
-        for (const [url, type, policyExpected] of surface) {
+        // A response policy only governs a document or a worker global; on these resources it
+        // applies exactly when one becomes a worker, so all of them carry the worker policy.
+        for (const [url, type] of surface) {
             const response = await get(request, url);
             expect(response.status(), url).toBe(200);
             expect(response.headers()["content-type"] ?? "", url).toMatch(type);
-            expectSecurityHeaders(response, url, policyExpected);
+            expectSecurityHeaders(response, url, "worker");
         }
         // Hashed build output stays immutable; the policy must not change its caching.
         for (const url of [script!, style!]) {
@@ -182,6 +228,9 @@ async function startControlServer(): Promise<ControlServer> {
         if (url === "/probe.js") {
             response.writeHead(200, { "content-type": "application/javascript", ...cors });
             response.end("window.__crossOriginScript = true;");
+        } else if (url === "/probe-worker.js") {
+            response.writeHead(200, { "content-type": "application/javascript", ...cors });
+            response.end("self.__crossOriginImport = true;");
         } else if (url === "/data") {
             response.writeHead(200, { "content-type": "application/json", ...cors });
             response.end('{"synthetic":true}');
@@ -209,6 +258,11 @@ async function startControlServer(): Promise<ControlServer> {
 }
 
 interface Violation { directive: string; blocked: string }
+
+// AdSense builds add 'strict-dynamic': scripts created through DOM APIs by already-running script
+// inherit trust (CSP Level 3), so DOM-API injection is not a negative control there. Injected markup
+// (parser-inserted scripts and handlers) stays blocked under every policy; see the markup test.
+const STRICT_DYNAMIC_REASON = "'strict-dynamic' (AdSense builds) trusts scripts created by running script; covered by the injected-markup control and the recorded residual";
 
 async function recordViolations(page: Page) {
     await page.addInitScript(() => {
@@ -240,7 +294,7 @@ rawTest.describe("enforced policy negative controls", () => {
     });
 
     rawTest("an unauthorized cross-origin script is never requested or executed", async ({ page }) => {
-        rawTest.skip(provider.adsense, "AdSense builds allow https: scripts (documented DEF-02 limitation)");
+        rawTest.skip(provider.adsense, STRICT_DYNAMIC_REASON);
         await recordViolations(page);
         await openHydrated(page);
         control.hit.length = 0;
@@ -285,26 +339,20 @@ rawTest.describe("enforced policy negative controls", () => {
     rawTest("page script cannot evaluate strings as code", async ({ page }) => {
         await recordViolations(page);
         await openHydrated(page);
-        // The script is inserted from a timer so it runs from the page's own event loop. Code that runs
-        // synchronously inside page.evaluate is exempt from eval checks (DevTools Runtime.evaluate).
-        await page.evaluate(() => {
-            setTimeout(() => {
-                const element = document.createElement("script");
-                element.textContent = [
-                    "window.__inlineRan = true;",
-                    "try { eval('window.__evalRan = true'); } catch (error) { window.__evalError = error.name; }",
-                    "try { new Function('window.__functionRan = true')(); } catch (error) { window.__functionError = error.name; }",
-                ].join("\n");
-                document.body.append(element);
-            }, 0);
-        });
-        await expect.poll(() => page.evaluate(() => (window as unknown as { __inlineRan?: boolean }).__inlineRan)).toBe(true);
+        // The probe runs as a trusted script (it carries the page's own nonce, the positive control)
+        // from a timer, so it executes in the page's event loop: code run synchronously by
+        // page.evaluate is exempt from eval checks (DevTools Runtime.evaluate).
+        await insertScript(page, [
+            "window.__trustedRan = true;",
+            "try { eval('window.__evalRan = true'); } catch (error) { window.__evalError = error.name; }",
+            "try { new Function('window.__functionRan = true')(); } catch (error) { window.__functionError = error.name; }",
+        ].join("\n"), "page");
+        await expect.poll(() => windowValue(page, "__trustedRan")).toBe(true);
         const state = await page.evaluate(() => {
             const scope = window as unknown as Record<string, unknown>;
-            return { inline: scope.__inlineRan, evalRan: scope.__evalRan, evalError: scope.__evalError, functionRan: scope.__functionRan, functionError: scope.__functionError };
+            return { evalRan: scope.__evalRan, evalError: scope.__evalError, functionRan: scope.__functionRan, functionError: scope.__functionError };
         });
-        // Inline page script still runs: that is the documented 'unsafe-inline' limitation of DEF-02.
-        expect(state).toEqual({ inline: true, evalRan: undefined, evalError: "EvalError", functionRan: undefined, functionError: "EvalError" });
+        expect(state).toEqual({ evalRan: undefined, evalError: "EvalError", functionRan: undefined, functionError: "EvalError" });
         await expect.poll(() => violations(page)).toContainEqual({ directive: "script-src", blocked: "eval" });
     });
 
@@ -349,5 +397,178 @@ rawTest.describe("enforced policy negative controls", () => {
         // because Playwright reports an empty page URL while the refused navigation is pending).
         expect(await page.evaluate(() => location.host)).toMatch(/^127\.0\.0\.1:/);
         expect(control.hit, "the form target is never requested").toEqual([]);
+    });
+});
+
+/** Reads one window property set by a probe. */
+const windowValue = (page: Page, name: string): Promise<unknown> =>
+    page.evaluate(key => (window as unknown as Record<string, unknown>)[key], name);
+
+/** Inserts an inline script from a page timer: "none" has no nonce, "wrong" a well-formed foreign nonce,
+ *  "page" the nonce of the page's own trusted scripts (read through the nonce property). */
+async function insertScript(page: Page, source: string, nonce: "none" | "wrong" | "page") {
+    await page.evaluate(([text, kind]) => {
+        const trusted = (document.querySelector("script[nonce]") as HTMLScriptElement | null)?.nonce ?? "";
+        setTimeout(() => {
+            const element = document.createElement("script");
+            if (kind === "wrong") element.nonce = "AAAAAAAAAAAAAAAAAAAAAA==";
+            if (kind === "page") element.nonce = trusted;
+            element.textContent = text;
+            document.body.append(element);
+        }, 0);
+    }, [source, nonce] as const);
+}
+
+test.describe("request-specific document nonces", () => {
+    test("independent document responses carry different nonces that match their own scripts", async ({ request }) => {
+        for (const url of ["/", "/tool/calculator", "/no-such-page"]) {
+            const first = await get(request, url);
+            const second = await get(request, url);
+            const nonce = [first, second].map(response => policyNonce(headerValues(response, "content-security-policy")[0] ?? ""));
+            expect(nonce[0], `${url}: first nonce is 16 random bytes`).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+            expect(nonce[1], `${url}: second nonce is 16 random bytes`).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+            expect(nonce[0], `${url}: nonces differ per response`).not.toBe(nonce[1]);
+            for (const [index, response] of [first, second].entries()) {
+                const html = await response.text();
+                const script = [...html.matchAll(/<script\b[^>]*>/g)].map(match => match[0]);
+                expect(script.length, `${url}: document has scripts`).toBeGreaterThan(0);
+                for (const tag of script) expect(tag, `${url}: every script carries the response nonce`).toContain(`nonce="${nonce[index]}"`);
+            }
+        }
+    });
+
+    test("a caller-supplied nonce never becomes the trusted nonce", async ({ request }) => {
+        const spoofed = "QUFBQUFBQUFBQUFBQUFBQQ==";
+        const response = await request.get("/tool/calculator", {
+            headers: { "x-nonce": spoofed, "content-security-policy": `script-src 'nonce-${spoofed}'` },
+        });
+        const policy = headerValues(response, "content-security-policy");
+        expect(policy).toHaveLength(1);
+        expect(policyNonce(policy[0])).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+        expect(policy[0]).not.toContain(spoofed);
+        expect(await response.text()).not.toContain(spoofed);
+    });
+});
+
+rawTest.describe("document nonce negative controls", () => {
+    rawTest("injected markup scripts, external scripts and handlers never run under any policy", async ({ page, baseURL }) => {
+        // A reflected or stored markup injection: the payload arrives in the document HTML itself.
+        const control = await startControlServer();
+        try {
+            await page.route(`${baseURL}/`, async route => {
+                const response = await route.fetch();
+                const payload = `<script>window.__markupInline = true;</script><script src="${control.origin}/probe.js"></script><img src="data:,x" onerror="window.__markupHandler = true">`;
+                await route.fulfill({ response, body: (await response.text()).replace("</body>", `${payload}</body>`) });
+            });
+            await recordViolations(page);
+            await openHydrated(page);
+            await expect.poll(async () => (await violations(page)).filter(item => item.directive.startsWith("script-src")).length).toBeGreaterThanOrEqual(3);
+            expect(await violations(page)).toContainEqual({ directive: "script-src-attr", blocked: "inline" });
+            expect(await violations(page)).toContainEqual({ directive: "script-src-elem", blocked: "inline" });
+            expect(await violations(page)).toContainEqual({ directive: "script-src-elem", blocked: `${control.origin}/probe.js` });
+            expect(await windowValue(page, "__markupInline")).toBeUndefined();
+            expect(await windowValue(page, "__markupHandler")).toBeUndefined();
+            expect(await windowValue(page, "__crossOriginScript")).toBeUndefined();
+            expect(control.hit).toEqual([]);
+        } finally {
+            await control.close();
+        }
+    });
+
+    rawTest("under 'strict-dynamic' a script created by running script inherits trust (recorded provider residual)", async ({ page }) => {
+        rawTest.skip(!provider.adsense, "Only AdSense builds carry 'strict-dynamic'");
+        await openHydrated(page);
+        await insertScript(page, "window.__domCreated = true;", "none");
+        await expect.poll(() => windowValue(page, "__domCreated")).toBe(true);
+    });
+
+    rawTest("injected inline scripts and handlers without the page nonce never run; trusted ones do", async ({ page }) => {
+        rawTest.skip(provider.adsense, STRICT_DYNAMIC_REASON);
+        await recordViolations(page);
+        await openHydrated(page);
+        await insertScript(page, "window.__noNonce = true;", "none");
+        await insertScript(page, "window.__wrongNonce = true;", "wrong");
+        await page.evaluate(() => {
+            setTimeout(() => {
+                const image = document.createElement("img");
+                image.setAttribute("onerror", "window.__handler = true");
+                image.src = "data:,not-an-image";
+                document.body.append(image);
+            }, 0);
+        });
+        await insertScript(page, "window.__trusted = true;", "page");
+        await expect.poll(() => windowValue(page, "__trusted"), "positive control: a script with the page nonce runs").toBe(true);
+        await expect.poll(async () => (await violations(page)).filter(item => item.directive === "script-src-attr").length).toBeGreaterThan(0);
+        await expect.poll(async () => (await violations(page)).filter(item => item.directive === "script-src-elem" && item.blocked === "inline").length).toBe(2);
+        expect(await windowValue(page, "__noNonce")).toBeUndefined();
+        expect(await windowValue(page, "__wrongNonce")).toBeUndefined();
+        expect(await windowValue(page, "__handler")).toBeUndefined();
+    });
+});
+
+rawTest.describe("worker policy negative controls", () => {
+    // The application service worker would answer /_next/static/ requests before page routing.
+    rawTest.use({ serviceWorkers: "block" });
+    let control: ControlServer;
+    rawTest.beforeAll(async () => { control = await startControlServer(); });
+    rawTest.afterAll(async () => { await control.close(); });
+
+    rawTest("a worker served with the worker policy cannot evaluate strings, import or connect cross-origin, but compiles WebAssembly", async ({ page, baseURL }) => {
+        // The probe body is synthetic; its response headers are the server's real headers for the
+        // shared Turbopack worker bootstrap, so the worker runs under exactly the served policy.
+        const bootstrap = workerBootstrap();
+        const probePath = "/_next/static/chunks/m2r1-worker-probe.js";
+        let probeHeaders: Record<string, string> = {};
+        await page.route(`${baseURL}${probePath}`, async route => {
+            const real = await route.fetch({ url: `${baseURL}${bootstrap}` });
+            probeHeaders = real.headers();
+            // Transport headers describe the real body only; every other header is served unchanged.
+            const served = Object.fromEntries(Object.entries(probeHeaders).filter(([name]) => !["content-encoding", "content-length", "transfer-encoding"].includes(name)));
+            await route.fulfill({
+                status: 200,
+                headers: served,
+                body: `
+                    const out = {};
+                    try { eval("1"); out.eval = "ran"; } catch (error) { out.eval = error.name; }
+                    try { new Function("return 1")(); out.fn = "ran"; } catch (error) { out.fn = error.name; }
+                    try { importScripts(${JSON.stringify(`${control.origin}/probe-worker.js`)}); out.importScripts = "ran"; } catch (error) { out.importScripts = error.name; }
+                    (async () => {
+                        out.fetch = await fetch(${JSON.stringify(`${control.origin}/data`)}).then(() => "loaded", error => error.name);
+                        out.sameOrigin = await fetch("/api/health").then(response => response.status, () => -1);
+                        try { await WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])); out.wasm = "compiled"; } catch (error) { out.wasm = error.name; }
+                        postMessage(out);
+                    })();`,
+            });
+        });
+        await openHydrated(page);
+        control.hit.length = 0;
+        const result = await page.evaluate(url => new Promise(resolve => {
+            setTimeout(() => {
+                const worker = new Worker(url);
+                worker.onmessage = event => { resolve(event.data); worker.terminate(); };
+                worker.onerror = event => resolve({ error: event.message });
+            }, 0);
+        }), probePath);
+        expect.soft(result, "worker behavior under the served policy").toEqual({ eval: "EvalError", fn: "EvalError", importScripts: "NetworkError", fetch: "TypeError", sameOrigin: 200, wasm: "compiled" });
+        expect.soft(control.hit, "the worker reached no cross-origin resource").toEqual([]);
+        expect(parsePolicy(probeHeaders["content-security-policy"] ?? ""), "served worker policy").toEqual(sortedPolicy(WORKER_POLICY));
+    });
+
+    rawTest("a document cannot start a worker from a blob or data URL", async ({ page }) => {
+        await recordViolations(page);
+        await openHydrated(page);
+        // A refused worker is reported asynchronously: it never posts its message and fires "error".
+        const start = (url: string) => page.evaluate(source => new Promise<string>(resolve => {
+            setTimeout(() => {
+                try {
+                    const worker = new Worker(source === "blob" ? URL.createObjectURL(new Blob(["postMessage('ran')"], { type: "text/javascript" })) : source);
+                    worker.onmessage = () => { resolve("ran"); worker.terminate(); };
+                    worker.onerror = () => resolve("refused");
+                } catch (error) { resolve((error as Error).name); }
+            }, 0);
+        }), url);
+        expect(await start("blob")).not.toBe("ran");
+        expect(await start("data:text/javascript,postMessage('ran')")).not.toBe("ran");
+        await expect.poll(async () => (await violations(page)).filter(item => item.directive === "worker-src").length).toBeGreaterThan(0);
     });
 });

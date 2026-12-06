@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DM_Sans } from "next/font/google"
 import AppShell from "@/component/layout/AppShell"
 import { TinyAdzShell } from "@/component/layout/TinyAdzShell"
@@ -30,11 +31,22 @@ export const metadata: Metadata = {
   other: { "google-adsense-account": ADSENSE_CLIENT },
 };
 
-export default function RootLayout({
+/* The document nonce comes only from src/proxy.ts, which replaces any caller-supplied value. A missing
+   or malformed value leaves the theme script without a nonce, so the policy blocks it (fail closed).
+   Reading request headers renders every page per request, which nonces require. */
+const NONCE_PATTERN = /^[A-Za-z0-9+/]{22}==$/
+
+async function readDocumentNonce(): Promise<string | undefined> {
+    const nonce = (await headers()).get("x-nonce")
+    return nonce !== null && NONCE_PATTERN.test(nonce) ? nonce : undefined
+}
+
+export default async function RootLayout({
                                        children,
                                    }: {
     children: ReactNode
 }) {
+    const nonce = await readDocumentNonce()
     const categoryNavItem: NavItem[] = getAvailableCategory().map((category) => ({
         id: `category-${category}`,
         label: getToolCategoryLabel(category),
@@ -53,7 +65,7 @@ export default function RootLayout({
     return (
         <html lang="en" className={siteSans.variable} data-palette={DEFAULT_APPEARANCE.palette} data-theme="light" data-theme-preference={DEFAULT_APPEARANCE.mode} suppressHydrationWarning>
         <head>
-            <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+            <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         </head>
         <body className="antialiased">
         <ThemeProvider>

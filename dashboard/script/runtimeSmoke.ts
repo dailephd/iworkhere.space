@@ -9,16 +9,19 @@ const runId = `dashboard-runtime-${new Date().toISOString().replace(/[:.]/g, "-"
 const report = path.resolve("test-report", runId);
 mkdirSync(report, { recursive: true });
 
-// Independently written expectation of the v0.6.1 M2 (DEF-02) response security headers.
+// Independently written expectation of the v0.6.1 M2/M2-R1 (DEF-02) response security headers.
+// "'nonce'" stands for the request-specific nonce after its format is checked.
+const NONCE_SOURCE = /'nonce-([A-Za-z0-9+/]{22}==)'/;
 const EXPECTED_POLICY: Record<string, string> = {
-    "default-src": "'self'", "script-src": "'self' 'unsafe-inline'", "style-src": "'self' 'unsafe-inline'",
+    "default-src": "'self'", "script-src": "'self' 'nonce'", "style-src": "'self' 'unsafe-inline'",
     "img-src": "'self'", "font-src": "'self'", "connect-src": "'self'", "worker-src": "'none'", "frame-src": "'none'",
     "object-src": "'none'", "base-uri": "'self'", "form-action": "'self'", "frame-ancestors": "'none'", "manifest-src": "'self'",
 };
+const RESOURCE_POLICY: Record<string, string> = { "default-src": "'none'", "frame-ancestors": "'none'" };
 const DISABLED_FEATURE = ["bluetooth", "camera", "display-capture", "geolocation", "hid", "microphone", "midi", "payment", "serial", "usb", "xr-spatial-tracking"];
 
-function assertSecurityHeaders(response: Response, label: string): void {
-    const policy = response.headers.get("content-security-policy") ?? "";
+function assertSecurityHeaders(response: Response, label: string, expectedPolicy: Record<string, string> = EXPECTED_POLICY): void {
+    const policy = (response.headers.get("content-security-policy") ?? "").replace(NONCE_SOURCE, "'nonce'");
     if (response.headers.get("content-security-policy-report-only") !== null) throw new Error(`${label}: unexpected report-only policy`);
     const directive: Record<string, string> = {};
     for (const part of policy.split(";").map(item => item.trim()).filter(Boolean)) {
@@ -27,7 +30,7 @@ function assertSecurityHeaders(response: Response, label: string): void {
         directive[name] = source.join(" ");
     }
     const sorted = (value: Record<string, string>) => JSON.stringify(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
-    if (sorted(directive) !== sorted(EXPECTED_POLICY)) throw new Error(`${label}: unexpected policy ${policy}`);
+    if (sorted(directive) !== sorted(expectedPolicy)) throw new Error(`${label}: unexpected policy ${policy}`);
     const exact: [string, string][] = [["x-content-type-options", "nosniff"], ["x-frame-options", "DENY"], ["referrer-policy", "same-origin"], ["x-robots-tag", "noindex, nofollow, noarchive"]];
     for (const [name, value] of exact) if (response.headers.get(name) !== value) throw new Error(`${label}: ${name} is ${response.headers.get(name)}`);
     const feature = (response.headers.get("permissions-policy") ?? "").split(",").map(item => item.trim());
@@ -66,11 +69,20 @@ async function smoke(): Promise<void> {
         if (!html.includes('name="robots" content="noindex, nofollow, noarchive"')) throw new Error("Missing crawler metadata");
         assertSecurityHeaders(response, "document");
         if (/\bpublic\b/.test(response.headers.get("cache-control") ?? "")) throw new Error("Dashboard document must not be publicly cacheable");
+        // Two independent documents carry different nonces, and every script carries its own document's nonce.
+        const second = await fetch(url);
+        const secondHtml = await second.text();
+        const nonce = [response, second].map(item => NONCE_SOURCE.exec(item.headers.get("content-security-policy") ?? "")?.[1]);
+        if (!nonce[0] || !nonce[1] || nonce[0] === nonce[1]) throw new Error("Documents must carry distinct request nonces");
+        for (const [index, body] of [html, secondHtml].entries()) {
+            const tag = [...body.matchAll(/<script\b[^>]*>/g)].map(match => match[0]);
+            if (!tag.length || tag.some(item => !item.includes(`nonce="${nonce[index]}"`))) throw new Error("Every script must carry the document nonce");
+        }
         const script = html.match(/\/_next\/static\/[^"']+\.js/)?.[0];
         if (!script) throw new Error("Dashboard document references no static script");
         const asset = await fetch(new URL(script, url));
         if (asset.status !== 200 || !(asset.headers.get("content-type") ?? "").startsWith("application/javascript")) throw new Error("Static script type changed");
-        assertSecurityHeaders(asset, "static script");
+        assertSecurityHeaders(asset, "static script", RESOURCE_POLICY);
         const missing = await fetch(new URL("/missing-dashboard-route", url));
         if (missing.status !== 404) throw new Error(`Missing route must return 404, received ${missing.status}`);
         assertSecurityHeaders(missing, "missing route");
@@ -88,8 +100,20 @@ async function smoke(): Promise<void> {
         // policy violation, is a failure.
         const unexpected = browserFailure.filter(text => !/status of 500/.test(text) && !/Minified React error #441;/.test(text));
         if (unexpected.length) throw new Error(`Browser errors under the response policy: ${unexpected.join(" | ")}`);
+        // Negative control: an injected inline script without the nonce never runs (violation expected).
+        const injected = await page.evaluate(() => new Promise<{ ran: boolean; violation: string[] }>(resolve => {
+            const violation: string[] = [];
+            document.addEventListener("securitypolicyviolation", event => violation.push(event.effectiveDirective));
+            setTimeout(() => {
+                const element = document.createElement("script");
+                element.textContent = "window.__injected = true;";
+                document.body.append(element);
+                setTimeout(() => resolve({ ran: (window as unknown as { __injected?: boolean }).__injected === true, violation }), 200);
+            }, 0);
+        }));
+        if (injected.ran || !injected.violation.includes("script-src-elem")) throw new Error("Injected inline script must be blocked by the document policy");
         await page.screenshot({ path: path.join(report, "missing-configuration.png"), fullPage: true });
-        writeFileSync(path.join(report, "summary.json"), JSON.stringify({ runId, passed: true, status: response.status, securityHeaders: "verified", productionDatabaseUsed: false }, null, 2));
+        writeFileSync(path.join(report, "summary.json"), JSON.stringify({ runId, passed: true, status: response.status, securityHeaders: "verified", documentNonce: "distinct-and-enforced", productionDatabaseUsed: false }, null, 2));
     } finally {
         await browser?.close();
         child.kill();

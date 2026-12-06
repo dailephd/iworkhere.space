@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0, M1, M1-R1 and M2, 2026-12-05)
+## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2 and M2-R1, 2026-12-06)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -27,6 +27,14 @@
   `script-src` still allows `'unsafe-inline'` (static pages, no nonce
   architecture), workers carry no policy, and live provider and Stytch sources
   are unqualified.
+- M2-R1 (DEF-02): each application's `src/proxy.ts` now sets a document policy
+  with a fresh per-request nonce. Script sources have no `'unsafe-inline'`, and
+  the public app's have no `'unsafe-eval'`. Every page is rendered per request.
+  Workers run under their own policy, and the HEIC worker uses `heic-to/csp`.
+  This is source state, not deployed. DEF-02 stays IN_PROGRESS for the live
+  provider and Stytch qualification, per-worker policies (an M3 dependency) and
+  production verification. M2-R2 (DEF-28 provider-lane test isolation) is
+  mandatory before M3.
 - DEF-05 (Dashboard) and DEF-06 (Reporting MCP) authenticated production
   acceptance are BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE. Each needs an
   attended, authorized sign-in.

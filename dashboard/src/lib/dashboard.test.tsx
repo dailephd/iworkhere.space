@@ -9,6 +9,8 @@ import { dashboardQuery } from "./query";
 import { binTime, parseRange, rangePlan, RANGE } from "./range";
 import config from "../../next.config";
 import { metadata } from "../app/layout";
+import { NextRequest } from "next/server";
+import { proxy, config as proxyConfig } from "../proxy";
 
 const now = new Date("2026-10-01T12:00:00Z");
 describe("canonical dashboard ranges", () => {
@@ -144,17 +146,36 @@ describe("privacy and deployment boundaries", () => {
         const rule = (await config.headers!()).find(item => item.source === "/:path*");
         const header = Object.fromEntries((rule?.headers ?? []).map(item => [item.key, item.value]));
         expect(header["X-Robots-Tag"]).toBe("noindex, nofollow, noarchive");
-        // v0.6.1 M2 (DEF-02): same-origin policy, no framing, no sniffing, private referrer.
-        expect(header["Content-Security-Policy"].split("; ").sort()).toEqual([
-            "base-uri 'self'", "connect-src 'self'", "default-src 'self'", "font-src 'self'", "form-action 'self'",
-            "frame-ancestors 'none'", "frame-src 'none'", "img-src 'self'", "manifest-src 'self'", "object-src 'none'",
-            "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "worker-src 'none'",
-        ]);
+        // v0.6.1 M2-R1 (DEF-02): the document policy belongs to the proxy, never to the configuration,
+        // so no response carries two policies; hashed build output gets the resource policy.
+        expect(header["Content-Security-Policy"]).toBeUndefined();
+        const resource = (await config.headers!()).find(item => item.source === "/_next/static/:path*");
+        expect(resource?.headers).toEqual([{ key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" }]);
         expect(header["X-Content-Type-Options"]).toBe("nosniff");
         expect(header["X-Frame-Options"]).toBe("DENY");
         expect(header["Referrer-Policy"]).toBe("same-origin");
         expect(header["Permissions-Policy"]).toMatch(/^camera=\(\), microphone=\(\)/);
         expect(Object.keys(header)).not.toContain("Strict-Transport-Security");
+    });
+    it("gives every document a fresh nonce policy and ignores caller-supplied nonces", () => {
+        const spoofed = "QUFBQUFBQUFBQUFBQUFBQQ==";
+        const request = () => new NextRequest("http://127.0.0.1/", { headers: { "x-nonce": spoofed, "content-security-policy": `script-src 'nonce-${spoofed}'` } });
+        const policy = [proxy(request()), proxy(request())].map(response => response.headers.get("content-security-policy") ?? "");
+        const nonce = policy.map(value => /'nonce-([A-Za-z0-9+/]{22}==)'/.exec(value)?.[1]);
+        expect(nonce[0]).toBeTruthy();
+        expect(nonce[1]).toBeTruthy();
+        expect(nonce[0]).not.toBe(nonce[1]);
+        expect(policy[0]).not.toContain(spoofed);
+        expect(policy[0].replace(/'nonce-[^']+'/, "'nonce'").split("; ").sort()).toEqual([
+            "base-uri 'self'", "connect-src 'self'", "default-src 'self'", "font-src 'self'", "form-action 'self'",
+            "frame-ancestors 'none'", "frame-src 'none'", "img-src 'self'", "manifest-src 'self'", "object-src 'none'",
+            "script-src 'self' 'nonce'", "style-src 'self' 'unsafe-inline'", "worker-src 'none'",
+        ]);
+        // The trusted nonce reaches rendering through the request headers the proxy forwards.
+        const forwarded = proxy(request()).headers.get("x-middleware-request-x-nonce");
+        expect(forwarded).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+        expect(forwarded).not.toBe(spoofed);
+        expect(proxyConfig.matcher).toEqual(["/((?!_next/static/|_next/image).*)"]);
     });
     it("has no application-auth dependencies", () => {
         const pkg = JSON.parse(readFileSync("package.json", "utf8"));
