@@ -1153,11 +1153,12 @@ Hosted CI correction (2026-10-28): hosted validation of `89f6728` passed 7 of 9 
 
 ### v0.6.1 M7-B local deployment policy
 
-Three project-local Vercel configurations define the validation-only and full
-preview branch policies and use one dependency selector. The selector is
-qualified locally with real Git histories. The effective hosted settings,
-automatic-push intent and hosted acceptance remain unverified. M6's native run
-stays complete, and its outstanding external prerequisites remain open.
+M7-R1 qualifies branch-only automatic deployment suppression locally across
+the three project roots. `validation/**` remains a GitHub validation namespace.
+Ordinary previews, `preview/full/**` and production retain their deployment
+behavior. Effective Vercel settings and hosted acceptance remain unverified.
+Dependency-aware preview selection remains open. M6's native run stays
+complete and its external prerequisites remain open.
 
 ### v0.6.1 M7-A build experiment
 

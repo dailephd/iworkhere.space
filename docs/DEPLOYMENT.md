@@ -485,35 +485,19 @@ outbox -> private GitHub issue -> Resend notification -> protected dashboard, in
 
 ## Branch and preview build selection
 
-Each Vercel project reads the configuration for its own source root: `.`,
-`dashboard/`, or `reporting/`. The three configs disable automatic
-deployments for `validation/**` using Vercel's Git configuration. `master`
-and `preview/full/**` are explicitly enabled. Other branches use the platform
-default. The public cron and existing deployment protection stay in place.
+The public, Dashboard and Reporting Vercel roots each use their own
+`vercel.json`. The branch-only policy disables automatic deployments for
+`validation/**`, explicitly enables `master` and `preview/full/**`,
+and leaves other branches on the platform default. Use `preview/full/**`
+when all three applications need preview acceptance. Manual deployments
+continue to follow the existing Vercel behavior. GitHub validation
+triggers, the public cron and deployment protection remain unchanged.
 
-All three configs invoke `script/vercelIgnoreBuild.mjs`. For an authenticated
-automatic preview push, it compares the last successful project-and-branch
-deployment SHA against the checked-out commit. It only skips when both
-objects are valid, the previous commit is an ancestor, and all net changed
-paths are known to be irrelevant. It reads NUL-delimited paths and treats
-renames as additions and deletions. It builds for missing or ambiguous
-history, unclassified paths, selector and configuration changes, production,
-full previews, and manual or ambiguous triggers.
-
-The Vercel Git SHA variables describe the commits, and they do not distinguish
-an automatic push from every redeploy. The selector therefore builds unless a
-trusted invocation supplies `IWORKHERE_VERCEL_PREVIEW_INTENT=automatic-git-push`
-for that specific invocation. Do not set it as a project-wide variable. No
-trusted hosted source for that value has been qualified. For an explicitly
-requested complete acceptance preview, use `preview/full/**`. A manual
-redeploy can use Vercel's option to bypass the Ignore Build Step.
-
-Before hosted qualification, verify the three Git bindings, effective root
-directories, Build/Install commands, System Environment Variables and
-including files outside the root for **both** nested projects. Dashboard must
-reach the shared selector. Reporting must also reach the shared Dashboard
-modules it imports. Inspect any dashboard Ignored Build Step or affected-project
-override. Do not enable workspace-based skipping for the current independent
-packages. With separate authorization, exercise a validation push, a full
-preview, an ordinary relevant and irrelevant change with an authenticated
-comparison base, an unknown-history build, and the production path.
+Before hosted acceptance, confirm the effective project roots, Git
+bindings, production branches, Ignored Build Step settings and project
+overrides for all three projects. Reporting still requires access to its
+shared Dashboard source. With separate authorization, verify that a
+validation push runs GitHub CI with no automatic deployment and that a
+full-preview push creates all required previews. Verify production behavior
+on its authorized path. Per-application preview selection remains a
+separate optimization and has no active repository selector.
