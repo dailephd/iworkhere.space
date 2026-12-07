@@ -18,11 +18,12 @@ are separate. Docker is optional for normal development. Active CI uses Node 24;
 production Docker packaging uses Next standalone output. Do not bypass the
 container gate for deployment-runtime changes. Normal development uses
 `npm run dev`; Docker preview is opt-in through `npm run dev:docker`.
-Nine validation workflows define twelve jobs on pull requests and pushes to
+Nine validation workflows define fourteen jobs on pull requests and pushes to
 `main`, `master`, and `validation/**`. The public app runs typecheck, lint,
 unit tests, build, container acceptance, and browser and telemetry validation.
-E2E also runs independent support navigation and disposable PostgreSQL support
-database and submission jobs. Dashboard verification, observability database
+E2E also runs independent support navigation, a provider and preview lane matrix,
+deployment transitions, and disposable PostgreSQL support database and submission
+jobs. Dashboard verification, observability database
 acceptance, Reporting verification and runtime, and Reporting permissions
 complete the roster. The operational-health collector is a separate master-only
 production workflow. The validation namespace is for immutable exact-SHA checks.

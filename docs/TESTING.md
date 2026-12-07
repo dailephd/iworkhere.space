@@ -1,5 +1,72 @@
 # TESTING
 
+## v0.6.1 M6 test reliability, coverage and verification integrity
+
+### Waits
+
+A browser journey that types or chooses files first calls `waitForHydration`
+(`test/e2e/support/hydration.ts`): server HTML already shows controls and default
+results, but input made before React attaches is ignored. A journey that starts
+load-dependent work waits for the application's own completion signal, bounded by
+the test timeout. Do not add retries, sleeps or a larger global timeout.
+
+### Windows loopback mitigation (DEF-09)
+
+On win32, when the base URL is loopback, the global setup adds
+`TcpPortRandomizationWin` to Playwright's own `--disable-features` list and
+passes the merged switch to every launch. Chromium honors only the last such
+switch, so appending a bare switch would discard Playwright's defaults;
+`browser-launch.spec.ts` checks the effective command line. The run prints
+`E2E Windows loopback mitigation: on` or `off`.
+`E2E_DISABLE_TCP_PORT_RANDOMIZATION_WIN=false` runs without it for diagnosis.
+Linux, macOS and non-loopback targets are unaffected. A pass with the mitigation
+does not describe default Windows behavior. An `ERR_NO_BUFFER_SPACE` failure is
+still a failure. Remove the mitigation when the installed Playwright disables the
+feature itself (upstream 1.65.0 does; this repository is on 1.63.0).
+
+### Hermetic unit environment (DEF-27)
+
+Vitest sets `NODE_ENV=test` and removes application and deployment variables
+inherited from the shell (`test/setup/`). A test that needs a value stubs it.
+`script/ambientConfiguration.test.ts` fails when production source reads a
+variable the pattern list does not cover.
+
+### Configured browser lanes
+
+`npm run test:e2e:lane -- <name>` removes inherited configuration, builds and
+runs the lane's specifications (`script/e2eLane.ts`). It overwrites `.next`, so
+run lanes one at a time and rebuild afterwards.
+
+| Lane | Configuration | Hosted job |
+| --- | --- | --- |
+| ordinary (`npm run test:e2e`) | default build | E2E `e2e` |
+| `support-only` | support entry enabled | E2E `e2e-support` |
+| `adsense` | AdSense | E2E `e2e-provider` |
+| `tinyadz-demo` | TinyAdz demo | E2E `e2e-provider` |
+| `coexist` | both providers | E2E `e2e-provider` |
+| `preview` | AdSense requested, `VERCEL_ENV=preview` | E2E `e2e-provider` |
+| `support-providers` | support and both providers | E2E `e2e-provider` |
+| `discovery-enabled` | AdSense and telemetry transport, no persistence | E2E `e2e-provider` |
+| transition (`npm run test:e2e:transition`) | v0.6.0 and three current builds | E2E `e2e-transition` |
+
+Every lane keeps the provider isolation boundary: no live provider is contacted.
+The transition command needs the v0.6.0 commit in local history and writes its
+artifacts under `.my-dev-kit-workflow/transition-artifact/`. Dashboard
+`test:runtime` and `test:visual` run in the Dashboard workflow.
+
+### Acceptance inventory and contracts
+
+`test/acceptance/inventory.ts` states by hand what the product contains (routes,
+titles, utilities, categories, workflows, redirects, advertising denial, Guide
+branches, value examples, appearances). Never derive it from a registry.
+`test/acceptance/ownership.ts` states which lane executes each specification and
+skip, and which specification drives each utility. `script/acceptanceInventory.test.ts`
+and `script/ciContract.test.ts` enforce both, along with pinned actions,
+read-only permissions, uniquely named uploads that run on failure, required
+commands and reporters. Adding a utility, specification, skip or workflow step
+means updating these files. These tests show what is configured to run; only a
+hosted run shows that it passed.
+
 ## v0.6.1 M5 shared clipboard lifecycle (DEF-11) and mobile acceptance (DEF-14)
 
 - `src/component/tool/useClipboardResult.test.tsx`: the hook with a deferred
@@ -1059,7 +1126,7 @@ Container gate: `script/publicRouteInventory.ts` listed 30 public URLs while the
 
 ## Sitewide redesign candidate verification (Prompts 1-9)
 
-Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. On Windows, `E2E_DISABLE_TCP_PORT_RANDOMIZATION_WIN=true` is an opt-in loopback mitigation for intermittent socket failures; a run that passes with it does not prove default-Windows stability. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
+Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. Windows loopback runs apply the mitigation described in the M6 section above by default. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
 
 ## v0.6.0 current-inventory expectations
 

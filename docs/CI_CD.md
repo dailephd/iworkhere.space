@@ -172,16 +172,22 @@ Violating test report uniqueness is a CI failure.
 ## 5. SSR and Hydration Safety Enforcement
 
 The public application has six primary gate types: Typecheck, Lint, Test, Build,
-E2E and Container; E2E defines two jobs, so the six primary public workflows
-cover seven required public-app jobs. The repository also runs separate Dashboard
+E2E and Container; E2E defines five job definitions (the provider job is a matrix
+of six lanes), so these workflows cover ten public-app job definitions. The repository also runs separate Dashboard
 and Observability database workflows and a two-job Reporting MCP workflow.
-The nine validation workflows define twelve jobs and use Node 24. The E2E gate installs pinned Chromium,
+The nine validation workflows define fourteen jobs and use Node 24. The E2E gate installs pinned Chromium,
 builds, and runs `npm run test:e2e`; the Container gate checks Docker, installs
 Chromium, and runs `npm run test:container`. All nine validation workflows trigger on
 pull requests and pushes to `main`, `master`, and `validation/**`. E2E and
 container reports are uploaded with distinct run/attempt artifact names and
 30-day retention. Local aggregate verification
 remains the original four steps; E2E and Container are separate.
+
+All workflows pin `actions/checkout`, `actions/setup-node` and
+`actions/upload-artifact` to commit SHAs of releases that run on Node 24, declare
+`permissions: contents: read`, and upload reports even on failure under run and
+attempt specific names. `script/ciContract.test.ts` enforces this. The lane table
+is in `TESTING.md`. Hosted results exist only for commits that were pushed.
 
 For v0.6.0, exact-SHA hosted readiness passed on 2026-12-05 for
 `25f1f52280bac9f775b3bcff0e7bcb76b0d5b6a9`; later commits need

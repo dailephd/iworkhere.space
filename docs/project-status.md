@@ -1,12 +1,20 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0, M1, M1-R1, M2, M2-R1, M2-R2, M2-R3, M3, M4 and M5, 2026-12-06)
+## v0.6.1 maintenance — in progress (M0 to M6, 2026-12-07)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
   release-ready, not deployed. Package version remains `0.6.0`.
 - The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
   authoritative maintenance ledger (DEF-01 to DEF-27) and sequence (M0–M9).
+- M6: test reliability, CI coverage and verification integrity. Waits follow
+  the application's readiness signals, unit tests ignore inherited
+  configuration, every browser lane has a repository command and a hosted job,
+  actions are pinned, and acceptance expectations are hand-written and
+  contract-tested. Local root, Dashboard, Reporting, ordinary, telemetry,
+  provider, preview, support and transition runs pass. The Docker-backed lanes
+  and all hosted workflows have not run on this commit. No production source
+  changed.
 - M0: published repository, release and production deployment identities were
   verified; the v0.6.0 native evidence was recovered and preserved locally with
   verified hashes. Recorded gaps are listed in the plan's M0 record.
