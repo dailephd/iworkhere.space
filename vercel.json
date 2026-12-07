@@ -11,6 +11,5 @@
       "master": true,
       "preview/full/**": true
     }
-  },
-  "ignoreCommand": "node script/vercelIgnoreBuild.mjs public"
+  }
 }
