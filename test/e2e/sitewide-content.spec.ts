@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 /* Prompt 8: tool-page content order, one-tool categories, Privacy contents list, Contact truthfulness, tool messages,
    workflow links, Guide recommendation surface and screenshots/contrast of the content states.
@@ -492,6 +493,7 @@ test.describe("thirteen appearances: recommendation surface and content-state sc
                 await checkText(page, ...key, "time field error", "#time-a-error, label[for='time-a']", 2);
 
                 await page.goto("/tool/html-text-extractor");
+                await waitForHydration(page);
                 await page.getByRole("button", { name: "Extract text", exact: true }).click();
                 await expect(page.getByRole("alert").filter({ hasText: "Enter HTML to extract text." })).toBeVisible();
                 await shot(page, "html-empty", ...key);
