@@ -1150,3 +1150,11 @@ Passed: `npm run verify` (typecheck, lint, 2,004 unit tests, build); controlled 
 Closed gaps: browser evidence for the Merge 10-file, 10 MiB, 25 MiB and 100-page limits, the Split 20-group limit, and a decode of downloaded HEIC JPEG and PNG output. Still open: an over-30-MP HEIC through the real decoder in a browser (unit evidence only), a green container gate, a green complete browser run, hosted CI for the exact commit, and the unmerged PR #48 and PR #41 integration. See the [implementation report](reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md).
 
 Hosted CI correction (2026-10-28): hosted validation of `89f6728` passed 7 of 9 jobs; a test-only correction (Split download pages, calculator URL polling, hydration waits, a real over-30 MP HEIC browser test) passed local `verify`, full E2E and container on the final tree. Actual candidate readiness: **NOT_RELEASE_READY until the exact-SHA hosted run of the correction commit is green** (8 workflows, 9 jobs); no push to `master`, tag, release, deployment, ad activation or AdSense step has occurred.
+
+### v0.6.1 M7-B local deployment policy
+
+Three project-local Vercel configurations define the validation-only and full
+preview branch policies and use one dependency selector. The selector is
+qualified locally with real Git histories. The effective hosted settings,
+automatic-push intent and hosted acceptance remain unverified. M6's native run
+stays complete, and its outstanding external prerequisites remain open.

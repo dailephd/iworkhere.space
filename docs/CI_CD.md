@@ -306,3 +306,13 @@ If CI fails, the architecture contract was violated.
 
 Fix the violation.
 Do not weaken the guard.
+
+## Validation branches and preview acceptance
+
+`validation/**` remains the GitHub Actions namespace for immutable candidate
+validation. The three Vercel source configs suppress automatic deployments for
+those branches. Hosted activation still needs to be checked for each project.
+Use `preview/full/**` when acceptance requires all three hosted applications
+at the exact candidate. Keep new hosted validation and deployment receipts
+bound to the candidate actually exercised. Existing M6 preview, deployment and
+external acceptance obligations remain open.
