@@ -12,9 +12,11 @@
   configuration, every browser lane has a repository command and a hosted job,
   actions are pinned, and acceptance expectations are hand-written and
   contract-tested. Local root, Dashboard, Reporting, ordinary, telemetry,
-  provider, preview, support and transition runs pass. The Docker-backed lanes
-  and all hosted workflows have not run on this commit. No production source
-  changed.
+  provider, preview, support and transition runs pass. Disposable support and
+  observability database tests, the database-backed support journey, and
+  Reporting permissions also pass. The container gate exposed a build-context
+  issue, corrected by excluding the runner test that imports the separate apps.
+  Hosted exact-candidate execution remains outstanding. No production source changed.
 - M0: published repository, release and production deployment identities were
   verified; the v0.6.0 native evidence was recovered and preserved locally with
   verified hashes. Recorded gaps are listed in the plan's M0 record.
