@@ -12,28 +12,49 @@ async function publicPath(request: import("@playwright/test").APIRequestContext)
 
 const notFoundTitle = "Page Not Found - iworkhere";
 
-test("every public URL has its descriptive browser title in initial HTML and the live DOM, with its own canonical path and description", async ({ page, request }) => {
+const expectedPath = Object.keys(expectedTitle);
+
+test("the sitemap and initial page descriptions cover the public route inventory", async ({ page, request }) => {
     const pathList = await publicPath(request);
     expect(pathList).toHaveLength(48);
     expect(new Set(pathList).size).toBe(48);
-    expect([...pathList].sort()).toEqual(Object.keys(expectedTitle).sort());
+    expect([...pathList].sort()).toEqual([...expectedPath].sort());
     expect(new Set(Object.values(expectedTitle)).size).toBe(48);
+
     const descriptionList = new Set<string>();
-    for (const path of pathList) {
+    for (let offset = 0; offset < pathList.length; offset += 6) {
+        const html = await Promise.all(pathList.slice(offset, offset + 6).map(async path => {
+            const response = await request.get(path);
+            expect(response.ok(), path).toBe(true);
+            return response.text();
+        }));
+        const description = await page.evaluate(source => source.map(value =>
+            new DOMParser().parseFromString(value, "text/html").querySelector('meta[name="description"]')?.getAttribute("content"),
+        ), html);
+        for (const value of description) {
+            expect(value).toBeTruthy();
+            if (value) descriptionList.add(value);
+        }
+    }
+    expect(descriptionList.size, "page-specific descriptions").toBeGreaterThanOrEqual(25);
+});
+
+for (const path of expectedPath) {
+    test(`public metadata matches for ${path}`, async ({ page, request }) => {
         const html = await (await request.get(path)).text();
         expect(html.match(/<title>([^<]*)<\/title>/g), path).toEqual([`<title>${expectedTitle[path]}</title>`]);
         await page.goto(path);
         expect(await page.title(), path).toBe(expectedTitle[path]);
         expect(await page.evaluate(() => document.title)).toBe(expectedTitle[path]);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", path === "/" ? "https://iworkhere.space" : `https://iworkhere.space${path}`);
-        const description = await page.locator('meta[name="description"]').getAttribute("content");
-        expect(description, path).toBeTruthy();
-        descriptionList.add(description!);
+        const initialDescription = await page.evaluate(source =>
+            new DOMParser().parseFromString(source, "text/html").querySelector('meta[name="description"]')?.getAttribute("content"), html);
+        expect(initialDescription, path).toBeTruthy();
+        expect(await page.locator('meta[name="description"]').getAttribute("content"), path).toBe(initialDescription);
         await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", expect.stringMatching(/ — iworkhere\.space$/));
         expect((await page.evaluate(readDocumentMetadata)).robots.flatMap(robotsToken), path).toEqual(validRobotsToken);
-    }
-    expect(descriptionList.size, "page-specific descriptions").toBeGreaterThanOrEqual(25);
-});
+    });
+}
 
 test("the browser title stays correct after client-side navigation, reload, history and query state", async ({ page }) => {
     await page.goto("/");

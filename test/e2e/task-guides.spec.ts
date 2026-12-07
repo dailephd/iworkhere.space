@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { PDFDict, PDFDocument, PDFName, PDFRef } from "pdf-lib";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 import { missingResourceRobotsViolation, robotsMetaContent } from "./support/robots";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 import { inspectCompressedArtifact } from "../compressPdfVerification";
@@ -152,10 +153,15 @@ test.describe("guide routes, metadata and discovery", () => {
             expect(order[0], `${slug}: workflow links follow the tool guidance`).toBeLessThan(order[1]);
             await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
         }
+    });
+
+    test("returning from the assembly workflow accepts a PDF after hydration", async ({ page }) => {
         await page.goto("/tool/merge-pdf");
+        await waitForHydration(page);
         await page.locator("section[data-task-guide-link]").getByRole("link").first().click();
         await expect(page).toHaveURL(/\/workflows\/assemble-pdf-packet$/);
         await page.goBack();
+        await waitForHydration(page);
         await page.getByLabel("Choose PDFs", { exact: true }).setInputFiles(sample("v0.4.4/merge-pdf/source-001.pdf"));
         await expect(page.getByRole("list", { name: "PDF merge order" }).getByRole("listitem")).toHaveCount(1);
         await page.reload();

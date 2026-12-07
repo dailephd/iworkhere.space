@@ -657,6 +657,8 @@ separate from both `npm run verify` and ordinary `npm run test:e2e`.
 The production Docker build context excludes the cross-application runner test
 with the Dashboard and Reporting directories it imports. Root verification
 continues to exercise that test.
+For a bounded local parallel comparison, run `npm run test:container -- --workers=4`.
+The override leaves test selection and reporting intact. The default remains one worker.
 
 Specs in `test/e2e/` use a shared fixture that attaches listeners before navigation.
 Every applicable route fails on `pageerror`, console errors and React hydration
