@@ -1140,3 +1140,30 @@ tools and 48 sitemap URLs. When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.
+
+## Controlled local build timing
+
+For performance-sensitive public builds, use an authorized disposable snapshot
+outside the active worktree. Copy the clean candidate's tracked bytes, retaining
+relative source, configuration, lockfiles, scripts, public assets and sibling
+packages. Check the file hashes before measuring. Leave out private environment
+files, historical reports and caches. Use the lockfile with an offline install
+or a private copy of the equivalent resolved dependencies whose file hashes
+match the candidate. Avoid junctions to external installs.
+
+Run `npm run build` from the snapshot root. The public wrapper generates the
+offline generation and expects its output at `.next`. Keep the snapshot path,
+dependencies and environment fixed for paired measurements. A cold sample
+starts without `.next`. Retain or remove only output from the disposable
+snapshot when preparing the next sample. Preserve the active application's
+output and all historical evidence. Record wall time, native Next traces,
+standalone and static output, and host load. Run builds sequentially.
+
+M7 measured six cold builds without focused-test overlap. The clean snapshot
+median was 21.58 seconds. With a synthetic ignored inventory of 13,750 files
+and about 317 MiB at the same snapshot path, the median was 23.17 seconds.
+The module-graph medians were 2.63 and 3.76 seconds. The active accumulated
+worktree was not used as a cold comparator because its retained `.next`
+would have been changed. The result establishes a measured contribution from
+the synthetic inventory under these conditions. It does not establish the
+active worktree's penalty or the internal traversal mechanism.
