@@ -403,7 +403,7 @@ test.describe("natural-language search behaviour", () => {
         expect(stored).not.toContain("resize");
     });
 
-    test("route inventory has 47 canonical URLs", async ({ request }) => {
+    test("route inventory has 48 canonical URLs", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         expect(xml.match(/<loc>/g)).toHaveLength(48);
         for (const slug of TOOL_SLUG) expect(xml).toContain(`/tool/${slug}</loc>`);

@@ -22,7 +22,7 @@ test("home loads with one main landmark", async ({ page }) => {
     for (const slug of ["image-resizer", "image-compressor", "image-converter", "heic-converter"]) {
         await expect(imageSection.locator(`a[href="/tool/${slug}"]`)).toHaveCount(1);
     }
-    // The 29 registry cards appear exactly once each; Home has no other tool entry points.
+    // The 30 registry cards appear exactly once each; Home has no other tool entry points.
     await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(30);
     await expect(page.getByRole("main").locator('a.catalog-card').filter({ hasText: /Image Resizer/ })).toHaveAttribute("href", "/tool/image-resizer");
     await expect(page.getByRole("main").locator('[data-featured-task]')).toHaveCount(0);
