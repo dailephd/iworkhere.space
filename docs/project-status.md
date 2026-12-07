@@ -1158,3 +1158,12 @@ preview branch policies and use one dependency selector. The selector is
 qualified locally with real Git histories. The effective hosted settings,
 automatic-push intent and hosted acceptance remain unverified. M6's native run
 stays complete, and its outstanding external prerequisites remain open.
+
+### v0.6.1 M7-A build experiment
+
+The verified current-source snapshot showed a 1.58-second median increase
+with the controlled ignored inventory. Native Next traces showed a
+1.13-second increase in the module-graph median. The qualified isolated
+local timing procedure is documented in TESTING.md. DEF-12 remains open
+for the active workspace and exact mechanism. Existing builds and historical
+evidence were preserved.
