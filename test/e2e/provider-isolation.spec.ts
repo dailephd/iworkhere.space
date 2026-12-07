@@ -7,6 +7,7 @@ import { BOUNDARY_HEADER, CANARY_HOST, boundaryLaunchProxy, readBoundaryAttempts
 import { classifyProviderUrl, controlledProviderRequests, createProviderIsolation, installProviderIsolation, laneDoubles, unexpectedProviderRequests } from "./support/providerIsolation";
 import { expectedServedIdentity, readServedIdentity, resolveProviderLane, servedIdentityMismatch, type ProviderLane, type ProviderLaneId, type VariableMap } from "./support/providerLane";
 import { TURNSTILE_WIDGET_SCRIPT } from "./support/turnstileWidget";
+import { AD_INELIGIBLE_TOOL_SLUG } from "../acceptance/inventory";
 
 /*
  * v0.6.1 M2-R2 (DEF-28): executable negative and positive controls for the E2E provider isolation
@@ -343,10 +344,7 @@ rawTest.describe("isolation configuration contract", () => {
 
 /* ---------- live lane controls through the shared fixture ---------- */
 
-const TOOL_DENIED = [
-    "html-text-extractor", "password-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester",
-    "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator",
-];
+const TOOL_DENIED = AD_INELIGIBLE_TOOL_SLUG;
 const SENSITIVE = "SYNTHETIC_PRIVATE_M2R2_ISOLATION";
 const doubleCount = (page: Page, provider: "adsense" | "tinyadz") =>
     page.evaluate(name => (window as { __e2eProviderDouble?: Record<string, number> }).__e2eProviderDouble?.[name] ?? 0, provider);

@@ -4,7 +4,7 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 
 /**
- * Prompt 4 acceptance: the 29 real tool interiors consume the shared semantic roles in all thirteen appearances.
+ * Prompt 4 acceptance: the 30 real tool interiors consume the shared semantic roles in all thirteen appearances.
  * The tool set is derived from the registry-backed sitemap (the registry graph cannot be imported by Playwright).
  * Optional evidence: P04_EVIDENCE_DIR receives tool-ui-coverage.json and appearance-role-matrix.json;
  * P04_SHOT_DIR receives <tool-id|route-id>__<appearance-id>__<viewport-id>__<state>.png and never overwrites one.
@@ -586,14 +586,14 @@ const FLOW: Record<string, Flow> = {
     },
 };
 
-test.describe("29 real tool interiors", () => {
+test.describe("30 real tool interiors", () => {
     test("the registry-backed sitemap lists exactly the 30 tools this spec covers", async ({ request }) => {
         const slug = await registryToolSlug(request);
         expect(slug).toHaveLength(30);
         expect(slug).toEqual(Object.keys(FLOW).sort());
     });
 
-    test("canonical sitemap has 47 unique routes and the four live workflow slug routes", async ({ request }) => {
+    test("canonical sitemap has 48 unique routes and the four live workflow slug routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const loc = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
         expect(new Set(loc).size).toBe(48);
@@ -959,7 +959,7 @@ test.describe("Prompt 4 primary audit issues", () => {
 
 /* ---------- protected regressions ---------- */
 test.describe("Prompt 2 and 3 protected behavior", () => {
-    test("one-row mobile header at most 72px and 29 unique tool links on Home", async ({ page }, info) => {
+    test("one-row mobile header at most 72px and 30 unique tool links on Home", async ({ page }, info) => {
         test.skip(info.project.name !== "desktop-chromium", "Run once.");
         const appearance = appearanceOf("original-light");
         await applyAppearance(page, appearance, "mobile390x844");

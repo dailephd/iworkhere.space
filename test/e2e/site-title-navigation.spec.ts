@@ -1,4 +1,6 @@
 import { test, expect, type CreateIsolatedContext } from "./support/fixture";
+import { missingResourceRobotsViolation, robotsToken } from "./support/robots";
+import { INVALID_ROUTE_FAMILY, LEGACY_REDIRECT, PUBLIC_PAGE_TITLE as expectedTitle } from "../acceptance/inventory";
 
 // The sitemap is the existing list of public routes: 5 site pages, 30 tools, 7 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
 async function publicPath(request: import("@playwright/test").APIRequestContext): Promise<string[]> {
@@ -8,57 +10,6 @@ async function publicPath(request: import("@playwright/test").APIRequestContext)
     return [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
 }
 
-// Independent expectation for all 48 sitemap identities; production code keeps no second title table.
-const expectedTitle: Record<string, string> = {
-    "/": "Browser Tools for PDFs, Images and Text - iworkhere",
-    "/discover": "All Tools - iworkhere",
-    "/about": "About - iworkhere",
-    "/contact": "Contact Us - iworkhere",
-    "/privacy": "Privacy Policy - iworkhere",
-    "/category/document": "PDF Tools - iworkhere",
-    "/category/image": "Image Tools - iworkhere",
-    "/category/text": "Text Tools - iworkhere",
-    "/category/math": "Math Tools - iworkhere",
-    "/category/converter": "Converters - iworkhere",
-    "/category/time": "Time Tools - iworkhere",
-    "/category/developer": "Developer Tools - iworkhere",
-    "/tool/merge-pdf": "Merge PDF Files Online - iworkhere",
-    "/tool/split-pdf": "Split PDF Pages Online - iworkhere",
-    "/tool/images-to-pdf": "Images to PDF Converter - iworkhere",
-    "/tool/pdf-to-image": "PDF to JPG and PNG Converter - iworkhere",
-    "/tool/compress-pdf": "Compress PDF Files Online - iworkhere",
-    "/tool/slugify": "Slug Generator - iworkhere",
-    "/tool/calculator": "Online Calculator - iworkhere",
-    "/tool/length-converter": "Length Converter - iworkhere",
-    "/tool/html-text-extractor": "Text and HTML Converter - iworkhere",
-    "/tool/weight-converter": "Weight Converter - iworkhere",
-    "/tool/time-arithmetic": "Add and Subtract Time - iworkhere",
-    "/tool/image-resizer": "Image Resizer - iworkhere",
-    "/tool/image-compressor": "Image Compressor - iworkhere",
-    "/tool/image-converter": "JPG, PNG and WebP Converter - iworkhere",
-    "/tool/heic-converter": "HEIC to JPG and PNG Converter - iworkhere",
-    "/tool/json-formatter": "JSON Formatter and Validator - iworkhere",
-    "/tool/word-character-counter": "Word and Character Counter - iworkhere",
-    "/tool/qr-code-generator": "QR Code Generator - iworkhere",
-    "/tool/password-generator": "Password Generator - iworkhere",
-    "/tool/uuid-generator": "UUID Generator - iworkhere",
-    "/tool/base64-encoder-decoder": "Base64 Encoder and Decoder - iworkhere",
-    "/tool/url-encoder-decoder": "URL Encoder and Decoder - iworkhere",
-    "/tool/jwt-decoder": "JWT Decoder - iworkhere",
-    "/tool/regex-tester": "Regex Tester - iworkhere",
-    "/tool/hash-generator": "Hash Generator - iworkhere",
-    "/tool/text-diff": "Text Diff Checker - iworkhere",
-    "/tool/markdown-to-html": "Markdown and HTML Converter - iworkhere",
-    "/tool/timestamp-date-converter": "Unix Timestamp and Date Converter - iworkhere",
-    "/tool/age-calculator": "Age Calculator by Birth Date - iworkhere",
-    "/tool/percentage-calculator": "Percentage Calculator - iworkhere",
-    "/workflows": "Workflows - iworkhere",
-    "/workflows/prepare-image-for-upload": "Prepare an Image for Upload - iworkhere",
-    "/workflows/heic-photos-to-pdf": "HEIC Photos to PDF - iworkhere",
-    "/workflows/assemble-pdf-packet": "Assemble a PDF Packet - iworkhere",
-    "/workflows/pdf-pages-for-slides": "PDF Pages for Slides - iworkhere",
-    "/guide": "Find the Right Tool or Workflow - iworkhere",
-};
 const notFoundTitle = "Page Not Found - iworkhere";
 
 test("every public URL has its descriptive browser title in initial HTML and the live DOM, with its own canonical path and description", async ({ page, request }) => {
@@ -156,28 +107,6 @@ const expected404 = "Failed to load resource: the server responded with a status
 // This expectation is independent of the production isIndexable helper.
 const productionIndexing = process.env.VERCEL_ENV === undefined || process.env.VERCEL_ENV === "production";
 const validRobotsToken = productionIndexing ? ["index", "follow"] : ["noindex", "nofollow"];
-const affirmativeRobotsToken = new Set(["index", "follow", "all"]);
-
-// Normalized exact directive tokens: "NoIndex , nofollow" -> ["noindex", "nofollow"].
-// Exact tokens keep "index" distinct from "noindex" and "follow" distinct from "nofollow".
-function robotsToken(content: string): string[] {
-    return content.split(",").map(token => token.trim().toLowerCase()).filter(token => token.length > 0);
-}
-
-// Every reason a missing resource's robots directives (all meta elements plus any X-Robots-Tag header)
-// are not an unambiguous noindex and nofollow. "none" means both. An empty result is the only pass.
-function missingResourceRobotsViolation(directiveList: string[]): string[] {
-    const token = directiveList.flatMap(robotsToken);
-    const violation: string[] = [];
-    if (token.length === 0) violation.push("no robots directive");
-    if (!token.includes("noindex") && !token.includes("none")) violation.push("noindex missing");
-    if (!token.includes("nofollow") && !token.includes("none")) violation.push("nofollow missing");
-    for (const value of token) {
-        if (affirmativeRobotsToken.has(value)) violation.push(`affirmative directive "${value}"`);
-    }
-    return violation;
-}
-
 interface DocumentMetadata {
     title: string;
     robots: string[];
@@ -385,4 +314,14 @@ test("deeper and malformed invalid paths return 404 and forbid indexing in HTML 
     }
     expect(unexpected).toEqual([]);
     await context.close();
+});
+
+test("the missing-resource families under test are the inventoried ones, and every legacy source redirects once", async ({ request }) => {
+    expect(invalidRoute.map(value => value.path)).toEqual(INVALID_ROUTE_FAMILY);
+    for (const [source, target] of Object.entries(LEGACY_REDIRECT)) {
+        const response = await request.get(source, { maxRedirects: 0 });
+        expect(response.status(), source).toBe(308);
+        expect(response.headers().location, source).toBe(target);
+        expect((await request.get(target, { maxRedirects: 0 })).status(), target).toBe(200);
+    }
 });

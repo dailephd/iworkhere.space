@@ -290,7 +290,7 @@ test.describe("Workflows landing", () => {
         await expect(page).toHaveTitle("Workflows - iworkhere");
     });
 
-    test("the sitemap lists 47 unique URLs including /workflows once and the four live workflow detail routes", async ({ request }) => {
+    test("the sitemap lists 48 unique URLs including /workflows once and the four live workflow detail routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
         expect(location).toHaveLength(48);

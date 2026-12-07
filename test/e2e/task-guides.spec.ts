@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { PDFDict, PDFDocument, PDFName, PDFRef } from "pdf-lib";
 import { test, expect } from "./support/fixture";
+import { missingResourceRobotsViolation, robotsMetaContent } from "./support/robots";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 import { inspectCompressedArtifact } from "../compressPdfVerification";
 import { inspectImagePdf } from "../imagesToPdfVerification";
@@ -65,9 +66,8 @@ test.describe("guide routes, metadata and discovery", () => {
             const response = await request.get(`/guide/${slug}`);
             expect(response.status(), slug).toBe(404);
             const html = await response.text();
-            const robots = [...html.matchAll(/<meta name="robots" content="([^"]*)"/g)].map(match => match[1]);
-            expect(robots.length, slug).toBeGreaterThan(0);
-            for (const value of robots) expect(value, slug).toContain("noindex");
+            const header = response.headers()["x-robots-tag"];
+            expect(missingResourceRobotsViolation([...robotsMetaContent(html), ...(header ? [header] : [])]), slug).toEqual([]);
             expect(html).not.toMatch(/adsbygoogle|Advertisement/);
         }
         const sitemap = await (await request.get("/sitemap.xml")).text();

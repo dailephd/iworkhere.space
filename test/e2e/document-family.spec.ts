@@ -1,6 +1,7 @@
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { test, expect } from "./support/fixture";
+import { robotsMetaContent, robotsToken } from "./support/robots";
 import { inspectCompressedArtifact } from "../compressPdfVerification";
 import { getConsoleFailure } from "./support/browserDiagnostic";
 
@@ -43,7 +44,7 @@ test("document family: complete discovery, search, canonical SSR and related nav
         expect(html).toContain(`rel="canonical" href="https://iworkhere.space/tool/${tool.slug}"`);
         expect(html).toContain(`property="og:url" content="https://iworkhere.space/tool/${tool.slug}"`);
         expect(html).toContain("How to use"); expect(html).toContain("Related tools");
-        expect(html).not.toContain("noindex"); expect(html).not.toContain("Related image tools");
+        expect(robotsMetaContent(html).flatMap(robotsToken), `${tool.slug} robots`).toEqual(["index", "follow"]); expect(html).not.toContain("Related image tools");
         titles.push(html.match(/<title>([^<]+)<\/title>/)![1]);
         descriptions.push(html.match(/name="description" content="([^"]+)"/)![1]);
     }

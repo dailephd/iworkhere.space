@@ -8,6 +8,9 @@ on:
       - master
       - "validation/**"
 
+permissions:
+  contents: read
+
 jobs:
   e2e:
     runs-on: ubuntu-latest
@@ -19,12 +22,12 @@ jobs:
       TMPDIR: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Prepare project-local workflow storage
         run: mkdir -p .my-dev-kit-workflow/{tools,tmp,npm-cache,playwright-browsers,worktrees}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.21.0
           cache: npm
@@ -46,7 +49,7 @@ jobs:
 
       - name: Upload E2E report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-report/e2e/
@@ -65,12 +68,12 @@ jobs:
       TMPDIR: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Prepare project-local workflow storage
         run: mkdir -p .my-dev-kit-workflow/{tools,tmp,npm-cache,playwright-browsers,worktrees}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.21.0
           cache: npm
@@ -81,24 +84,84 @@ jobs:
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
 
-      - name: Build (support enabled)
-        env:
-          NEXT_PUBLIC_SUPPORT_ENABLED: "true"
-          NEXT_PUBLIC_SUPPORT_TURNSTILE_SITE_KEY: e2e-site-key
-          NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED: "false"
-          NEXT_PUBLIC_OBSERVABILITY_ENABLED: "false"
-        run: npm run build
-
-      - name: Support-enabled E2E
-        env:
-          E2E_SUPPORT_RUN: "true"
-        run: npm run test:e2e -- footer-flow.spec.ts v0.4.2-integration.spec.ts v0.4.3-contact-footer.spec.ts
+      - name: Support-enabled build and E2E
+        run: npm run test:e2e:lane -- support-only
 
       - name: Upload support-enabled E2E report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-support-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-report/e2e/
+          retention-days: 30
+
+  # Provider-enabled, preview and enabled-discovery builds (script/e2eLane.ts). Only local doubles are used:
+  # the Playwright network boundary refuses any live provider request, and no secret is available to the job.
+  e2e-provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [adsense, tinyadz-demo, coexist, preview, support-providers, discovery-enabled]
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.my-dev-kit-workflow/playwright-browsers
+      npm_config_cache: ${{ github.workspace }}/.my-dev-kit-workflow/npm-cache
+      TEMP: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+      TMP: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+      TMPDIR: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Prepare project-local workflow storage
+        run: mkdir -p .my-dev-kit-workflow/{tools,tmp,npm-cache,playwright-browsers,worktrees}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.21.0
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Build and run lane
+        run: npm run test:e2e:lane -- ${{ matrix.lane }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-provider-${{ matrix.lane }}-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-report/e2e/
+          retention-days: 30
+
+  # Service-worker deployment transitions with real production artifacts (script/e2eTransition.ts).
+  e2e-transition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.my-dev-kit-workflow/playwright-browsers
+      npm_config_cache: ${{ github.workspace }}/.my-dev-kit-workflow/npm-cache
+      TEMP: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+      TMP: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+      TMPDIR: ${{ github.workspace }}/.my-dev-kit-workflow/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The legacy artifact is built from the published release commit.
+          fetch-depth: 0
+      - name: Prepare project-local workflow storage
+        run: mkdir -p .my-dev-kit-workflow/{tools,tmp,npm-cache,playwright-browsers,worktrees}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.21.0
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Build retained artifacts and run transition scenarios
+        run: npm run test:e2e:transition
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-transition-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-report/e2e/
           retention-days: 30
 
@@ -123,10 +186,10 @@ jobs:
       CONTACT_TO_EMAIL: ""
       CONTACT_FROM_EMAIL: ""
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Prepare project-local workflow storage
         run: mkdir -p .my-dev-kit-workflow/{tools,tmp,npm-cache,playwright-browsers,worktrees}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.21.0
           cache: npm
@@ -155,7 +218,7 @@ jobs:
       - name: Database-backed support submission with provider doubles
         if: ${{ !cancelled() && steps.database-image.outcome == 'success' }}
         run: npm run test:support-e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: e2e-support-database-report-${{ github.run_id }}-${{ github.run_attempt }}
