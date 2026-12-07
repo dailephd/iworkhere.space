@@ -3,13 +3,14 @@ import path from "node:path";
 import { defineConfig } from "@playwright/test";
 import { configuredLaunchProxy } from "./test/e2e/support/networkBoundary";
 import { TRANSITION_ORIGIN, TRANSITION_ROOT_VARIABLE } from "./test/e2e/support/transitionControl";
+import { MERGED_SWITCH_VARIABLE } from "./test/e2e/support/windowsLoopback";
 
 const runId = process.env.E2E_RUN_ID ?? `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomBytes(4).toString("hex")}`;
 process.env.E2E_RUN_ID = runId;
 const reportDir = path.resolve("test-report", "e2e", runId);
 const externalBaseUrl = process.env.E2E_BASE_URL;
-// Opt-in Windows-only diagnostic for Chromium loopback ERR_NO_BUFFER_SPACE; off unless the variable is exactly "true".
-const useWindowsLoopbackMitigation = process.platform === "win32" && process.env.E2E_DISABLE_TCP_PORT_RANDOMIZATION_WIN === "true";
+// Windows loopback mitigation (DEF-09): set by the global setup, which workers inherit; absent elsewhere.
+const mergedDisableFeatureSwitch = process.env[MERGED_SWITCH_VARIABLE];
 // v0.6.1 M4 (DEF-04): the deployment-transition lane serves retained artifacts through one loopback router.
 const transitionRoot = process.env[TRANSITION_ROOT_VARIABLE];
 const baseURL = externalBaseUrl ?? (transitionRoot ? TRANSITION_ORIGIN : "http://127.0.0.1:3100");
@@ -58,7 +59,7 @@ export default defineConfig({
         // Every launched Chromium sends non-loopback traffic only to the deny proxy; it never forwards.
         launchOptions: {
             proxy: configuredLaunchProxy(baseURL),
-            ...(useWindowsLoopbackMitigation ? { args: ["--disable-features=TcpPortRandomizationWin"] } : {}),
+            ...(mergedDisableFeatureSwitch ? { args: [mergedDisableFeatureSwitch] } : {}),
         },
     },
     projects: [

@@ -1,4 +1,5 @@
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -163,6 +164,8 @@ for (const tool of cases) {
             expect((await request.get(`/tool/${id}`)).status()).toBe(200);
         }
 
+        // Every journey below types into the tool; before hydration that input would be ignored (DEF-21).
+        await waitForHydration(page);
         if (tool.slug === "slugify") {
             const input = main.getByRole("textbox", { name: "Text", exact: true });
             await expect(input).toHaveAttribute("id", "slugify-input");
