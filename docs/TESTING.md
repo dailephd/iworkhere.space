@@ -654,6 +654,9 @@ container builds the production app internally; nested E2E has no host `.next`
 prerequisite. The report also records the container's normal stop result and
 OOM state. Container testing is
 separate from both `npm run verify` and ordinary `npm run test:e2e`.
+The production Docker build context excludes the cross-application runner test
+with the Dashboard and Reporting directories it imports. Root verification
+continues to exercise that test.
 
 Specs in `test/e2e/` use a shared fixture that attaches listeners before navigation.
 Every applicable route fails on `pageerror`, console errors and React hydration

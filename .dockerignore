@@ -17,3 +17,6 @@ test-results
 npm-debug.log*
 
 reporting
+
+# This cross-application test imports the two excluded app directories.
+script/verificationRunner.test.ts
