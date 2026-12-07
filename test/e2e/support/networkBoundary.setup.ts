@@ -3,6 +3,7 @@ import path from "node:path";
 import type { FullConfig } from "@playwright/test";
 import { CANARY_HOST, NETWORK_BOUNDARY_ENV, directHostList, startDenyProxy } from "./networkBoundary";
 import { expectedServedIdentity, readServedIdentity, resolveProviderLane, servedIdentityMismatch } from "./providerLane";
+import { MERGED_SWITCH_VARIABLE, loopbackMitigationApplies, mergedDisableFeatureSwitch, readDefaultCommandLine } from "./windowsLoopback";
 
 /*
  * v0.6.1 M2-R2 (DEF-28) global setup, run once by the Playwright runner after the web server is up
@@ -12,6 +13,8 @@ import { expectedServedIdentity, readServedIdentity, resolveProviderLane, served
  *   2. resolves the test lane and refuses to run when the served build disagrees with it;
  *   3. at teardown writes the sanitized boundary evidence next to the run's reports and fails the
  *      run if anything other than the per-worker canary reached the proxy.
+ * v0.6.1 M6 (DEF-09): on Windows loopback runs it also publishes the merged --disable-features switch
+ * (see windowsLoopback.ts).
  */
 
 /** The eligible tool whose HTML reveals whether the AdSense loader renders. */
@@ -30,6 +33,12 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
     if (mismatch.length > 0) {
         throw new Error(`The served build does not match test lane "${lane.id}"; refusing to run.\n  ${mismatch.join("\n  ")}`);
     }
+
+    delete process.env[MERGED_SWITCH_VARIABLE];
+    if (loopbackMitigationApplies(process.platform, baseURL, process.env)) {
+        process.env[MERGED_SWITCH_VARIABLE] = mergedDisableFeatureSwitch(await readDefaultCommandLine());
+    }
+    process.stdout.write(`E2E Windows loopback mitigation: ${process.env[MERGED_SWITCH_VARIABLE] ? "on" : "off"}\n`);
 
     const proxy = await startDenyProxy();
     process.env[NETWORK_BOUNDARY_ENV] = proxy.origin;
