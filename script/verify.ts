@@ -22,6 +22,9 @@ export const VERIFY_STEPS: VerifyStep[] = [
   { name: "build", command: "npm", args: ["run", "build"] },
 ];
 
+/** Node's default capture limit (1 MiB) kills a verbose child; whole command output is evidence. */
+const OUTPUT_LIMIT_BYTES = 256 * 1024 * 1024;
+
 export function generateRunId(): string {
   const iso = new Date().toISOString().replace(/[:.]/g, "-");
   return `${iso}-${randomBytes(4).toString("hex")}`;
@@ -49,12 +52,19 @@ export function runCommand(
     encoding: "utf-8",
     shell: false,
     stdio: ["ignore", "pipe", "pipe"],
+    maxBuffer: OUTPUT_LIMIT_BYTES,
   });
 
+  // A child that never started, was killed or overflowed has no exit status; record why and fail.
+  const cause = [
+    result.error ? `Command error: ${result.error.message}` : "",
+    result.signal ? `Terminated by signal: ${result.signal}` : "",
+  ].filter(Boolean).join("\n");
+
   return {
-    exitCode: result.status ?? 1,
+    exitCode: result.error ? result.status || 1 : result.status ?? 1,
     stdout: result.stdout ?? "",
-    stderr: result.stderr ?? "",
+    stderr: [result.stderr ?? "", cause].filter(Boolean).join("\n"),
   };
 }
 
