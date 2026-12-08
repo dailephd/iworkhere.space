@@ -1,18 +1,24 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0 to M8, 2026-12-08)
+## v0.6.1 maintenance — in progress (M0 to M9, 2026-12-08)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
   release-ready, not deployed. Package version remains `0.6.0`.
 - The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
   authoritative maintenance ledger (DEF-01 through DEF-29) and sequence (M0–M9).
+- M9 reconciled all 29 defects. The implementation audit is
+  `PARTIAL_M9_EXTERNAL_PREREQUISITES`. Readiness has not started. The ledger
+  records the open planner decisions, exact-candidate checks and external
+  and production acceptance. The current independent inventory checks all
+  48 sitemap URLs and their titles. The 42-entry figure describes the earlier
+  core title inventory.
 - M8: reconciled all seven historical advertising references, corrected
   malformed dynamic paths in the public proxy and cleared all seven lint
   warnings. Raw HTTP verified 400 in both local production modes while
   missing-resource and legacy redirect behavior passed. The historical
-  One Dark reload failure was a host-sleep transport failure. Current
-  appearance coverage passes. Hosted and Docker verification remain open.
+  One Dark reload failure recorded suspended network I/O coincident with
+  host sleep. Current appearance coverage passes. Hosted and Docker verification remain open.
 - Live advertising remains disabled and outside v0.6.1 activation scope.
   [Advertising prerequisites](ADVERTISING.md) and the ledger track provider
   readiness, GitHub administration and the external Kit graph correction.
