@@ -1,12 +1,23 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0 to M6, 2026-12-07)
+## v0.6.1 maintenance — in progress (M0 to M8, 2026-12-08)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
   release-ready, not deployed. Package version remains `0.6.0`.
 - The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
-  authoritative maintenance ledger (DEF-01 to DEF-27) and sequence (M0–M9).
+  authoritative maintenance ledger (DEF-01 through DEF-29) and sequence (M0–M9).
+- M8: reconciled all seven historical advertising references, corrected
+  malformed dynamic paths in the public proxy and cleared all seven lint
+  warnings. Raw HTTP verified 400 in both local production modes while
+  missing-resource and legacy redirect behavior passed. The historical
+  One Dark reload failure was a host-sleep transport failure. Current
+  appearance coverage passes. Hosted and Docker verification remain open.
+- Live advertising remains disabled and outside v0.6.1 activation scope.
+  [Advertising prerequisites](ADVERTISING.md) and the ledger track provider
+  readiness, GitHub administration and the external Kit graph correction.
+  M7-R1 branch-only deployment policy and the unresolved DEF-12 investigation
+  remain in place.
 - M6: test reliability, CI coverage and verification integrity. Waits follow
   the application's readiness signals, unit tests ignore inherited
   configuration, every browser lane has a repository command and a hosted job,
@@ -42,8 +53,8 @@
   the public app's have no `'unsafe-eval'`. Every page is rendered per request.
   Workers run under their own policy, and the HEIC worker uses `heic-to/csp`.
   This is source state, not deployed. DEF-02 stays IN_PROGRESS for the live
-  provider and Stytch qualification, per-worker policies (an M3 dependency) and
-  production verification.
+  provider and Stytch qualification and production verification. M5 recorded
+  the common worker-policy disposition.
 - M2-R2 (DEF-28): automated browser acceptance is provider-isolated. A
   loopback deny-by-default proxy on every test browser and a browser-side
   boundary of exact local doubles mean no lane contacts a live provider, and the
@@ -103,9 +114,9 @@
     devices and an authorized HTTPS candidate deployment. Viewport emulation
     passes and is supplementary only.
   - The DEF-02 per-worker policy item is NOT_A_DEFECT_WITH_REPRODUCIBLE_EVIDENCE.
-- Known open defects include incomplete security-header protection (DEF-02),
-  environment-sensitive
-  contact tests (DEF-27) and enabled-mode lanes absent from hosted CI (DEF-20).
+- Open obligations include live and deployed security verification (DEF-02)
+  and hosted execution of the configured enabled-mode lanes (DEF-20).
+  Environment-sensitive tests (DEF-27) have passed with M6's isolation.
 
 ## Current source — v0.6.0 — Time & Everyday Calculators
 
