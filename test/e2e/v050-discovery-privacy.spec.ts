@@ -1,4 +1,32 @@
+import type { BrowserContext, Page } from "@playwright/test";
 import { expect, isolatedTest as test } from "./support/fixture";
+
+const DOCUMENT_MARKER = "data-test-document";
+const DOCUMENT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+async function installDocumentMarker(context: BrowserContext): Promise<void> {
+    await context.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => {
+            document.documentElement.dataset.testDocument = crypto.randomUUID();
+        }, { once: true });
+    });
+}
+
+// A matching URL can be observed before DOMContentLoaded stamps the new document.
+async function readyDocumentId(page: Page): Promise<string> {
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute(DOCUMENT_MARKER, DOCUMENT_UUID);
+    const id = await html.getAttribute(DOCUMENT_MARKER);
+    if (!id || !DOCUMENT_UUID.test(id)) throw new Error("Document identity marker is missing or invalid");
+    return id;
+}
+
+async function expectDocumentIdentity(page: Page, previous: string, expected: "same" | "fresh"): Promise<string> {
+    const current = await readyDocumentId(page);
+    if (expected === "fresh") expect(current, "Expected a fresh document").not.toBe(previous);
+    else expect(current, "Expected the same document").toBe(previous);
+    return current;
+}
 
 const newTool = [
     ["password-generator", "developer"],
@@ -85,11 +113,7 @@ test("an executed AdSense document cannot observe input on any excluded utility"
     const adRequests: string[] = [];
     const sent: string[] = [];
     const observations: object[] = [];
-    await context.addInitScript(() => {
-        document.addEventListener("DOMContentLoaded", () => {
-            document.documentElement.dataset.testDocument = crypto.randomUUID();
-        }, { once: true });
-    });
+    await installDocumentMarker(context);
     await context.route("**/*", route => {
         const request = route.request();
         const url = request.url();
@@ -112,7 +136,6 @@ test("an executed AdSense document cannot observe input on any excluded utility"
     const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
     try {
         const page = await context.newPage();
-        const documentId = () => page.locator("html").getAttribute("data-test-document");
         for (const [slug, category] of excluded) {
             if (slug === "uuid-generator") continue;
             await test.step(slug, async () => {
@@ -128,25 +151,22 @@ test("an executed AdSense document cannot observe input on any excluded utility"
                 await page.goto(origin + "/tool/" + eligibleSlug);
                 await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
                 await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
-                const eligibleId = await documentId();
-                expect(eligibleId).toBeTruthy();
+                const eligibleId = await readyDocumentId(page);
 
                 if (!related) {
                     await page.getByRole("button", { name: "Search tools", exact: true }).click();
                     await expect(page).toHaveURL(origin + "/discover#tool-search");
                     await expect(page.locator("#tool-search")).toBeFocused();
-                    expect(await documentId()).not.toBe(eligibleId);
+                    await expectDocumentIdentity(page, eligibleId, "fresh");
                     await expect(page.locator(adMarkup)).toHaveCount(0);
                     expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
                     if (category === "text") await page.goto(origin + "/category/text");
                 }
                 const link = page.locator((related ? '[data-tool-related]' : 'main') + ' a[href="/tool/' + slug + '"]');
-                const linkDocument = await documentId();
+                const linkDocument = await readyDocumentId(page);
                 await link.press("Enter");
                 await expect(page).toHaveURL(target);
-                const protectedId = await documentId();
-                expect(protectedId).toBeTruthy();
-                expect(protectedId).not.toBe(linkDocument);
+                const protectedId = await expectDocumentIdentity(page, linkDocument, "fresh");
                 expect(protectedId).not.toBe(eligibleId);
                 await expect(page.locator(adMarkup)).toHaveCount(0);
 
@@ -183,6 +203,8 @@ test("an executed AdSense document cannot observe input on any excluded utility"
         await page.goto(origin + "/tool/json-formatter");
         await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
         await page.getByRole("button", { name: "Search tools", exact: true }).click();
+        await expect(page).toHaveURL(origin + "/discover#tool-search");
+        const discoverId = await readyDocumentId(page);
         const card = page.getByRole("main").locator('a[href="/tool/jwt-decoder"]');
         const [newTab] = await Promise.all([context.waitForEvent("page"), card.click({ modifiers: ["ControlOrMeta"] })]);
         await expect(newTab).toHaveURL(origin + "/tool/jwt-decoder");
@@ -190,10 +212,46 @@ test("an executed AdSense document cannot observe input on any excluded utility"
         await newTab.reload();
         await expect(newTab.locator(adMarkup)).toHaveCount(0);
         await expect(page).toHaveURL(origin + "/discover#tool-search");
+        await expectDocumentIdentity(page, discoverId, "same");
     } finally {
         await testInfo.attach("advertising-document-identities", { body: JSON.stringify(observations), contentType: "application/json" });
         await context.close();
     }
+});
+
+test("document marker controls reject invalid identity and wrong navigation", async ({ page, context }) => {
+    const path = "/__r1-document-marker";
+    await page.route("**/__r1-document-marker/**", route => {
+        const invalid = new URL(route.request().url()).pathname.endsWith("/invalid");
+        return route.fulfill({
+            contentType: "text/html",
+            body: '<html' + (invalid ? ' data-test-document="not-a-uuid"' : '') + '><body><a href="#same">Same document</a></body></html>',
+        });
+    });
+
+    await test.step("reject a missing initial marker", async () => {
+        await page.goto(path + "/missing");
+        await expect(readyDocumentId(page)).rejects.toThrow("toHaveAttribute");
+    });
+    await test.step("reject an incorrectly installed marker", async () => {
+        await page.goto(path + "/invalid");
+        await expect(readyDocumentId(page)).rejects.toThrow("toHaveAttribute");
+    });
+
+    await installDocumentMarker(context);
+    await page.goto(path + "/initial");
+    const initial = await readyDocumentId(page);
+    await test.step("reject document preservation when a fresh document is required", async () => {
+        await page.getByRole("link", { name: "Same document" }).click();
+        await expect(page).toHaveURL(/#same$/);
+        await expectDocumentIdentity(page, initial, "same");
+        await expect(expectDocumentIdentity(page, initial, "fresh")).rejects.toThrow("Expected a fresh document");
+    });
+    await test.step("reject unexpected document replacement", async () => {
+        await page.goto(path + "/replacement");
+        await expectDocumentIdentity(page, initial, "fresh");
+        await expect(expectDocumentIdentity(page, initial, "same")).rejects.toThrow("Expected the same document");
+    });
 });
 
 test("enabled telemetry reports tool identity while the nine routed inputs and results stay local", async ({ createIsolatedContext }, testInfo) => {
