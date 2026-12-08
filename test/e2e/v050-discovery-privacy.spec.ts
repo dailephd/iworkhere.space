@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect, isolatedTest as test } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 const DOCUMENT_MARKER = "data-test-document";
 const DOCUMENT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -85,23 +86,25 @@ const discovery = [
     ["markdown-to-html", "markdown html", "Text", "Convert between Markdown and HTML"],
 ] as const;
 
-test("search and Guide finder navigate to each new canonical tool", async ({ page }) => {
-    for (const [slug, query, family, option] of discovery) {
+for (const [slug, query, family, option] of discovery) {
+    test(`Search and Guide Finder navigate to ${slug}`, async ({ page }) => {
         const path = "/tool/" + slug;
         await page.goto("/");
+        await waitForHydration(page);
         await page.locator("#tool-search").fill(query);
         await page.getByRole("main").locator('a[href="' + path + '"]').click();
         await expect(page).toHaveURL(new RegExp(path + "$"));
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await page.goto("/guide");
+        await waitForHydration(page);
         const finder = page.locator("[data-guide-finder]");
         await finder.getByRole("button", { name: family, exact: true }).click();
         await finder.getByRole("button", { name: option, exact: true }).click();
         await finder.locator('a[href="' + path + '"]').click();
         await expect(page).toHaveURL(new RegExp(path + "$"));
         await expect(page.locator("[data-tool-related] a")).toHaveCount(2);
-    }
-});
+    });
+}
 
 test("an executed AdSense document cannot observe input on any excluded utility", async ({ createIsolatedContext }, testInfo) => {
     const origin = process.env.V050_ADS_BASE_URL;
