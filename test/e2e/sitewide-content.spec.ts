@@ -415,7 +415,7 @@ test.describe("workflow links and Guide recommendation (Prompt 7 carry-forward)"
         await expect(section.getByRole("link", { name: "Open Image Resizer" })).toHaveAttribute("href", "/tool/image-resizer");
     });
 
-    test("all 40 nodes remain reachable: the decision graph still has seven families", async ({ page }) => {
+    test("Guide Finder shows all seven top-level task families", async ({ page }) => {
         await page.goto("/guide");
         const finder = page.locator("[data-guide-finder]");
         for (const family of ["Image", "PDF", "Text", "Converters", "Developer", "Math", "Time"]) await expect(finder.getByRole("button", { name: family, exact: true })).toBeVisible();
