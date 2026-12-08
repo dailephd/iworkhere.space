@@ -19,8 +19,6 @@ test.beforeEach(async ({ context }) => {
     await interceptTurnstileWidget(context);
 });
 
-const insideChrome = (page: Page) => page.evaluate(() => !!document.activeElement?.closest("header, footer"));
-
 // Adding content to the page before React has hydrated it reads as a hydration mismatch (React error #418), and a click before then has no handler.
 // Waiting for the hydrated tree lets the scenarios edit the page without hiding a real mismatch.
 const waitForHydration = (page: Page) => page.waitForFunction(() => ["main", "footer"].every(selector => Object.keys(document.querySelector(selector)!).some(key => key.startsWith("__reactFiber"))));
