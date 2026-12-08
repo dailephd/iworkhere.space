@@ -2,8 +2,9 @@ import { readdirSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import type { APIRequestContext, APIResponse, Page } from "@playwright/test";
+import type { APIRequestContext, APIResponse, Page, TestInfo } from "@playwright/test";
 import { expect, isolatedTest as rawTest, test } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 import { expectedServedIdentity, resolveProviderLane } from "./support/providerLane";
 
 /*
@@ -133,12 +134,45 @@ async function get(request: APIRequestContext, url: string): Promise<APIResponse
     return request.get(url, { maxRedirects: 0 });
 }
 
-/** Turbopack serves every application worker through one shared bootstrap with the entry in the fragment. */
-const workerBootstrap = (): string => {
-    const name = readdirSync(path.resolve(".next", "static", "chunks")).find(item => /^turbopack-worker-.+\.js$/.test(item));
-    expect(name, "production build contains the Turbopack worker bootstrap").toBeTruthy();
-    return `/_next/static/chunks/${name}`;
-};
+const JAVASCRIPT_MIME = /^application\/javascript/;
+
+function workerBootstrapUrl(workerUrl: string | undefined, applicationOrigin: string): URL {
+    if (!workerUrl) throw new Error("The Regex Tester did not create an application worker.");
+    const url = new URL(workerUrl);
+    if (url.origin !== applicationOrigin || url.username || url.password) {
+        throw new Error("The worker was created outside the application origin.");
+    }
+    if (url.search || !/^\/_next\/static\/chunks\/turbopack-worker-[\w-]+\.js$/.test(url.pathname)) {
+        throw new Error("The application worker URL did not identify a Turbopack bootstrap.");
+    }
+    return url;
+}
+
+async function discoverWorkerBootstrap(page: Page, baseURL: string | undefined, info: TestInfo): Promise<string> {
+    if (!baseURL) throw new Error("Worker discovery requires the configured application base URL.");
+    await page.goto("/tool/regex-tester");
+    await waitForHydration(page);
+    await page.getByLabel("Regular expression").fill("(a)(b)?()");
+    await page.getByLabel("Test text").fill("za");
+
+    const [worker] = await Promise.all([
+        page.waitForEvent("worker"),
+        page.getByRole("button", { name: "Run test" }).click(),
+    ]);
+    const bootstrap = workerBootstrapUrl(worker.url(), new URL(baseURL).origin);
+    await info.attach("runtime-worker-identity", {
+        body: JSON.stringify({ workerUrl: bootstrap.href, servedResource: new URL(bootstrap.pathname, bootstrap.origin).href }),
+        contentType: "application/json",
+    });
+    await expect(page.getByRole("heading", { name: "Match 1 · UTF-16 offset 1" })).toBeVisible();
+    return bootstrap.pathname;
+}
+
+function expectStaticResource(response: APIResponse, url: string, type: RegExp) {
+    expect(response.status(), url).toBe(200);
+    expect(response.headers()["content-type"] ?? "", url).toMatch(type);
+    expectSecurityHeaders(response, url, "worker");
+}
 
 const vendorFile = (directory: string, pattern: RegExp): string => {
     const root = path.resolve("public", "vendor", directory);
@@ -183,15 +217,16 @@ test.describe("response security headers", () => {
         expect(redirect.headers().location).toBe("/category/converter");
     });
 
-    test("static scripts, styles, worker scripts and WebAssembly keep their types, caching and headers", async ({ request }) => {
-        const page = await (await get(request, "/tool/merge-pdf")).text();
-        const script = page.match(/\/_next\/static\/[^"']+\.js/)?.[0];
-        const style = page.match(/\/_next\/static\/[^"']+\.css/)?.[0];
+    test("static scripts, styles, worker scripts and WebAssembly keep their types, caching and headers", async ({ page, request, baseURL }, info) => {
+        const bootstrap = await discoverWorkerBootstrap(page, baseURL, info);
+        const markup = await (await get(request, "/tool/merge-pdf")).text();
+        const script = markup.match(/\/_next\/static\/[^"']+\.js/)?.[0];
+        const style = markup.match(/\/_next\/static\/[^"']+\.css/)?.[0];
         expect(script && style, "page references hashed script and style").toBeTruthy();
         const surface: [string, RegExp][] = [
             [script!, /^application\/javascript/],
             [style!, /^text\/css/],
-            [workerBootstrap(), /^application\/javascript/],
+            [bootstrap, JAVASCRIPT_MIME],
             [vendorFile("pdfjs", /^pdf\.worker\.mjs$/), /^application\/javascript/],
             [vendorFile("qpdf", /^qpdf\.js$/), /^application\/javascript/],
             [vendorFile("qpdf", /\.wasm$/), /^application\/wasm$/],
@@ -199,10 +234,7 @@ test.describe("response security headers", () => {
         // A response policy only governs a document or a worker global; on these resources it
         // applies exactly when one becomes a worker, so all of them carry the worker policy.
         for (const [url, type] of surface) {
-            const response = await get(request, url);
-            expect(response.status(), url).toBe(200);
-            expect(response.headers()["content-type"] ?? "", url).toMatch(type);
-            expectSecurityHeaders(response, url, "worker");
+            expectStaticResource(await get(request, url), url, type);
         }
         // Hashed build output stays immutable; the policy must not change its caching.
         for (const url of [script!, style!]) {
@@ -230,6 +262,12 @@ async function startControlServer(): Promise<ControlServer> {
         if (url === "/probe.js") {
             response.writeHead(200, { "content-type": "application/javascript", ...cors });
             response.end("window.__crossOriginScript = true;");
+        } else if (url === "/redirect-worker.js") {
+            response.writeHead(302, { location: "/probe-worker.js" });
+            response.end();
+        } else if (url === "/weak-worker-policy.js") {
+            response.writeHead(200, { "content-type": "application/javascript", "content-security-policy": "default-src 'self'" });
+            response.end();
         } else if (url === "/probe-worker.js") {
             response.writeHead(200, { "content-type": "application/javascript", ...cors });
             response.end("self.__crossOriginImport = true;");
@@ -515,15 +553,38 @@ rawTest.describe("worker policy negative controls", () => {
     rawTest.beforeAll(async () => { control = await startControlServer(); });
     rawTest.afterAll(async () => { await control.close(); });
 
-    rawTest("a worker served with the worker policy cannot evaluate strings, import or connect cross-origin, but compiles WebAssembly", async ({ page, baseURL }) => {
-        // The probe body is synthetic; its response headers are the server's real headers for the
-        // shared Turbopack worker bootstrap, so the worker runs under exactly the served policy.
-        const bootstrap = workerBootstrap();
+    rawTest("worker bootstrap discovery rejects absent or unexpected runtime identity", () => {
+        const origin = "http://127.0.0.1:3100";
+        expect(() => workerBootstrapUrl(undefined, origin)).toThrow("did not create an application worker");
+        expect(() => workerBootstrapUrl("malformed", origin)).toThrow();
+        expect(() => workerBootstrapUrl(origin + "/unrelated.js", origin)).toThrow("did not identify a Turbopack bootstrap");
+        expect(() => workerBootstrapUrl("http://localhost:3100/_next/static/chunks/turbopack-worker-control.js", origin))
+            .toThrow("outside the application origin");
+    });
+
+    rawTest("worker bootstrap response checks reject errors, redirects, wrong MIME and missing or weakened policy", async ({ request }) => {
+        const controls = [
+            ["/missing-worker.js", 404, "404"],
+            ["/redirect-worker.js", 302, "302"],
+            ["/blank.html", 200, "text/html"],
+            ["/probe-worker.js", 200, "exactly one enforced policy"],
+            ["/weak-worker-policy.js", 200, "worker policy"],
+        ] as const;
+        for (const [resource, status, rejection] of controls) {
+            const response = await get(request, control.origin + resource);
+            expect(response.status(), resource).toBe(status);
+            expect(() => expectStaticResource(response, resource, JAVASCRIPT_MIME)).toThrow(rejection);
+        }
+    });
+
+    rawTest("a worker served with the worker policy cannot evaluate strings, import or connect cross-origin, but compiles WebAssembly", async ({ page, request, baseURL }, info) => {
+        // Validate the actual bootstrap response before giving its policy to the synthetic probe.
+        const bootstrap = await discoverWorkerBootstrap(page, baseURL, info);
+        const real = await get(request, bootstrap);
+        expectStaticResource(real, bootstrap, JAVASCRIPT_MIME);
+        const probeHeaders = real.headers();
         const probePath = "/_next/static/chunks/m2r1-worker-probe.js";
-        let probeHeaders: Record<string, string> = {};
         await page.route(`${baseURL}${probePath}`, async route => {
-            const real = await route.fetch({ url: `${baseURL}${bootstrap}` });
-            probeHeaders = real.headers();
             // Transport headers describe the real body only; every other header is served unchanged.
             const served = Object.fromEntries(Object.entries(probeHeaders).filter(([name]) => !["content-encoding", "content-length", "transfer-encoding"].includes(name)));
             await route.fulfill({
