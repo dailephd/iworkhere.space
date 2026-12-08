@@ -136,7 +136,7 @@ try {
   summary.runtimeOs = image.Os;
   if (!image.Config.Cmd?.includes("server.js") || !image.Config.Env?.includes("NODE_ENV=production") || !image.Config.User || !image.Config.Healthcheck) throw new Error("Runtime image command, environment, user, or healthcheck is missing.");
 
-  const started = await runChecked("docker", ["run", "--detach", "--name", containerName, "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--publish", "127.0.0.1::3000", imageName]);
+  await runChecked("docker", ["run", "--detach", "--name", containerName, "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--publish", "127.0.0.1::3000", imageName]);
   containerCreated = true;
   const initialInspect = await runChecked("docker", ["inspect", containerName]);
   await writeFile(path.join(reportDir, "container-inspect.json"), initialInspect.stdout, "utf8");
