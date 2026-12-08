@@ -88,6 +88,33 @@ describe("public document nonce proxy", () => {
     });
 });
 
+describe("public dynamic route encoding", () => {
+    it.each(["tool", "category", "guide", "workflows"])("rejects malformed %s parameters before routing", async family => {
+        for (const slug of ["%E0%A4%A", "%C0%AF", "%ZZ", "%"]) {
+            const response = proxy(request(`/${family}/${slug}?probe=1`));
+            expect(response.status).toBe(400);
+            expect(response.headers.get("cache-control")).toBe("no-store");
+            expect(response.headers.get("content-security-policy")).toMatch(NONCE);
+            expect(response.headers.get("x-robots-tag")).toBe("noindex");
+            expect(response.headers.has("x-middleware-next")).toBe(false);
+            expect(await response.text()).toBe("Bad Request");
+        }
+    });
+
+    it.each([
+        "/tool/slugify?probe=%E0%A4%A",
+        "/tool/%73lugify",
+        "/tool/%C3%A9",
+        "/category/unknown",
+        "/category/everyday",
+        "/guide/prepare-image-for-upload",
+        "/workflows/%70repare-image-for-upload",
+        "/tool/%ZZ/deeper",
+    ])("leaves %s to existing routing and metadata", pathname => {
+        expect(proxy(request(pathname)).headers.get("x-middleware-next")).toBe("1");
+    });
+});
+
 // v0.6.1 M4 (DEF-04): documents name the build's offline generation next to their own nonce policy.
 describe("offline generation header", () => {
     const GENERATION = "0123456789abcdef0123456789abcdef";
