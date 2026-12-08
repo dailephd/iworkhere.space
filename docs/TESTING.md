@@ -733,10 +733,10 @@ E2E tests verify what users actually experience in a browser.
   `navigator.serviceWorker.ready`, navigates (or reloads) and only then expects
   a controller. Cache names come from the served worker's generation, never a
   constant.
-- Advertising has three separate build modes (default-off, preview denial with
-  `NEXT_PUBLIC_ADSENSE_ENABLED=true` plus `VERCEL_ENV=preview`, and enabled with
-  `E2E_ADS_ENABLED=true`). Set the same variables for build and runtime; one
-  mode's result is not evidence for another. See ADVERTISING.md.
+- Use the ordinary browser command for the default-off build. Use
+  `npm run test:e2e:lane -- <lane>` for configurations that require their own
+  production build. Each lane checks its served identity, blocks live network
+  traffic and reports separately. See [ADVERTISING](ADVERTISING.md).
 
 ---
 

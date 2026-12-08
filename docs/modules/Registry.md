@@ -106,10 +106,10 @@ function getToolByCategory(category: string): ToolDefinition[]
 
 - `ToolDefinition` fields (see `docs/SCHEMA.md` §2 for the corrected table):
   `id`, `slug`, `name`, `description`, `category`, `seo`, `capability`
-  (singular), optional `tag`, optional `popularity`, optional `statePolicy`,
-  `Component` (capital `C`).
-- Every tool is explicitly imported and listed — no dynamic/reflection-based
-  registration.
+  (singular), optional `tag`, optional `popularity`, optional `adsEligible` and
+  optional `statePolicy`.
+- Each metadata entry is explicit. The client binding in
+  `componentRegistry.client.tsx` names each tool ID and its lazy import.
 - `getToolByCategory`/`getToolBySlug` are used directly by route handlers
   (`app/tool/[slug]/page.tsx`, `app/category/[category]/page.tsx`); broader
   queries (tags, popularity, SEO listing) go through `metadata.ts`

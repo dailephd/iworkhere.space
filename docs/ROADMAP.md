@@ -860,10 +860,12 @@ The checkpoint should inspect measured evidence for:
 - dependency cost of file-processing tools.
 
 The v0.6.0 [checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) is complete with disposition
-`CONTINUE_WITH_TARGETED_FOLLOWUP`. Deferred, unimplemented and not assigned to a numbered version:
+`CONTINUE_WITH_TARGETED_FOLLOWUP`. At that checkpoint the deferred work was
 shared client-bundle scalability (route-specific component loading and metadata ownership that keep one
 canonical registry), the workspace-associated build overhead, shared clipboard behavior, Merge PDF
 timing reliability under load, and authorized cleanup of benchmark resources.
+The [v0.6.1 ledger](plans/v0.6.1-implementation-plan.md) tracks subsequent
+maintenance and the open workspace build-overhead investigation.
 
 This checkpoint does not presume a redesign. The v0.1.1 architecture investigation found the current architecture appropriate for the next several dozen utilities and identified larger-scale catalog/search/component-loading evolution as a later evidence-driven concern.
 

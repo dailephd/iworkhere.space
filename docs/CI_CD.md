@@ -50,13 +50,12 @@ and installs/builds without root `node_modules` or the root Tailwind plugin.
 Root jobs do not compile the dashboard application.
 `.github/workflows/observability-db.yaml` independently runs the isolated
 Postgres 17 schema/rollup/query/role smoke and uploads each complete run directory.
-The six primary public-app workflows define eight jobs. E2E includes separate
-support navigation and database jobs. Dashboard and database add one job each.
-`.github/workflows/reporting.yaml` adds the independent Reporting MCP workflow
-with reporting and isolated PostgreSQL permission jobs. Together this is nine
-validation workflows and twelve Actions jobs. At the earlier eleven-job
-checkpoint, PR #69 also passed four Vercel checks. The separate operational collector workflow is not a validation
-gate. Manual dispatch is available and automatic collection is deferred.
+The six primary public-app workflows define ten jobs before matrix expansion.
+The dashboard and observability database add one job each. The independent
+Reporting MCP workflow adds verification and isolated PostgreSQL permission
+jobs. Together these define nine validation workflows and fourteen jobs,
+including a six-lane provider matrix. The separate operational collector
+workflow supports manual dispatch.
 
 The six primary public-app workflows run on pull requests and pushes to
 `main`, `master`, and `validation/**`:
@@ -68,11 +67,13 @@ The six primary public-app workflows run on pull requests and pushes to
 | `test` | `npm run test` | Unit, contract, and integration tests |
 | `build` | `npm run build` | Next.js production build, RSC correctness |
 | `e2e` | `npm run test:e2e` after build | Production desktop/mobile Chromium behavior and diagnostics |
-| `e2e-support` (job in `e2e.yaml`) | `npm run test:e2e -- footer-flow.spec.ts v0.4.2-integration.spec.ts v0.4.3-contact-footer.spec.ts` after a `NEXT_PUBLIC_SUPPORT_ENABLED=true` build, with `E2E_SUPPORT_RUN=true` | Header, footer and real `SupportDialog` scenarios, plus the v0.4.3 Contact/footer scenarios (Contact Us, Report Issues, Privacy Policy order and geometry), in a support-enabled build; no database or provider (the Contact endpoint is exercised unconfigured and fails closed) |
+| `e2e-support` | `npm run test:e2e:lane -- support-only` | Support navigation and dialog acceptance using a controlled build and isolated browser contexts |
+| `e2e-provider` | `npm run test:e2e:lane -- <lane>` | AdSense, TinyAdz demo, coexistence, preview denial, support-provider suppression and enabled discovery |
+| `e2e-transition` | `npm run test:e2e:transition` | Two standalone production builds and service-worker generation handover |
 | `e2e-support-database` (job in `e2e.yaml`) | `npm run test:support-db`, then `npm run test:support-e2e` | Disposable digest-pinned PostgreSQL, isolated provider substitutes, support submission and dashboard query verification |
 | `container` | `npm run test:container` | Built Docker runtime, health, image hygiene, and the same browser suite against the container without host `.next` dependencies |
 
-All eight public-app jobs plus the dashboard, observability database and two reporting jobs must pass.
+The public-app jobs, all provider matrix lanes, the dashboard, observability database and both Reporting jobs must pass.
 If any job fails, merge is blocked.
 
 The Delivery 2 production launch on master SHA

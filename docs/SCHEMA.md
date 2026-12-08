@@ -40,11 +40,9 @@ A `ToolDefinition` represents one registered tool.
 | `category` | `ToolCategory` | See allowed values below |
 | `seo` | `ToolSeo` | Required; see SEO sub-schema below |
 | `capability` | `ToolCapability[]` | Non-empty; see allowed values below |
-| `Component` | `React.ComponentType<ToolComponentProp>` | The tool's React component |
 
-The field is `capability` (singular) and `Component` (capital `C`) in the
-current `ToolDefinition` interface (`src/module/tool/type.ts`), not
-`capabilities` / `component`.
+The field is `capability` (singular) in `src/module/tool/type.ts`.
+`componentRegistry.client.tsx` binds tool IDs to their lazy implementations.
 
 Optional fields are `tag?: string[]`, `popularity?: number`,
 `adsEligible?: boolean`, and `statePolicy?: ToolStatePolicy`.

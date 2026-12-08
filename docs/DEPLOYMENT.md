@@ -197,25 +197,19 @@ A new deployment's worker installs in the background and waits until the
 visitor's tabs of the previous deployment are closed. No tab is claimed or
 reloaded. It then retires older and legacy caches, so pages warmed under an
 earlier deployment must be visited online again before offline use. Vercel
-deployment IDs and Skew Protection are not used. The paragraph below describes
-the v0.4.4 policy, which the generation worker keeps except where noted in
-docs/components/ServiceWorkerRegister.md.
+deployment IDs and Skew Protection are not used.
 
-The v0.4.4 worker (formerly `public/sw.js`, cache `iworkhere-shell-v0.4.4`) is network first
-for clean same-origin HTML pages, so a deployment's new titles and copy appear
-online without waiting for the cache; it serves a stored copy only for the same
-pathname after a network failure and otherwise returns an honest 503. It is
-cache first only under `/_next/static/`, `/vendor/pdfjs/6.4.299/`,
-`/vendor/qpdf/12.4.2/`, `/examples/v0.4.3/` and `/examples/v0.4.4/`. API,
-Next RSC/prefetch/data, query-bearing, cross-origin, root files (robots,
-sitemap, ads.txt, sw.js, manifest) and all other requests are network only and
-never touch Cache Storage. On activation the worker deletes only `app-shell-v1`
-and older `iworkhere-shell-` caches; unrelated cache names are kept. The first
-activation after upgrading drops the old warmed assets, so a returning visitor
-must open a PDF or HEIC tool online again before relying on offline use. Cold
-offline operation is not provided. A pre-existing browser tab is not reloaded.
-The
-HEIC decoder remains lazy: its Worker and decoder assets load from local
+The current worker keeps clean same-origin HTML network first. It stores a
+successful document only when its generation and nonce policy match the
+worker's requirements. Offline it replays the stored response for that path
+or returns 503. Static assets are cache first only under the allowlisted
+prefixes. Query-bearing requests, API, RSC/prefetch/data, cross-origin
+requests, root files and error responses stay out of Cache Storage.
+See [ServiceWorkerRegister](components/ServiceWorkerRegister.md) for the
+allowlist, install ordering and legacy cache retirement. Offline
+use requires a prior online visit to warm the relevant assets.
+
+The HEIC decoder remains lazy: its Worker and decoder assets load from local
 application assets after a HEIC source is selected, with no external conversion
 service. The runtime retains
 `/licenses/heic-to-LICENSE.txt` and
