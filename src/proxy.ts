@@ -89,9 +89,32 @@ function buildDocumentPolicy(nonce: string, flag: ProviderFlag): string {
     return directive.map(([name, source]) => `${name} ${source.join(" ")}`).join("; ");
 }
 
+function hasMalformedRouteParameter(pathname: string): boolean {
+    if (!/^\/(?:tool|category|guide|workflows)\/[^/]*%[^/]*\/?$/.test(pathname)) return false;
+    try {
+        decodeURIComponent(pathname);
+        return false;
+    } catch (error) {
+        if (!(error instanceof URIError)) throw error;
+        return true;
+    }
+}
+
 export function proxy(request: NextRequest): NextResponse {
     const nonce = createNonce();
     const policy = buildDocumentPolicy(nonce, readProviderFlag());
+    // Standalone Next.js can report 500 while decoding a malformed dynamic segment.
+    if (hasMalformedRouteParameter(request.nextUrl.pathname)) {
+        return new NextResponse("Bad Request", {
+            status: 400,
+            headers: {
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": policy,
+                "Content-Type": "text/plain; charset=utf-8",
+                "X-Robots-Tag": "noindex",
+            },
+        });
+    }
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-nonce", nonce);
     requestHeaders.set("content-security-policy", policy);

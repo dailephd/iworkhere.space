@@ -164,7 +164,8 @@ records the inspected baseline and distinguishes source from live observations.
 
 Existing registry, category, metadata, route, processing, storage, telemetry
 and advertisement owners remain authoritative. Correct titles in lib/seo,
-arithmetic in the existing math/everyday/time owners, and caching in public/sw.js.
+arithmetic in the existing math/everyday/time owners, and caching in the served
+service worker. The generation-aware worker and its lifecycle are specified below.
 No new tool registry, calculation framework or processing engine is introduced.
 
 The bounded new node is src/module/content/taskGuide.ts, containing exactly
@@ -487,6 +488,11 @@ graph TD
 - `/api/log` — Sanitized technical diagnostics (`api/log/route.ts`)
 - `/api/metric` — Bounded measurement ingestion (`api/metric/route.ts`)
 - `/api/observability/maintenance` — Cron-protected rollup/retention (`api/observability/maintenance/route.ts`)
+
+The public proxy rejects malformed percent encoding in a single parameter of
+the four dynamic page families with HTTP 400 before Next.js route matching.
+Unknown well-formed resources still use their existing 404 metadata and page
+owners. The proxy keeps its request-specific document policy on the 400.
 
 **Supporting files:**
 - `navData.ts` — Navigation item definitions
@@ -858,8 +864,8 @@ Minimal offline caching for PWA support, aware of deployment generations.
   only (`compiler.defineServer`); no client bundle carries it. `next start`,
   standalone servers and containers never read it from their environment.
 - `workerSource.ts` owns the contract (`readOfflineGeneration`,
-  `isOfflineGeneration`, `buildWorkerSource`). `src/proxy.ts` sends it on every
-  document as `x-offline-generation`; the route handler `route.ts` (dynamic, the
+  `isOfflineGeneration`, `buildWorkerSource`). `src/proxy.ts` sends it on
+  document responses forwarded to the app as `x-offline-generation`; the route handler `route.ts` (dynamic, the
   only owner of `/sw.js`) serves `var GENERATION = "<g>";` plus the fixed worker
   body as `application/javascript`, `Cache-Control: no-cache`, under the worker
   CSP from `next.config.ts`; without a generation (development) it answers 404.
