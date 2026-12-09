@@ -522,3 +522,51 @@ release SHA and result. Do not retrieve credential values. GP-07 admitted
 current configuration evidence for the implementation checkpoint. Operators
 can still configure overrides, so a fresh check is mandatory before every
 production-triggering release action.
+
+## v0.6.1 production and preview reconciliation (2026-12-09)
+
+The exact Production source is `9ad55f74359a34ca11b1ea5415c7e6e4fae8a65d` (merged PR #74). All three deployment
+records are Ready:
+
+| Application | Production deployment |
+| --- | --- |
+| Public | `dpl_Bk8SJQqdqKoGGxYuZ5fpivyQivcY` |
+| Dashboard | `dpl_47hdUfv7nHGJRJMq4iMcnZLZSbNV` |
+| Reporting | `dpl_5VxqyXgBW1KvMJoHui441Sbq7DeG` |
+
+Public and Dashboard production domain aliases match those deployment IDs.
+Build readiness is distinct from authenticated rendering and deployed
+behavior acceptance. See [project status](project-status.md).
+
+GP-07 pre-merge check passed for `26b30d861afc861c7612c814de79f86fbf54a83d` on 2026-12-09: 28 environment
+entries, 25 Production-targeted entries, zero hidden Production entries;
+all three prohibited endpoint overrides absent and approved HTTPS defaults
+unchanged. The production AdSense enable flag was verified false; no TinyAdz
+mode variable was present. No credential values were recorded.
+Keep the fail-closed check mandatory for subsequent production-triggering
+release actions.
+
+Full-preview builds of all three applications and Reporting sibling-source
+compilation passed, as did validation-branch suppression. Effective project
+settings were accepted from retained authenticated settings, unchanged project
+revisions and actual build receipts; the detailed settings endpoint returned
+403 and was not treated as proof of absent settings. Per-application preview
+selection remains future optimization.
+
+### Preview isolation and future staging
+
+The Dashboard Preview is deliberately database-unconfigured:
+`OBSERVABILITY_DASHBOARD_DATABASE_URL` is targeted to Production only.
+After Vercel Authentication, its unavailable message is expected, not proof
+of database-backed rendering. Reporting Preview similarly fails closed with
+503 when isolated OAuth configuration is absent. The owner deferred those
+isolated runtime checks and physical-device acceptance for v0.6.1. Do not
+replicate production database or Live OAuth credentials into Preview.
+
+For future meaningful authenticated previews, implement the proposed
+[persistent isolated staging plan](ROADMAP.md#planned-operational-maintenance--persistent-isolated-staging)
+using separate synthetic data and least-privilege credentials. Keep ordinary
+previews disconnected by default and preserve Vercel Authentication. Reporting
+has an existing protected Test OAuth synthetic fixture; do not configure a
+database credential in that fixture mode. Staging is not provisioned by this
+documentation change.

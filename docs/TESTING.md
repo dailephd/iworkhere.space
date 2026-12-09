@@ -1186,5 +1186,22 @@ owner decision supersedes GP-01 for current publication scope and defers all
 TinyAdz-specific acceptance to separately authorized activation. R9 and later
 native failures retain their original results. Ordinary and mixed-provider lanes
 retain advertising denial, privacy, consent and provider-isolation coverage.
-Run the M5 physical iPhone Safari and Android Chrome checklist on authorized
-HTTPS preview before publication.
+The owner authorized proceeding on 2026-12-09 with the M5 physical iPhone
+Safari and Android Chrome checklist deferred. Retain it as an outstanding
+maintenance acceptance responsibility; emulation is not physical evidence.
+
+Final qualification: the prepared candidate and merged master passed all 18
+required application checks. See [CI evidence](CI_CD.md#v061-release-gates).
+The earlier PR Preview synthetic negative-control timeout passed its one
+permitted failed-job rerun; later recurrence was addressed by separate
+browser contexts for the three synthetic controls. Coexist PDF/Regex error
+journeys now wait for hydration before interaction. The Windows subprocess
+and loopback fixture reflection corrections also passed applicable checks.
+The unsuccessful Chromium/Playwright observer redesign was excluded from the
+release and preserved in the local deferred instrumentation patch. Do not
+resume it for v0.6.1; dedicated TinyAdz qualification belongs to activation.
+
+Dashboard and Reporting Preview builds passed; their isolated database/OAuth
+runtime acceptance was deferred with owner approval. The Dashboard correctly
+showed unavailable with no Preview database credential. Future authenticated
+Preview gates require an actually configured isolated staging environment.
