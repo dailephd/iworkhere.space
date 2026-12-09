@@ -3,7 +3,10 @@
 ## v0.6.1 — Correctness, Security and Architecture Maintenance
 
 Public application package `0.6.1`. Dashboard and Reporting retain independent
-`0.1.0` versions. GitHub publication and production deployment have separate records.
+`0.1.0` versions. Production deployed on 2026-12-09 from `9ad55f74359a34ca11b1ea5415c7e6e4fae8a65d`.
+All 18 required merged-master application checks and both CodeQL analyses passed.
+The numbered GitHub Release and annotated tag were not yet present at this
+checkpoint; see [project status](docs/project-status.md) for their separate records.
 
 - Give missing routes explicit noindex metadata and return HTTP 400 for malformed dynamic parameters.
 - Apply per-document CSP nonces across all three apps and verify worker policy against served scripts and WASM.
@@ -13,8 +16,14 @@ Public application package `0.6.1`. Dashboard and Reporting retain independent
 - Improve browser reliability, isolate the test environment and expand hosted provider, database, permissions and standalone coverage.
 - Reconcile historical evidence links and suppress automatic Vercel deployments from `validation/**`.
 
-Live advertising stays disabled. The [maintenance plan](docs/plans/v0.6.1-implementation-plan.md)
-records the R9 TinyAdz exception, code-rot disposition and remaining acceptance.
+- Establish CodeQL default setup and active master protection; correct the Windows
+  validation subprocess boundary, loopback fixture HTML reflection, and PDF/Regex
+  test hydration sequencing without changing application behavior.
+
+Live advertising stays disabled. TinyAdz-specific qualification is deferred to
+separate activation; ordinary and mixed-provider privacy and denial checks remain.
+The [maintenance plan](docs/plans/v0.6.1-implementation-plan.md) preserves the
+historical failures, accepted code-rot limitation and outstanding acceptance.
 
 ## v0.6.0 — Time & Everyday Calculators — 2026-12-05
 

@@ -192,7 +192,8 @@ is in `TESTING.md`. Hosted results exist only for commits that were pushed.
 
 For v0.6.0, exact-SHA hosted readiness passed on 2026-12-05 for
 `25f1f52280bac9f775b3bcff0e7bcb76b0d5b6a9`; later commits need
-their own checks. CodeQL is not configured and is not an applicable gate. A
+their own checks. CodeQL was unconfigured at that historical checkpoint;
+it is now required by the v0.6.1 master ruleset. A
 push can create Vercel preview deployments; decide how to control them before
 pushing a validation or release branch.
 
@@ -315,7 +316,9 @@ validation. The three Vercel source configs suppress automatic deployments for
 that namespace. Use `preview/full/**` when acceptance requires previews for all
 three applications. Ordinary previews use the existing platform default.
 Confirm this policy on all three hosted projects before relying on it.
-Existing M6 exact-candidate CI and external acceptance obligations remain open.
+Full-preview and validation-branch suppression were qualified during v0.6.1.
+Actual settings access limitations and deferred runtime acceptance are recorded
+in [deployment policy](DEPLOYMENT.md).
 
 ## v0.6.1 release gates
 
@@ -329,3 +332,39 @@ protection before release PR merge. Use `preview/full/**`
 for separately authorized full previews. Apply the
 [production configuration gate](DEPLOYMENT.md#production-configuration-gate-for-release)
 before a production-triggering action.
+
+### Verified v0.6.1 integration and governance (2026-12-09)
+
+CodeQL default setup analyzes JavaScript/TypeScript and Actions. Active
+[master ruleset 29116025](https://github.com/dailephd/iworkhere.space/rules/29116025)
+requires PR-only integration, resolved conversations, 18 application checks
+(bound to GitHub Actions integration 15368) and CodeQL (security threshold
+high_or_higher, diagnostics errors). Force pushes and deletion are prohibited;
+there are no routine bypass actors. The TinyAdz Demo activation lane is not
+required. The repository is public; no paid service was needed.
+
+Final PR head `26b30d861afc861c7612c814de79f86fbf54a83d` passed all 18 checks and CodeQL workflow
+[48380098976](https://github.com/dailephd/iworkhere.space/actions/runs/48380098976).
+Merged master `9ad55f74359a34ca11b1ea5415c7e6e4fae8a65d` passed all 18 application checks and both CodeQL
+analyses. Native earlier attempts remain historical evidence.
+
+| Workflow | Merged-master run |
+| --- | --- |
+| Build | [48398655248](https://github.com/dailephd/iworkhere.space/actions/runs/48398655248) |
+| Lint | [48398655222](https://github.com/dailephd/iworkhere.space/actions/runs/48398655222) |
+| Typecheck | [48398655254](https://github.com/dailephd/iworkhere.space/actions/runs/48398655254) |
+| Test | [48398655220](https://github.com/dailephd/iworkhere.space/actions/runs/48398655220) |
+| Dashboard | [48398655328](https://github.com/dailephd/iworkhere.space/actions/runs/48398655328) |
+| Reporting MCP | [48398655295](https://github.com/dailephd/iworkhere.space/actions/runs/48398655295) |
+| Observability database | [48398655459](https://github.com/dailephd/iworkhere.space/actions/runs/48398655459) |
+| E2E | [48398655334](https://github.com/dailephd/iworkhere.space/actions/runs/48398655334) |
+| Container | [48398655218](https://github.com/dailephd/iworkhere.space/actions/runs/48398655218) |
+| CodeQL | [48398648561](https://github.com/dailephd/iworkhere.space/actions/runs/48398648561) |
+
+For future releases, establish scanning/ruleset and environment prerequisites
+before qualification. Keep acceptance scope stable; a newly discovered defect
+needs evidence and a bounded decision, not a blanket readiness restart.
+Preview-only or disabled-feature activation evidence must not silently expand
+the publication gate. Preserve applicable privacy, security and functional
+responsibilities. Documentation-only follow-up PRs remain subject to the
+active ruleset; do not move the release tag to their later commits.
