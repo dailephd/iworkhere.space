@@ -319,11 +319,13 @@ Existing M6 exact-candidate CI and external acceptance obligations remain open.
 
 ## v0.6.1 release gates
 
-R9 passed 18 of 19 jobs on the accepted implementation SHA. GP-01 applies to
-the exact TinyAdz Demo failure documented in the
-[maintenance ledger](plans/v0.6.1-implementation-plan.md#def-21--unexplained-intermittent-browser-failures).
-Require actual release-head checks, CodeQL or an approved equivalent, and
-effective master protection before release PR merge. Use `preview/full/**`
+R9 passed 18 of 19 jobs on the accepted implementation SHA. The Step 7D owner
+decision defers the dedicated TinyAdz Demo lane and all TinyAdz-specific
+acceptance to separately authorized activation. The historical failures
+retain their original outcomes. Master ruleset 29116025 requires the other
+18 application checks, including ordinary E2E and Coexist, and CodeQL at the
+existing thresholds. Require actual release-head results and effective master
+protection before release PR merge. Use `preview/full/**`
 for separately authorized full previews. Apply the
 [production configuration gate](DEPLOYMENT.md#production-configuration-gate-for-release)
 before a production-triggering action.

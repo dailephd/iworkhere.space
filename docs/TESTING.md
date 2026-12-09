@@ -42,7 +42,7 @@ run lanes one at a time and rebuild afterwards.
 | ordinary (`npm run test:e2e`) | default build | E2E `e2e` |
 | `support-only` | support entry enabled | E2E `e2e-support` |
 | `adsense` | AdSense | E2E `e2e-provider` |
-| `tinyadz-demo` | TinyAdz demo | E2E `e2e-provider` |
+| `tinyadz-demo` | TinyAdz demo | Separately authorized activation qualification via `npm run test:e2e:lane -- tinyadz-demo` |
 | `coexist` | both providers | E2E `e2e-provider` |
 | `preview` | AdSense requested, `VERCEL_ENV=preview` | E2E `e2e-provider` |
 | `support-providers` | support and both providers | E2E `e2e-provider` |
@@ -1181,7 +1181,10 @@ accepted this exact risk and GP-01 ratifies it under sections M and 8.
 Both live providers stay disabled. Targeted TinyAdz requalification is
 required before activation.
 
-Require actual release-head PR checks. R9 remains bound to the accepted
-implementation SHA, and GP-01 does not waive new failures on another SHA.
+Require the 18 applicable release-head application checks and CodeQL. The Step 7D
+owner decision supersedes GP-01 for current publication scope and defers all
+TinyAdz-specific acceptance to separately authorized activation. R9 and later
+native failures retain their original results. Ordinary and mixed-provider lanes
+retain advertising denial, privacy, consent and provider-isolation coverage.
 Run the M5 physical iPhone Safari and Android Chrome checklist on authorized
 HTTPS preview before publication.

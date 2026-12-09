@@ -103,7 +103,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [adsense, tinyadz-demo, coexist, preview, support-providers, discovery-enabled]
+        # TinyAdz Demo is qualified separately before activation.
+        lane: [adsense, coexist, preview, support-providers, discovery-enabled]
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.my-dev-kit-workflow/playwright-browsers
       npm_config_cache: ${{ github.workspace }}/.my-dev-kit-workflow/npm-cache
