@@ -1,4 +1,4 @@
-import type { BrowserContext, Page, Request, ViewportSize } from "@playwright/test";
+import type { BrowserContext, Page, ViewportSize } from "@playwright/test";
 import { expect, isolatedTest as test, type CreateIsolatedContext } from "./support/fixture";
 import { waitForHydration } from "./support/hydration";
 import { expectPopupDestination, openToolPopup, waitForProtectedTool } from "./support/providerNewTab";
@@ -262,48 +262,98 @@ test("an AdSense catalog modified click opens an independent ad-free JWT Decoder
     }
 });
 
-test("provider popup controls reject missing, unrelated or misdirected tabs", async ({ page, context, baseURL }, info) => {
+// Synthetic controls use an opener-preserving link so the browser can establish a stable
+// popup before the destination is exercised. Application cards still use native Ctrl/Meta.
+async function openSyntheticPopup(source: Page, sourceUrl: string, destination: string) {
+    const context = source.context();
+    await context.route(sourceUrl, route => route.fulfill({
+        contentType: "text/html",
+        body: '<a href="/__r8-popup/destination" target="_blank" rel="opener">Protected tool</a>',
+    }));
+    await context.route(destination, route => route.fulfill({
+        contentType: "text/html",
+        body: "<h1>Synthetic destination</h1>",
+    }));
+    await source.goto(sourceUrl);
+    const [popup, request] = await Promise.all([
+        source.waitForEvent("popup", { timeout: 5_000 }),
+        context.waitForEvent("request", {
+            predicate: request => request.isNavigationRequest() && request.url() === destination,
+            timeout: 5_000,
+        }),
+        source.getByRole("link", { name: "Protected tool" }).click(),
+    ]);
+    await expect(popup.getByRole("heading", { name: "Synthetic destination" })).toBeVisible();
+    await expect(popup).toHaveURL(destination);
+    expect(await popup.opener()).toBe(source);
+    expect(popup.context()).toBe(context);
+    expect(request.headers()["referer"]).toBe(sourceUrl);
+    return { popup, request };
+}
+
+test("provider popup control rejects a cancelled click with no popup", async ({ page, context, baseURL }, info) => {
+    const source = new URL("/__r8-popup/source", baseURL).href;
+    const destination = new URL("/__r8-popup/destination", baseURL).href;
+    await context.route(source, route => route.fulfill({
+        contentType: "text/html",
+        body: '<a href="/__r8-popup/destination">Protected tool</a>',
+    }));
+    await page.goto(source);
+    await page.evaluate(() => document.addEventListener("click", event => {
+        event.preventDefault();
+        document.documentElement.dataset.clickCancelled = String(event.defaultPrevented);
+    }, { once: true }));
+    // This isolated context intentionally expires its bounded page-event wait.
+    context.setDefaultTimeout(750);
+    const card = page.getByRole("link", { name: "Protected tool" });
+    await expect(openToolPopup(page, card, destination, info)).rejects.toThrow(/waiting for event "page"/);
+    await expect(page.locator("html")).toHaveAttribute("data-click-cancelled", "true");
+    expect(context.pages()).toEqual([page]);
+    await expect(page).toHaveURL(source);
+});
+
+test("provider popup control rejects a popup from another source", async ({ page, context, baseURL }) => {
+    const source = new URL("/__r8-popup/source", baseURL).href;
+    const otherSource = new URL("/__r8-popup/source-other", baseURL).href;
+    const destination = new URL("/__r8-popup/destination", baseURL).href;
+    await context.route(source, route => route.fulfill({ contentType: "text/html", body: "<h1>Expected opener</h1>" }));
+    await page.goto(source);
+    const other = await context.newPage();
+    try {
+        const { popup, request } = await openSyntheticPopup(other, otherSource, destination);
+        try {
+            await expect(expectPopupDestination(page, popup, destination, [request]))
+                .rejects.toThrow("Popup belongs to the source page");
+        } finally {
+            await popup.close();
+        }
+    } finally {
+        await other.close();
+    }
+});
+
+test("provider popup control rejects the wrong destination for an actual popup", async ({ page, context, baseURL }) => {
     const source = new URL("/__r8-popup/source", baseURL).href;
     const destination = new URL("/__r8-popup/destination", baseURL).href;
     const wrong = new URL("/__r8-popup/wrong", baseURL).href;
-    await context.route("**/__r8-popup/**", route => {
-        const path = new URL(route.request().url()).pathname;
-        if (path.endsWith("/destination")) return route.fulfill({ status: 302, headers: { location: wrong } });
-        return route.fulfill({
-            contentType: "text/html",
-            body: '<a href="/__r8-popup/' + (path.endsWith('/source-other') ? 'other-target' : 'destination') + '">Protected tool</a>',
-        });
-    });
-    await page.goto(source);
-    const card = page.getByRole("link", { name: "Protected tool" });
-    await test.step("reject a click that creates no popup", async () => {
-        await page.evaluate(() => document.addEventListener("click", event => event.preventDefault(), { once: true }));
-        context.setDefaultTimeout(750);
-        await expect(openToolPopup(page, card, destination, info)).rejects.toThrow(/waiting for event "page"/);
-        context.setDefaultTimeout(0);
-    });
-    await test.step("reject a popup from another source", async () => {
-        const other = await context.newPage();
-        await other.goto(source + "-other");
-        const requests: Request[] = [];
-        const onRequest = (request: Request) => { requests.push(request); };
-        context.on("request", onRequest);
-        const [unrelated] = await Promise.all([
-            context.waitForEvent("page"),
-            other.getByRole("link", { name: "Protected tool" }).click({ modifiers: ["ControlOrMeta"] }),
+    await context.route(wrong, route => route.fulfill({ contentType: "text/html", body: "<h1>Wrong destination</h1>" }));
+    const { popup, request } = await openSyntheticPopup(page, source, destination);
+    try {
+        const [redirect] = await Promise.all([
+            popup.waitForRequest(request => request.isNavigationRequest() && request.url() === wrong, { timeout: 5_000 }),
+            popup.evaluate(url => { window.location.replace(url); }, wrong),
         ]);
-        try {
-            await expect(expectPopupDestination(page, unrelated, new URL("/__r8-popup/other-target", baseURL).href, requests))
-                .rejects.toThrow(/Popup belongs to the source page|New tab navigation came from the source document/);
-        } finally {
-            context.off("request", onRequest);
-            await unrelated.close();
-            await other.close();
-        }
-    });
-    await test.step("reject the wrong destination for the actual popup", async () => {
-        await expect(openToolPopup(page, card, destination, info)).rejects.toThrow("Popup reaches the exact protected destination");
-    });
+        expect(redirect.frame()).toBe(popup.mainFrame());
+        await expect(popup.getByRole("heading", { name: "Wrong destination" })).toBeVisible();
+        await expect(popup).toHaveURL(wrong);
+        expect(await popup.opener()).toBe(page);
+        expect(context.pages()).toEqual([page, popup]);
+        await expect(page).toHaveURL(source);
+        await expect(expectPopupDestination(page, popup, destination, [request, redirect]))
+            .rejects.toThrow("Popup reaches the exact protected destination");
+    } finally {
+        await popup.close();
+    }
 });
 
 test("protected destination controls reject incomplete readiness and provider execution", async ({ page, context }) => {
