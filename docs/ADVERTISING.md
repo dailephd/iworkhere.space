@@ -13,6 +13,11 @@ the provider once per eligible document, and `TinyAdzSlot` labels each
 `ta-ad-container`. Script failure records a fixed diagnostic and leaves
 navigation and search available. Header and left slots remain inactive.
 
+For v0.6.1 production, TinyAdz stays off. The owner deferred all TinyAdz-specific
+release verification and further test corrections to a separately authorized
+activation task. Historical failures remain recorded. Existing advertising
+denial, privacy, consent and provider-isolation checks remain release coverage.
+
 The default mode is `TINYADZ_MODE=off`. Empty and invalid values also resolve
 to off. The setting is resolved by the root layout and may be captured in
 prerendered pages. Rebuild after changing it for production, or restart the

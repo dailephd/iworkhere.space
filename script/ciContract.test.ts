@@ -126,10 +126,11 @@ describe("hosted workflow contract", () => {
         expect(missingCommand([...workflow.values()])).toEqual([]);
     });
 
-    it("runs every configured lane", () => {
+    it("runs every publication lane and keeps TinyAdz Demo independently executable", () => {
         const e2e = workflow.get("e2e.yaml")!;
         const matrix = /lane: \[([^\]]+)\]/.exec(e2e)![1].split(",").map(value => value.trim());
-        expect([...matrix, "support-only"].sort()).toEqual(E2E_LANE.map(lane => lane.name).sort());
+        expect(matrix).not.toContain("tinyadz-demo");
+        expect([...matrix, "support-only", "tinyadz-demo"].sort()).toEqual(E2E_LANE.map(lane => lane.name).sort());
     });
 
     it("keeps the canonical reporters", () => {

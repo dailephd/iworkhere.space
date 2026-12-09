@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { laneEnvironment } from "./e2eLane";
 
@@ -41,9 +41,22 @@ export function witnessed<Result>(file: string, work: () => Result): Result {
     }
 }
 
+export function windowsTransitionNpm(nodeExecutable: string, args: string[]): { executable: string; args: string[] } {
+    const executable = realpathSync(nodeExecutable);
+    const npmCli = path.join(path.dirname(executable), "node_modules", "npm", "bin", "npm-cli.js");
+    // Use the npm bundled with this Node installation, just as its npm.cmd does.
+    // An absent or redirected installation fails closed.
+    if (!existsSync(npmCli) || realpathSync(npmCli) !== npmCli || !statSync(npmCli).isFile()) {
+        throw new Error("The Node installation must contain its bundled npm CLI");
+    }
+    return { executable, args: [npmCli, ...args] };
+}
+
 function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): void {
-    const windowsNpm = process.platform === "win32" && command === "npm";
-    const result = spawnSync(windowsNpm ? process.env.ComSpec ?? "cmd.exe" : command, windowsNpm ? ["/d", "/s", "/c", ["npm", ...args].join(" ")] : args, { cwd, env, stdio: "inherit", windowsHide: true });
+    const launch = process.platform === "win32" && command === "npm"
+        ? windowsTransitionNpm(process.execPath, args)
+        : { executable: command, args };
+    const result = spawnSync(launch.executable, launch.args, { cwd, env, stdio: "inherit", shell: false, windowsHide: true });
     if (result.error) throw new Error(`${command} ${args.join(" ")} could not run: ${result.error.message}`);
     if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed (exit ${result.status}).`);
 }

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 /**
  * Prompt 4 acceptance: the 30 real tool interiors consume the shared semantic roles in all thirteen appearances.
@@ -288,6 +289,7 @@ const FLOW: Record<string, Flow> = {
             await expect(page.getByRole("heading", { name: "Smaller PDF ready", exact: true })).toBeVisible();
         },
         async fail(page) {
+            await waitForHydration(page);
             await page.getByLabel("Choose PDF", { exact: true }).setInputFiles(pdf("encrypted"));
             await mustBeVisibleAlert(page, /Encrypted or password-protected/);
         },
@@ -538,9 +540,10 @@ const FLOW: Record<string, Flow> = {
             await expect(page.getByRole("list", { name: "Matches" })).toBeVisible();
         },
         async fail(page) {
+            await waitForHydration(page);
             await page.getByLabel("Regular expression").fill("[");
             await page.getByRole("button", { name: "Run test" }).click();
-            await mustBeVisibleAlert(page, /./);
+            await mustBeVisibleAlert(page, /Invalid JavaScript regular expression\./);
         },
     },
     "hash-generator": {

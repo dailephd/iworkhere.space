@@ -277,10 +277,9 @@ async function startControlServer(): Promise<ControlServer> {
         } else if (url === "/self-check.html") {
             response.writeHead(200, { "content-type": "text/html" });
             response.end('<!doctype html><script src="/probe.js"></script><script>fetch("/data").then(r => r.json()).then(v => { window.__selfData = v.synthetic; });</script>');
-        } else if (url.startsWith("/frame.html")) {
-            const target = new URL(url, "http://control").searchParams.get("target") ?? "";
+        } else if (url === "/frame.html") {
             response.writeHead(200, { "content-type": "text/html" });
-            response.end(`<!doctype html><iframe id="own" src="/blank.html"></iframe><iframe id="target" src="${target}"></iframe>`);
+            response.end('<!doctype html><iframe id="own" src="/blank.html"></iframe><iframe id="target"></iframe>');
         } else if (url === "/blank.html") {
             response.writeHead(200, { "content-type": "text/html" });
             response.end("<!doctype html><p id=\"own\">synthetic</p>");
@@ -363,15 +362,25 @@ rawTest.describe("enforced policy negative controls", () => {
         expect(control.hit).toEqual([]);
     });
 
+    rawTest("the framing control does not accept a target from the request URL", async ({ request }) => {
+        const response = await request.get(`${control.origin}/frame.html?target=unexpected-target-marker`);
+        expect(response.status()).toBe(404);
+        expect(await response.text()).not.toContain("unexpected-target-marker");
+    });
+
     rawTest("a cross-origin page cannot frame the application", async ({ page, baseURL }) => {
-        const appRequests: string[] = [];
-        page.on("response", response => { if (response.url().startsWith(baseURL!)) appRequests.push(String(response.status())); });
-        await page.goto(`${control.origin}/frame.html?target=${encodeURIComponent(`${baseURL}/tool/calculator`)}`);
+        const applicationUrl = new URL("/tool/calculator", baseURL).href;
+        await page.goto(`${control.origin}/frame.html`);
         // The control's own frame renders; the application frame is refused by the browser.
         await expect(page.frameLocator("#own").locator("#own")).toHaveText("synthetic");
-        await expect.poll(() => appRequests).toContain("200");
-        const target = page.frames().find(frame => frame !== page.mainFrame() && !frame.url().startsWith(control.origin));
+        const iframe = page.locator("#target");
+        const target = await (await iframe.elementHandle())?.contentFrame();
         expect(target, "application frame exists").toBeTruthy();
+        const [response] = await Promise.all([
+            page.waitForResponse(response => response.url() === applicationUrl),
+            iframe.evaluate((element: HTMLIFrameElement, url) => { element.src = url; }, applicationUrl),
+        ]);
+        expect(response.status()).toBe(200);
         await expect.poll(() => target!.url()).toBe("chrome-error://chromewebdata/");
         await expect(page.frameLocator("#target").getByRole("heading", { name: "Calculator" })).toHaveCount(0);
     });
