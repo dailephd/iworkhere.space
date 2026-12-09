@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DM_Sans } from "next/font/google"
 import AppShell from "@/component/layout/AppShell"
 import { TinyAdzShell } from "@/component/layout/TinyAdzShell"
@@ -13,7 +14,7 @@ import {ReactNode} from "react";
 import { ADSENSE_CLIENT, adsensePageEnabled, resolveTinyAdzMode } from "@/module/ad/config";
 import { WebVitals } from "@/component/common/WebVitals";
 import { VercelWebAnalytics } from "@/component/observability/VercelWebAnalytics";
-import { buildPageMetadata, SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "@/lib/seo";
 import { THEME_INIT_SCRIPT } from "@/module/theme/themeRuntime.client";
 import { DEFAULT_APPEARANCE } from "@/module/theme/themeRegistry";
 import { SupportCoordinator } from "@/module/support/SupportCoordinator";
@@ -22,18 +23,30 @@ import { contextSource } from "@/module/support/projection";
 /* One self-hosted public interface typeface; theme.css maps --font-sans to this variable. */
 const siteSans = DM_Sans({ subsets: ["latin"], variable: "--site-font-dm-sans", display: "swap" })
 
+/* Site-wide metadata only. Every page owns its title, description, canonical, social fields and robots,
+   so a missing resource never inherits the Home page's indexable identity. */
 export const metadata: Metadata = {
-  ...buildPageMetadata({ title: "Browser Tools for PDFs, Images and Text", description: "Browser tools for PDFs, images, text, unit conversion, calculation, time values and developer tasks.", canonicalPath: "/" }),
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(SITE_URL),
   other: { "google-adsense-account": ADSENSE_CLIENT },
 };
 
-export default function RootLayout({
+/* The document nonce comes only from src/proxy.ts, which replaces any caller-supplied value. A missing
+   or malformed value leaves the theme script without a nonce, so the policy blocks it (fail closed).
+   Reading request headers renders every page per request, which nonces require. */
+const NONCE_PATTERN = /^[A-Za-z0-9+/]{22}==$/
+
+async function readDocumentNonce(): Promise<string | undefined> {
+    const nonce = (await headers()).get("x-nonce")
+    return nonce !== null && NONCE_PATTERN.test(nonce) ? nonce : undefined
+}
+
+export default async function RootLayout({
                                        children,
                                    }: {
     children: ReactNode
 }) {
+    const nonce = await readDocumentNonce()
     const categoryNavItem: NavItem[] = getAvailableCategory().map((category) => ({
         id: `category-${category}`,
         label: getToolCategoryLabel(category),
@@ -52,7 +65,7 @@ export default function RootLayout({
     return (
         <html lang="en" className={siteSans.variable} data-palette={DEFAULT_APPEARANCE.palette} data-theme="light" data-theme-preference={DEFAULT_APPEARANCE.mode} suppressHydrationWarning>
         <head>
-            <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+            <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         </head>
         <body className="antialiased">
         <ThemeProvider>

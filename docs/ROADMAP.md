@@ -4,8 +4,8 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current public application source is `0.6.0` — Time & Everyday
-Calculators. GitHub Release and deployment records are verified separately;
+The current public application source is `0.6.1` — Correctness, Security and
+Architecture Maintenance. GitHub Release and deployment records are verified separately;
 `v0.5.0` was published as a numbered GitHub Release on 2026-12-03. The
 dashboard and reporting packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
@@ -812,6 +812,36 @@ v0.6.0 is complete when:
 - financial calculators outside separately approved scope
 - server-backed saved history
 
+## Version 0.6.1 — Correctness, Security and Architecture Maintenance
+
+The source version is `0.6.1`. The maintenance plan records the accepted
+implementation checkpoint, release exceptions and remaining acceptance.
+GitHub publication and deployment are tracked separately.
+
+### Goal
+
+Resolve the complete known defect backlog recovered from the v0.6.0 evidence
+before any further catalog expansion.
+
+### Scope
+
+The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
+sole authoritative maintenance plan and defect ledger (DEF-01 onward). Its
+frozen sequence is M0 evidence admission, M1 missing-resource robots metadata,
+M2 security headers and authenticated Dashboard/Reporting acceptance, M3
+route-level component loading, M4 service-worker lifecycle (coordinated with
+M3), M5 clipboard and physical-device acceptance, M6 test and CI reliability,
+M7 build-time and authorized resource cleanup, M8 remaining findings, and M9
+closure audit. Readiness, release preparation, publication and closeout follow
+M9 separately.
+
+### Exclusions
+
+- new tools, categories or other product features;
+- the separate unreleased TinyAdz/v0.5.1 provider work;
+- any move of Version TBD feature items other than the security-header
+  defect (DEF-02).
+
 ## Post-v0.6 catalog architecture checkpoint
 
 After the 30-tool A+B catalog is complete, reassess the current architecture before planning a much larger catalog.
@@ -829,10 +859,12 @@ The checkpoint should inspect measured evidence for:
 - dependency cost of file-processing tools.
 
 The v0.6.0 [checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) is complete with disposition
-`CONTINUE_WITH_TARGETED_FOLLOWUP`. Deferred, unimplemented and not assigned to a numbered version:
+`CONTINUE_WITH_TARGETED_FOLLOWUP`. At that checkpoint the deferred work was
 shared client-bundle scalability (route-specific component loading and metadata ownership that keep one
 canonical registry), the workspace-associated build overhead, shared clipboard behavior, Merge PDF
 timing reliability under load, and authorized cleanup of benchmark resources.
+The [v0.6.1 ledger](plans/v0.6.1-implementation-plan.md) tracks subsequent
+maintenance and the open workspace build-overhead investigation.
 
 This checkpoint does not presume a redesign. The v0.1.1 architecture investigation found the current architecture appropriate for the next several dozen utilities and identified larger-scale catalog/search/component-loading evolution as a later evidence-driven concern.
 
@@ -939,6 +971,10 @@ They must not be silently folded into a catalog version without an explicit plan
 
 A security-header policy remains planned.
 
+Assignment (2026-12-05): the missing headers are now ledger defect DEF-02 in
+the [v0.6.1 maintenance plan](plans/v0.6.1-implementation-plan.md), batch M2.
+The requirements below still apply to that work.
+
 Before assignment to a version, define the exact policy, owner, environment differences, compatibility requirements, and validation evidence. This work is likely to become relevant when network/server-backed capabilities materially expand.
 
 ### Recently-used tool integration
@@ -1025,6 +1061,8 @@ v0.5.0  Developer & Text Utility Suite (released 2026-12-03)
         ↓
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
+        ↓
+v0.6.1  Correctness, Security and Architecture Maintenance
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1104,6 +1142,11 @@ This roadmap does not authorize a coding agent to:
 Where a version has unresolved planning decisions, resolve them before its implementation plan is frozen.
 
 ## Next planning action
+
+Historical checkpoint (2026-12-05): v0.6.1 maintenance followed the
+[v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1
+are recorded there; M2 is next and needs its own authorization. The v0.6.0
+record below is historical.
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
 records the planner-defined feature contracts, architecture, test responsibilities

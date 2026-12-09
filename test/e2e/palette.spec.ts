@@ -156,7 +156,7 @@ test("homepage Colorfield dark palettes: palette-specific boards, approved hero 
             const lum = (c: string) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(d[0]) + 0.7152 * f(d[1]) + 0.0722 * f(d[2]); };
             return [...document.querySelectorAll("[data-home-board]")].flatMap((board) => {
                 const b = lum(getComputedStyle(board.querySelector(".section-island")!).backgroundColor);
-                return [...board.querySelectorAll(".home-card")].map((card) => { const style = getComputedStyle(card); const c = lum(style.backgroundColor); const edge = lum(style.borderTopColor); const bgRgb = rgb(style.backgroundColor), boardRgb = rgb(getComputedStyle(board.querySelector(".section-island")!).backgroundColor); return { tier: Math.hypot(bgRgb[0] - boardRgb[0], bgRgb[1] - boardRgb[1], bgRgb[2] - boardRgb[2]), ratio: (Math.max(b, edge) + 0.05) / (Math.min(b, edge) + 0.05) }; });
+                return [...board.querySelectorAll(".home-card")].map((card) => { const style = getComputedStyle(card); const edge = lum(style.borderTopColor); const bgRgb = rgb(style.backgroundColor), boardRgb = rgb(getComputedStyle(board.querySelector(".section-island")!).backgroundColor); return { tier: Math.hypot(bgRgb[0] - boardRgb[0], bgRgb[1] - boardRgb[1], bgRgb[2] - boardRgb[2]), ratio: (Math.max(b, edge) + 0.05) / (Math.min(b, edge) + 0.05) }; });
             });
         });
         expect(ratio.length, palette).toBeGreaterThanOrEqual(18);

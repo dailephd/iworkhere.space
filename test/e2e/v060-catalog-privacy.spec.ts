@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
 
 /**
  * v0.6.0 B1 catalog, discovery, privacy and advertising-isolation acceptance for Timestamp / Date Converter.
@@ -11,7 +12,9 @@ const SLUG = "timestamp-date-converter";
 const PATH = `/tool/${SLUG}`;
 const NAME = "Timestamp / Date Converter";
 const DESCRIPTION = "Convert Unix seconds or milliseconds to dates and convert dates with explicit UTC offsets back to timestamps.";
-const enabledAdsMode = process.env.E2E_ADS_ENABLED === "true";
+// The complete lane decides each scenario (DEF-28): the stub scenarios need the AdSense-only build; the
+// no-advertising checks apply wherever AdSense does not render (TinyAdz never renders on tools).
+const lane = resolveProviderLane();
 
 /**
  * Waits for the document reached by the latest navigation to be identifiable and usable, then returns its identity.
@@ -134,7 +137,7 @@ test("entries, results and errors stay local: no address, request, storage or co
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const sent: string[] = [];
     const diagnostic: string[] = [];
-    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort());
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
     page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
     page.on("console", message => diagnostic.push(message.text()));
     await page.goto(PATH);
@@ -159,7 +162,7 @@ test("entries, results and errors stay local: no address, request, storage or co
 });
 
 test("default-off build renders no advertising on the converter", async ({ page, request }) => {
-    test.skip(enabledAdsMode, "This scenario runs with the default-off production build.");
+    test.skip(lane.adsense, "This scenario runs in a lane where AdSense does not render.");
     const html = await (await request.get(PATH)).text();
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
@@ -169,10 +172,10 @@ test("default-off build renders no advertising on the converter", async ({ page,
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
 });
 
-test("an executed stub AdSense document cannot reach or observe the ad-ineligible converter", async ({ browser, baseURL }, testInfo) => {
-    test.skip(!enabledAdsMode, "This scenario runs with the controlled enabled production build.");
+test("an executed stub AdSense document cannot reach or observe the ad-ineligible converter", async ({ createIsolatedContext, baseURL }, testInfo) => {
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
     test.setTimeout(90_000);
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
     const sent: string[] = [];
     const adScript: string[] = [];
     await context.addInitScript(() => {
@@ -189,7 +192,7 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
                     document.addEventListener("input", event => { document.documentElement.dataset.testAdObserved = event.target.value; }, true);`,
             });
         }
-        return url.startsWith(baseURL + "/") ? route.continue() : route.abort();
+        return url.startsWith(baseURL + "/") ? route.continue() : route.fallback();
     });
     const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
     try {
@@ -304,7 +307,7 @@ test("age entries, results and errors stay local: no address, request, storage o
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const sent: string[] = [];
     const diagnostic: string[] = [];
-    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort());
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
     page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
     page.on("console", message => diagnostic.push(message.text()));
     await page.goto(AGE_PATH);
@@ -343,7 +346,7 @@ test("age entries, results and errors stay local: no address, request, storage o
 });
 
 test("default-off build renders no advertising on Age Calculator", async ({ page, request }) => {
-    test.skip(enabledAdsMode, "This scenario runs with the default-off production build.");
+    test.skip(lane.adsense, "This scenario runs in a lane where AdSense does not render.");
     const html = await (await request.get(AGE_PATH)).text();
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
@@ -353,10 +356,10 @@ test("default-off build renders no advertising on Age Calculator", async ({ page
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
 });
 
-test("an executed stub AdSense document cannot reach or observe the ad-ineligible Age Calculator", async ({ browser, baseURL }, testInfo) => {
-    test.skip(!enabledAdsMode, "This scenario runs with the controlled enabled production build.");
+test("an executed stub AdSense document cannot reach or observe the ad-ineligible Age Calculator", async ({ createIsolatedContext, baseURL }, testInfo) => {
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
     test.setTimeout(90_000);
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
     const sent: string[] = [];
     const adScript: string[] = [];
     await context.addInitScript(() => {
@@ -373,7 +376,7 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
                     document.addEventListener("input", event => { document.documentElement.dataset.testAdObserved = event.target.value; }, true);`,
             });
         }
-        return url.startsWith(baseURL + "/") ? route.continue() : route.abort();
+        return url.startsWith(baseURL + "/") ? route.continue() : route.fallback();
     });
     const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
     try {
@@ -505,7 +508,7 @@ test("percentage entries, results and errors stay local: no address, request, st
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const sent: string[] = [];
     const diagnostic: string[] = [];
-    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort());
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
     page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
     page.on("console", message => diagnostic.push(message.text()));
     await page.goto(PERCENT_PATH);
@@ -544,7 +547,7 @@ test("percentage entries, results and errors stay local: no address, request, st
 });
 
 test("default-off build renders no advertising on Percentage Calculator", async ({ page, request }) => {
-    test.skip(enabledAdsMode, "This scenario runs with the default-off production build.");
+    test.skip(lane.adsense, "This scenario runs in a lane where AdSense does not render.");
     const html = await (await request.get(PERCENT_PATH)).text();
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
@@ -554,10 +557,10 @@ test("default-off build renders no advertising on Percentage Calculator", async 
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
 });
 
-test("an executed stub AdSense document cannot reach or observe the ad-ineligible Percentage Calculator", async ({ browser, baseURL }, testInfo) => {
-    test.skip(!enabledAdsMode, "This scenario runs with the controlled enabled production build.");
+test("an executed stub AdSense document cannot reach or observe the ad-ineligible Percentage Calculator", async ({ createIsolatedContext, baseURL }, testInfo) => {
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
     test.setTimeout(90_000);
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
     const sent: string[] = [];
     const adScript: string[] = [];
     await context.addInitScript(() => {
@@ -574,7 +577,7 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
                     document.addEventListener("input", event => { document.documentElement.dataset.testAdObserved = event.target.value; }, true);`,
             });
         }
-        return url.startsWith(baseURL + "/") ? route.continue() : route.abort();
+        return url.startsWith(baseURL + "/") ? route.continue() : route.fallback();
     });
     const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
     try {

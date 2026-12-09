@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, isolatedTest as test } from "./support/fixture";
 
 const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
 

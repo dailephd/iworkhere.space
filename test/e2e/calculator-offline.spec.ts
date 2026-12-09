@@ -1,5 +1,8 @@
 import { test, expect } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
 import type { Page } from "@playwright/test";
+
+const lane = resolveProviderLane();
 
 async function settle(page: Page) {
     await page.waitForLoadState("networkidle");
@@ -17,9 +20,9 @@ async function cacheKeyList(page: Page): Promise<string[]> {
     });
 }
 
-test("warmed controlled Calculator edits, evaluates, clears and recovers offline without navigation", async ({ browser }, testInfo) => {
+test("warmed controlled Calculator edits, evaluates, clears and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
     // Explicit diagnostics retain the original offline navigation failure as evidence.
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
     const page = await context.newPage();
     const requestList: string[] = [];
     const failureList: string[] = [];
@@ -29,9 +32,10 @@ test("warmed controlled Calculator edits, evaluates, clears and recovers offline
     try {
         await page.goto("/tool/calculator");
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         // Warm the real page and its runtime through the controlling worker.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === "/tool/calculator")).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
@@ -92,6 +96,8 @@ test("warmed controlled Calculator edits, evaluates, clears and recovers offline
 });
 
 test("Calculator shares online with direct load and App Router back/forward synchronization", async ({ page, context }) => {
+    // AdSense builds deliberately replace catalog-to-tool App Router navigation with a new document.
+    test.skip(lane.adsense, "Requires a lane in which AdSense does not render (same-document App Router navigation)");
     await page.goto("/discover");
     await settle(page);
     await page.locator('a[href="/tool/calculator"]').first().click();

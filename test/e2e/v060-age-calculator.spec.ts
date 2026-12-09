@@ -151,10 +151,10 @@ test.describe("UTC browser", () => {
         expect(range.split("\n").slice(-2)).toEqual(["Next birthday: Outside supported range", "Days until birthday: Unavailable"]);
     });
 
-    test("shows a recoverable message when the clipboard rejects the write, with only a fixed content-free diagnostic", async ({ browser }, testInfo) => {
+    test("shows a recoverable message when the clipboard rejects the write, with only a fixed content-free diagnostic", async ({ createIsolatedContext }, testInfo) => {
         // Own context: the expected captureError diagnostic is asserted exactly here instead of by the shared
         // no-console-error fixture.
-        const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
+        const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
         const consoleError: string[] = [];
         const pageError: string[] = [];
         try {

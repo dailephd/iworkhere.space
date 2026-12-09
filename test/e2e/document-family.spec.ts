@@ -1,6 +1,7 @@
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { test, expect } from "./support/fixture";
+import { robotsMetaContent, robotsToken } from "./support/robots";
 import { inspectCompressedArtifact } from "../compressPdfVerification";
 import { getConsoleFailure } from "./support/browserDiagnostic";
 
@@ -43,7 +44,7 @@ test("document family: complete discovery, search, canonical SSR and related nav
         expect(html).toContain(`rel="canonical" href="https://iworkhere.space/tool/${tool.slug}"`);
         expect(html).toContain(`property="og:url" content="https://iworkhere.space/tool/${tool.slug}"`);
         expect(html).toContain("How to use"); expect(html).toContain("Related tools");
-        expect(html).not.toContain("noindex"); expect(html).not.toContain("Related image tools");
+        expect(robotsMetaContent(html).flatMap(robotsToken), `${tool.slug} robots`).toEqual(["index", "follow"]); expect(html).not.toContain("Related image tools");
         titles.push(html.match(/<title>([^<]+)<\/title>/)![1]);
         descriptions.push(html.match(/name="description" content="([^"]+)"/)![1]);
     }
@@ -87,19 +88,18 @@ test("document family: PDF source failures preserve bounded accessible feedback"
     }
 });
 
-test("document family: warmed service worker preserves each operation offline", async ({ page, context }, info) => {
-    // Focused tool specs independently verify every output. This lane proves that
-    // independently equivalent outputs and real worker operations survive cache reuse.
-    const flows = [
-        { slug: "merge-pdf", picker: "Choose PDFs", files: [pdf("text-vector"), pdf("rotated")], action: "Merge PDF", result: "Merged PDF ready" },
-        { slug: "split-pdf", picker: "Choose PDF", files: [pdf("ordering")], action: "Split PDF", result: "Split PDFs ready" },
-        { slug: "images-to-pdf", picker: "Choose JPEG or PNG images", files: [path.resolve("test/fixtures/images/resizer-source.png")], action: "Create PDF", result: "PDF ready" },
-        { slug: "pdf-to-image", picker: "Choose PDF", files: [pdf("text-vector")], action: "Convert pages", result: "Page images ready" },
-        { slug: "compress-pdf", picker: "Choose PDF", files: [pdf("compression-text-vector")], action: "Compress PDF", result: "Smaller PDF ready" },
-    ];
-    const methods: string[] = [];
-    context.on("request", request => { if (request.url().startsWith("http")) methods.push(request.method()); });
-    for (const flow of flows) {
+// Each case warms its own service worker and compares the same operation offline.
+const offlineFlow = [
+    { slug: "merge-pdf", picker: "Choose PDFs", files: [pdf("text-vector"), pdf("rotated")], action: "Merge PDF", result: "Merged PDF ready" },
+    { slug: "split-pdf", picker: "Choose PDF", files: [pdf("ordering")], action: "Split PDF", result: "Split PDFs ready" },
+    { slug: "images-to-pdf", picker: "Choose JPEG or PNG images", files: [path.resolve("test/fixtures/images/resizer-source.png")], action: "Create PDF", result: "PDF ready" },
+    { slug: "pdf-to-image", picker: "Choose PDF", files: [pdf("text-vector")], action: "Convert pages", result: "Page images ready" },
+    { slug: "compress-pdf", picker: "Choose PDF", files: [pdf("compression-text-vector")], action: "Compress PDF", result: "Smaller PDF ready" },
+];
+for (const flow of offlineFlow) {
+    test(`document family: warmed service worker preserves ${flow.slug} offline`, async ({ page, context }, info) => {
+        const methods: string[] = [];
+        context.on("request", request => { if (request.url().startsWith("http")) methods.push(request.method()); });
         await page.goto(`/tool/${flow.slug}`);
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
         await page.reload(); // Operations begin under an active service worker.
@@ -125,15 +125,15 @@ test("document family: warmed service worker preserves each operation offline", 
             else expect(await inspectCompressedArtifact(offline)).toEqual(await inspectCompressedArtifact(online));
             if (flow.slug === "compress-pdf") expect(await inspectCompressedArtifact(offline)).toEqual(await inspectCompressedArtifact(await readFile(flow.files[0])));
         } finally { await context.setOffline(false); }
-    }
-    expect(new Set(methods)).toEqual(new Set(["GET"]));
-    await info.attach("document-offline-local-processing", { body: JSON.stringify({ tools: flows.map(value => value.slug), methods: [...new Set(methods)] }), contentType: "application/json" });
-});
+        expect(new Set(methods)).toEqual(new Set(["GET"]));
+        await info.attach("document-offline-local-processing", { body: JSON.stringify({ tools: [flow.slug], methods: [...new Set(methods)] }), contentType: "application/json" });
+    });
+}
 
-test("document family: independent cold contexts isolate heavy runtimes on all four routes", async ({ browser }, info) => {
+test("document family: independent cold contexts isolate heavy runtimes on all four routes", async ({ createIsolatedContext }, info) => {
     const evidence: Record<string, string[]> = {};
     for (const route of ["/", "/discover", "/tool/image-converter", "/tool/calculator"]) {
-        const context = await browser.newContext(), page = await context.newPage();
+        const context = await createIsolatedContext(), page = await context.newPage();
         try {
             const urls: string[] = [], scripts: Promise<string>[] = [];
             const failures: string[] = [];

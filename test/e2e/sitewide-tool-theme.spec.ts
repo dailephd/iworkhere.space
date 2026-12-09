@@ -2,9 +2,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 /**
- * Prompt 4 acceptance: the 29 real tool interiors consume the shared semantic roles in all thirteen appearances.
+ * Prompt 4 acceptance: the 30 real tool interiors consume the shared semantic roles in all thirteen appearances.
  * The tool set is derived from the registry-backed sitemap (the registry graph cannot be imported by Playwright).
  * Optional evidence: P04_EVIDENCE_DIR receives tool-ui-coverage.json and appearance-role-matrix.json;
  * P04_SHOT_DIR receives <tool-id|route-id>__<appearance-id>__<viewport-id>__<state>.png and never overwrites one.
@@ -288,6 +289,7 @@ const FLOW: Record<string, Flow> = {
             await expect(page.getByRole("heading", { name: "Smaller PDF ready", exact: true })).toBeVisible();
         },
         async fail(page) {
+            await waitForHydration(page);
             await page.getByLabel("Choose PDF", { exact: true }).setInputFiles(pdf("encrypted"));
             await mustBeVisibleAlert(page, /Encrypted or password-protected/);
         },
@@ -538,9 +540,10 @@ const FLOW: Record<string, Flow> = {
             await expect(page.getByRole("list", { name: "Matches" })).toBeVisible();
         },
         async fail(page) {
+            await waitForHydration(page);
             await page.getByLabel("Regular expression").fill("[");
             await page.getByRole("button", { name: "Run test" }).click();
-            await mustBeVisibleAlert(page, /./);
+            await mustBeVisibleAlert(page, /Invalid JavaScript regular expression\./);
         },
     },
     "hash-generator": {
@@ -586,14 +589,14 @@ const FLOW: Record<string, Flow> = {
     },
 };
 
-test.describe("29 real tool interiors", () => {
+test.describe("30 real tool interiors", () => {
     test("the registry-backed sitemap lists exactly the 30 tools this spec covers", async ({ request }) => {
         const slug = await registryToolSlug(request);
         expect(slug).toHaveLength(30);
         expect(slug).toEqual(Object.keys(FLOW).sort());
     });
 
-    test("canonical sitemap has 47 unique routes and the four live workflow slug routes", async ({ request }) => {
+    test("canonical sitemap has 48 unique routes and the four live workflow slug routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const loc = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
         expect(new Set(loc).size).toBe(48);
@@ -846,14 +849,24 @@ test.describe("Prompt 4 primary audit issues", () => {
         }
     });
 
-    test("AUD-013: the tool category cue resolves to the same canonical category colour as its category page", async ({ page, request }, info) => {
-        test.skip(info.project.name !== "desktop-chromium", "Run once.");
-        const slugOfCategory: Record<string, string> = { "merge-pdf": "document", "slugify": "text", "calculator": "math", "length-converter": "converter", "time-arithmetic": "time", "image-resizer": "image", "json-formatter": "developer" };
+    test("AUD-013: the sitemap lists all 30 tools", async ({ request }) => {
         expect((await registryToolSlug(request)).length).toBe(30);
-        for (const appearanceId of ["original-light", "onedark"]) {
-            const appearance = appearanceOf(appearanceId);
-            await applyAppearance(page, appearance, "desktop1440x900");
-            for (const [slug, category] of Object.entries(slugOfCategory)) {
+    });
+
+    const slugOfCategory = {
+        "merge-pdf": "document",
+        "slugify": "text",
+        "calculator": "math",
+        "length-converter": "converter",
+        "time-arithmetic": "time",
+        "image-resizer": "image",
+        "json-formatter": "developer",
+    };
+    for (const appearanceId of ["original-light", "onedark"]) {
+        for (const [slug, category] of Object.entries(slugOfCategory)) {
+            test(`AUD-013: ${slug} matches the ${category} category cue in ${appearanceId}`, async ({ page }) => {
+                const appearance = appearanceOf(appearanceId);
+                await applyAppearance(page, appearance, "desktop1440x900");
                 await openRoute(page, appearance, `/tool/${slug}`);
                 const cue = page.locator("[data-category-cue]");
                 const toolColor = await cue.evaluate(node => getComputedStyle(node).getPropertyValue("--category-color").trim());
@@ -865,9 +878,9 @@ test.describe("Prompt 4 primary audit issues", () => {
                 expect(breadcrumbText, `${slug} breadcrumb names ${title}`).toContain(title);
                 await openRoute(page, appearance, `/tool/${slug}`);
                 await expect(cue).toHaveText(title);
-            }
+            });
         }
-    });
+    }
 
     for (const slug of ["length-converter", "weight-converter"]) {
         test(`AUD-038: ${slug} labels, inputs, selectors and result align at 1440px`, async ({ page }, info) => {
@@ -959,7 +972,7 @@ test.describe("Prompt 4 primary audit issues", () => {
 
 /* ---------- protected regressions ---------- */
 test.describe("Prompt 2 and 3 protected behavior", () => {
-    test("one-row mobile header at most 72px and 29 unique tool links on Home", async ({ page }, info) => {
+    test("one-row mobile header at most 72px and 30 unique tool links on Home", async ({ page }, info) => {
         test.skip(info.project.name !== "desktop-chromium", "Run once.");
         const appearance = appearanceOf("original-light");
         await applyAppearance(page, appearance, "mobile390x844");

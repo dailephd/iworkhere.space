@@ -24,19 +24,37 @@ vi.mock("@/component/layout/AppShell", () => ({ default: (props: AppShellProps) 
     appShell(props);
     return <><header>{props.headerBannerSlot}</header><aside>{props.leftBannerSlot}</aside><main>{props.children}</main><aside>{props.rightBannerSlot}</aside><footer>{props.footerBannerSlot}{props.footerActionSlot}</footer></>;
 } }));
+const { requestNonce } = vi.hoisted(() => ({ requestNonce: { value: "AbCdEfGhIjKlMnOpQrStUw==" as string | null } }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(requestNonce.value === null ? {} : { "x-nonce": requestNonce.value }) }));
 vi.mock("next/script", () => ({ default: (props: { id: string; src: string }) => <script async id={props.id} src={props.src} /> }));
-afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); requestNonce.value = "AbCdEfGhIjKlMnOpQrStUw=="; });
 
-it("composes exactly one Vercel Analytics wrapper", () => {
-    const html = renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+async function renderLayout(): Promise<string> {
+    return renderToStaticMarkup(await RootLayout({ children: <h1>Workspace</h1> }));
+}
+
+it("attaches the proxy nonce to the theme initialization script", async () => {
+    const html = await renderLayout();
+    expect(html).toMatch(/<script nonce="AbCdEfGhIjKlMnOpQrStUw==">/);
+});
+
+it.each([null, "", "attacker-chosen", "AbCdEfGhIjKlMnOpQrStUw==\" onload=\"x", "AAAA"])("renders the theme script without a nonce when the request nonce is %j (fail closed)", async value => {
+    requestNonce.value = value;
+    const html = await renderLayout();
+    expect(html).not.toContain("nonce=");
+    expect(html).toContain("<script>");
+});
+
+it("composes exactly one Vercel Analytics wrapper", async () => {
+    const html = await renderLayout();
     expect(html.match(/data-test-vercel-wrapper=/g)).toHaveLength(1);
     expect(html).not.toContain("Hide footer");
     expect(html).not.toContain("Show footer");
 });
 
-it("orders the four primary destinations as Home, All tools, Workflows, Guides with no About and no category links", () => {
+it("orders the four primary destinations as Home, All tools, Workflows, Guides with no About and no category links", async () => {
     availableCategory.mockReturnValueOnce(["document", "image"]);
-    renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+    await renderLayout();
     const navItem = (appShell.mock.calls[0][0] as AppShellProps).navItem!;
     expect(navItem.map(item => item.href)).toEqual(["/", "/discover", "/workflows", "/guide"]);
     expect(navItem.map(item => item.label)).toEqual(["Home", "All tools", "Workflows", "Guides"]);
@@ -44,34 +62,40 @@ it("orders the four primary destinations as Home, All tools, Workflows, Guides w
     expect(navItem.filter(item => item.href === "/discover")).toHaveLength(1);
 });
 
-it("derives the separate category destinations from the registry with canonical titles", () => {
+it("derives the separate category destinations from the registry with canonical titles", async () => {
     availableCategory.mockReturnValueOnce(["document", "converter", "developer"]);
-    renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+    await renderLayout();
     const categoryNavItem = (appShell.mock.calls[0][0] as AppShellProps).categoryNavItem!;
     expect(categoryNavItem.map(item => item.href)).toEqual(["/category/document", "/category/converter", "/category/developer"]);
     expect(categoryNavItem.map(item => item.label)).toEqual(["PDF Tools", "Converters", "Developer Tools"]);
 });
 
-it("uses the descriptive browser title for the root default metadata", () => {
-    expect(metadata.title).toBe("Browser Tools for PDFs, Images and Text - iworkhere");
+// The root owns only site-wide metadata. Page identity (title, description, canonical, social, robots)
+// belongs to each page, so a missing resource can never inherit the Home page's indexable metadata.
+it("root metadata contains only site-wide fields and no page identity or robots directive", () => {
+    expect(Object.keys(metadata).sort()).toEqual(["manifest", "metadataBase", "other"]);
+    expect(String(metadata.metadataBase)).toBe("https://iworkhere.space/");
+    for (const field of ["title", "description", "robots", "alternates", "openGraph", "twitter"] as const) {
+        expect(metadata[field], field).toBeUndefined();
+    }
 });
 
 it("always exposes the exact verification metadata", () => {
     expect(metadata.other).toEqual({ "google-adsense-account": "ca-pub-7976885058339852" });
     expect(metadata.manifest).toBe("/manifest.webmanifest");
 });
-it("disabled root supplies no advertisement or footer placeholder", () => {
+it("disabled root supplies no advertisement or footer placeholder", async () => {
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "false");
-    const html = renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+    const html = await renderLayout();
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain("Footer banner");
     expect(html).not.toContain("Right banner");
     expect(html).toContain("Workspace");
 });
-it("keeps root and navigation content ad-free even when the global flag is enabled", () => {
+it("keeps root and navigation content ad-free even when the global flag is enabled", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "true");
-    const html = renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+    const html = await renderLayout();
     expect(appShell).toHaveBeenCalledTimes(1);
     assertNoAdRegions(appShell.mock.calls[0][0]);
     expect(html).not.toContain("google-adsense");
@@ -85,17 +109,17 @@ it.each(adRegionProps)("the root regression assertion rejects an accidentally su
     expect(() => assertNoAdRegions(props)).toThrow();
 });
 
-it("composes no reporting entry unless the public support flag is enabled", () => {
+it("composes no reporting entry unless the public support flag is enabled", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "false");
-    const html = renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+    const html = await renderLayout();
     expect(html).not.toContain("Report a problem or suggestion");
     expect(coordinator).not.toHaveBeenCalled();
     expect(appShell.mock.calls[0][0].footerActionSlot).toBeUndefined();
 });
-it("composes exactly one reporting entry in the footer slot with a serializable registry projection only", () => {
+it("composes exactly one reporting entry in the footer slot with a serializable registry projection only", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "true");
     vi.stubEnv("NEXT_PUBLIC_SUPPORT_TURNSTILE_SITE_KEY", "public-site-key");
-    const html = renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+    const html = await renderLayout();
     expect(html.match(/Report a problem or suggestion/g)).toHaveLength(1);
     expect(html).not.toContain("Hide footer");
     expect(html).not.toContain("Show footer");
@@ -107,8 +131,8 @@ it("composes exactly one reporting entry in the footer slot with a serializable 
     assertNoAdRegions(appShell.mock.calls[0][0]);
 });
 
-it("applies the self-hosted DM Sans variable class to the root html element and keeps the appearance attributes", () => {
-    const html = renderToStaticMarkup(<RootLayout><h1>Workspace</h1></RootLayout>);
+it("applies the self-hosted DM Sans variable class to the root html element and keeps the appearance attributes", async () => {
+    const html = await renderLayout();
     const root = html.match(/<html[^>]*>/)![0];
     expect(root).toContain("site-font-dm-sans-test");
     expect(root).toContain("data-palette=");

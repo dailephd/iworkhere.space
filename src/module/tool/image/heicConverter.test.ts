@@ -6,14 +6,19 @@ import { HEIC_DEFAULT_OUTPUT, HEIC_DEFAULT_QUALITY, HEIC_OUTPUT, heicFilename, h
 import { heicErrorResponse, readHeicResponse, requireHeicBlob, type HeicWorkerRequest } from "./heicConverter.workerType";
 
 describe("HEIC decoder import boundary", () => {
-    it("keeps heic-to/next inside the dedicated worker", () => {
-        const imageSourceDirectory = path.dirname(fileURLToPath(import.meta.url));
-        const importers = readdirSync(imageSourceDirectory, { withFileTypes: true })
-            .filter(entry => entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name) && !/\.test\.[cm]?[jt]sx?$/.test(entry.name))
-            .filter(entry => /from\s+["']heic-to\/next["']/.test(readFileSync(path.join(imageSourceDirectory, entry.name), "utf8")))
-            .map(entry => entry.name);
+    const imageSourceDirectory = path.dirname(fileURLToPath(import.meta.url));
+    const sourceFile = readdirSync(imageSourceDirectory, { withFileTypes: true })
+        .filter(entry => entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name) && !/\.test\.[cm]?[jt]sx?$/.test(entry.name));
+    const importersOf = (pattern: RegExp) => sourceFile
+        .filter(entry => pattern.test(readFileSync(path.join(imageSourceDirectory, entry.name), "utf8")))
+        .map(entry => entry.name);
 
-        expect(importers).toEqual(["heicConverter.worker.ts"]);
+    it("keeps the CSP-compatible heic-to entry inside the dedicated worker", () => {
+        expect(importersOf(/from\s+["']heic-to\/csp["']/)).toEqual(["heicConverter.worker.ts"]);
+    });
+    it("imports no heic-to entry that evaluates strings", () => {
+        // heic-to/next and the root entry build functions from strings, which the worker policy forbids.
+        expect(importersOf(/from\s+["']heic-to(\/next)?["']/)).toEqual([]);
     });
 });
 

@@ -23,8 +23,8 @@ async function cacheKeyList(page: Page): Promise<string[]> {
 
 test.use({ timezoneId: "UTC" });
 
-test("warmed controlled converter converts, validates, uses now, resets and recovers offline without navigation", async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
+test("warmed controlled converter converts, validates, uses now, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
     const page = await context.newPage();
     const requestList: string[] = [];
     const failureList: string[] = [];
@@ -35,8 +35,9 @@ test("warmed controlled converter converts, validates, uses now, resets and reco
         await page.clock.setFixedTime(new Date("2024-03-10T12:34:56.789Z"));
         await page.goto(PATH);
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === PATH)).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
@@ -94,8 +95,8 @@ test("warmed controlled converter converts, validates, uses now, resets and reco
 
 const AGE_PATH = "/tool/age-calculator";
 
-test("warmed controlled Age Calculator calculates, validates, uses today, copies, resets and recovers offline without navigation", async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
+test("warmed controlled Age Calculator calculates, validates, uses today, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const page = await context.newPage();
     const requestList: string[] = [];
@@ -107,8 +108,9 @@ test("warmed controlled Age Calculator calculates, validates, uses today, copies
         await page.clock.setFixedTime(new Date("2024-03-10T12:34:56.789Z"));
         await page.goto(AGE_PATH);
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === AGE_PATH)).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
@@ -165,9 +167,9 @@ test("warmed controlled Age Calculator calculates, validates, uses today, copies
     }
 });
 
-test("a cold offline load of the converter is not claimed to work", async ({ browser }, testInfo) => {
+test("a cold offline load of the converter is not claimed to work", async ({ createIsolatedContext }, testInfo) => {
     // Offline support is for a page this browser has already loaded; a never-visited, uncontrolled context has nothing cached.
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
     try {
         const page = await context.newPage();
         await context.setOffline(true);
@@ -181,8 +183,8 @@ test("a cold offline load of the converter is not claimed to work", async ({ bro
 
 const PERCENT_PATH = "/tool/percentage-calculator";
 
-test("warmed controlled Percentage Calculator calculates every kind, validates, copies, resets and recovers offline without navigation", async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
+test("warmed controlled Percentage Calculator calculates every kind, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL, timezoneId: "UTC" });
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const page = await context.newPage();
     const requestList: string[] = [];
@@ -193,8 +195,9 @@ test("warmed controlled Percentage Calculator calculates every kind, validates, 
     try {
         await page.goto(PERCENT_PATH);
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        // v0.6.1 M4: the worker never claims open pages; the next navigation is controlled.
         await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === PERCENT_PATH)).toBe(true);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);

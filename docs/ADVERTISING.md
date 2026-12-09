@@ -13,28 +13,23 @@ the provider once per eligible document, and `TinyAdzSlot` labels each
 `ta-ad-container`. Script failure records a fixed diagnostic and leaves
 navigation and search available. Header and left slots remain inactive.
 
+For v0.6.1 production, TinyAdz stays off. The owner deferred all TinyAdz-specific
+release verification and further test corrections to a separately authorized
+activation task. Historical failures remain recorded. Existing advertising
+denial, privacy, consent and provider-isolation checks remain release coverage.
+
 The default mode is `TINYADZ_MODE=off`. Empty and invalid values also resolve
 to off. The setting is resolved by the root layout and may be captured in
 prerendered pages. Rebuild after changing it for production, or restart the
 local development server. To roll back, set it to `off` and rebuild.
 
-For a localhost demo, keep `NEXT_PUBLIC_SUPPORT_ENABLED=false`, set
-`TINYADZ_MODE=demo`, and leave `VERCEL_ENV` unset. For example, from
-PowerShell:
+For the controlled localhost demo, run
+`npm run test:e2e:lane -- tinyadz-demo`. It builds with `TINYADZ_MODE=demo`
+and an unset `VERCEL_ENV`, verifies served lane identity and intercepts the
+exact loader URL through the provider-isolation fixture. The application
+uses `data-test-mode="true"` in demo mode. The hostname gate restricts demo
+to loopback and the deployment gate denies it on Vercel preview and production.
 
-```powershell
-$env:TINYADZ_MODE = "demo"
-$env:NEXT_PUBLIC_SUPPORT_ENABLED = "false"
-npm run build
-npm run start -- --hostname 127.0.0.1 --port 3100
-```
-
-Open `http://127.0.0.1:3100`. The script is
-`https://cdn.apitiny.net/scripts/v2.0/main.js`. It uses the public site ID
-`6b0edcc96d8c8bff56d27588` and `data-test-mode="true"`. Demo is restricted to
-loopback and is disabled on Vercel preview and production deployments. Configure
-only the embedded inline format in the publisher dashboard. Synthetic browser
-checks intercept the script URL and do not establish actual campaign delivery.
 
 One asynchronous script serves the existing AppShell footer and right slots on
 Home, Discover and the canonical category pages. The footer remains in normal
@@ -168,7 +163,8 @@ Disclosure evidence is owned by `metric.ts`, `logSafety.ts`, `diagnostic.ts`,
 `persistence.server.ts`, the database maintenance contracts, and
 `vercelWebAnalytics.client.ts`. Local preferences are owned by `themeStorage.ts`
 and `recentlyUsed.ts`; URL state by ToolClientFrame and the registry; offline
-page caching by `public/sw.js`, which caches only eligible clean-path HTML pages
+page caching by the served worker (`src/app/sw.js/`, v0.6.1 M4; formerly
+`public/sw.js`), which caches only eligible clean-path HTML pages
 and allowlisted static assets and excludes query-bearing requests (disclosed in
 the October 27, 2026 policy text). Tool processing remains local. The policy
 does not promise that hosting providers never process IP addresses, that all
@@ -188,21 +184,87 @@ metadata, footer navigation, disclosures, desktop/mobile layout and zero live
 advertising requests. Existing Observer configuration is evidence-only and
 does not supply executable acceptance for this page.
 
-## External deployment gate
+## Owner-side prerequisites for live delivery
 
-Do not set the public ad flag true until the operator confirms all of:
+- `CONTROLLED_PROVIDER_ACCEPTANCE` = historical local passes with isolated
+  doubles. The exact R9 lane outcomes and the TinyAdz owner exception are
+  recorded in the [maintenance ledger](plans/v0.6.1-implementation-plan.md#def-21--unexplained-intermittent-browser-failures).
+  Targeted TinyAdz requalification is required before activation.
+- `LIVE_PROVIDER_ACCEPTANCE` = blocked on the owner-side prerequisites below.
+- `ADVERTISING_ACTIVATION_AUTHORIZED=false` for v0.6.1 maintenance.
 
-1. AdSense site ownership verified.
-2. AdSense site status **Ready**.
-3. Deployed `/ads.txt` reachable and **Authorized** in AdSense.
-4. Applicable Privacy & messaging / Google-certified CMP configured.
-5. Auto ads remain disabled, or independently reviewed URL exclusions cover all ineligible routes and are verified against client navigation.
-6. The configured desktop/mobile ad layout preserves usable tool controls and does not contain more advertising or paid promotional material than actual publisher content.
+### AdSense
 
-Google requires a Google-certified TCF CMP for personalized ads in the EEA, United Kingdom and Switzerland. Configure the applicable message through AdSense **Privacy & messaging** or another certified CMP; configure applicable US state privacy messages as required. No homegrown consent system is included. See [Google's current consent requirements](https://support.google.com/adsense/answer/13554116?hl=en). Repository code does not prove legal compliance, site Ready, ads.txt authorization, CMP configuration, real serving or revenue.
+1. Confirm the publisher account is approved and permitted to serve. Add the
+   exact public site, complete publisher/site ownership verification with the
+   account's supported method, obtain site approval and record **Ready**.
+   [Google site verification and review](https://support.google.com/adsense/answer/12169212)
+2. Verify the deployed `/ads.txt` contains the correct seller record for the
+   approved publisher ID and that AdSense reports **Authorized**. The project
+   requires this as an activation gate. [Google ads.txt guide](https://support.google.com/adsense/answer/12171612)
+3. Confirm the applicable consent and privacy messages, including any applicable
+   US state requirements. Apply Google's certified CMP requirement for ad
+   serving in the EEA, United Kingdom and Switzerland using a Google-certified
+   CMP integrated with the IAB TCF. Verify the effective vendor and consent
+   configuration and update public disclosures for actual data use and choices.
+   [Google CMP requirements](https://support.google.com/adsense/answer/13554116),
+   [Google disclosure requirements](https://support.google.com/adsense/answer/1348695)
+4. Keep Auto ads disabled for the manual-placement contract. If the owner
+   later reviews an Auto ads configuration, record and validate exclusions for
+   ineligible routes and navigation. Verify desktop/mobile placement,
+   usable tool controls and the balance of advertising and publisher content.
+   [Google Auto ads settings](https://support.google.com/adsense/answer/9262418),
+   [Google page exclusions](https://support.google.com/adsense/answer/9262311)
+5. Obtain a security-owner decision on the script trust boundary and qualify
+   the actual remote loader against the accepted CSP under separate
+   authorization. AdSense configuration adds `'strict-dynamic'`. A trusted
+   script can load further scripts through non-parser-inserted elements.
+   Injected markup without a nonce remains blocked. The accepted policy also
+   uses `https:` in its connection, image and frame directives. Review the
+   actual delivery hosts and trust delegation before authorizing live execution.
+6. Obtain explicit production deployment and activation authorization.
 
-AdSense reports business ad performance. [Application observability](OBSERVABILITY.md) reports technical effects (CLS/LCP/INP and failures). No application impression/click/revenue telemetry is added.
+### TinyAdz
+
+1. Confirm publisher account readiness, registration of the exact site, site
+   approval and provider authorization for live delivery. Confirm the site
+   ID, approved loader version and permitted formats.
+   [TinyAdz publisher setup](https://tinyadz.com/publishers),
+   [TinyAdz publisher terms](https://tinyadz.com/terms-and-conditions)
+2. Obtain an approved integration that supplies a verified visitor consent
+   decision to the existing live gate. The current layout supplies no such
+   signal. Update disclosures for actual visitor data collection and choices.
+   [TinyAdz privacy policy](https://tinyadz.com/privacy-policy)
+3. Verify inline-only settings, eligible catalog routes, desktop and mobile
+   creative fit and resize behavior, and actual remote script/CSP compatibility
+   under separate authorization. The policy gives the TinyAdz loader origin a
+   script and connection allowance. Review actual remote requirements with
+   the security owner before live use.
+4. Obtain explicit production deployment and activation authorization.
+
+The M2-R1 request-specific nonce policy and worker policy remain the
+application baseline. A provider that needs an unapproved expansion of script
+or network permissions remains blocked until the security owner accepts a
+compatible integration. Controlled doubles qualify the application contract
+with synthetic loaders. Remote-loader behavior requires separate evidence.
+[Application observability](OBSERVABILITY.md) records technical effects.
+AdSense owns business ad performance reporting.
 
 ## Validation and production packaging
 
-Focused unit coverage validates the eligible page frame, stable IDs, disabled output, duplicate-safe initialization, tool failure/retry and boundary reset between tools. Root-layout assertions inspect all four advertising-slot props and include negative fixtures that prove accidental slot composition is detected. `test/e2e/ads-eligibility.spec.ts` checks the default-off build and, with `E2E_ADS_ENABLED=true`, a production build with a stubbed AdSense script and blocked Google ad endpoints. It covers direct invalid routes, eligible and ineligible server output, mobile/desktop placement, navigation in both directions, and repeated navigation. A browser-only Text Encoder fault during the word counter's render exercises the actual tool boundary, ad-free fallback, unsuccessful/successful retry and subsequent navigation without adding a public failure route. `npm run test -- src/component/tool/ToolPageTemplate.test.tsx src/component/tool/ToolErrorBoundary.test.tsx src/app/layout.test.tsx src/module/ad/ad.test.tsx` runs the focused unit contracts; `npm run test:e2e -- test/e2e/ads-eligibility.spec.ts` runs the matching production-build browser scenarios. Three controlled modes are kept separate and none counts as evidence for another. Default-off: no flag or `VERCEL_ENV`; the standard gates. Preview denial: build and runtime with `NEXT_PUBLIC_ADSENSE_ENABLED=true` and `VERCEL_ENV=preview`, `E2E_ADS_ENABLED` unset; the preview scenario in `ads-eligibility.spec.ts` asserts no script, slot, label, rail, reserved wrapper or Google request on valid tools (a default-off build skips it). Enabled: build and runtime with the flag `true`, `VERCEL_ENV=production` and `E2E_ADS_ENABLED=true`, with Google endpoints stubbed. In the enabled mode the shared fixture's abort of Google requests makes tool-page visits in other specs (such as `privacy.spec.ts`) log an ad-script error, so run only `ads-eligibility.spec.ts` there. The 2026-10-27 controlled layout review (stubbed ads, 1280x720 and 390x844, three tools) found the labeled top unit above the title, a right rail from 1280px, tool controls within the first viewport and no horizontal overflow. Empty stubbed units do not prove real ad-serving size or policy compliance; verify configured serving behavior before activation. Container smoke explicitly builds both public enable flags false and verifies exact `/ads.txt` body/content type and `/api/health`, then runs desktop/mobile E2E. No real impression is claimed. Docker production builds accept the two explicit public flag build arguments, defaulting false; activation requires the external gate and a separately authorized deployment.
+Use the [isolated browser lanes](TESTING.md) for controlled AdSense, TinyAdz
+demo, combined, preview, support and enabled-discovery acceptance. Run
+`npm run test:e2e:lane -- <lane>` using a name from `script/e2eLane.ts`.
+Default-off tests use the canonical build and ordinary browser command.
+The shared fixture supplies only the lane's exact loader doubles and the
+loopback deny proxy blocks external traffic. Build and runtime identity are
+checked before tests run. Each result belongs to its own mode.
+
+The unit contracts cover frame and slot eligibility, initialization and
+tool-error fallback. Browser contracts cover invalid routes, support
+suppression, placement, absence of reserved space, provider failure and
+navigation privacy boundaries, including all twelve ineligible tools.
+The 2026-10-27 controlled layout review used three tools at 1280x720 and
+390x844 and recorded the labeled top unit, desktop rail and no horizontal
+overflow. The container gate uses disabled advertising defaults and verifies
+the exact `/ads.txt` body and content type along with `/api/health`.

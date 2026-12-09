@@ -355,7 +355,7 @@ test("One Dark hero, active navigation and focus share the purple action family;
     }
 });
 
-test("switching appearance changes colours only: same elements and the same 27 tool links", async ({ page }, testInfo) => {
+test("switching appearance changes colours only: same elements and the same tool links", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-chromium", "Desktop viewport comparison");
     const shape = new Set<string>();
     for (const appearance of APPEARANCE) {

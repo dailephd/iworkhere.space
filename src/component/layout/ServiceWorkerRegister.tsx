@@ -9,7 +9,10 @@ export function ServiceWorkerRegister() {
 
         if (!("serviceWorker" in navigator)) return;
 
-        navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Update checks always reach the network: /sw.js embeds the build's offline generation, so each
+        // deployment is a byte change. The new worker waits until pages of the previous one close; nothing
+        // here reloads or takes over an open page.
+        navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
             // Fail silently — SW registration is non-critical
         });
     }, []);

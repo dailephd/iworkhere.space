@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildBrowserTitle } from "@/lib/seo";
+import { buildNotFoundMetadata } from "@/lib/seo";
 
 /** Missing pages use a descriptive browser title and are never indexed or listed in the sitemap. */
-export const metadata: Metadata = {
-    title: buildBrowserTitle("Page Not Found"),
-    robots: { index: false, follow: false },
-};
+export const metadata: Metadata = buildNotFoundMetadata();
 
 export default function NotFound() {
     return (

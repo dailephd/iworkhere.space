@@ -3,7 +3,8 @@
 ## v0.5.0 utility contracts
 
 `src/module/tool/registry.ts` owns the 30 tool identities, display names,
-categories, metadata and component registrations. The nine v0.5.0 additions occupy
+categories and metadata. Since v0.6.1 M3 it holds no component registrations: the
+implementations are bound to these ids by `componentRegistry.client.tsx`. The nine v0.5.0 additions occupy
 seven Developer entries and two Text entries. Text / HTML Converter expands an
 existing entry. The slug in each row resolves through `/tool/[slug]`.
 
@@ -105,10 +106,10 @@ function getToolByCategory(category: string): ToolDefinition[]
 
 - `ToolDefinition` fields (see `docs/SCHEMA.md` §2 for the corrected table):
   `id`, `slug`, `name`, `description`, `category`, `seo`, `capability`
-  (singular), optional `tag`, optional `popularity`, optional `statePolicy`,
-  `Component` (capital `C`).
-- Every tool is explicitly imported and listed — no dynamic/reflection-based
-  registration.
+  (singular), optional `tag`, optional `popularity`, optional `adsEligible` and
+  optional `statePolicy`.
+- Each metadata entry is explicit. The client binding in
+  `componentRegistry.client.tsx` names each tool ID and its lazy import.
 - `getToolByCategory`/`getToolBySlug` are used directly by route handlers
   (`app/tool/[slug]/page.tsx`, `app/category/[category]/page.tsx`); broader
   queries (tags, popularity, SEO listing) go through `metadata.ts`

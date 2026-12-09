@@ -5,7 +5,7 @@ This file provides repository-specific guidance to coding agents working with co
 ## Build & Development Commands
 
 npm run dev          # Start dev server (localhost:3000)
-npm run build        # Production build
+npm run build        # Production build (script/build.ts: creates the build's offline generation)
 npm run lint         # ESLint
 npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
@@ -18,11 +18,12 @@ are separate. Docker is optional for normal development. Active CI uses Node 24;
 production Docker packaging uses Next standalone output. Do not bypass the
 container gate for deployment-runtime changes. Normal development uses
 `npm run dev`; Docker preview is opt-in through `npm run dev:docker`.
-Nine validation workflows define twelve jobs on pull requests and pushes to
+Nine validation workflows define fourteen jobs on pull requests and pushes to
 `main`, `master`, and `validation/**`. The public app runs typecheck, lint,
 unit tests, build, container acceptance, and browser and telemetry validation.
-E2E also runs independent support navigation and disposable PostgreSQL support
-database and submission jobs. Dashboard verification, observability database
+E2E also runs independent support navigation, a provider and preview lane matrix,
+deployment transitions, and disposable PostgreSQL support database and submission
+jobs. Dashboard verification, observability database
 acceptance, Reporting verification and runtime, and Reporting permissions
 complete the roster. The operational-health collector is a separate master-only
 production workflow. The validation namespace is for immutable exact-SHA checks.
@@ -279,6 +280,10 @@ Requirements:
    - Error boundary behavior
    - SSR safety where applicable
 
+8. Browser tests are provider-isolated
+   - Import `test` or `isolatedTest` from `test/e2e/support/fixture.ts`; make extra contexts only with `createIsolatedContext`
+   - Automated runs never contact live advertising, support or external providers (docs/TESTING.md, DEF-28)
+
 Testing philosophy:
 
 - Tests verify behavior, not implementation details
@@ -347,6 +352,42 @@ engine. Future tool UI, object URLs and generation state remain operation-local.
 ### Island/material pilot
 
 SectionIsland is presentation-only (heading, optional description, children), with no data/search/category/routing ownership. Light/Dark/System remain solid; One Dark selectively uses structural glass and restrained local neomorphic depth. Geometry may differ between artistic themes (see the Styling Rules theme rule). See DESIGN.md for fallbacks and contrast.
+
+### Response security policy (v0.6.1 M2-R1)
+
+Each application's `src/proxy.ts` owns the document Content-Security-Policy,
+with a fresh nonce per request. It never reads or changes authorization, and no
+other proxy or middleware layer exists. `next.config.ts` owns all other headers
+and the policy of paths the proxy does not match, such as the public worker
+policy. Never accept a nonce from input, never add `'unsafe-inline'` or
+`'unsafe-eval'` to script sources, and never emit a policy from both owners for
+one response. See docs/DEPLOYMENT.md.
+
+### Offline generation and service worker (v0.6.1 M4)
+
+`script/build.ts` (`npm run build`) creates one immutable offline generation per
+build; `next.config.ts` compiles it into server code and refuses a production
+build without it. `src/app/sw.js/workerSource.ts` owns the generation contract
+and the worker; `src/app/sw.js/route.ts` alone serves `/sw.js`;
+`ServiceWorkerRegister` alone registers it. The worker never calls
+`skipWaiting` or `clients.claim`, caches only in
+`iworkhere-shell-g1-<generation>`, and stores documents only for its own
+generation with a coherent nonce policy. Never read the generation from runtime
+environment, use deployment IDs for it, or precache tool implementations. See
+docs/components/ServiceWorkerRegister.md.
+
+### Clipboard result lifecycle (v0.6.1 M5)
+
+`src/component/tool/useClipboardResult.ts` is the single owner of a tool's
+clipboard write and its asynchronous outcome. Tools pass an opaque toolId,
+slug and boundary label, call `copy(target, text)` with their exact payload and
+`invalidate()` at every result transition (edit, mode change, new result,
+Reset), and derive their own labels and messages from `status`. Only the latest
+attempt of the current result of a mounted instance updates status or emits
+`tool_result_copied` { toolId, slug } or the fixed
+`Error("Clipboard write failed")`. Never call `navigator.clipboard` from a tool,
+read the clipboard, add hidden-textarea or `execCommand` fallbacks, or pass raw
+clipboard exceptions or copied text to telemetry.
 
 ## Production integration policy
 

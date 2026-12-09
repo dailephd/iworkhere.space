@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, isolatedTest as test } from "./support/fixture";
 
 const route = [
     ["password-generator", "Password Generator"],

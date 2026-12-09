@@ -205,7 +205,9 @@ it("reports clipboard rejection without leaking diagnostics or emitting a copy e
     await click("Copy HTML");
     expect(alert()).toBe("Failed to copy to clipboard.");
     expect(obs.trackEvent).toHaveBeenCalledOnce();
-    expect(obs.captureError).not.toHaveBeenCalled();
+    // M5: the failure is now reported, but only as the fixed, content-free error.
+    expect(obs.captureError).toHaveBeenCalledExactlyOnceWith(new Error("Clipboard write failed"), { toolId: "json-formatter", boundary: "MarkdownToHtmlTool.copy" });
+    expect(JSON.stringify(obs.captureError.mock.calls.map(([error, meta]) => [String(error), meta]))).not.toContain(OUTPUT);
     await edit("next");
     expect(alert()).toBe("");
     expect(status()).toBe("");

@@ -3,9 +3,9 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The v0.6.0 source — Time & Everyday Calculators — contains 30 utilities across
-seven categories, four browser-local workflows and a Guide finder. The public
-application package is `0.6.0`. See [project status](docs/project-status.md)
+The public application source is v0.6.1. It contains 30 utilities across seven
+categories, four browser-local workflows and a Guide finder. This maintenance
+version covers correctness, security, reliability and deployment safeguards. See [project status](docs/project-status.md)
 and [the changelog](CHANGELOG.md).
 
 v0.6.0 adds three browser-local tools:

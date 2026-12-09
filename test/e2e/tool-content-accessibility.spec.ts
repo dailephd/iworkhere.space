@@ -1,4 +1,5 @@
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -19,15 +20,34 @@ function readRegisteredToolUrls(source: string): string[] {
     }
 
     const file = ts.createSourceFile("registry.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-    const declaration = file.statements.find((statement): statement is ts.VariableStatement =>
-        ts.isVariableStatement(statement) && statement.declarationList.declarations.some(item =>
-            ts.isIdentifier(item.name) && item.name.text === "tool_definition_list"));
-    if (!declaration) throw new Error("Registry parser: tool_definition_list declaration was not found");
+    const findDeclaration = (name: string) => {
+        for (const statement of file.statements) {
+            if (!ts.isVariableStatement(statement)) continue;
+            const item = statement.declarationList.declarations.find(candidate =>
+                ts.isIdentifier(candidate.name) && candidate.name.text === name);
+            if (item) return item;
+        }
+        throw new Error(`Registry parser: ${name} declaration was not found`);
+    };
 
-    const registration = declaration.declarationList.declarations.find(item =>
-        ts.isIdentifier(item.name) && item.name.text === "tool_definition_list");
-    if (!registration?.initializer || !ts.isArrayLiteralExpression(registration.initializer)) {
-        throw new Error("Registry parser: tool_definition_list must be an array literal");
+    // The registry exports tool_definition_list = [...registered_tool], where
+    // registered_tool = defineTool([...]) keeps literal ids for RegisteredToolId (M3).
+    const exported = findDeclaration("tool_definition_list").initializer;
+    if (!exported || !ts.isArrayLiteralExpression(exported) || exported.elements.length !== 1) {
+        throw new Error("Registry parser: tool_definition_list must be [...registered_tool]");
+    }
+    const spread = exported.elements[0];
+    if (!ts.isSpreadElement(spread) || !ts.isIdentifier(spread.expression) || spread.expression.text !== "registered_tool") {
+        throw new Error("Registry parser: tool_definition_list must be [...registered_tool]");
+    }
+    const defined = findDeclaration("registered_tool").initializer;
+    if (!defined || !ts.isCallExpression(defined) || !ts.isIdentifier(defined.expression)
+        || defined.expression.text !== "defineTool" || defined.arguments.length !== 1) {
+        throw new Error("Registry parser: registered_tool must be defineTool([...])");
+    }
+    const registrationList = defined.arguments[0];
+    if (!ts.isArrayLiteralExpression(registrationList)) {
+        throw new Error("Registry parser: defineTool must receive an array literal");
     }
 
     const readProperties = (object: ts.ObjectLiteralExpression, label: string) => {
@@ -53,7 +73,7 @@ function readRegisteredToolUrls(source: string): string[] {
     const ids = new Set<string>();
     const slugs = new Set<string>();
     const paths = new Set<string>();
-    const urls = registration.initializer.elements.map((element, index) => {
+    const urls = registrationList.elements.map((element, index) => {
         if (!ts.isObjectLiteralExpression(element)) throw new Error(`Registry parser: registration ${index + 1} must be an object literal`);
         const properties = readProperties(element, `registration ${index + 1}`);
         const id = readString(properties, "id", `registration ${index + 1}`);
@@ -144,6 +164,8 @@ for (const tool of cases) {
             expect((await request.get(`/tool/${id}`)).status()).toBe(200);
         }
 
+        // Every journey below types into the tool; before hydration that input would be ignored (DEF-21).
+        await waitForHydration(page);
         if (tool.slug === "slugify") {
             const input = main.getByRole("textbox", { name: "Text", exact: true });
             await expect(input).toHaveAttribute("id", "slugify-input");
@@ -249,9 +271,13 @@ test("sitemap tool inventory tolerates informational routes and rejects tool reg
     expect(() => expectToolRouteInventories(expected, discover, duplicateToolRoute)).toThrow();
     expect(() => expectToolRouteInventories(expected, discover, duplicateNonToolRoute)).toThrow();
     expect(() => readRegisteredToolUrls('export const tool_definition_list = [;')).toThrow(/syntax could not be parsed/);
-    expect(readRegisteredToolUrls('export const tool_definition_list = [{ id: "valid", slug: "valid", seo: { canonicalPath: "/tool/valid" } }];'))
+    const registrySource = (entries: string) =>
+        `const registered_tool = defineTool([${entries}]);\nexport const tool_definition_list = [...registered_tool];`;
+    expect(readRegisteredToolUrls(registrySource('{ id: "valid", slug: "valid", seo: { canonicalPath: "/tool/valid" } }')))
         .toEqual([canonicalUrl("/tool/valid")]);
-    expect(() => readRegisteredToolUrls('export const tool_definition_list = [{ id: "bad", slug: "bad", seo: {} }];')).toThrow(/canonicalPath/);
+    expect(() => readRegisteredToolUrls(registrySource('{ id: "bad", slug: "bad", seo: {} }'))).toThrow(/canonicalPath/);
+    expect(() => readRegisteredToolUrls('export const tool_definition_list = [{ id: "valid", slug: "valid", seo: { canonicalPath: "/tool/valid" } }];'))
+        .toThrow(/\[\.\.\.registered_tool\]/);
 
     await testInfo.attach("sitemap-inventory-proof", {
         body: JSON.stringify({ expectedToolUrls: expected, discover, baseline, withPrivacy, withInformational,

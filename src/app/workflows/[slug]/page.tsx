@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/component/common/PageHeader";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildNotFoundMetadata, buildPageMetadata } from "@/lib/seo";
 import { getAllOperationalWorkflow, getOperationalWorkflow } from "@/module/workflow/registry";
 import { WorkflowClient } from "@/module/workflow/WorkflowClient";
 
@@ -20,7 +20,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: WorkflowPageProp): Promise<Metadata> {
     const { slug } = await params;
     const workflow = getOperationalWorkflow(slug);
-    if (!workflow) return {};
+    if (!workflow) return buildNotFoundMetadata();
     return buildPageMetadata({ title: workflow.title, description: workflow.description, canonicalPath: workflow.canonicalPath });
 }
 

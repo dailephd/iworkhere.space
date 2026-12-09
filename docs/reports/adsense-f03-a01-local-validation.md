@@ -77,7 +77,7 @@ EXACT_NEXT_ACTION: review the bounded uncommitted changes and retained browser e
 
 my-dev-kit 1.12.5. A new pre-edit index was required because the original index belongs to the unrelated dirty checkout. Manifest identity: `.my-dev-kit-workflow/f03/.my-dev-kit/manifest.json` inside the task worktree (source root is the isolated task checkout; indexed src/test/script with call graph). Search -> lookup -> template relationship slice -> bounded numbered source; capped source covered the guide, tests, template, affected components and parser. No broad source dump or whole-file fallback was needed. Bounded additional local reads covered test/report configuration, design conventions, registry IDs and metadata contracts.
 
-Source/test bytes match across task and LF validation worktrees; `.my-dev-kit-workflow/evidence/final-source-identity.json` records final identities. Protected source comparisons and original-audit byte comparison passed. CI already uploads full test-report artifacts; workflows unchanged.
+The original validation recorded matching source/test bytes across the task and LF validation worktrees. The referenced source-identity manifest was unavailable during the later evidence reconciliation. Protected source comparisons and original-audit byte comparison passed. CI already uploads full test-report artifacts; workflows unchanged.
 
 | Run | RUN_ID | Report files |
 | --- | --- | --- |
@@ -92,10 +92,17 @@ Source/test bytes match across task and LF validation worktrees; `.my-dev-kit-wo
 
 The original audit remains at the original checkout's docs/reports/adsense-policy-compliance-audit.md, with an unchanged evidence copy at task .my-dev-kit-workflow/evidence/original-adsense-audit.md. Preflight lookup and slice artifacts remain in the original checkout's ignored .my-dev-kit-workflow directory. No stale expected-SHA comparison was performed.
 
-## Direct final report links
+## Retained evidence and availability
 
-- [Focused unit results](../../test-report/2026-10-09T16-09-42-595Z-c9460c5c/results.json)
-- [Final focused browser results](../../test-report/e2e/2026-10-09T16-12-08-783Z-7932f7be/results.json) and [screenshots](../../test-report/e2e/2026-10-09T16-12-08-783Z-7932f7be/screenshots)
-- [Full LF verification results](../../../f03-lf-validation/test-report/2026-10-09T16-14-43-037Z-0ae2e394/results.json) and [command logs](../../../f03-lf-validation/test-report/2026-10-09T16-14-43-037Z-0ae2e394/command)
-- [Container summary](../../../f03-lf-validation/test-report/container/2026-10-09T16-15-37-405Z-ad2395f8/summary.json)
-- [Container browser results](../../../f03-lf-validation/test-report/e2e/2026-10-09T16-15-37-405Z-ad2395f8-browser/results.json)
+The results and dates above are the original recorded observations. The report
+artifacts were generated locally and excluded from Git.
+
+| Original reference | Run ID | Availability |
+| --- | --- | --- |
+| Focused unit results | `2026-10-09T16-09-42-595Z-c9460c5c` | Historical artifact unavailable. |
+| Final focused browser results | `2026-10-09T16-12-08-783Z-7932f7be` | Historical artifact unavailable. |
+| Screenshots | `2026-10-09T16-12-08-783Z-7932f7be` | Historical artifacts unavailable. |
+| Full LF verification results | `2026-10-09T16-14-43-037Z-0ae2e394` | Retained local evidence in the LF validation worktree. |
+| Command logs | `2026-10-09T16-14-43-037Z-0ae2e394` | Retained local evidence in the LF validation worktree. |
+| Container summary | `2026-10-09T16-15-37-405Z-ad2395f8` | Retained local evidence in the LF validation worktree. |
+| Container browser results | `2026-10-09T16-15-37-405Z-ad2395f8-browser` | Retained local evidence linked by run ID from the container summary. |

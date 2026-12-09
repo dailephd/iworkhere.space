@@ -1,11 +1,13 @@
-﻿import type { Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { getConsoleFailure } from "./support/browserDiagnostic";
 import { test, expect } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
 import { interceptTurnstileWidget } from "./support/turnstileWidget";
 
 // These scenarios exercise the real header, footer and SupportDialog together. They need a support-enabled build (see footer-flow.spec.ts);
 // a public build exposes no reporting entry, so the scenario asserts that absence instead.
-const supportEnabled = process.env.E2E_SUPPORT_RUN === "true";
+// Support is enabled in both support lanes (E2E_SUPPORT_RUN or E2E_TINYADZ_MODE=support); M2-R2, DEF-28.
+const supportEnabled = resolveProviderLane().turnstile;
 const reportName = "Report Issues — report a problem or suggestion";
 const reportDialogName = "Report a problem or suggestion";
 
@@ -16,8 +18,6 @@ const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 test.beforeEach(async ({ context }) => {
     await interceptTurnstileWidget(context);
 });
-
-const insideChrome = (page: Page) => page.evaluate(() => !!document.activeElement?.closest("header, footer"));
 
 // Adding content to the page before React has hydrated it reads as a hydration mismatch (React error #418), and a click before then has no handler.
 // Waiting for the hydrated tree lets the scenarios edit the page without hiding a real mismatch.

@@ -13,7 +13,11 @@ const same = { "Content-Type": "application/json", Origin: "https://iworkhere.sp
 const request = (payload: unknown, headers: Record<string, string> = same) =>
     new Request(URL_, { method: "POST", headers, body: typeof payload === "string" ? payload : JSON.stringify(payload) });
 
+/** Standalone (unhosted) delivery with default naming is this suite's stated baseline (DEF-27); cases override it. */
+const UNSET_BASELINE = ["VERCEL", "VERCEL_ENV", "VERCEL_TARGET_ENV", "VERCEL_DEPLOYMENT_ID", "VERCEL_URL", "CONTACT_FROM_NAME", "CONTACT_SUBJECT_PREFIX"];
+
 function configure() {
+    for (const name of UNSET_BASELINE) vi.stubEnv(name, undefined);
     vi.stubEnv("RESEND_API_KEY", "re_test_key_not_real");
     vi.stubEnv("CONTACT_TO_EMAIL", "operator-inbox@example.invalid");
     vi.stubEnv("CONTACT_FROM_EMAIL", "contact@mail.example.invalid");
@@ -167,6 +171,13 @@ describe("POST /api/contact", () => {
         await expectSafeError(await POST(request(body())), 503, "unavailable");
         expect(ResendMock).not.toHaveBeenCalled();
         expect(send).not.toHaveBeenCalled();
+    });
+
+    // The recorded DEF-27 contamination: an exported VERCEL_ENV without the platform marker blocks delivery.
+    it("blocks delivery on an exported VERCEL_ENV alone, so the baseline must state it", async () => {
+        vi.stubEnv("VERCEL_ENV", "production");
+        await expectSafeError(await POST(request(body())), 503, "unavailable");
+        expect(ResendMock).not.toHaveBeenCalled();
     });
 
     it("preserves the provider contract for verified Production", async () => {
