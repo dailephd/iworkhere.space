@@ -1167,3 +1167,21 @@ worktree was not used as a cold comparator because its retained `.next`
 would have been changed. The result establishes a measured contribution from
 the synthetic inventory under these conditions. It does not establish the
 active worktree's penalty or the internal traversal mechanism.
+
+## v0.6.1 release evidence
+
+R9 on `fdec7bd620d0ae75814ced5d13a06f71450e86dc` finished with 18 of 19 jobs
+passed. In [E2E run 48264273440, job 148165594707](https://github.com/dailephd/iworkhere.space/actions/runs/48264273440/job/148165594707),
+the TinyAdz Demo mobile Chromium catalog-card new-tab journey reached the
+expected destination. The test-injected document identity marker was missing.
+The lane reported 590 passed, 85 intentional skips and one failure. The
+subsequent provider-absence assertions were unverified for that execution.
+The cause remains unconfirmed and the native job remains failed. The owner
+accepted this exact risk and GP-01 ratifies it under sections M and 8.
+Both live providers stay disabled. Targeted TinyAdz requalification is
+required before activation.
+
+Require actual release-head PR checks. R9 remains bound to the accepted
+implementation SHA, and GP-01 does not waive new failures on another SHA.
+Run the M5 physical iPhone Safari and Android Chrome checklist on authorized
+HTTPS preview before publication.

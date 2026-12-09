@@ -4,8 +4,8 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current public application source is `0.6.0` — Time & Everyday
-Calculators. GitHub Release and deployment records are verified separately;
+The current public application source is `0.6.1` — Correctness, Security and
+Architecture Maintenance. GitHub Release and deployment records are verified separately;
 `v0.5.0` was published as a numbered GitHub Release on 2026-12-03. The
 dashboard and reporting packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
@@ -814,10 +814,9 @@ v0.6.0 is complete when:
 
 ## Version 0.6.1 — Correctness, Security and Architecture Maintenance
 
-Status: in progress on `feature/v0.6.1-correctness-maintenance` from the
-published v0.6.0 commit `753749145d7a637973bd90d19aa564367a1bd037`. Not
-released, not release-ready and not deployed. The package version stays
-`0.6.0` during maintenance.
+The source version is `0.6.1`. The maintenance plan records the accepted
+implementation checkpoint, release exceptions and remaining acceptance.
+GitHub publication and deployment are tracked separately.
 
 ### Goal
 
@@ -1063,7 +1062,7 @@ v0.5.0  Developer & Text Utility Suite (released 2026-12-03)
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
         ↓
-v0.6.1  Correctness, Security and Architecture Maintenance (in progress)
+v0.6.1  Correctness, Security and Architecture Maintenance
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1144,7 +1143,7 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current (2026-12-05): v0.6.1 maintenance follows the
+Historical checkpoint (2026-12-05): v0.6.1 maintenance followed the
 [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1
 are recorded there; M2 is next and needs its own authorization. The v0.6.0
 record below is historical.

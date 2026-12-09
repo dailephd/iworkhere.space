@@ -495,3 +495,30 @@ validation push runs GitHub CI with no automatic deployment and that a
 full-preview push creates all required previews. Verify production behavior
 on its authorized path. Per-application preview selection remains a
 separate optimization and has no active repository selector.
+
+## Production configuration gate for release
+
+Before authorizing a production deployment or merging a release PR that
+triggers production deployment, inspect authoritative effective Production
+metadata for `iworkhere-space`. Confirm complete inventory visibility with
+decryption disabled. These test and isolated-environment variables must be
+absent:
+
+- `SUPPORT_GITHUB_API_URL`
+- `SUPPORT_RESEND_API_URL`
+- `SUPPORT_TURNSTILE_VERIFY_URL`
+
+Any present override, omitted field, partial inventory, access error or
+inconclusive inspection stops publication. Do not remove settings as part of
+the check. Verify that the exact release source uses the approved HTTPS
+defaults `https://api.github.com`, `https://api.resend.com` and
+`https://challenges.cloudflare.com/turnstile/v0/siteverify`. Verify the
+applicable advertising-denial and consent boundaries. Both live advertising
+providers stay disabled for this maintenance release.
+
+Keep a redacted receipt with project, target, observation timestamp, inventory
+completeness, each override's presence or absence, approved defaults, exact
+release SHA and result. Do not retrieve credential values. GP-07 admitted
+current configuration evidence for the implementation checkpoint. Operators
+can still configure overrides, so a fresh check is mandatory before every
+production-triggering release action.

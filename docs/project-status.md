@@ -1,6 +1,21 @@
 # PROJECT STATUS
 
-## v0.6.1 maintenance — in progress (M0 to M9, 2026-12-08)
+## Current source — v0.6.1 maintenance
+
+- Public application package `0.6.1`. Dashboard and Reporting retain their
+  independent `0.1.0` versions. GitHub Release and Vercel deployment records
+  establish publication and production state.
+- Step 5 accepted implementation SHA `fdec7bd620d0ae75814ced5d13a06f71450e86dc`.
+  The [maintenance plan](plans/v0.6.1-implementation-plan.md) owns the 29-defect
+  ledger, the native 18/19 R9 outcome and the narrow TinyAdz exception.
+- Lab 0.11.1 reported code-rot INCOMPLETE, exit 2, with 90 findings and 612
+  coverage gaps. GP-05 accepted the limitation with zero demonstrated
+  release-blocking findings.
+- The [deployment policy](DEPLOYMENT.md) owns the fail-closed production
+  endpoint recheck. Full-preview, physical-device, GitHub governance and
+  deployed acceptance remain separate gates. Live advertising stays disabled.
+
+## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
@@ -124,7 +139,7 @@
   and hosted execution of the configured enabled-mode lanes (DEF-20).
   Environment-sensitive tests (DEF-27) have passed with M6's isolation.
 
-## Current source — v0.6.0 — Time & Everyday Calculators
+## v0.6.0 source baseline — Time & Everyday Calculators
 
 - Public application package `0.6.0`. Dashboard and Reporting remain `0.1.0`.
 - Inventory: 30 registered utilities in seven categories (three Time, two Math),
