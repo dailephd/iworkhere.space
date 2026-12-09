@@ -34,7 +34,7 @@ effectively enabled. Registry declarations still determine tool eligibility.
 Shared support configuration suppresses both providers.
 See [advertising](ADVERTISING.md).
 
-## v0.6.0 architecture extension (current)
+## v0.6.0 catalog architecture extension
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) specifies
 three client tool components with private domain logic, a shared Gregorian
@@ -115,6 +115,29 @@ a separately restricted writer for operational evidence. Manual collection is
 validated; automatic health collection is deferred. See
 [observability](OBSERVABILITY.md) and [project status](project-status.md).
 
+Response security headers (v0.6.1 M2 and M2-R1, DEF-02) have two owners per
+application, and no response carries policies from both:
+
+- `src/proxy.ts` (and `dashboard/src/proxy.ts`, `reporting/src/proxy.ts`) owns
+  the document `Content-Security-Policy`. It creates a fresh 128-bit nonce for
+  every request, replaces any caller-supplied `x-nonce` or policy request
+  header, forwards the nonce to rendering, and sets the response policy. It
+  never reads or changes authorization. It is the only proxy layer. The public
+  app's proxy also sends the build's offline generation as
+  `x-offline-generation` (v0.6.1 M4; see Service worker below).
+- Each `next.config.ts` `headers()` owns the non-CSP headers for every response
+  and the policy of paths the proxy does not match. For the public app that is
+  the worker policy on `/_next/static/`, `/vendor/` and `/sw.js`.
+
+The root layout reads the nonce through `headers()` and attaches it to the
+theme initialization script; a missing or malformed value leaves the script
+without one, so it is blocked. Reading request headers makes every page dynamic:
+the year-long edge cache of the formerly static pages is gone and each document
+is rendered per request. Next.js attaches the nonce to its own scripts. The HEIC
+worker imports the `heic-to/csp` entry, which runs without string evaluation.
+The Vercel edge keeps HSTS. Policy details are in
+[DEPLOYMENT.md](DEPLOYMENT.md#response-security-headers-v061-m2-and-m2-r1-def-02).
+
 ## Calculator same-document query updates (A02)
 
 ToolClientFrame remains the query synchronization owner. Its existing setQuery
@@ -141,7 +164,8 @@ records the inspected baseline and distinguishes source from live observations.
 
 Existing registry, category, metadata, route, processing, storage, telemetry
 and advertisement owners remain authoritative. Correct titles in lib/seo,
-arithmetic in the existing math/everyday/time owners, and caching in public/sw.js.
+arithmetic in the existing math/everyday/time owners, and caching in the served
+service worker. The generation-aware worker and its lifecycle are specified below.
 No new tool registry, calculation framework or processing engine is introduced.
 
 The bounded new node is src/module/content/taskGuide.ts, containing exactly
@@ -427,6 +451,8 @@ graph TD
     metadata -->|"delegates"| registry
     serverPage -->|"renders"| tcf
     tcf --> teb
+    tcf -->|"resolveToolComponent(id)"| binding["tool/componentRegistry.client.tsx"]
+    binding -->|"dynamic import of one tool"| toolImpl
     teb --> toolImpl
     toolImpl -->|"trackEvent / logEvent"| obs
     obs --> analytics
@@ -463,6 +489,11 @@ graph TD
 - `/api/metric` — Bounded measurement ingestion (`api/metric/route.ts`)
 - `/api/observability/maintenance` — Cron-protected rollup/retention (`api/observability/maintenance/route.ts`)
 
+The public proxy rejects malformed percent encoding in a single parameter of
+the four dynamic page families with HTTP 400 before Next.js route matching.
+Unknown well-formed resources still use their existing 404 metadata and page
+owners. The proxy keeps its request-specific document policy on the 400.
+
 **Supporting files:**
 - `navData.ts` — Navigation item definitions
 - `global.css` — CSS custom properties for theming
@@ -488,7 +519,9 @@ graph TD
 - `layout/` — App shell, header, footer, navigation and optional ad slots,
   layout types, ServiceWorkerRegister
 - `tool/` — Tool-specific presentation components (ToolPageTemplate,
-  ToolClientFrame, ToolSection, ToolErrorBoundary)
+  ToolClientFrame, ToolSection, ToolErrorBoundary) and the shared clipboard
+  lifecycle hook `useClipboardResult` (v0.6.1 M5). Like ToolErrorBoundary, it
+  receives the tool identity as an opaque string for telemetry only.
 
 ### lib/
 - Generic helpers (SEO helpers, formatting utilities, storage abstraction)
@@ -531,9 +564,20 @@ in `src/module/tool/registry.ts` via the `tool_definition_list` array.
   (`[data-category]`); see DESIGN.md.
 
 ### Registry (`src/module/tool/registry.ts`)
-- Single source of truth for all tool definitions
+- Single source of truth for all tool definitions (metadata only, since v0.6.1 M3)
 - Provides low-level queries: `getToolBySlug()`, `getToolByCategory()`
-- All tools are explicitly imported and registered
+- Imports no tool implementation and never imports the component resolver
+- Exports `RegisteredToolId`, derived from its own declared ids
+
+### Component binding (`src/module/tool/componentRegistry.client.tsx`)
+- Runtime binding owner: one top-level `next/dynamic` import per registered id,
+  with a literal path and explicit named export
+- `Record<RegisteredToolId, ...>` makes the table exhaustive at compile time;
+  `resolveToolComponent(id)` returns a stable component or `undefined`
+- Reached only through `ToolClientFrame` from the tool route. Home, Discover, category,
+  Guide, sitemap, layout, scripts and metadata never import it
+  (`toolLoadingBoundary.test.ts` enforces this)
+- Not a second catalog: it holds no metadata
 
 ### Metadata index (`src/module/tool/metadata.ts`)
 - Higher-level query layer wrapping the registry
@@ -677,6 +721,33 @@ Combined facade unifying analytics and logging.
 
 ---
 
+## Clipboard result lifecycle (`src/component/tool/useClipboardResult.ts`, v0.6.1 M5, DEF-11)
+
+All 12 tools that copy a result use one client hook instead of their own
+`navigator.clipboard` handling:
+
+- The tool owns its result, the exact text of each copy target, its result
+  transitions and every visible message. The hook owns the native write, the
+  current status (`idle`, `copied` or `failed`, with the target) and telemetry.
+- `copy(target, text)` calls `navigator.clipboard.writeText` synchronously in
+  the click handler (transient user activation is kept). A missing API, a
+  synchronous throw and a rejection are all failures; `copy` never rejects.
+- Identity: each `copy` is a new attempt, and `invalidate()` or unmount starts a
+  new result generation. Only the latest attempt of the current generation of a
+  mounted instance changes status or reports. Earlier attempts still settle
+  (an issued native write cannot be cancelled) but are ignored.
+- `invalidate()` returns the status to idle synchronously. Tools call it at
+  every result transition: edit, mode change, new result and Reset. Html and
+  Markdown also call it before any other message reuses their shared status
+  and alert regions.
+- Telemetry is best-effort and content-free: `tool_result_copied` { toolId,
+  slug } on success, `captureError(new Error("Clipboard write failed"),
+  { toolId, boundary })` on failure. A telemetry exception never changes the
+  outcome.
+- There is no global store, no clipboard reading, no fallback copy mechanism,
+  and ToolClientFrame is not involved. The hook is imported only by tool
+  implementations, so it stays inside route-lazy tool chunks (M3).
+
 ## Error Handling Policy
 
 ### Tool Error Boundary (`src/component/tool/ToolErrorBoundary.tsx`)
@@ -781,27 +852,59 @@ registry and runtime ownership.
 
 ---
 
-## Service worker (`public/sw.js`)
+## Service worker (`src/app/sw.js/`, v0.6.1 M4, DEF-04)
 
-Minimal offline caching for PWA support.
+Minimal offline caching for PWA support, aware of deployment generations.
+
+### Offline generation
+- `npm run build` runs `script/build.ts`, which creates one random generation
+  per build (16 bytes, 32 lowercase hex) and runs `next build` with it.
+- `next.config.ts` is a phase function. In `PHASE_PRODUCTION_BUILD` it requires a
+  valid generation (otherwise the build fails) and compiles it into server code
+  only (`compiler.defineServer`); no client bundle carries it. `next start`,
+  standalone servers and containers never read it from their environment.
+- `workerSource.ts` owns the contract (`readOfflineGeneration`,
+  `isOfflineGeneration`, `buildWorkerSource`). `src/proxy.ts` sends it on
+  document responses forwarded to the app as `x-offline-generation`; the route handler `route.ts` (dynamic, the
+  only owner of `/sw.js`) serves `var GENERATION = "<g>";` plus the fixed worker
+  body as `application/javascript`, `Cache-Control: no-cache`, under the worker
+  CSP from `next.config.ts`; without a generation (development) it answers 404.
 
 ### Strategy
-- **Install**: Precaches `/` and `/discover`
-- **Navigation requests**: Network first, cache fallback (stale-while-offline)
-- **Static assets**: Cache first, network fallback
+- **Cache**: one cache, `iworkhere-shell-g1-<generation>`.
+- **Install**: fetches and verifies `/` and `/discover`, then writes an install
+  record (`/__offline/install-record`, sequence = highest recorded + 1) and the
+  documents; nothing is written or deleted when verification fails.
+- **Lifecycle**: no `skipWaiting`, no `clients.claim`, no forced reload. A new
+  generation waits until the previous generation's pages are closed.
+- **Activation**: retires legacy (`app-shell-v1`, `iworkhere-shell-v*`) and
+  malformed owned caches and generation caches with a lower or missing install
+  sequence; keeps newer generations and unrelated names; never orders by name.
+- **Navigation requests**: network first. Stored only when the response proves
+  this generation and carries one coherent nonce policy matching every body
+  nonce; offline, the same path of this generation's cache is replayed with its
+  stored headers, otherwise 503.
+- **Static assets**: cache first for content-addressed allowlisted prefixes;
+  pages that received another generation's document use the network only.
 - **Turbopack worker bootstrap**: Reconstruct cached responses without the
   stored response URL. Different entries share its pathname and use fragment
   parameters, which Cache API keys cannot distinguish. The worker retains its
   constructor URL/fragment while the bootstrap remains available offline.
-  Runtime assets cache on demand; no PDF asset is precached.
-- **API routes**: Network only (no caching)
-- **Activation**: Cleans old caches, claims all clients
+  Runtime assets cache on demand; no PDF asset or tool implementation is
+  precached.
+- **API, RSC, prefetch, data, query-bearing and root control requests**:
+  network only (no caching).
 
 ### Registration
 - `ServiceWorkerRegister` (`src/component/layout/ServiceWorkerRegister.tsx`) —
   Client component
-- Registers `/sw.js` on mount, fails silently
+- Registers `/sw.js` on mount with `scope: "/"` and `updateViaCache: "none"`,
+  fails silently
 - Included in root `layout.tsx`
+
+Details and the transition evidence are in
+[ServiceWorkerRegister.md](components/ServiceWorkerRegister.md) and
+[TESTING.md](TESTING.md).
 
 ---
 
@@ -831,11 +934,31 @@ Dynamic metadata generation from tool definitions.
 - `buildToolMetadata(seo)` — generates Next.js `Metadata` from tool SEO data
 - `buildCategoryMetadata(slug, title, description)` — generates metadata for
   category pages
+- `buildPageMetadata(seo)` — title, description, canonical, social fields and
+  the environment robots policy for any valid page
+- `buildNotFoundMetadata()` — the not-found title and
+  `robots: { index: false, follow: false }` only (v0.6.1 M1, DEF-01)
+
+### Metadata ownership (v0.6.1 M1)
+- The root layout owns only site-wide metadata: `metadataBase`, `manifest` and
+  the `google-adsense-account` verification value. It sets no title,
+  description, canonical, social fields or robots directive.
+- Every valid page owns its own page metadata through the builders above; the
+  Home page owns the Home title, description, canonical and social fields.
+- Missing resources use `buildNotFoundMetadata()`: `src/app/not-found.tsx` and
+  the `generateMetadata` fallback of the tool, category, guide and workflow
+  dynamic routes. Next.js streams route metadata and applies it after
+  hydration, so a fallback must never be `{}` (that resolved to inherited
+  metadata and overrode the not-found metadata).
+- Native `notFound()`, the HTTP 404 status, the permanent redirects and workflow
+  `dynamicParams = false` are unchanged. There is no middleware or client-side
+  metadata repair.
 
 ### Rules
 - No hardcoded SEO in page files
 - Tool pages export `generateMetadata` that calls `buildToolMetadata`
 - Category pages export `generateMetadata` that calls `buildCategoryMetadata`
+- Missing-resource fallbacks return `buildNotFoundMetadata()`
 - Scales automatically when new tools are added to registry
 
 ---

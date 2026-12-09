@@ -1,6 +1,6 @@
 {
   "name": "iworkhere.space",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "scripts": {
     "dev": "npm run dev:check && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Dev.ps1",
@@ -9,12 +9,14 @@
     "docker:ready": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Start-DockerDesktop.ps1",
     "dev:docker": "npm run docker:ready && docker compose up --build -d",
     "dev:docker:down": "npm run docker:ready && docker compose down --remove-orphans",
-    "build": "next build",
+    "build": "tsx script/build.ts",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:lane": "tsx script/e2eLane.ts",
+    "test:e2e:transition": "tsx script/e2eTransition.ts",
     "test:e2e:telemetry": "playwright test --config playwright.telemetry.config.ts",
     "test:container": "tsx script/containerSmoke.ts",
     "verify": "tsx script/verify.ts",

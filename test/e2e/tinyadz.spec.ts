@@ -1,9 +1,13 @@
-import { test as rawTest, type Page } from "@playwright/test";
-import { expect, test } from "./support/fixture";
+import type { Page } from "@playwright/test";
+import { expect, isolatedTest as rawTest, test } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
+import { openToolPopup, waitForProtectedTool } from "./support/providerNewTab";
+import { waitForHydration } from "./support/hydration";
 import { interceptTurnstileWidget } from "./support/turnstileWidget";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 
 const mode = process.env.E2E_TINYADZ_MODE ?? "off";
+const lane = resolveProviderLane();
 const script = "https://cdn.apitiny.net/scripts/v2.0/main.js";
 const slot = "[ta-ad-container]";
 const marker = "[data-synthetic-tinyadz]";
@@ -20,6 +24,14 @@ test.use({ serviceWorkers: "block" });
 
 function token(page: Page, key = "document"): Promise<string | undefined> {
     return page.evaluate(key => document.documentElement.getAttribute(`data-test-${key}`) ?? undefined, key);
+}
+
+async function readyTinyAdzDocument(page: Page): Promise<string> {
+    const marker = /^(?:0(?:\.\d+)?|[1-9](?:\.\d+)?e-\d+)$/;
+    await expect(page.locator("html")).toHaveAttribute("data-test-document", marker);
+    const id = await token(page);
+    if (!id || !marker.test(id) || Number(id) >= 1) throw new Error("TinyAdz document marker is missing or invalid");
+    return id;
 }
 
 async function mockProvider(page: Page, fill = true): Promise<string[]> {
@@ -61,14 +73,17 @@ async function assertNoTinyAdz(page: Page) {
 }
 
 test("default off keeps the catalog free of TinyAdz markup and preserves client navigation", async ({ page }) => {
-    test.skip(mode !== "off", "Requires the default production build");
+    // Any lane where TinyAdz does not render. With AdSense rendering, the shell deliberately turns catalog
+    // navigation into a new document (requiresAdvertisingDocument), so the document must change instead.
+    test.skip(lane.tinyAdz, "Requires a lane in which TinyAdz does not render");
     const requests = await mockProvider(page);
     await page.goto("/");
     await assertNoTinyAdz(page);
     const catalogDocument = await token(page);
     await page.getByRole("button", { name: "Search tools" }).click();
     await expect(page).toHaveURL(/\/discover#tool-search$/);
-    expect(await token(page)).toBe(catalogDocument);
+    if (lane.adsense) expect(await token(page)).not.toBe(catalogDocument);
+    else expect(await token(page)).toBe(catalogDocument);
     await assertNoTinyAdz(page);
     expect(requests).toEqual([]);
 });
@@ -284,28 +299,40 @@ test.describe("controlled TinyAdz demo", () => {
         expect(await token(page)).not.toBe(toolDocument);
     });
 
-    test("the catalog card and new-tab navigation enter clean documents", async ({ page, context }) => {
+    test("the catalog card and new-tab navigation enter clean documents", async ({ page }, info) => {
         await mockProvider(page);
         await page.goto("/");
         await expect(page.locator(marker).first()).toBeVisible();
-        const origin = await token(page);
+        await waitForHydration(page);
+        const origin = await readyTinyAdzDocument(page);
+        const catalogUrl = page.url();
+        const destination = new URL("/tool/calculator", catalogUrl).href;
         const card = page.locator('main a[href="/tool/calculator"]').first();
-        await expect(card).toBeVisible();
-        const [tab] = await Promise.all([context.waitForEvent("page"), card.click({ modifiers: ["ControlOrMeta"] })]);
-        await tab.waitForLoadState();
-        await expect(tab).toHaveURL(/\/tool\/calculator$/);
+        const started = performance.now();
+        const tab = await openToolPopup(page, card, destination, info);
+        const tabId = await readyTinyAdzDocument(tab);
+        expect(tabId).not.toBe(origin);
+        await waitForProtectedTool(tab, "Calculator");
         await assertNoTinyAdz(tab);
-        expect(await token(page)).toBe(origin);
+        await expect(page).toHaveURL(catalogUrl);
+        expect(await readyTinyAdzDocument(page)).toBe(origin);
+        await info.attach("provider-destination-readiness", {
+            body: JSON.stringify({ origin, tabId, destination, elapsedMs: performance.now() - started }),
+            contentType: "application/json",
+        });
         await tab.close();
         await card.click();
-        await expect(page).toHaveURL(/\/tool\/calculator$/);
-        await expect.poll(() => token(page)).toBeTruthy();
-        expect(await token(page)).not.toBe(origin);
+        await expect(page).toHaveURL(destination);
+        expect(await readyTinyAdzDocument(page)).not.toBe(origin);
+        await waitForProtectedTool(page, "Calculator");
         await assertNoTinyAdz(page);
         await page.getByRole("link", { name: "iworkhere.space" }).first().click();
+        await expect(page).toHaveURL(catalogUrl);
         await expect(page.locator(marker).first()).toBeVisible();
         await page.locator('[data-site-footer] a[href="/privacy"]').click();
-        await expect(page).toHaveURL(/\/privacy$/);
+        await expect(page).toHaveURL(new URL("/privacy", catalogUrl).href);
+        await readyTinyAdzDocument(page);
+        await waitForHydration(page);
         await assertNoTinyAdz(page);
     });
 
@@ -321,7 +348,8 @@ test.describe("controlled TinyAdz demo", () => {
 });
 
 // A blocked resource deliberately emits a browser console error. Capture the expected
-// failure separately from app console/hydration errors in the usual shared fixture.
+// failure separately from app console/hydration errors in the usual shared fixture; the provider
+// isolation boundary still applies (isolatedTest), and the spec's own route answers the loader.
 rawTest.describe("TinyAdz script failures", () => {
     rawTest.use({ serviceWorkers: "block" });
     for (const failure of ["blocked", "unavailable"] as const) {

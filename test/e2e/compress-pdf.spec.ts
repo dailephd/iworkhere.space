@@ -67,9 +67,9 @@ test("Compress PDF: SSR guide, discovery, category and exact sitemap", async ({ 
     await page.goto("/category/document"); await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(5);
     const xml = await (await request.get("/sitemap.xml")).text(); expect(xml.match(/<loc>/g)).toHaveLength(48); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2); expect(xml.match(/<loc>https:\/\/iworkhere.space\/tool\/compress-pdf<\/loc>/g)).toHaveLength(1);
 });
-test("Compress PDF: cold unrelated routes request no PDF processing payload", async ({ browser }, info) => {
+test("Compress PDF: cold unrelated routes request no PDF processing payload", async ({ createIsolatedContext }, info) => {
     for (const route of ["/", "/discover", "/tool/image-converter"]) {
-        const context = await browser.newContext(), page = await context.newPage(), requests: string[] = [];
+        const context = await createIsolatedContext(), page = await context.newPage(), requests: string[] = [];
         context.on("request", request => requests.push(new URL(request.url()).pathname));
         await page.goto(route, { waitUntil: "networkidle" }); expect(requests.filter(url => /qpdf|pdf\.worker|pdfLib\.worker|pdfjs|pdfjs-dist/.test(url))).toEqual([]);
         await info.attach(`cold-${route.replaceAll("/", "-")}`, { body: JSON.stringify(requests), contentType: "application/json" }); await context.close();

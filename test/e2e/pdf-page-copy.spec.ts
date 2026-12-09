@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { Page, TestInfo } from "@playwright/test";
+import type { Locator, Page, TestInfo } from "@playwright/test";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 const fixture = (name: string) => path.resolve(`test/fixtures/pdf/${name}.pdf`);
 interface PdfSemanticPage { width: number; height: number; rotation: number; text: string }
@@ -49,8 +50,13 @@ async function observe(page: Page) {
     return requests;
 }
 const resources = (page: Page) => page.evaluate(() => (window as unknown as { pdfToolResources: { created: string[]; revoked: string[]; workers: string[] } }).pdfToolResources);
-// Files chosen before hydration can be dropped silently (the container run lost ten files this way); Themes enables once hydrated.
-async function waitForHydration(page: Page) { await expect(page.getByRole("button", { name: "Themes", exact: true })).toBeEnabled(); }
+// v0.6.1 M6 (DEF-08): PDF inspection takes as long as the host load makes it, so wait for the application's own
+// completion signal, bounded by the test timeout, not by the 5 s assertion default.
+// The tool inspects files one after another and publishes the outcome in the same render that removes this status.
+async function chooseAndAwaitInspection(page: Page, input: Locator, files: Parameters<Locator["setInputFiles"]>[0]) {
+    await input.setInputFiles(files);
+    await page.getByRole("status").filter({ hasText: "Inspecting PDFs" }).waitFor({ state: "detached" });
+}
 async function noOverflow(page: Page) { expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true); }
 
 test("Merge: real ordered local PDFs, keyboard controls, verified download and lifecycle", async ({ page }, info) => {
@@ -104,7 +110,7 @@ test("Split: multiple ordered groups, overlap, verified individual downloads and
     await info.attach("split-local-evidence", { body: JSON.stringify(log), contentType: "application/json" });
 });
 
-test("document registry discovery, search, initial SEO/guides and 47 canonical sitemap URLs", async ({ page, request }) => {
+test("document registry discovery, search and initial SEO/guides", async ({ page, request }) => {
     for (const [slug, name, related] of [["merge-pdf", "Merge PDF", "split-pdf"], ["split-pdf", "Split PDF", "merge-pdf"]]) {
         const html = await (await request.get(`/tool/${slug}`)).text();
         expect(html).toContain(`<h1`); expect(html).toContain(name); expect(html).toContain("How to use");
@@ -122,7 +128,12 @@ test("document registry discovery, search, initial SEO/guides and 47 canonical s
     for (const slug of ["merge-pdf", "split-pdf"]) await expect(other.locator(`a[href="/tool/${slug}"]`)).toHaveCount(1);
     await page.goto("/discover", { waitUntil: "networkidle" }); await page.getByLabel("Search", { exact: true }).fill("pdf");
     await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(5);
-    const xml = await (await request.get("/sitemap.xml")).text(); expect(xml.match(/<loc>/g)).toHaveLength(48); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
+});
+
+test("the sitemap includes 48 canonical URLs and the document family routes", async ({ request }) => {
+    const response = await request.get("/sitemap.xml");
+    expect(response.ok()).toBe(true);
+    const xml = await response.text(); expect(xml.match(/<loc>/g)).toHaveLength(48); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
     for (const route of ["/tool/merge-pdf", "/tool/split-pdf", "/category/document"]) expect(xml.split(`<loc>https://iworkhere.space${route}</loc>`)).toHaveLength(2);
     expect(xml).not.toMatch(/vercel\.app|<loc>[^<]*[?#]/);
 });
@@ -200,17 +211,17 @@ test.describe("Merge PDF limit boundaries", () => {
         await observe(page); await page.goto("/tool/merge-pdf"); await waitForHydration(page);
         const input = page.getByLabel("Choose PDFs", { exact: true });
         const names = Array.from({ length: 10 }, (_, index) => `f${String(index + 1).padStart(2, "0")}.pdf`);
-        await input.setInputFiles(await Promise.all(names.map(async (name, index) => named(name, await syntheticPdf(`F${String(index + 1).padStart(2, "0")}`, 1)))));
+        await chooseAndAwaitInspection(page, input, await Promise.all(names.map(async (name, index) => named(name, await syntheticPdf(`F${String(index + 1).padStart(2, "0")}`, 1)))));
         await expect(mergeList(page)).toHaveCount(10);
         await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Merged PDF ready" })).toBeFocused();
         expect(await downloadedText(page, info, "Download merged PDF", "f01-merged.pdf")).toEqual(names.flatMap((_, index) => labels(`F${String(index + 1).padStart(2, "0")}`, 1)));
-        await input.setInputFiles(named("f11.pdf", await syntheticPdf("F11", 1)));
+        await chooseAndAwaitInspection(page, input, named("f11.pdf", await syntheticPdf("F11", 1)));
         await expectRejected(page, "Merge accepts at most 10 PDFs", names);
         await page.getByRole("button", { name: "Reset", exact: true }).click();
-        await input.setInputFiles(await Promise.all(names.slice(0, 9).map(async (name, index) => named(name, await syntheticPdf(`F${String(index + 1).padStart(2, "0")}`, 1)))));
+        await chooseAndAwaitInspection(page, input, await Promise.all(names.slice(0, 9).map(async (name, index) => named(name, await syntheticPdf(`F${String(index + 1).padStart(2, "0")}`, 1)))));
         await expect(mergeList(page)).toHaveCount(9);
-        await input.setInputFiles([named("x1.pdf", await syntheticPdf("X1", 1)), named("x2.pdf", await syntheticPdf("X2", 1))]);
+        await chooseAndAwaitInspection(page, input, [named("x1.pdf", await syntheticPdf("X1", 1)), named("x2.pdf", await syntheticPdf("X2", 1))]);
         await expectRejected(page, "Merge accepts at most 10 PDFs", names.slice(0, 9));
     });
 
@@ -219,14 +230,14 @@ test.describe("Merge PDF limit boundaries", () => {
         const input = page.getByLabel("Choose PDFs", { exact: true });
         const exact = await syntheticPdf("BIG", 1, 10 * MIB);
         expect(exact.length).toBe(10 * MIB);
-        await input.setInputFiles([named("exact-10mib.pdf", exact), named("small.pdf", await syntheticPdf("SM", 2))]);
+        await chooseAndAwaitInspection(page, input, [named("exact-10mib.pdf", exact), named("small.pdf", await syntheticPdf("SM", 2))]);
         await expect(mergeList(page)).toHaveCount(2);
         await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Merged PDF ready" })).toBeFocused();
         expect(await downloadedText(page, info, "Download merged PDF", "exact-10mib-merged.pdf")).toEqual([...labels("BIG", 1), ...labels("SM", 2)]);
         const over = await syntheticPdf("OVER", 1, 10 * MIB + 1);
         expect(over.length).toBe(10 * MIB + 1);
-        await input.setInputFiles([named("ok-before-over.pdf", await syntheticPdf("OK", 1)), named("over-10mib.pdf", over)]);
+        await chooseAndAwaitInspection(page, input, [named("ok-before-over.pdf", await syntheticPdf("OK", 1)), named("over-10mib.pdf", over)]);
         await expectRejected(page, "exceeds the 10 MiB source limit", ["exact-10mib.pdf", "small.pdf"]);
     });
 
@@ -234,22 +245,22 @@ test.describe("Merge PDF limit boundaries", () => {
         await observe(page); await page.goto("/tool/merge-pdf"); await waitForHydration(page);
         const input = page.getByLabel("Choose PDFs", { exact: true });
         const first = await syntheticPdf("A", 1, 10 * MIB), second = await syntheticPdf("B", 1, 10 * MIB);
-        await input.setInputFiles([named("a.pdf", first), named("b.pdf", second), named("c.pdf", await syntheticPdf("C", 1, 5 * MIB))]);
+        await chooseAndAwaitInspection(page, input, [named("a.pdf", first), named("b.pdf", second), named("c.pdf", await syntheticPdf("C", 1, 5 * MIB))]);
         await expect(mergeList(page)).toHaveCount(3);
         await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Merged PDF ready" })).toBeFocused();
         expect(await downloadedText(page, info, "Download merged PDF", "a-merged.pdf")).toEqual([...labels("A", 1), ...labels("B", 1), ...labels("C", 1)]);
         await page.getByRole("button", { name: "Reset", exact: true }).click();
-        await input.setInputFiles([named("a.pdf", first), named("b.pdf", second)]);
+        await chooseAndAwaitInspection(page, input, [named("a.pdf", first), named("b.pdf", second)]);
         await expect(mergeList(page)).toHaveCount(2);
-        await input.setInputFiles(named("c-plus-one.pdf", await syntheticPdf("C", 1, 5 * MIB + 1)));
+        await chooseAndAwaitInspection(page, input, named("c-plus-one.pdf", await syntheticPdf("C", 1, 5 * MIB + 1)));
         await expectRejected(page, "The combined sources exceed 25 MiB", ["a.pdf", "b.pdf"]);
     });
 
     test("100-page output: 50 + 50 pages merge in order, one more page is rejected without losing prior files", async ({ page }, info) => {
         await observe(page); await page.goto("/tool/merge-pdf"); await waitForHydration(page);
         const input = page.getByLabel("Choose PDFs", { exact: true });
-        await input.setInputFiles([named("front.pdf", await syntheticPdf("FRONT", 50)), named("back.pdf", await syntheticPdf("BACK", 50))]);
+        await chooseAndAwaitInspection(page, input, [named("front.pdf", await syntheticPdf("FRONT", 50)), named("back.pdf", await syntheticPdf("BACK", 50))]);
         await expect(mergeList(page)).toHaveCount(2);
         await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Merged PDF ready" })).toBeFocused();
@@ -257,14 +268,14 @@ test.describe("Merge PDF limit boundaries", () => {
         const text = await downloadedText(page, info, "Download merged PDF", "front-merged.pdf");
         expect(text).toHaveLength(100);
         expect(text).toEqual([...labels("FRONT", 50), ...labels("BACK", 50)]);
-        await input.setInputFiles(named("one-more.pdf", await syntheticPdf("MORE", 1)));
+        await chooseAndAwaitInspection(page, input, named("one-more.pdf", await syntheticPdf("MORE", 1)));
         await expectRejected(page, "The combined sources exceed 100 pages", ["front.pdf", "back.pdf"]);
         await page.getByRole("button", { name: "Reset", exact: true }).click();
-        await input.setInputFiles([named("a.pdf", await syntheticPdf("A", 50)), named("b.pdf", await syntheticPdf("B", 51))]);
+        await chooseAndAwaitInspection(page, input, [named("a.pdf", await syntheticPdf("A", 50)), named("b.pdf", await syntheticPdf("B", 51))]);
         const alert = page.getByRole("main").getByRole("alert");
         await expect(alert).toContainText("The combined sources exceed 100 pages");
         await expect(mergeList(page)).toHaveCount(0);
-        await input.setInputFiles(named("single-101.pdf", await syntheticPdf("S", 101)));
+        await chooseAndAwaitInspection(page, input, named("single-101.pdf", await syntheticPdf("S", 101)));
         await expect(alert).toContainText("exceeds the 100-page limit"); await expect(mergeList(page)).toHaveCount(0);
     });
 });

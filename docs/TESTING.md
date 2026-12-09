@@ -1,5 +1,315 @@
 # TESTING
 
+## v0.6.1 M6 test reliability, coverage and verification integrity
+
+### Waits
+
+A browser journey that types or chooses files first calls `waitForHydration`
+(`test/e2e/support/hydration.ts`): server HTML already shows controls and default
+results, but input made before React attaches is ignored. A journey that starts
+load-dependent work waits for the application's own completion signal, bounded by
+the test timeout. Do not add retries, sleeps or a larger global timeout.
+
+### Windows loopback mitigation (DEF-09)
+
+On win32, when the base URL is loopback, the global setup adds
+`TcpPortRandomizationWin` to Playwright's own `--disable-features` list and
+passes the merged switch to every launch. Chromium honors only the last such
+switch, so appending a bare switch would discard Playwright's defaults;
+`browser-launch.spec.ts` checks the effective command line. The run prints
+`E2E Windows loopback mitigation: on` or `off`.
+`E2E_DISABLE_TCP_PORT_RANDOMIZATION_WIN=false` runs without it for diagnosis.
+Linux, macOS and non-loopback targets are unaffected. A pass with the mitigation
+does not describe default Windows behavior. An `ERR_NO_BUFFER_SPACE` failure is
+still a failure. Remove the mitigation when the installed Playwright disables the
+feature itself (upstream 1.65.0 does; this repository is on 1.63.0).
+
+### Hermetic unit environment (DEF-27)
+
+Vitest sets `NODE_ENV=test` and removes application and deployment variables
+inherited from the shell (`test/setup/`). A test that needs a value stubs it.
+`script/ambientConfiguration.test.ts` fails when production source reads a
+variable the pattern list does not cover.
+
+### Configured browser lanes
+
+`npm run test:e2e:lane -- <name>` removes inherited configuration, builds and
+runs the lane's specifications (`script/e2eLane.ts`). It overwrites `.next`, so
+run lanes one at a time and rebuild afterwards.
+
+| Lane | Configuration | Hosted job |
+| --- | --- | --- |
+| ordinary (`npm run test:e2e`) | default build | E2E `e2e` |
+| `support-only` | support entry enabled | E2E `e2e-support` |
+| `adsense` | AdSense | E2E `e2e-provider` |
+| `tinyadz-demo` | TinyAdz demo | Separately authorized activation qualification via `npm run test:e2e:lane -- tinyadz-demo` |
+| `coexist` | both providers | E2E `e2e-provider` |
+| `preview` | AdSense requested, `VERCEL_ENV=preview` | E2E `e2e-provider` |
+| `support-providers` | support and both providers | E2E `e2e-provider` |
+| `discovery-enabled` | AdSense and telemetry transport, no persistence | E2E `e2e-provider` |
+| transition (`npm run test:e2e:transition`) | v0.6.0 and three current builds | E2E `e2e-transition` |
+
+Every lane keeps the provider isolation boundary: no live provider is contacted.
+The transition command needs the v0.6.0 commit in local history and writes its
+artifacts under `.my-dev-kit-workflow/transition-artifact/`. Dashboard
+`test:runtime` and `test:visual` run in the Dashboard workflow.
+
+### Acceptance inventory and contracts
+
+`test/acceptance/inventory.ts` states by hand what the product contains (routes,
+titles, utilities, categories, workflows, redirects, advertising denial, Guide
+branches, value examples, appearances). Never derive it from a registry.
+`test/acceptance/ownership.ts` states which lane executes each specification and
+skip, and which specification drives each utility. `script/acceptanceInventory.test.ts`
+and `script/ciContract.test.ts` enforce both, along with pinned actions,
+read-only permissions, uniquely named uploads that run on failure, required
+commands and reporters. Adding a utility, specification, skip or workflow step
+means updating these files. These tests show what is configured to run; only a
+hosted run shows that it passed.
+
+## v0.6.1 M5 shared clipboard lifecycle (DEF-11) and mobile acceptance (DEF-14)
+
+- `src/component/tool/useClipboardResult.test.tsx`: the hook with a deferred
+  clipboard fake and synthetic sentinel text. It covers current success and
+  failure, permission denial, a missing API, a synchronous throw, the
+  synchronous native call, invalidation before settlement, unmount, remount,
+  StrictMode, out-of-order attempts for one target and across targets, and
+  telemetry exceptions. Telemetry, captured errors and storage are inspected
+  for content.
+- `src/module/tool/clipboardConsumer.test.tsx`: every one of the 12 consumers
+  through its real component. Each target's exact payload is checked against an
+  independent expectation. The test covers the tool's own success and failure
+  feedback, the fixed failure report, and stale success and failure after each
+  applicable edit, mode change, result replacement, Reset (and Html's download)
+  and unmount. It also covers out-of-order attempts, remount and copy without a
+  result. A table test pins the consumer set.
+- Negative controls (local evidence, not committed): the 12 pre-M5 consumer
+  files, restored temporarily and byte-identically, fail 69 of the consumer
+  tests (every consumer fails at least one). Removing the hook's generation or
+  attempt check fails 121 and 16 tests.
+- `test/e2e/v061-clipboard-lifecycle.spec.ts`: the production build with real
+  Chromium clipboard writes. It covers direct load, multiple result fields,
+  Reset, worker-produced output, and client and tool-to-tool navigation. It
+  also covers a copy still pending during navigation or reload (a pass-through
+  gate delays only the settlement of the issued native write), rejection with
+  only the fixed diagnostic, and warmed offline copying. Readback in the harness
+  checks the exact payload. Windows stores clipboard text with CRLF, so readback
+  there is compared in that representation, and the written argument is
+  compared exactly.
+- DEF-14 physical iPhone/Android acceptance is not automated. Viewport emulation
+  (`mobile-chromium`) is supplementary evidence only.
+
+## v0.6.1 M4 service-worker lifecycle and deployment consistency (DEF-04)
+
+- `script/serviceWorker.test.ts`: the served worker (`buildWorkerSource`) in a VM
+  with an in-memory Cache Storage whose responses keep type, URL and redirect
+  flag. It covers:
+  - network-only classes, document admission (generation, single nonce policy,
+    body nonces, status, redirect, type, path, content type) and same-path
+    same-generation replay;
+  - installation that writes nothing on failure and orders install sequences;
+  - retirement by install sequence (never by name) that keeps newer and
+    unrelated caches;
+  - foreign-page asset bypass, the lineage bound, and the bootstrap rewrap;
+  - no `skipWaiting` and no `clients.claim`.
+- `script/build.test.ts`, `src/app/sw.js/route.test.ts`, `src/proxy.test.ts`:
+  - the generation format and a new generation per build;
+  - byte-stable worker per generation, `no-cache`, and 404 without a
+    generation;
+  - the `x-offline-generation` document header;
+  - `next.config.ts` refuses a production build without a valid generation and
+    embeds it only through `compiler.defineServer`.
+- `test/e2e/service-worker-transition.spec.ts` (ignored unless
+  `E2E_TRANSITION_ROOT` names retained standalone artifacts `generation-a`,
+  `generation-b`, `generation-c` and `legacy`):
+  - Playwright starts `test/e2e/support/generationRouter.ts`, a loopback router
+    on `127.0.0.1:3200` with control port 3299. It forwards only to the active
+    artifact's own `node server.js`, runs at most two artifact servers, gives
+    them a decoy runtime generation, and can strip `/discover`'s policy to
+    produce a failed installation.
+  - Scenarios A–K run with real workers, Cache Storage and tabs in one context
+    per scenario. Tags select lanes: `[identity]` (A, B), `[transition]`
+    (C–G, J, K), `[rollback]` (H) and `[legacy]` (I).
+  - Lifecycle is viewport-independent, so the lanes run
+    `--project=desktop-chromium`.
+  - Generation b must be built with a temporary Calculator witness attribute
+    (`data-transition-witness`) so its resources are attributable. Restore the
+    source byte-identically afterwards.
+- `script/containerSmoke.ts` checks that the packaged worker and documents name
+  the same generation, plus `no-cache`, the worker policy, the document nonce
+  policy and byte stability.
+
+## v0.6.1 M3 catalog loading isolation (DEF-03)
+
+- `src/module/tool/componentRegistry.client.test.ts`: independent binding parity. An
+  oracle table of id, module and export proves every registered id has exactly one
+  correct binding and no orphan binding exists, including a swapped binding that keeps
+  the key set intact.
+- `src/module/tool/toolLoadingBoundary.test.ts`: permanent architecture guard. No
+  metadata-only consumer (pages other than the tool route, layout, sitemap, scripts and
+  catalog modules) may reach a tool implementation or the resolver, directly or
+  transitively; type-only imports are exempt. It includes negative controls.
+- `src/component/tool/ToolClientFrame.binding.test.tsx`: an unbound id and a rejected
+  implementation load both reach `ToolErrorBoundary`; the injected-component seam is
+  kept; tool-open telemetry fires once.
+- `test/e2e/catalog-loading.spec.ts`: catalog routes receive no tool implementation and a
+  tool route receives only its own (module witnesses, desktop and mobile).
+- `test/e2e/m3-measure.spec.ts`: measurement harness, skipped unless `M3_MEASURE_DIR` is
+  set. It records resources, timing and CSP events and asserts nothing about size.
+- Qualification targets (recover the 36,956-byte growth and cut median non-tool decoded
+  JavaScript by 10%) are recorded in the plan, not asserted in CI.
+
+## v0.6.1 M2-R2 provider isolation in automated E2E (DEF-28)
+
+Automated browser acceptance never contacts a live advertising, support or
+other external provider. Every Playwright test runs inside two boundaries:
+
+- **Network boundary.** `playwright.config.ts` `globalSetup`
+  (`test/e2e/support/networkBoundary.setup.ts`) starts a loopback
+  deny-by-default proxy (`networkBoundary.ts`) and points every Chromium launch
+  at it through the launch `proxy` option. Loopback hosts (the application and
+  local fixture servers) bypass it. The proxy has no forwarding code: plain
+  HTTP gets 403 with `x-e2e-network-boundary: denied`, CONNECT is refused before
+  TLS, and only host, port, method and query-free path are recorded. Windows
+  proxy, DNS, firewall and certificate settings are untouched. Each worker
+  proves with a canary request that its browser is routed through the proxy,
+  and a run fails at teardown if any non-canary request reached it
+  (`test-report/e2e/<RUN_ID>/network-boundary.json`).
+- **Browser boundary.** `test/e2e/support/fixture.ts` exports `isolatedTest`
+  (boundary only, for specs with their own console policy) and `test` (boundary
+  plus the zero console-error, page-error and hydration contract). Both install
+  a context route before the first navigation. It fulfills only the lane's
+  exact loader URLs with local doubles (`providerIsolation.ts`; the Turnstile
+  double stays in `turnstileWidget.ts`) and aborts and records every other
+  non-loopback request. A test fails on any blocked request and on any request
+  that escaped to the network boundary during it.
+- **Lanes.** `test/e2e/support/providerLane.ts` resolves the lane from the
+  existing variables (`E2E_ADS_ENABLED`, `E2E_TINYADZ_MODE`, `E2E_SUPPORT_RUN`,
+  and preview from `NEXT_PUBLIC_ADSENSE_ENABLED` with a non-production
+  `VERCEL_ENV`). Inconsistent combinations throw. The global setup compares the
+  lane with what the server serves (CSP `script-src` and whether an eligible
+  tool renders the AdSense loader) and refuses to run on a mismatch. Specs skip
+  on the complete lane (`lane.adsense`, `lane.tinyAdz`, `lane.id`), never on one
+  variable.
+- **Rules for specs.** Import `test` or `isolatedTest` from `./support/fixture`,
+  never the base `@playwright/test` `test`. Make extra contexts only with the
+  `createIsolatedContext` fixture. A spec's own catch-all route ends with
+  `route.fallback()` for destinations it does not own, so the boundary still
+  records them; `route.continue()` to a non-loopback host is refused by the
+  network boundary.
+- **Controls.** `test/e2e/provider-isolation.spec.ts` proves both boundaries in
+  every lane: proxied worker and ad-hoc browsers, an unguarded positive control
+  that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
+  attempts, an unisolated manual context, pages, popups and navigations, a
+  conflicting broad `continue()` route, per-lane loader tables, lane resolution,
+  and a served-identity mismatch. It also checks that all 30 tools render the
+  AdSense double exactly where eligible and that the 12 ineligible tools never
+  observe the loader across history, reload and fresh documents.
+- **Not covered.** Requests a service worker makes itself may bypass Playwright
+  context routes; they still go through the network boundary. Docker-dependent lanes
+  (`test:support-e2e` database journeys, Reporting `test:permissions`) need a
+  running Docker engine and use disposable PostgreSQL containers.
+
+## v0.6.1 M2-R1 document nonces and worker policy (DEF-02)
+
+Owners: `test/e2e/security-headers.spec.ts`, `src/proxy.test.ts` (public proxy policy
+shapes and the `next.config.ts` worker policy), `src/app/layout.test.tsx`,
+`dashboard/src/lib/dashboard.test.tsx`, `reporting/src/proxy.test.ts` and both
+runtime smokes. The M2 rules below still apply, with these additions:
+
+- **Nonces.** Two requests for the same document carry different 16-byte
+  nonces. Every `<script>` tag in each body carries that response's nonce. A
+  caller-supplied `x-nonce` or policy request header never appears in the
+  response. The layout test renders the theme script with the proxy nonce, and
+  without one when the value is missing or malformed.
+- **Injection controls.** Injected markup (an inline script, a cross-origin
+  script and an `onerror` handler in the served HTML) never runs under any
+  provider policy. In builds without `'strict-dynamic'`, scripts created
+  through DOM APIs with no nonce or a wrong nonce never run, while one with the
+  page nonce does. In AdSense builds a separate test records that such scripts
+  inherit trust (the `'strict-dynamic'` residual).
+- **Worker policy.** A probe worker served with the real bootstrap's response
+  headers checks the policy. Inside it, `eval` and `new Function` throw, a
+  cross-origin `importScripts` and `fetch` fail without reaching the control
+  server, a same-origin request works and WebAssembly compiles. Blob and data
+  URL workers created by a page are refused. The real HEIC, QPDF, pdf-lib,
+  PDF.js and text workers run their existing journeys.
+- **Before M2-R1.** On the M2 configuration, 14 of these tests fail (lane
+  `v061-M2-R1-baseline`).
+- **Lane variables.** TinyAdz demo builds need `VERCEL_ENV` unset or set to
+  `development`. Under any other value `resolveTinyAdzMode` turns TinyAdz off.
+
+## v0.6.1 M2 response security headers (DEF-02)
+
+Owners: `test/e2e/security-headers.spec.ts` (public app),
+`dashboard/script/runtimeSmoke.ts` (`npm run test:runtime`) and
+`reporting/script/runtimeSmoke.ts` (`npm run test:runtime`). Expected values
+are written independently of the `next.config.ts` files.
+
+- **Header surface.** These responses are checked:
+  - pages, 404s and a 308 redirect
+  - `/api/health`, robots, sitemap, manifest, `ads.txt` and `sw.js`
+  - hashed JS and CSS chunks, the PDF.js worker and the QPDF WASM
+
+  Each must carry exactly one enforced policy with no duplicate directives and
+  no report-only header, plus the exact `nosniff`, `X-Frame-Options`, referrer
+  and permissions values, and no application HSTS. Content types and immutable
+  caching are kept.
+- **Provider modes.** The expected policy follows the existing lane variables:
+  `E2E_ADS_ENABLED`, and `E2E_TINYADZ_MODE` set to `demo`, `coexist` or
+  `support`. Build and runtime must use the same variables.
+- **Negative controls.** These use `isolatedTest` (their own console policy), against a
+  cross-origin loopback control server. The resource must be blocked by the
+  browser itself, not only refused inside `page.evaluate`. A security-policy
+  violation must be recorded, and the control server must never receive the
+  request. The controls cover:
+  - a script
+  - a `fetch`
+  - framing by another origin
+  - `eval` and `new Function`, run from a page timer, because code run
+    synchronously by DevTools is exempt
+  - `<base>`
+  - a form submission
+  - an `<object>`
+
+  The positive controls are a reachable control server and a same-origin
+  request. An injected inline script still runs, which documents the
+  `'unsafe-inline'` limitation.
+- **Before M2.** All header and blocking tests fail against the pre-M2
+  configuration (lane `v061-M2-baseline`).
+
+## v0.6.1 M1 missing-resource metadata coverage (DEF-01)
+
+Owners: `src/lib/seo.test.ts`, `src/app/layout.test.tsx`,
+`src/app/not-found.test.tsx`, `src/app/category/[category]/page.test.ts`,
+`src/module/content/taskGuide.test.ts` and
+`test/e2e/site-title-navigation.spec.ts`.
+
+- Unit: `buildNotFoundMetadata()` is exactly the not-found title plus
+  `robots: { index: false, follow: false }` in Vercel production, generic
+  production, preview, Vercel development and local development, and carries no
+  canonical, description or social field. Valid tool, category and page builders
+  keep the production/preview/development robots boundary. Root metadata keys
+  are exactly `manifest`, `metadataBase` and `other`. The Home title stays
+  protected in `src/app/page.test.tsx`.
+- Browser: for `/no-such-page`, `/tool/xyz`, `/category/xyz`, `/guide/xyz` and
+  `/workflows/xyz` — direct HTTP 404 with the HTML parsed in a JavaScript-
+  disabled page; direct navigation and reload after hydration; actual App Router
+  client navigation through `window.next.router.push` from a valid page, then
+  back and forward; and client navigation from the missing resource to a valid
+  page. Seven deeper and malformed paths are also covered.
+- Robots evaluation uses normalized exact tokens across every robots and
+  googlebot meta element and any `X-Robots-Tag` header. A missing resource must
+  include `noindex` and `nofollow` and no `index`, `follow` or `all`. Negative
+  controls prove rejection of `index, follow` beside `noindex, nofollow`, and
+  of `noindex, follow`. A mutation recorder fails the test if any affirmative
+  directive is inserted or rewritten at any point, including streamed metadata.
+- Synchronization is state-based: hydration (the Themes control enables), no
+  pending streamed Suspense boundary, then the expected document title.
+- All 48 sitemap URLs assert the exact production robots tokens (`index`,
+  `follow`), or `noindex`, `nofollow` when `VERCEL_ENV` is `preview` or
+  `development` for both the build and the server.
+
 ## v0.6.0 acceptance structure and reliability (B1-F1, B4)
 
 Canonical Playwright settings are one worker and zero retries
@@ -344,6 +654,11 @@ container builds the production app internally; nested E2E has no host `.next`
 prerequisite. The report also records the container's normal stop result and
 OOM state. Container testing is
 separate from both `npm run verify` and ordinary `npm run test:e2e`.
+The production Docker build context excludes the cross-application runner test
+with the Dashboard and Reporting directories it imports. Root verification
+continues to exercise that test.
+For a bounded local parallel comparison, run `npm run test:container -- --workers=4`.
+The override leaves test selection and reporting intact. The default remains one worker.
 
 Specs in `test/e2e/` use a shared fixture that attaches listeners before navigation.
 Every applicable route fails on `pageerror`, console errors and React hydration
@@ -406,17 +721,22 @@ E2E tests verify what users actually experience in a browser.
 
 **Service worker:**
 
-- In production builds, `/sw.js` is served with the correct content type.
+- In production builds, `/sw.js` is served as `application/javascript` with
+  `Cache-Control: no-cache`, the worker CSP and the build's generation.
 - `ServiceWorkerRegister` does not register the SW in development mode.
 - Registration alone is not sufficient evidence. Browser tests must read
   Cache Storage keys and prove clean pages are cached, query-bearing, RSC,
   API, root-file and error responses are not, an online refresh replaces stale
   HTML, offline serves only the same cached page, activation removes only owned
   stale caches, and the warmed HEIC bootstrap works offline.
-- Advertising has three separate build modes (default-off, preview denial with
-  `NEXT_PUBLIC_ADSENSE_ENABLED=true` plus `VERCEL_ENV=preview`, and enabled with
-  `E2E_ADS_ENABLED=true`). Set the same variables for build and runtime; one
-  mode's result is not evidence for another. See ADVERTISING.md.
+- The worker never claims an open page: a test that needs control waits for
+  `navigator.serviceWorker.ready`, navigates (or reloads) and only then expects
+  a controller. Cache names come from the served worker's generation, never a
+  constant.
+- Use the ordinary browser command for the default-off build. Use
+  `npm run test:e2e:lane -- <lane>` for configurations that require their own
+  production build. Each lane checks its served identity, blocks live network
+  traffic and reports separately. See [ADVERTISING](ADVERTISING.md).
 
 ---
 
@@ -811,7 +1131,7 @@ Container gate: `script/publicRouteInventory.ts` listed 30 public URLs while the
 
 ## Sitewide redesign candidate verification (Prompts 1-9)
 
-Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. On Windows, `E2E_DISABLE_TCP_PORT_RANDOMIZATION_WIN=true` is an opt-in loopback mitigation for intermittent socket failures; a run that passes with it does not prove default-Windows stability. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
+Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. Windows loopback runs apply the mitigation described in the M6 section above by default. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
 
 ## v0.6.0 current-inventory expectations
 
@@ -820,3 +1140,51 @@ tools and 48 sitemap URLs. When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.
+
+## Controlled local build timing
+
+For performance-sensitive public builds, use an authorized disposable snapshot
+outside the active worktree. Copy the clean candidate's tracked bytes, retaining
+relative source, configuration, lockfiles, scripts, public assets and sibling
+packages. Check the file hashes before measuring. Leave out private environment
+files, historical reports and caches. Use the lockfile with an offline install
+or a private copy of the equivalent resolved dependencies whose file hashes
+match the candidate. Avoid junctions to external installs.
+
+Run `npm run build` from the snapshot root. The public wrapper generates the
+offline generation and expects its output at `.next`. Keep the snapshot path,
+dependencies and environment fixed for paired measurements. A cold sample
+starts without `.next`. Retain or remove only output from the disposable
+snapshot when preparing the next sample. Preserve the active application's
+output and all historical evidence. Record wall time, native Next traces,
+standalone and static output, and host load. Run builds sequentially.
+
+M7 measured six cold builds without focused-test overlap. The clean snapshot
+median was 21.58 seconds. With a synthetic ignored inventory of 13,750 files
+and about 317 MiB at the same snapshot path, the median was 23.17 seconds.
+The module-graph medians were 2.63 and 3.76 seconds. The active accumulated
+worktree was not used as a cold comparator because its retained `.next`
+would have been changed. The result establishes a measured contribution from
+the synthetic inventory under these conditions. It does not establish the
+active worktree's penalty or the internal traversal mechanism.
+
+## v0.6.1 release evidence
+
+R9 on `fdec7bd620d0ae75814ced5d13a06f71450e86dc` finished with 18 of 19 jobs
+passed. In [E2E run 48264273440, job 148165594707](https://github.com/dailephd/iworkhere.space/actions/runs/48264273440/job/148165594707),
+the TinyAdz Demo mobile Chromium catalog-card new-tab journey reached the
+expected destination. The test-injected document identity marker was missing.
+The lane reported 590 passed, 85 intentional skips and one failure. The
+subsequent provider-absence assertions were unverified for that execution.
+The cause remains unconfirmed and the native job remains failed. The owner
+accepted this exact risk and GP-01 ratifies it under sections M and 8.
+Both live providers stay disabled. Targeted TinyAdz requalification is
+required before activation.
+
+Require the 18 applicable release-head application checks and CodeQL. The Step 7D
+owner decision supersedes GP-01 for current publication scope and defers all
+TinyAdz-specific acceptance to separately authorized activation. R9 and later
+native failures retain their original results. Ordinary and mixed-provider lanes
+retain advertising denial, privacy, consent and provider-isolation coverage.
+Run the M5 physical iPhone Safari and Android Chrome checklist on authorized
+HTTPS preview before publication.

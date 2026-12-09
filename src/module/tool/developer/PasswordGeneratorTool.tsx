@@ -4,6 +4,7 @@ import type React from "react";
 import { useCallback, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import {
     PASSWORD_DEFAULT_LENGTH,
     PASSWORD_MAX_LENGTH,
@@ -12,7 +13,7 @@ import {
     type PasswordCharacterClass,
     type PasswordErrorCode,
 } from "./passwordGenerator";
-import { trackEvent, captureError } from "@/module/observability";
+import { trackEvent } from "@/module/observability";
 
 const slug = "password-generator";
 
@@ -24,6 +25,8 @@ const PASSWORD_ERROR_MESSAGE = {
     "secure-random-unavailable":
         "Secure password generation is unavailable in this browser."
 } as const satisfies Record<PasswordErrorCode, string>;
+
+const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
 
 interface ClassOption {
     value: PasswordCharacterClass;
@@ -53,18 +56,19 @@ export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.Reac
     const [revealed, setRevealed] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const lengthRef = useRef<HTMLInputElement>(null);
-    const resultVersionRef = useRef(0);
+    const clipboard = useClipboardResult({ toolId, slug, boundary: "PasswordGeneratorTool.handleCopy" });
+    const { invalidate: invalidateCopy, copy } = clipboard;
+    const copied = clipboard.status.kind === "copied";
+    const shownError = error ?? (clipboard.status.kind === "failed" ? COPY_FAILED_MESSAGE : null);
 
     const clearResult = useCallback(() => {
-        resultVersionRef.current += 1;
         setPassword("");
         setRevealed(false);
         setError(null);
         setNotice(null);
-        setCopied(false);
-    }, []);
+        invalidateCopy();
+    }, [invalidateCopy]);
 
     const handleLengthChange = useCallback((value: string) => {
         setLengthText(value);
@@ -89,25 +93,10 @@ export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.Reac
         trackEvent("tool_executed", { toolId, slug });
     }, [clearResult, enabled, lengthText, toolId]);
 
-    const handleCopy = useCallback(async () => {
-        const version = resultVersionRef.current;
-        try {
-            await navigator.clipboard.writeText(password);
-            if (version !== resultVersionRef.current) {
-                return;
-            }
-            setError(null);
-            setCopied(true);
-            trackEvent("tool_result_copied", { toolId, slug });
-        } catch {
-            // The raw exception is deliberately dropped; only a fixed, content-free failure is captured.
-            captureError(new Error("Clipboard write failed"), { toolId, boundary: "PasswordGeneratorTool.handleCopy" });
-            if (version === resultVersionRef.current) {
-                setCopied(false);
-                setError("Failed to copy to clipboard.");
-            }
-        }
-    }, [password, toolId]);
+    const handleCopy = useCallback(() => {
+        if (!password) return;
+        void copy("result", password);
+    }, [password, copy]);
 
     const handleReset = useCallback(() => {
         setLengthText(String(PASSWORD_DEFAULT_LENGTH));
@@ -177,11 +166,11 @@ export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.Reac
             </div>
 
             <div role="alert" className="min-h-0">
-                {error && <p data-tone="error" className="tool-feedback text-sm">{error}</p>}
+                {shownError && <p data-tone="error" className="tool-feedback text-sm">{shownError}</p>}
             </div>
             <div role="status" className="min-h-0">
-                {!error && copied && <p className="tool-feedback text-sm">Password copied to the clipboard.</p>}
-                {!error && !copied && notice && <p className="tool-feedback text-sm">{notice}</p>}
+                {!shownError && copied && <p className="tool-feedback text-sm">Password copied to the clipboard.</p>}
+                {!shownError && !copied && notice && <p className="tool-feedback text-sm">{notice}</p>}
             </div>
 
             <div className="flex flex-wrap gap-3">

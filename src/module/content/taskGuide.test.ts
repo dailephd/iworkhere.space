@@ -144,12 +144,15 @@ describe("legacy guide routes", () => {
         }
     });
 
-    it("keeps unknown, malformed and differently cased slugs as 404 with no metadata and no redirect", async () => {
+    it("keeps unknown, malformed and differently cased slugs as 404 with only noindex, nofollow not-found metadata and no redirect", async () => {
         const { default: GuideDetailPage, generateMetadata } = await import("@/app/guide/[slug]/page");
         for (const slug of ["unknown", "", "ASSEMBLE-PDF-PACKET", "assemble-pdf-packet/", "../assemble-pdf-packet", "__proto__", "assemble-pdf-packet?x=1"]) {
             const failure = await redirectOf(() => GuideDetailPage({ params: Promise.resolve({ slug }) }));
             expect(failure?.digest ?? "", slug).toMatch(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
-            expect(await generateMetadata({ params: Promise.resolve({ slug }) }), slug).toEqual({});
+            expect(await generateMetadata({ params: Promise.resolve({ slug }) }), slug).toEqual({
+                title: "Page Not Found - iworkhere",
+                robots: { index: false, follow: false },
+            });
         }
     });
 

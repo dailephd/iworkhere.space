@@ -1,3 +1,15 @@
 {
-  "crons": [{ "path": "/api/observability/maintenance", "schedule": "15 2 * * *" }]
+  "crons": [
+    {
+      "path": "/api/observability/maintenance",
+      "schedule": "15 2 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "validation/**": false,
+      "master": true,
+      "preview/full/**": true
+    }
+  }
 }

@@ -100,7 +100,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The current public application source is v0.6.0; GitHub Release and deployment
+The current public application source is v0.6.1. GitHub Release and deployment
 records are verified separately. The v0.5.0 GitHub Release was published
 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
 v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
@@ -213,6 +213,17 @@ handoff into documentation reconciliation/readiness.
 yet, do not invent batches from the roadmap; prepare the plan first.
 **Relations:** Subordinate to the roadmap's version-level scope. It is planning
 authority, not evidence that a batch or version was implemented.
+
+### plans/v0.6.1-implementation-plan.md
+
+**Summary:** Sole authoritative v0.6.1 maintenance plan and defect ledger
+(DEF-01 onward) recovered from the v0.6.0 native evidence. Owns the frozen
+M0–M9 maintenance sequence, each defect's evidence, owner, correction design,
+required tests and status, and the per-batch records.
+**When to read:** Before any v0.6.1 maintenance change or any claim that a
+recorded defect is closed.
+**Relations:** [Maintenance plan](plans/v0.6.1-implementation-plan.md),
+ROADMAP.md, project-status.md, architecture.md and TESTING.md.
 
 ### plans/v0.6.0-implementation-plan.md
 

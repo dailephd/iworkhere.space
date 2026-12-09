@@ -1,6 +1,145 @@
 # PROJECT STATUS
 
-## Current source — v0.6.0 — Time & Everyday Calculators
+## Current source — v0.6.1 maintenance
+
+- Public application package `0.6.1`. Dashboard and Reporting retain their
+  independent `0.1.0` versions. GitHub Release and Vercel deployment records
+  establish publication and production state.
+- Step 5 accepted implementation SHA `fdec7bd620d0ae75814ced5d13a06f71450e86dc`.
+  The [maintenance plan](plans/v0.6.1-implementation-plan.md) owns the 29-defect
+  ledger, the native 18/19 R9 outcome and the narrow TinyAdz exception.
+- Lab 0.11.1 reported code-rot INCOMPLETE, exit 2, with 90 findings and 612
+  coverage gaps. GP-05 accepted the limitation with zero demonstrated
+  release-blocking findings.
+- The [deployment policy](DEPLOYMENT.md) owns the fail-closed production
+  endpoint recheck. Full-preview, physical-device, GitHub governance and
+  deployed acceptance remain separate gates. Live advertising stays disabled.
+
+## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
+
+- Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
+  commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
+  release-ready, not deployed. Package version remains `0.6.0`.
+- The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
+  authoritative maintenance ledger (DEF-01 through DEF-29) and sequence (M0–M9).
+- M9 reconciled all 29 defects. The implementation audit is
+  `PARTIAL_M9_EXTERNAL_PREREQUISITES`. Readiness has not started. The ledger
+  records the open planner decisions, exact-candidate checks and external
+  and production acceptance. The current independent inventory checks all
+  48 sitemap URLs and their titles. The 42-entry figure describes the earlier
+  core title inventory.
+- M8: reconciled all seven historical advertising references, corrected
+  malformed dynamic paths in the public proxy and cleared all seven lint
+  warnings. Raw HTTP verified 400 in both local production modes while
+  missing-resource and legacy redirect behavior passed. The historical
+  One Dark reload failure recorded suspended network I/O coincident with
+  host sleep. Current appearance coverage passes. Hosted and Docker verification remain open.
+- Live advertising remains disabled and outside v0.6.1 activation scope.
+  [Advertising prerequisites](ADVERTISING.md) and the ledger track provider
+  readiness, GitHub administration and the external Kit graph correction.
+  M7-R1 branch-only deployment policy and the unresolved DEF-12 investigation
+  remain in place.
+- M6: test reliability, CI coverage and verification integrity. Waits follow
+  the application's readiness signals, unit tests ignore inherited
+  configuration, every browser lane has a repository command and a hosted job,
+  actions are pinned, and acceptance expectations are hand-written and
+  contract-tested. Local root, Dashboard, Reporting, ordinary, telemetry,
+  provider, preview, support and transition runs pass. Disposable support and
+  observability database tests, the database-backed support journey, and
+  Reporting permissions also pass. The container gate exposed a build-context
+  issue, corrected by excluding the runner test that imports the separate apps.
+  Hosted exact-candidate execution remains outstanding. No production source changed.
+- M0: published repository, release and production deployment identities were
+  verified; the v0.6.0 native evidence was recovered and preserved locally with
+  verified hashes. Recorded gaps are listed in the plan's M0 record.
+- M1 (DEF-01): missing-resource metadata is corrected in source. The root layout
+  now owns only site-wide metadata, and every missing resource uses
+  `buildNotFoundMetadata()`. Local production-style and preview evidence is in
+  the plan's M1 record. The live production site still serves the defect until
+  an authorized release deploys the correction.
+- M1-R1 (DEF-07): the Age Calculator invariant sweep fell close to or past
+  the 5 s timeout because of per-condition Vitest matcher overhead. It now uses
+  plain test-local checks with the same 12,808 cases and invariants, plus
+  negative controls. The test now takes about 0.1 s instead of 2.3–3.0 s, and
+  canonical `npm run verify` passes locally (3811 unit tests). Hosted CI on the
+  exact candidate has not run.
+- M2 (DEF-02): the public app, Dashboard and Reporting now set response
+  security headers in their own `next.config.ts`. This is source state, not
+  deployed; live responses are unchanged. DEF-02 stays IN_PROGRESS because
+  `script-src` still allows `'unsafe-inline'` (static pages, no nonce
+  architecture), workers carry no policy, and live provider and Stytch sources
+  are unqualified.
+- M2-R1 (DEF-02): each application's `src/proxy.ts` now sets a document policy
+  with a fresh per-request nonce. Script sources have no `'unsafe-inline'`, and
+  the public app's have no `'unsafe-eval'`. Every page is rendered per request.
+  Workers run under their own policy, and the HEIC worker uses `heic-to/csp`.
+  This is source state, not deployed. DEF-02 stays IN_PROGRESS for the live
+  provider and Stytch qualification and production verification. M5 recorded
+  the common worker-policy disposition.
+- M2-R2 (DEF-28): automated browser acceptance is provider-isolated. A
+  loopback deny-by-default proxy on every test browser and a browser-side
+  boundary of exact local doubles mean no lane contacts a live provider, and the
+  served build is checked against the lane before tests run. Default-off,
+  AdSense, TinyAdz, combined, preview, support and worker/offline lanes pass
+  locally with zero network-boundary attempts. Test and documentation changes
+  only. The Docker-dependent support journeys and Reporting `test:permissions`
+  pass against disposable PostgreSQL.
+- M2-R3 (DEF-05, DEF-06): authenticated production acceptance is reconciled.
+  - Reporting MCP: two authorized `observability_report` reads (24h and 7d)
+    succeeded in production through an existing authenticated connection
+    (planner-observed, 2026-12-06). DEF-06 is IN_PROGRESS. Still open:
+    production negative authorization cases, coverage of all 30 tool
+    identities, and acceptance of the deployed v0.6.1 candidate.
+  - Dashboard: DEF-05 stays BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE, pending
+    an attended Vercel SSO sign-in.
+- M3 (DEF-03): catalog metadata is separated from tool implementation loading.
+  `registry.ts` holds metadata only, and `componentRegistry.client.tsx` binds each
+  of the 30 ids to a lazily loaded implementation. Home, Discover, category and
+  other non-tool pages no longer receive tool code (median decoded JavaScript on
+  non-tool routes fell from 770,547 to 548,614 bytes); each tool route receives
+  only its own. The worker bootstrap limitation (DEF-02) is unchanged. Local state,
+  not deployed. DEF-03 is IN_PROGRESS pending hosted verification.
+- M4 (DEF-04): offline caching is deployment-generation aware.
+  - Every `npm run build` creates one immutable offline generation, compiled
+    into server code. Documents send it as `x-offline-generation`, and the
+    route-served `/sw.js` (replacing `public/sw.js`) embeds it.
+  - The only cache is `iworkhere-shell-g1-<generation>`. Documents are stored
+    only for their own generation and with a coherent nonce policy.
+  - The worker no longer calls `skipWaiting` or `clients.claim`: a new
+    deployment waits for the previous deployment's tabs to close, then
+    retires older caches by install order.
+  - Two-generation browser transitions with real artifacts pass, as do 13 unit
+    and 2 browser negative controls. Local state, not deployed. DEF-04 is
+    IN_PROGRESS pending hosted verification and deployment.
+  - Canonical verify and the container gate pass on the committed source.
+  - The container gate exposed DEF-29: the sitemap inventory test could not
+    parse the M3 registry shape. The test oracle is corrected; DEF-29 is
+    IN_PROGRESS pending hosted CI.
+  - The DEF-02 per-worker policy item is recommended
+    NOT_A_DEFECT_WITH_REPRODUCIBLE_EVIDENCE; DEF-02's provider and production
+    obligations remain.
+- M5 (DEF-11, DEF-14): one shared clipboard result lifecycle.
+  - `src/component/tool/useClipboardResult.ts` owns the native write and its
+    outcome for all 12 copying tools. Only the latest attempt for the result
+    still shown by a mounted tool may change the copy feedback or report
+    telemetry. Telemetry stays content-free.
+  - Each tool keeps its payloads, labels and messages. Intentional
+    harmonization: Markdown and HTML now report the fixed copy failure; Hash,
+    Password and UUID no longer report stale failures; the JSON formatter no
+    longer reports the raw exception.
+  - Hook, all-consumer and browser lifecycle tests pass, including negative
+    controls against the pre-M5 consumers. Visual output is unchanged from the
+    pre-edit snapshots. Non-tool routes ship identical JavaScript.
+  - DEF-11 is IN_PROGRESS pending hosted CI. DEF-14 is
+    BLOCKED_WITH_EXACT_EXTERNAL_PREREQUISITE: physical iPhone and Android
+    devices and an authorized HTTPS candidate deployment. Viewport emulation
+    passes and is supplementary only.
+  - The DEF-02 per-worker policy item is NOT_A_DEFECT_WITH_REPRODUCIBLE_EVIDENCE.
+- Open obligations include live and deployed security verification (DEF-02)
+  and hosted execution of the configured enabled-mode lanes (DEF-20).
+  Environment-sensitive tests (DEF-27) have passed with M6's isolation.
+
+## v0.6.0 source baseline — Time & Everyday Calculators
 
 - Public application package `0.6.0`. Dashboard and Reporting remain `0.1.0`.
 - Inventory: 30 registered utilities in seven categories (three Time, two Math),
@@ -1043,3 +1182,21 @@ Passed: `npm run verify` (typecheck, lint, 2,004 unit tests, build); controlled 
 Closed gaps: browser evidence for the Merge 10-file, 10 MiB, 25 MiB and 100-page limits, the Split 20-group limit, and a decode of downloaded HEIC JPEG and PNG output. Still open: an over-30-MP HEIC through the real decoder in a browser (unit evidence only), a green container gate, a green complete browser run, hosted CI for the exact commit, and the unmerged PR #48 and PR #41 integration. See the [implementation report](reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md).
 
 Hosted CI correction (2026-10-28): hosted validation of `89f6728` passed 7 of 9 jobs; a test-only correction (Split download pages, calculator URL polling, hydration waits, a real over-30 MP HEIC browser test) passed local `verify`, full E2E and container on the final tree. Actual candidate readiness: **NOT_RELEASE_READY until the exact-SHA hosted run of the correction commit is green** (8 workflows, 9 jobs); no push to `master`, tag, release, deployment, ad activation or AdSense step has occurred.
+
+### v0.6.1 M7-B local deployment policy
+
+M7-R1 qualifies branch-only automatic deployment suppression locally across
+the three project roots. `validation/**` remains a GitHub validation namespace.
+Ordinary previews, `preview/full/**` and production retain their deployment
+behavior. Effective Vercel settings and hosted acceptance remain unverified.
+Dependency-aware preview selection remains open. M6's native run stays
+complete and its external prerequisites remain open.
+
+### v0.6.1 M7-A build experiment
+
+The verified current-source snapshot showed a 1.58-second median increase
+with the controlled ignored inventory. Native Next traces showed a
+1.13-second increase in the module-graph median. The qualified isolated
+local timing procedure is documented in TESTING.md. DEF-12 remains open
+for the active workspace and exact mechanism. Existing builds and historical
+evidence were preserved.

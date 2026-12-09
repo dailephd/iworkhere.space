@@ -1,4 +1,34 @@
-import { expect, test } from "@playwright/test";
+import type { BrowserContext, Page, ViewportSize } from "@playwright/test";
+import { expect, isolatedTest as test, type CreateIsolatedContext } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
+import { expectPopupDestination, openToolPopup, waitForProtectedTool } from "./support/providerNewTab";
+
+const DOCUMENT_MARKER = "data-test-document";
+const DOCUMENT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+async function installDocumentMarker(context: BrowserContext): Promise<void> {
+    await context.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => {
+            document.documentElement.dataset.testDocument = crypto.randomUUID();
+        }, { once: true });
+    });
+}
+
+// A matching URL can be observed before DOMContentLoaded stamps the new document.
+async function readyDocumentId(page: Page): Promise<string> {
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute(DOCUMENT_MARKER, DOCUMENT_UUID);
+    const id = await html.getAttribute(DOCUMENT_MARKER);
+    if (!id || !DOCUMENT_UUID.test(id)) throw new Error("Document identity marker is missing or invalid");
+    return id;
+}
+
+async function expectDocumentIdentity(page: Page, previous: string, expected: "same" | "fresh"): Promise<string> {
+    const current = await readyDocumentId(page);
+    if (expected === "fresh") expect(current, "Expected a fresh document").not.toBe(previous);
+    else expect(current, "Expected the same document").toBe(previous);
+    return current;
+}
 
 const newTool = [
     ["password-generator", "developer"],
@@ -32,7 +62,7 @@ test("routed text comparison keeps synthetic content local across run and reset"
     const sent: string[] = [];
     const diagnostic: string[] = [];
     const secret = "BATCH7-PRIVATE-TEXT-DIFF-SENTINEL";
-    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort());
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
     page.on("request", request => sent.push(request.url() + (request.postData() ?? "")));
     page.on("console", message => diagnostic.push(message.text()));
     await page.goto("/tool/text-diff");
@@ -57,39 +87,32 @@ const discovery = [
     ["markdown-to-html", "markdown html", "Text", "Convert between Markdown and HTML"],
 ] as const;
 
-test("search and Guide finder navigate to each new canonical tool", async ({ page }) => {
-    for (const [slug, query, family, option] of discovery) {
+for (const [slug, query, family, option] of discovery) {
+    test(`Search and Guide Finder navigate to ${slug}`, async ({ page }) => {
         const path = "/tool/" + slug;
         await page.goto("/");
+        await waitForHydration(page);
         await page.locator("#tool-search").fill(query);
         await page.getByRole("main").locator('a[href="' + path + '"]').click();
         await expect(page).toHaveURL(new RegExp(path + "$"));
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await page.goto("/guide");
+        await waitForHydration(page);
         const finder = page.locator("[data-guide-finder]");
         await finder.getByRole("button", { name: family, exact: true }).click();
         await finder.getByRole("button", { name: option, exact: true }).click();
         await finder.locator('a[href="' + path + '"]').click();
         await expect(page).toHaveURL(new RegExp(path + "$"));
         await expect(page.locator("[data-tool-related] a")).toHaveCount(2);
-    }
-});
+    });
+}
 
-test("an executed AdSense document cannot observe input on any excluded utility", async ({ browser }, testInfo) => {
-    const origin = process.env.V050_ADS_BASE_URL;
-    test.skip(!origin, "The ads-enabled lane is run against its dedicated, intercepted production server.");
-    test.setTimeout(120_000);
-
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport, serviceWorkers: "block" });
+async function prepareAdSenseContext(createIsolatedContext: CreateIsolatedContext, origin: string, viewport?: ViewportSize | null) {
+    const context = await createIsolatedContext({ viewport, serviceWorkers: "block" });
     const scriptUrl = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
     const adRequests: string[] = [];
     const sent: string[] = [];
-    const observations: object[] = [];
-    await context.addInitScript(() => {
-        document.addEventListener("DOMContentLoaded", () => {
-            document.documentElement.dataset.testDocument = crypto.randomUUID();
-        }, { once: true });
-    });
+    await installDocumentMarker(context);
     await context.route("**/*", route => {
         const request = route.request();
         const url = request.url();
@@ -105,14 +128,23 @@ test("an executed AdSense document cannot observe input on any excluded utility"
             });
         }
         if (url.startsWith(origin + "/")) return route.continue();
-        return route.abort();
+        return route.fallback();
     });
 
+    return { context, adRequests, sent };
+}
+
+const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
+
+test("an executed AdSense document cannot observe input on any excluded utility", async ({ createIsolatedContext }, testInfo) => {
+    const origin = process.env.V050_ADS_BASE_URL;
+    test.skip(!origin, "The ads-enabled lane is run against its dedicated, intercepted production server.");
+    test.setTimeout(120_000);
+    const { context, adRequests, sent } = await prepareAdSenseContext(createIsolatedContext, origin!, testInfo.project.use.viewport);
+    const observations: object[] = [];
     const excluded = [...newTool, ["html-text-extractor", "text"]] as const;
-    const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
     try {
         const page = await context.newPage();
-        const documentId = () => page.locator("html").getAttribute("data-test-document");
         for (const [slug, category] of excluded) {
             if (slug === "uuid-generator") continue;
             await test.step(slug, async () => {
@@ -128,25 +160,22 @@ test("an executed AdSense document cannot observe input on any excluded utility"
                 await page.goto(origin + "/tool/" + eligibleSlug);
                 await expect(page.locator("ins.adsbygoogle")).toHaveCount(2);
                 await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
-                const eligibleId = await documentId();
-                expect(eligibleId).toBeTruthy();
+                const eligibleId = await readyDocumentId(page);
 
                 if (!related) {
                     await page.getByRole("button", { name: "Search tools", exact: true }).click();
                     await expect(page).toHaveURL(origin + "/discover#tool-search");
                     await expect(page.locator("#tool-search")).toBeFocused();
-                    expect(await documentId()).not.toBe(eligibleId);
+                    await expectDocumentIdentity(page, eligibleId, "fresh");
                     await expect(page.locator(adMarkup)).toHaveCount(0);
                     expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
                     if (category === "text") await page.goto(origin + "/category/text");
                 }
                 const link = page.locator((related ? '[data-tool-related]' : 'main') + ' a[href="/tool/' + slug + '"]');
-                const linkDocument = await documentId();
+                const linkDocument = await readyDocumentId(page);
                 await link.press("Enter");
                 await expect(page).toHaveURL(target);
-                const protectedId = await documentId();
-                expect(protectedId).toBeTruthy();
-                expect(protectedId).not.toBe(linkDocument);
+                const protectedId = await expectDocumentIdentity(page, linkDocument, "fresh");
                 expect(protectedId).not.toBe(eligibleId);
                 await expect(page.locator(adMarkup)).toHaveCount(0);
 
@@ -180,27 +209,217 @@ test("an executed AdSense document cannot observe input on any excluded utility"
             });
         }
 
-        await page.goto(origin + "/tool/json-formatter");
-        await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
-        await page.getByRole("button", { name: "Search tools", exact: true }).click();
-        const card = page.getByRole("main").locator('a[href="/tool/jwt-decoder"]');
-        const [newTab] = await Promise.all([context.waitForEvent("page"), card.click({ modifiers: ["ControlOrMeta"] })]);
-        await expect(newTab).toHaveURL(origin + "/tool/jwt-decoder");
-        await expect(newTab.locator(adMarkup)).toHaveCount(0);
-        await newTab.reload();
-        await expect(newTab.locator(adMarkup)).toHaveCount(0);
-        await expect(page).toHaveURL(origin + "/discover#tool-search");
     } finally {
         await testInfo.attach("advertising-document-identities", { body: JSON.stringify(observations), contentType: "application/json" });
         await context.close();
     }
 });
 
-test("enabled telemetry reports tool identity while the nine routed inputs and results stay local", async ({ browser }, testInfo) => {
+async function expectAdFreeJwtDocument(page: Page, previous: string): Promise<string> {
+    const id = await expectDocumentIdentity(page, previous, "fresh");
+    await waitForProtectedTool(page, "JWT Decoder");
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-test-ad-executed", "yes");
+    return id;
+}
+
+test("an AdSense catalog modified click opens an independent ad-free JWT Decoder", async ({ createIsolatedContext }, testInfo) => {
+    const origin = process.env.V050_ADS_BASE_URL;
+    test.skip(!origin, "The ads-enabled lane is run against its dedicated, intercepted production server.");
+    test.setTimeout(120_000);
+    const { context, adRequests } = await prepareAdSenseContext(createIsolatedContext, origin!, testInfo.project.use.viewport);
+    try {
+        const page = await context.newPage();
+        await page.goto(origin + "/tool/json-formatter");
+        await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+        await waitForHydration(page);
+        const eligibleId = await readyDocumentId(page);
+        const initialRequests = adRequests.length;
+        await page.getByRole("button", { name: "Search tools", exact: true }).click();
+        const discoverUrl = origin + "/discover#tool-search";
+        await expect(page).toHaveURL(discoverUrl);
+        await waitForHydration(page);
+        const discoverId = await expectDocumentIdentity(page, eligibleId, "fresh");
+        const destination = origin + "/tool/jwt-decoder";
+        const card = page.getByRole("main").locator('a[href="/tool/jwt-decoder"]');
+        const started = performance.now();
+        const tab = await openToolPopup(page, card, destination, testInfo);
+        const popupId = await expectAdFreeJwtDocument(tab, discoverId);
+        await expect(page).toHaveURL(discoverUrl);
+        await expectDocumentIdentity(page, discoverId, "same");
+        await tab.reload({ waitUntil: "domcontentloaded" });
+        await expect(tab).toHaveURL(destination);
+        const reloadedId = await expectAdFreeJwtDocument(tab, popupId);
+        await expect(page).toHaveURL(discoverUrl);
+        await expectDocumentIdentity(page, discoverId, "same");
+        expect(adRequests).toHaveLength(initialRequests);
+        await testInfo.attach("provider-destination-readiness", {
+            body: JSON.stringify({ eligibleId, discoverId, popupId, reloadedId, destination, elapsedMs: performance.now() - started }),
+            contentType: "application/json",
+        });
+    } finally {
+        await context.close();
+    }
+});
+
+// Synthetic controls use an opener-preserving link so the browser can establish a stable
+// popup before the destination is exercised. Application cards still use native Ctrl/Meta.
+async function openSyntheticPopup(source: Page, sourceUrl: string, destination: string) {
+    const context = source.context();
+    await context.route(sourceUrl, route => route.fulfill({
+        contentType: "text/html",
+        body: '<a href="/__r8-popup/destination" target="_blank" rel="opener">Protected tool</a>',
+    }));
+    await context.route(destination, route => route.fulfill({
+        contentType: "text/html",
+        body: "<h1>Synthetic destination</h1>",
+    }));
+    await source.goto(sourceUrl);
+    const [popup, request] = await Promise.all([
+        source.waitForEvent("popup", { timeout: 5_000 }),
+        context.waitForEvent("request", {
+            predicate: request => request.isNavigationRequest() && request.url() === destination,
+            timeout: 5_000,
+        }),
+        source.getByRole("link", { name: "Protected tool" }).click(),
+    ]);
+    await expect(popup.getByRole("heading", { name: "Synthetic destination" })).toBeVisible();
+    await expect(popup).toHaveURL(destination);
+    expect(await popup.opener()).toBe(source);
+    expect(popup.context()).toBe(context);
+    expect(request.headers()["referer"]).toBe(sourceUrl);
+    return { popup, request };
+}
+
+test("provider popup control rejects a cancelled click with no popup", async ({ page, context, baseURL }, info) => {
+    const source = new URL("/__r8-popup/source", baseURL).href;
+    const destination = new URL("/__r8-popup/destination", baseURL).href;
+    await context.route(source, route => route.fulfill({
+        contentType: "text/html",
+        body: '<a href="/__r8-popup/destination">Protected tool</a>',
+    }));
+    await page.goto(source);
+    await page.evaluate(() => document.addEventListener("click", event => {
+        event.preventDefault();
+        document.documentElement.dataset.clickCancelled = String(event.defaultPrevented);
+    }, { once: true }));
+    // This isolated context intentionally expires its bounded page-event wait.
+    context.setDefaultTimeout(750);
+    const card = page.getByRole("link", { name: "Protected tool" });
+    await expect(openToolPopup(page, card, destination, info)).rejects.toThrow(/waiting for event "page"/);
+    await expect(page.locator("html")).toHaveAttribute("data-click-cancelled", "true");
+    expect(context.pages()).toEqual([page]);
+    await expect(page).toHaveURL(source);
+});
+
+test("provider popup control rejects a popup from another source", async ({ page, context, baseURL }) => {
+    const source = new URL("/__r8-popup/source", baseURL).href;
+    const otherSource = new URL("/__r8-popup/source-other", baseURL).href;
+    const destination = new URL("/__r8-popup/destination", baseURL).href;
+    await context.route(source, route => route.fulfill({ contentType: "text/html", body: "<h1>Expected opener</h1>" }));
+    await page.goto(source);
+    const other = await context.newPage();
+    try {
+        const { popup, request } = await openSyntheticPopup(other, otherSource, destination);
+        try {
+            await expect(expectPopupDestination(page, popup, destination, [request]))
+                .rejects.toThrow("Popup belongs to the source page");
+        } finally {
+            await popup.close();
+        }
+    } finally {
+        await other.close();
+    }
+});
+
+test("provider popup control rejects the wrong destination for an actual popup", async ({ page, context, baseURL }) => {
+    const source = new URL("/__r8-popup/source", baseURL).href;
+    const destination = new URL("/__r8-popup/destination", baseURL).href;
+    const wrong = new URL("/__r8-popup/wrong", baseURL).href;
+    await context.route(wrong, route => route.fulfill({ contentType: "text/html", body: "<h1>Wrong destination</h1>" }));
+    const { popup, request } = await openSyntheticPopup(page, source, destination);
+    try {
+        const [redirect] = await Promise.all([
+            popup.waitForRequest(request => request.isNavigationRequest() && request.url() === wrong, { timeout: 5_000 }),
+            popup.evaluate(url => { window.location.replace(url); }, wrong),
+        ]);
+        expect(redirect.frame()).toBe(popup.mainFrame());
+        await expect(popup.getByRole("heading", { name: "Wrong destination" })).toBeVisible();
+        await expect(popup).toHaveURL(wrong);
+        expect(await popup.opener()).toBe(page);
+        expect(context.pages()).toEqual([page, popup]);
+        await expect(page).toHaveURL(source);
+        await expect(expectPopupDestination(page, popup, destination, [request, redirect]))
+            .rejects.toThrow("Popup reaches the exact protected destination");
+    } finally {
+        await popup.close();
+    }
+});
+
+test("protected destination controls reject incomplete readiness and provider execution", async ({ page, context }) => {
+    await installDocumentMarker(context);
+    await page.route("**/__r8-destination/**", route => {
+        const ready = route.request().url().endsWith("/provider");
+        return route.fulfill({
+            contentType: "text/html",
+            body: '<h1>JWT Decoder</h1><button ' + (ready ? "" : "disabled") + '>Themes</button>'
+                + (ready ? '<script>document.documentElement.dataset.testAdExecuted = "yes"</script>' : ""),
+        });
+    });
+    await page.goto("/__r8-destination/incomplete");
+    const before = await readyDocumentId(page);
+    await test.step("reject a destination before application readiness", async () => {
+        page.setDefaultTimeout(750);
+        await expect(waitForProtectedTool(page, "JWT Decoder")).rejects.toThrow(/Timeout/);
+        page.setDefaultTimeout(0);
+    });
+    await page.goto("/__r8-destination/provider");
+    await test.step("reject a ready destination that executed the provider double", async () => {
+        await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+        await expect(expectAdFreeJwtDocument(page, before)).rejects.toThrow("data-test-ad-executed");
+    });
+});
+
+test("document marker controls reject invalid identity and wrong navigation", async ({ page, context }) => {
+    const path = "/__r1-document-marker";
+    await page.route("**/__r1-document-marker/**", route => {
+        const invalid = new URL(route.request().url()).pathname.endsWith("/invalid");
+        return route.fulfill({
+            contentType: "text/html",
+            body: '<html' + (invalid ? ' data-test-document="not-a-uuid"' : '') + '><body><a href="#same">Same document</a></body></html>',
+        });
+    });
+
+    await test.step("reject a missing initial marker", async () => {
+        await page.goto(path + "/missing");
+        await expect(readyDocumentId(page)).rejects.toThrow("toHaveAttribute");
+    });
+    await test.step("reject an incorrectly installed marker", async () => {
+        await page.goto(path + "/invalid");
+        await expect(readyDocumentId(page)).rejects.toThrow("toHaveAttribute");
+    });
+
+    await installDocumentMarker(context);
+    await page.goto(path + "/initial");
+    const initial = await readyDocumentId(page);
+    await test.step("reject document preservation when a fresh document is required", async () => {
+        await page.getByRole("link", { name: "Same document" }).click();
+        await expect(page).toHaveURL(/#same$/);
+        await expectDocumentIdentity(page, initial, "same");
+        await expect(expectDocumentIdentity(page, initial, "fresh")).rejects.toThrow("Expected a fresh document");
+    });
+    await test.step("reject unexpected document replacement", async () => {
+        await page.goto(path + "/replacement");
+        await expectDocumentIdentity(page, initial, "fresh");
+        await expect(expectDocumentIdentity(page, initial, "same")).rejects.toThrow("Expected the same document");
+    });
+});
+
+test("enabled telemetry reports tool identity while the nine routed inputs and results stay local", async ({ createIsolatedContext }, testInfo) => {
     const origin = process.env.V050_ADS_BASE_URL;
     test.skip(!origin, "The controlled production telemetry lane uses the configured test endpoint.");
     test.setTimeout(90_000);
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport });
     const posts: { url: string; body: string }[] = [];
     const diagnostics: string[] = [];
     let sentinel = "";
@@ -216,7 +435,7 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
             posts.push({ url: request.url(), body: request.postData() ?? "" });
             return route.fulfill({ status: 204 });
         }
-        return request.url().startsWith(origin + "/") ? route.continue() : route.abort();
+        return request.url().startsWith(origin + "/") ? route.continue() : route.fallback();
     });
     try {
         const page = await context.newPage();

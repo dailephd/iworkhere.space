@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/fixture";
 import { getConsoleFailure } from "./support/browserDiagnostic";
+import { resolveProviderLane } from "./support/providerLane";
 
 /* Categories live in the header Categories disclosure (desktop) or the Menu panel (narrow screens), not in the always-visible primary links. */
 async function openDeveloperCategory(page: Page): Promise<void> {
@@ -11,10 +12,12 @@ async function openDeveloperCategory(page: Page): Promise<void> {
     await link.click();
 }
 
-const enabledTestMode = process.env.E2E_ADS_ENABLED === "true";
+// The complete lane decides each scenario (DEF-28): one flag alone is not the build's configuration.
+const lane = resolveProviderLane();
+const enabledTestMode = lane.adsense;
 
 test("disabled mode emits no advertising on tools, navigation pages or errors", async ({ page, request }) => {
-    test.skip(enabledTestMode, "This scenario runs with the default-off production build.");
+    test.skip(lane.adsense || lane.tinyAdz, "This scenario runs only in a lane where no advertising provider renders.");
 
     const routes: Array<[string, number]> = [
         ["/tool/json-formatter", 200],
@@ -73,11 +76,8 @@ test("disabled mode emits no advertising on tools, navigation pages or errors", 
 
 // Preview denial is only evidence when the build and runtime both carried the
 // enabled public flag with a non-production deployment environment.
-const previewDenialMode = !enabledTestMode
-    && process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true"
-    && process.env.NODE_ENV !== "development"
-    && Boolean(process.env.VERCEL_ENV)
-    && process.env.VERCEL_ENV !== "production";
+// The preview lane already requires both (support/providerLane.ts).
+const previewDenialMode = lane.id === "preview" && process.env.NODE_ENV !== "development";
 
 test("preview deployment denies advertising on valid tools even with the enabled public flag", async ({ page, request }) => {
     test.skip(!previewDenialMode, "This scenario runs with NEXT_PUBLIC_ADSENSE_ENABLED=true and a non-production VERCEL_ENV in both build and runtime.");
@@ -124,7 +124,7 @@ test("preview deployment denies advertising on valid tools even with the enabled
 });
 
 test("enabled mode limits manual ads to registered tool pages across client navigation", async ({ page, request }) => {
-    test.skip(!enabledTestMode, "This scenario runs with the controlled enabled production build.");
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
 
     const interceptedAdRequests: string[] = [];
     const blockedAdRequests: string[] = [];
@@ -261,11 +261,12 @@ declare global {
     }
 }
 
-test("tool render failures remove ads atomically and retry and navigation recover safely", async ({ browser }, testInfo) => {
+test("tool render failures remove ads atomically and retry and navigation recover safely", async ({ createIsolatedContext }, testInfo) => {
+    test.skip(lane.tinyAdz, "TinyAdz renders its own advertising areas on the catalog routes this scenario visits.");
     test.setTimeout(90_000);
     // A separate context keeps deliberately handled exceptions out of the default
     // fixture's zero-error contract. Unexpected errors still fail this scenario.
-    const context = await browser.newContext({ viewport: testInfo.project.use.viewport });
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport });
     const page = await context.newPage();
     const unexpectedDiagnostics: string[] = [];
     const handledDiagnostics: string[] = [];

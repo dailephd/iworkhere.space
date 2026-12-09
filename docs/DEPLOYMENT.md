@@ -99,6 +99,79 @@ production server. External-runtime mode does not require a host `.next` build;
 the browser suite validates the selected runtime. Container smoke builds the app
 inside Docker and runs that same suite against the live container.
 
+## Response security headers (v0.6.1 M2 and M2-R1, DEF-02)
+
+Each application's `src/proxy.ts` owns its document `Content-Security-Policy`
+with a request-specific nonce (M2-R1). Its `next.config.ts` `headers()` owns
+every other header, plus the policy for the paths the proxy does not match.
+There is no middleware, `vercel.json` header rule or Vercel project setting for
+them. The Vercel edge keeps owning
+`Strict-Transport-Security`. The applications never send HSTS, `preload`,
+`includeSubDomains` or `upgrade-insecure-requests`. Source state only: no
+deployment has carried these headers yet, and live production responses are
+unchanged until an authorized release.
+
+| Header | Public app | Dashboard | Reporting |
+| --- | --- | --- | --- |
+| `Content-Security-Policy` | documents: nonce policy (proxy); `/_next/static/`, `/vendor/`, `/sw.js`: worker policy | documents: same-origin nonce policy (proxy); `/_next/static/`: `default-src 'none'; frame-ancestors 'none'` | pages: nonce policy (proxy); `/mcp`, `/.well-known/`, `/_next/static/`: `object-src 'none'; base-uri 'self'; frame-ancestors 'none'` |
+| `X-Content-Type-Options` | `nosniff` | `nosniff` | `nosniff` |
+| `X-Frame-Options` | `DENY` | `DENY` | `DENY` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | `same-origin` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | 11 powerful features disabled (`=()`) | same | same |
+| Kept | existing cache headers | `X-Robots-Tag` noindex | `X-Robots-Tag` noindex, `Cache-Control: no-store` |
+
+Public application document policy, default build (`N` is the request nonce):
+`default-src 'self'; script-src 'self' 'nonce-N'; style-src 'self' 'unsafe-inline';
+img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self';
+frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';
+frame-ancestors 'none'; manifest-src 'self'`.
+There is no `'unsafe-inline'` and no `'unsafe-eval'` for scripts. Styles keep
+`'unsafe-inline'` and carry no nonce, because a style nonce would disable it for
+the style attributes React renders. Development builds also allow
+`'unsafe-eval'` for React debugging; production never does. Provider flags read
+by the proxy widen it only when enabled:
+
+- `NEXT_PUBLIC_ADSENSE_ENABLED=true` adds `'strict-dynamic'` to scripts and
+  `https:` to connect, image and frame sources. Google supports only nonce-based
+  policies and documents no origin list. Under `'strict-dynamic'` the browser
+  ignores `'self'` and host sources, and a script created through DOM APIs by
+  already-running script inherits trust. Injected markup stays blocked.
+- `TINYADZ_MODE=demo|live` adds `https://cdn.apitiny.net` to scripts and
+  connections; the loader fetches its campaign data from that origin.
+- `NEXT_PUBLIC_SUPPORT_ENABLED=true` adds
+  `https://challenges.cloudflare.com` to scripts and frames (Turnstile).
+
+Worker policy, for `/_next/static/`, `/vendor/` and `/sw.js`:
+`default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:;
+worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';
+frame-ancestors 'none'`. A response policy on a script file takes effect only when
+that file becomes a worker. Every Turbopack worker starts from one shared
+bootstrap file, with the entry named in the URL fragment, so all workers share
+this policy. `'wasm-unsafe-eval'` serves the QPDF, HEIC and PDF.js WebAssembly
+and permits no string evaluation. `blob:` covers the HEIC decoder's nested
+worker. Static files are cached as before (`immutable`); `sw.js` is not: since
+v0.6.1 M4 it is served with `Cache-Control: no-cache`.
+
+Caching and rendering: every document is rendered per request and sent with
+`private, no-cache, no-store`. `/`, `/discover`, `/privacy`, `/about`,
+`/guide`, `/workflows` and the 404 page lose their former year-long `s-maxage`
+edge cache. The service worker still stores successful navigations. Offline it
+replays a stored document with its stored policy, so the nonce pair stays
+consistent, but the nonce is reused and not fresh.
+
+Recorded limitations, still open under DEF-02:
+
+- Per-worker narrowing is impossible while all workers share one bootstrap URL
+  (BLOCKED_WORKER_RESOURCE_IDENTITY, an M3 dependency).
+- With AdSense, TinyAdz or Turnstile enabled, the sources were verified against
+  local provider doubles only. The `'strict-dynamic'` trust propagation in
+  AdSense builds is an open provider-security decision for AdSense activation.
+- Reporting pages use `script-src 'self' 'nonce-N' 'strict-dynamic'` and leave
+  connect, frame, image and form sources unrestricted. The Stytch browser SDK
+  documents no CSP origins, and its sign-in journey cannot be qualified without
+  live credentials.
+- Production responses can be verified only after an authorized deployment.
+
 ## Browser runtime assets
 
 The released v0.3-and-later application source serves same-origin
@@ -111,22 +184,32 @@ conversion endpoint. PDF assets cache on demand and are not shell precache.
 Batch 6 validated these candidate assets in the non-root standalone container;
 that evidence does not deploy v0.3 or describe current live production assets.
 
-The service worker and manifest are served from the application origin. The
-v0.4.4 worker (`public/sw.js`, cache `iworkhere-shell-v0.4.4`) is network first
-for clean same-origin HTML pages, so a deployment's new titles and copy appear
-online without waiting for the cache; it serves a stored copy only for the same
-pathname after a network failure and otherwise returns an honest 503. It is
-cache first only under `/_next/static/`, `/vendor/pdfjs/6.4.299/`,
-`/vendor/qpdf/12.4.2/`, `/examples/v0.4.3/` and `/examples/v0.4.4/`. API,
-Next RSC/prefetch/data, query-bearing, cross-origin, root files (robots,
-sitemap, ads.txt, sw.js, manifest) and all other requests are network only and
-never touch Cache Storage. On activation the worker deletes only `app-shell-v1`
-and older `iworkhere-shell-` caches; unrelated cache names are kept. The first
-activation after upgrading drops the old warmed assets, so a returning visitor
-must open a PDF or HEIC tool online again before relying on offline use. Cold
-offline operation is not provided. A pre-existing browser tab is not reloaded.
-The
-HEIC decoder remains lazy: its Worker and decoder assets load from local
+The service worker and manifest are served from the application origin.
+
+v0.6.1 M4 (DEF-04) replaced the static worker. Builds must run through
+`npm run build`. It creates the build's offline generation; a bare `next build`
+without `IWORKHERE_OFFLINE_GENERATION` fails. The generation is compiled into
+the server code, so standalone servers, containers and `next start` serve the
+same generation on every restart and replica, and nothing must be set at
+runtime. `/sw.js` (route handler, `no-cache`) embeds it, and documents send
+`x-offline-generation`. The single cache is `iworkhere-shell-g1-<generation>`.
+A new deployment's worker installs in the background and waits until the
+visitor's tabs of the previous deployment are closed. No tab is claimed or
+reloaded. It then retires older and legacy caches, so pages warmed under an
+earlier deployment must be visited online again before offline use. Vercel
+deployment IDs and Skew Protection are not used.
+
+The current worker keeps clean same-origin HTML network first. It stores a
+successful document only when its generation and nonce policy match the
+worker's requirements. Offline it replays the stored response for that path
+or returns 503. Static assets are cache first only under the allowlisted
+prefixes. Query-bearing requests, API, RSC/prefetch/data, cross-origin
+requests, root files and error responses stay out of Cache Storage.
+See [ServiceWorkerRegister](components/ServiceWorkerRegister.md) for the
+allowlist, install ordering and legacy cache retirement. Offline
+use requires a prior online visit to warm the relevant assets.
+
+The HEIC decoder remains lazy: its Worker and decoder assets load from local
 application assets after a HEIC source is selected, with no external conversion
 service. The runtime retains
 `/licenses/heic-to-LICENSE.txt` and
@@ -393,3 +476,49 @@ daily schedule, delivery is not within 15 minutes and the target must not be cla
 
 Production acceptance still required: one synthetic report traced from the public form -> receipt id -> support database row ->
 outbox -> private GitHub issue -> Resend notification -> protected dashboard, including one deliberate recoverable provider failure.
+
+## Branch and preview build selection
+
+The public, Dashboard and Reporting Vercel roots each use their own
+`vercel.json`. The branch-only policy disables automatic deployments for
+`validation/**`, explicitly enables `master` and `preview/full/**`,
+and leaves other branches on the platform default. Use `preview/full/**`
+when all three applications need preview acceptance. Manual deployments
+continue to follow the existing Vercel behavior. GitHub validation
+triggers, the public cron and deployment protection remain unchanged.
+
+Before hosted acceptance, confirm the effective project roots, Git
+bindings, production branches, Ignored Build Step settings and project
+overrides for all three projects. Reporting still requires access to its
+shared Dashboard source. With separate authorization, verify that a
+validation push runs GitHub CI with no automatic deployment and that a
+full-preview push creates all required previews. Verify production behavior
+on its authorized path. Per-application preview selection remains a
+separate optimization and has no active repository selector.
+
+## Production configuration gate for release
+
+Before authorizing a production deployment or merging a release PR that
+triggers production deployment, inspect authoritative effective Production
+metadata for `iworkhere-space`. Confirm complete inventory visibility with
+decryption disabled. These test and isolated-environment variables must be
+absent:
+
+- `SUPPORT_GITHUB_API_URL`
+- `SUPPORT_RESEND_API_URL`
+- `SUPPORT_TURNSTILE_VERIFY_URL`
+
+Any present override, omitted field, partial inventory, access error or
+inconclusive inspection stops publication. Do not remove settings as part of
+the check. Verify that the exact release source uses the approved HTTPS
+defaults `https://api.github.com`, `https://api.resend.com` and
+`https://challenges.cloudflare.com/turnstile/v0/siteverify`. Verify the
+applicable advertising-denial and consent boundaries. Both live advertising
+providers stay disabled for this maintenance release.
+
+Keep a redacted receipt with project, target, observation timestamp, inventory
+completeness, each override's presence or absence, approved defaults, exact
+release SHA and result. Do not retrieve credential values. GP-07 admitted
+current configuration evidence for the implementation checkpoint. Operators
+can still configure overrides, so a fresh check is mandatory before every
+production-triggering release action.

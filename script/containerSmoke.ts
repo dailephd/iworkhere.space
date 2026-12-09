@@ -15,6 +15,7 @@ const reportDir = path.resolve("test-report", "container", runId);
 const imageName = `iworkhere-space:container-test-${runId}`;
 const containerName = `iworkhere-container-test-${runId}`;
 const nodeBaseImage = process.env.CONTAINER_NODE_IMAGE?.trim() || "node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6";
+const browserArg = process.argv.slice(2);
 const summary: Record<string, unknown> = {
   CONTAINER_RUN_ID: runId,
   startingSha: "unavailable",
@@ -30,6 +31,7 @@ const summary: Record<string, unknown> = {
   dynamicHostPort: null,
   httpSmokeResult: "NOT_RUN",
   containerE2eRunId: null,
+  containerE2eWorkerOverride: null,
   containerE2eResult: "NOT_RUN",
   heicRuntimeResult: "NOT_RUN",
   serviceWorkerResult: "NOT_RUN",
@@ -106,6 +108,10 @@ async function waitForHealth(url: string): Promise<number> {
 }
 
 try {
+  if (browserArg.length > 1 || browserArg.some(arg => !/^--workers=[1-4]$/.test(arg))) {
+    throw new Error("Expected an optional --workers argument from 1 through 4.");
+  }
+  summary.containerE2eWorkerOverride = browserArg[0] ?? null;
   const clientVersion = await runChecked("docker", ["--version"]);
   summary.dockerClientVersion = clientVersion.stdout.trim();
   const dockerVersion = await runChecked("docker", ["version", "--format", "{{json .}}"]);
@@ -130,7 +136,7 @@ try {
   summary.runtimeOs = image.Os;
   if (!image.Config.Cmd?.includes("server.js") || !image.Config.Env?.includes("NODE_ENV=production") || !image.Config.User || !image.Config.Healthcheck) throw new Error("Runtime image command, environment, user, or healthcheck is missing.");
 
-  const started = await runChecked("docker", ["run", "--detach", "--name", containerName, "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--publish", "127.0.0.1::3000", imageName]);
+  await runChecked("docker", ["run", "--detach", "--name", containerName, "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--publish", "127.0.0.1::3000", imageName]);
   containerCreated = true;
   const initialInspect = await runChecked("docker", ["inspect", containerName]);
   await writeFile(path.join(reportDir, "container-inspect.json"), initialInspect.stdout, "utf8");
@@ -170,7 +176,20 @@ try {
     }
   }
   summary.httpSmokeResult = routeResults;
-  summary.serviceWorkerResult = routeResults["/sw.js"] === 200 ? "PASS" : "FAIL";
+  // v0.6.1 M4 (DEF-04): the packaged artifact serves its own generation-specific worker, revalidated on
+  // every update check and under the worker policy, and names the same generation on its documents.
+  const home = await fetch(`${baseUrl}/`);
+  const workerResponse = await fetch(`${baseUrl}/sw.js`);
+  const workerSource = await workerResponse.text();
+  const workerGeneration = /^var GENERATION = "([0-9a-f]{32})";/.exec(workerSource)?.[1] ?? null;
+  const workerPolicy = workerResponse.headers.get("content-security-policy") ?? "";
+  summary.offlineGeneration = workerGeneration;
+  if (workerGeneration === null || home.headers.get("x-offline-generation") !== workerGeneration) throw new Error("Document and worker offline generations are missing or differ.");
+  if (workerResponse.headers.get("cache-control") !== "no-cache") throw new Error("Service worker script is not revalidated on update checks.");
+  if (!workerPolicy.includes("script-src 'self' 'wasm-unsafe-eval'") || workerPolicy.includes("nonce-")) throw new Error("Service worker policy mismatch.");
+  if (!/'nonce-[A-Za-z0-9+/]{22}=='/.test(home.headers.get("content-security-policy") ?? "")) throw new Error("Document nonce policy is missing.");
+  if (await (await fetch(`${baseUrl}/sw.js`)).text() !== workerSource) throw new Error("Service worker bytes are not stable within one artifact.");
+  summary.serviceWorkerResult = "PASS";
   summary.heicRuntimeResult = routeResults["/tool/heic-converter"] === 200 && routeResults["/licenses/heic-to-LICENSE.txt"] === 200 && routeResults["/licenses/libheif-COPYING.txt"] === 200 ? "ROUTE_PASS_E2E_PENDING" : "FAIL";
 
   const runtimePaths = await runChecked("docker", ["exec", containerName, "node", "-e", "const fs=require('node:fs'); const absent=['/app/src','/app/test','/app/docs','/app/.git','/app/.github','/app/test-report','/app/.my-dev-kit-context','/app/.my-dev-kit-workflow','/app/.my-dev-kit-orchestrator','/app/.frontend-observer','/app/.env','/app/.env.local','/app/.env.production','/app/.env.production.local','/app/.env.development','/app/.env.test','/app/node_modules/@playwright/test','/app/node_modules/playwright','/app/node_modules/playwright-core']; const missing=['/app/THIRD_PARTY_NOTICES.md','/app/public/licenses/heic-to-LICENSE.txt','/app/public/licenses/libheif-COPYING.txt','/app/public/licenses/uqr-0.1.3-LICENSE.txt']; const present=absent.filter(fs.existsSync); const absentRequired=missing.filter(path=>!fs.existsSync(path)); if(present.length||absentRequired.length){console.error(JSON.stringify({unexpected:present,missing:absentRequired}));process.exit(1)}"]);
@@ -180,9 +199,10 @@ try {
   summary.containerE2eRunId = e2eRunId;
   const e2eEnv = { ...process.env, E2E_BASE_URL: baseUrl, E2E_RUN_ID: e2eRunId };
   const npmExecPath = process.env.npm_execpath;
+  const e2eArgs = ["run", "test:e2e", ...(browserArg.length ? ["--", ...browserArg] : [])];
   const e2e = npmExecPath
-    ? await command(process.execPath, [npmExecPath, "run", "test:e2e"], e2eEnv)
-    : await command("npm", ["run", "test:e2e"], e2eEnv);
+    ? await command(process.execPath, [npmExecPath, ...e2eArgs], e2eEnv)
+    : await command("npm", e2eArgs, e2eEnv);
   await writeFile(path.join(reportDir, "container-e2e.log"), `${e2e.stdout}\n${e2e.stderr}`, "utf8");
   summary.containerE2eResult = e2e.code === 0 ? "PASS" : `FAIL(${e2e.code})`;
   summary.heicRuntimeResult = e2e.code === 0 ? "PASS (inherited HEIC E2E suite)" : summary.heicRuntimeResult;

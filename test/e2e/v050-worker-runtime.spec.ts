@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { createServer, request } from "node:http";
-import { expect, test } from "@playwright/test";
+import { expect, isolatedTest as test } from "./support/fixture";
 
 test("the production Regex worker returns offsets and captures", async ({ page }) => {
     await page.goto("/tool/regex-tester");

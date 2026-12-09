@@ -175,7 +175,8 @@ async function measureComposited(page: Page): Promise<ContrastRow[]> {
     const png = await page.screenshot({ fullPage: true, animations: "disabled" });
     await hide.evaluate(node => (node as unknown as HTMLElement).remove());
     return page.evaluate(async ({ base64, items: list }) => {
-        const blob = await (await fetch(`data:image/png;base64,${base64}`)).blob();
+        // Decoded in place: the document policy (connect-src 'self' blob:) correctly refuses fetching a data: URL (M2-R1).
+        const blob = new Blob([Uint8Array.from(atob(base64), character => character.charCodeAt(0))], { type: "image/png" });
         const bitmap = await createImageBitmap(blob);
         const canvas = document.createElement("canvas");
         canvas.width = bitmap.width; canvas.height = bitmap.height;
@@ -431,13 +432,13 @@ if (evidenceDir && phase === "final") {
     const LIGHT = APPEARANCE.filter(item => item.mode === "light");
     const DARK = APPEARANCE.filter(item => item.mode !== "light");
 
-    test("extra routes: native mobile in two contrasting appearances", async ({ page }, testInfo) => {
+    test("extra routes: native mobile in two contrasting appearances", async ({ page, createIsolatedContext }, testInfo) => {
         test.skip(testInfo.project.name !== "desktop-chromium", "The capture sets its own viewport");
         test.setTimeout(420_000);
         await page.setViewportSize({ width: VIEWPORT[2].width, height: VIEWPORT[2].height });
         for (const [index, route] of EXTRA_ROUTE.entries()) {
             for (const appearance of [LIGHT[index % LIGHT.length], DARK[(index + 3) % DARK.length]]) {
-                const context = await page.context().browser()!.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+                const context = await createIsolatedContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
                 const one = await context.newPage();
                 await applyAppearance(one, appearance);
                 await openRoute(one, appearance, route.path);

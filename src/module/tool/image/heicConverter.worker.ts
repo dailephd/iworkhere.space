@@ -1,4 +1,6 @@
-import { heicTo, isHeic } from "heic-to/next";
+// The CSP entry of the same pinned package decodes without evaluating strings (v0.6.1 M2-R1); its
+// "bitmap" path is the same worker-safe path as heic-to/next.
+import { heicTo, isHeic } from "heic-to/csp";
 import { validateImageFileDimension, validateImageFileSize } from "./imageFile";
 import { heicPreviewDimension } from "./heicConverter";
 import { encodeHeicBitmap } from "./heicConverter.canvas";

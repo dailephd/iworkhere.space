@@ -1,0 +1,9 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "validation/**": false,
+      "master": true,
+      "preview/full/**": true
+    }
+  }
+}

@@ -1,4 +1,3 @@
-import type React from "react";
 import type { ToolCategory } from "./category";
 
 /* ---- Core identifiers ---- */
@@ -47,8 +46,6 @@ export interface ToolDefinition {
     adsEligible?: boolean;
 
     statePolicy?: ToolStatePolicy;
-
-    Component: React.ComponentType<ToolComponentProp>;
 }
 
 

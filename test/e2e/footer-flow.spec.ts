@@ -1,8 +1,10 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
 import { interceptTurnstileWidget } from "./support/turnstileWidget";
 
-const supportEnabled = process.env.E2E_SUPPORT_RUN === "true";
+// Support is enabled in both support lanes (E2E_SUPPORT_RUN or E2E_TINYADZ_MODE=support); M2-R2, DEF-28.
+const supportEnabled = resolveProviderLane().turnstile;
 const reportName = "Report Issues — report a problem or suggestion";
 
 const footerGeometry = (page: Page) => page.locator("footer").evaluate(element => {
@@ -175,8 +177,8 @@ test("the last page action is not covered by the footer", async ({ page }) => {
     expect(await last.evaluate(element => element.getBoundingClientRect().bottom <= document.querySelector("footer")!.getBoundingClientRect().top + 1)).toBe(true);
 });
 
-test("the footer is ordinary content when JavaScript is disabled", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
+test("the footer is ordinary content when JavaScript is disabled", async ({ createIsolatedContext, baseURL }) => {
+    const context = await createIsolatedContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     try {
         await page.goto(new URL("/contact", baseURL).toString());

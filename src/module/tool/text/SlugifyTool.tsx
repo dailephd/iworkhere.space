@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FunctionComponent } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 
-export function SlugifyTool({ toolId }: ToolComponentProp) {
+export const SlugifyTool: FunctionComponent<ToolComponentProp> = function SlugifyTool() {
     const [value, setValue] = useState("");
     const slug = slugify(value);
 
@@ -27,7 +27,7 @@ export function SlugifyTool({ toolId }: ToolComponentProp) {
             {value && !slug && <p role="status" className="tool-feedback text-sm">No slug was generated. Slugify keeps only ASCII letters and numbers, so try input that includes some.</p>}
         </ToolSurface>
     );
-}
+};
 
 function slugify(input: string) {
     return input

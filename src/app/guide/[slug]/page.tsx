@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getOperationalWorkflow } from "@/module/workflow/registry";
+import { buildNotFoundMetadata } from "@/lib/seo";
 
 interface GuidePageProp {
     params: Promise<{ slug: string }>;
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: GuidePageProp): Promise<Metad
     const { slug } = await params;
     const path = resolveWorkflowPath(slug);
     if (path) permanentRedirect(path);
-    return {};
+    return buildNotFoundMetadata();
 }
 
 export default async function GuideDetailPage({ params }: GuidePageProp) {

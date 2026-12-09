@@ -80,14 +80,14 @@ test.describe("legacy guide redirects (TST-006)", () => {
 });
 
 test.describe("hub metadata, sitemap and direct links (TST-007)", () => {
-    test("serves the unbranded finder title once, the /guide canonical, one H1 and server-visible choices without JavaScript", async ({ request, browser, baseURL }) => {
+    test("serves the unbranded finder title once, the /guide canonical, one H1 and server-visible choices without JavaScript", async ({ request, createIsolatedContext, baseURL }) => {
         const html = await (await request.get("/guide")).text();
         expect(html.match(/<title>([^<]*)<\/title>/g)).toEqual(["<title>Find the Right Tool or Workflow - iworkhere</title>"]);
         expect(html).toContain('rel="canonical" href="https://iworkhere.space/guide"');
         expect(html.match(/<h1[ >]/g)).toHaveLength(1);
         expect(html).toMatch(/content="index, follow"/);
 
-        const context = await browser.newContext({ javaScriptEnabled: false });
+        const context = await createIsolatedContext({ javaScriptEnabled: false });
         const page = await context.newPage();
         try {
             await page.goto(new URL("/guide", baseURL).toString());

@@ -81,8 +81,8 @@ Fixture provenance follows [the fixture convention](../../test/fixtures/images/R
 Heavy decoder work must measure production build chunks and fresh-context browser
 JavaScript resources on unrelated routes and before/after explicit decoder loading.
 Real HEIC conversion and application-level decoder isolation pass against the
-registered production tool. The sole decoder import is `heic-to/next` inside the
-dedicated worker. Workers are lazy after the source-size check, short-lived per
+registered production tool. The sole decoder import is `heic-to/csp` inside the
+dedicated worker (v0.6.1 M2-R1: no string evaluation under the worker policy). Workers are lazy after the source-size check, short-lived per
 inspection/conversion, and terminated on stale work, replacement, Reset and
 unmount. The main app receives bounded messages and browser-compatible Blobs.
 

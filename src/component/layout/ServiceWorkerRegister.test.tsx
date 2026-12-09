@@ -37,12 +37,13 @@ describe("ServiceWorkerRegister", () => {
         expect(host.innerHTML).toBe("");
     });
 
-    it("registers exactly /sw.js in production", async () => {
+    // v0.6.1 M4 (DEF-04): root scope, and update checks that never reuse an HTTP-cached worker script.
+    it("registers exactly /sw.js at the root scope with network-only update checks in production", async () => {
         vi.stubEnv("NODE_ENV", "production");
         const register = vi.fn().mockResolvedValue({});
         vi.stubGlobal("navigator", { serviceWorker: { register } });
         await act(async () => root.render(createElement(ServiceWorkerRegister)));
-        expect(register).toHaveBeenCalledExactlyOnceWith("/sw.js");
+        expect(register).toHaveBeenCalledExactlyOnceWith("/sw.js", { scope: "/", updateViaCache: "none" });
     });
 
     it("handles registration rejection without rejecting the component effect", async () => {
@@ -50,7 +51,7 @@ describe("ServiceWorkerRegister", () => {
         const register = vi.fn().mockRejectedValue(new Error("Registration unavailable"));
         vi.stubGlobal("navigator", { serviceWorker: { register } });
         await act(async () => root.render(createElement(ServiceWorkerRegister)));
-        expect(register).toHaveBeenCalledExactlyOnceWith("/sw.js");
+        expect(register).toHaveBeenCalledExactlyOnceWith("/sw.js", { scope: "/", updateViaCache: "none" });
         expect(host.innerHTML).toBe("");
     });
 });

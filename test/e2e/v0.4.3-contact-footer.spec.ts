@@ -1,19 +1,17 @@
-import { test as base, expect, type Locator, type Page, type Request } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
 import { getConsoleFailure } from "./support/browserDiagnostic";
+import { expect, isolatedTest as base } from "./support/fixture";
+import { resolveProviderLane } from "./support/providerLane";
 import { interceptTurnstileWidget } from "./support/turnstileWidget";
 
-// Same guarantees as ./support/fixture (no page errors, console errors, hydration diagnostics or advertising requests), with one
-// allowance: Chromium logs a console error for every non-2xx response, so each deliberate failure response from /api/contact
-// excuses exactly one such log line. Any other console error still fails the test.
+// Same guarantees as ./support/fixture (no page errors, console errors or hydration diagnostics; the shared provider
+// isolation boundary comes from isolatedTest), with one allowance: Chromium logs a console error for every non-2xx
+// response, so each deliberate failure response from /api/contact excuses exactly one such log line. Any other console
+// error still fails the test.
 const test = base.extend({
     page: async ({ page }, providePage) => {
         const failures: string[] = [];
-        const advertisingRequests: string[] = [];
         let excusedResponses = 0;
-        await page.context().route(/https?:\/\/([^/]*\.)?(googlesyndication\.com|doubleclick\.net|googleadservices\.com)\//, route => {
-            advertisingRequests.push(new URL(route.request().url()).hostname);
-            return route.abort();
-        });
         page.on("response", response => {
             if (response.url().endsWith("/api/contact") && response.status() >= 400) excusedResponses += 1;
         });
@@ -26,12 +24,12 @@ const test = base.extend({
         });
         await providePage(page);
         expect(failures, "No page errors, console errors or hydration diagnostics").toEqual([]);
-        expect(advertisingRequests, "Ads disabled: no live Google advertising requests").toEqual([]);
     },
 });
 
 // Same convention as the v0.4.2 specs: this flag marks a build with NEXT_PUBLIC_SUPPORT_ENABLED=true.
-const supportEnabled = process.env.E2E_SUPPORT_RUN === "true";
+// Support is enabled in both support lanes (E2E_SUPPORT_RUN or E2E_TINYADZ_MODE=support); M2-R2, DEF-28.
+const supportEnabled = resolveProviderLane().turnstile;
 const reportName = "Report Issues — report a problem or suggestion";
 const SENTINEL = "SENTINEL private narrative that must stay in the field";
 

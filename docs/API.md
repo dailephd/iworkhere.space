@@ -323,15 +323,22 @@ No response body required.
 
 ## 11. Service Worker Contract
 
-**Source:** `public/sw.js`
+**Source:** `src/app/sw.js/route.ts` and `src/app/sw.js/workerSource.ts` (v0.6.1 M4)
 
 - The service worker is registered only in production via
-  `ServiceWorkerRegister`.
-- It must not be registered in development mode.
-- Navigation requests use network-first with cache fallback.
-- Static assets use cache-first with network fallback.
-- API routes (`/api/*`) are never cached.
-- The SW cleans old caches on activate and claims all clients immediately.
+  `ServiceWorkerRegister` (`scope: "/"`, `updateViaCache: "none"`).
+- It must not be registered in development mode; there `/sw.js` answers 404.
+- `GET /sw.js` returns `application/javascript; charset=utf-8` with
+  `Cache-Control: no-cache` and the worker CSP. The body starts with
+  `var GENERATION = "<32 lowercase hex>";`, the build's offline generation, which
+  documents also send as `x-offline-generation`.
+- Navigation requests use network-first; a document is stored and replayed only
+  for its own path, generation and nonce policy.
+- Allowlisted static assets use cache-first with network fallback.
+- API routes (`/api/*`), RSC/prefetch/data and query-bearing requests are never
+  cached.
+- The SW never calls `skipWaiting` or `clients.claim`: a new generation waits
+  until the previous generation's pages close, then retires older owned caches.
 
 ---
 

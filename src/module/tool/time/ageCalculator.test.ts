@@ -353,46 +353,196 @@ describe("calculateAge — validation", () => {
 });
 
 describe("calculateAge — invariants", () => {
+    /*
+     * The sweep evaluates 8 birth dates against every reference offset 0..1600 (12,808 cases). Each case is
+     * checked with plain comparisons rather than one Vitest matcher per condition: about 180,000 matcher
+     * calls made this one test take 2.3-6.3 s, against the 5 s timeout, while the calculations themselves
+     * take about 20 ms (DEF-07). A violated condition throws AgeInvariantViolation naming the invariant, the
+     * birth and reference dates, and the expected and actual values; the sweep stops at the first one.
+     *
+     * Reference dates and anniversaries come from Date.UTC and Date's own month-end rollover, independent
+     * of the shared integer calendar; the production calendar helpers are cross-checked against them.
+     */
     const BIRTHS = ["2019-01-31", "2020-02-29", "2019-12-31", "2023-03-31", "2021-07-15", "1999-02-28", "1900-01-31", "2000-02-29"];
+    const LAST_REFERENCE_OFFSET = 1600;
+    const REFERENCES_PER_BIRTH = LAST_REFERENCE_OFFSET + 1;
+    const DAY_MS = 86400000;
 
-    function* referenceOrdinals(birth: CalendarDate): Generator<CalendarDate> {
-        const start = Date.UTC(birth.year, birth.month - 1, birth.day) / 86400000;
-        for (let offset = 0; offset <= 1600; offset += 1) {
-            const reference = fromDayOrdinal(start + offset);
-            if (reference) yield reference;
+    type AgeCalculate = (birth: string, reference: string) => AgeCalculation;
+    type ReferenceGenerator = (birth: CalendarDate) => CalendarDate[];
+
+    class AgeInvariantViolation extends Error {
+        constructor(readonly invariant: string, birth: string, reference: string, expected: string, actual: unknown) {
+            super(`age invariant ${invariant} violated for birth ${birth} and reference ${reference}: expected ${expected}, actual ${String(actual)}`);
+            this.name = "AgeInvariantViolation";
         }
     }
 
-    it("completed-month anniversaries bracket the reference date and the counts are coherent", () => {
+    // Valid for the years >= 1900 used here, where Date.UTC does not remap two-digit years.
+    const utcTime = (value: CalendarDate): number => Date.UTC(value.year, value.month - 1, value.day);
+
+    function isoText(value: CalendarDate): string {
+        return `${String(value.year).padStart(4, "0")}-${String(value.month).padStart(2, "0")}-${String(value.day).padStart(2, "0")}`;
+    }
+
+    function utcReferences(birth: CalendarDate): CalendarDate[] {
+        const references: CalendarDate[] = [];
+        for (let offset = 0; offset <= LAST_REFERENCE_OFFSET; offset += 1) {
+            const instant = new Date(utcTime(birth) + offset * DAY_MS);
+            references.push(date(instant.getUTCFullYear(), instant.getUTCMonth() + 1, instant.getUTCDate()));
+        }
+        return references;
+    }
+
+    // The birth day clamped to the length of the target month; day 0 of the next month is its last day.
+    function anniversaryTime(birth: CalendarDate, months: number): number | null {
+        const monthIndex = birth.year * 12 + (birth.month - 1) + months;
+        const year = Math.floor(monthIndex / 12);
+        const month = monthIndex - year * 12 + 1;
+        if (year > 9999) {
+            return null;
+        }
+        const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        return Date.UTC(year, month - 1, Math.min(birth.day, lastDay));
+    }
+
+    function nextBirthdayTime(birth: CalendarDate, referenceTime: number, referenceYear: number): number | null {
+        const sameYear = anniversaryTime(birth, (referenceYear - birth.year) * 12);
+        if (sameYear !== null && sameYear >= referenceTime) {
+            return sameYear;
+        }
+        return anniversaryTime(birth, (referenceYear - birth.year + 1) * 12);
+    }
+
+    function sweepAgeInvariants(calculate: AgeCalculate = success, references: ReferenceGenerator = utcReferences): number {
+        let evaluated = 0;
         for (const birthText of BIRTHS) {
             const birth = parseCalendarDate(birthText)!;
+            const birthTime = utcTime(birth);
+            const birthOrdinal = birthTime / DAY_MS;
+            const birthReferences = references(birth);
+            if (birthReferences.length !== REFERENCES_PER_BIRTH) {
+                throw new AgeInvariantViolation("case-coverage", birthText, "(all)", `${REFERENCES_PER_BIRTH} references`, birthReferences.length);
+            }
             let previousMonths = -1;
-            for (const reference of referenceOrdinals(birth)) {
-                const referenceText = formatCalendarDate(reference);
-                const value = success(birthText, referenceText);
-                const referenceTime = Date.UTC(reference.year, reference.month - 1, reference.day);
-                const completed = addCalendarMonthsClamped(birth, value.totalMonths)!;
-                const following = addCalendarMonthsClamped(birth, value.totalMonths + 1);
-                const completedTime = Date.UTC(completed.year, completed.month - 1, completed.day);
+            for (let offset = 0; offset < birthReferences.length; offset += 1) {
+                const reference = birthReferences[offset];
+                const referenceText = isoText(reference);
+                const referenceTime = utcTime(reference);
+                const fail = (invariant: string, expected: string, actual: unknown): never => {
+                    throw new AgeInvariantViolation(invariant, birthText, referenceText, expected, actual);
+                };
 
-                expect(completedTime).toBeLessThanOrEqual(referenceTime);
-                if (following) {
-                    expect(Date.UTC(following.year, following.month - 1, following.day)).toBeGreaterThan(referenceTime);
+                const shared = fromDayOrdinal(birthOrdinal + offset);
+                const sharedText = shared ? formatCalendarDate(shared) : null;
+                if (sharedText !== referenceText) fail("reference-generation-agreement", referenceText, sharedText);
+
+                const value = calculate(birthText, referenceText);
+                const completedTime = anniversaryTime(birth, value.totalMonths);
+                const followingTime = anniversaryTime(birth, value.totalMonths + 1);
+                if (completedTime === null) fail("completed-anniversary-representable", "a date before 10000", value.totalMonths);
+                const completed = new Date(completedTime!);
+                const sharedCompleted = addCalendarMonthsClamped(birth, value.totalMonths);
+                const sharedCompletedText = sharedCompleted ? formatCalendarDate(sharedCompleted) : null;
+                const completedText = completed.toISOString().slice(0, 10);
+                if (sharedCompletedText !== completedText) fail("anniversary-clamp-agreement", completedText, sharedCompletedText);
+
+                // Checked first so a lowered totalMonths reports monotonicity, not a bracketing failure.
+                if (!(value.totalMonths >= previousMonths)) fail("total-months-monotonic", `>= ${previousMonths}`, value.totalMonths);
+                if (!(completedTime! <= referenceTime)) fail("completed-not-after-reference", `<= ${referenceText}`, completedText);
+                if (followingTime !== null && !(followingTime > referenceTime)) {
+                    fail("following-after-reference", `> ${referenceText}`, new Date(followingTime).toISOString().slice(0, 10));
                 }
-                expect(value.days).toBeGreaterThanOrEqual(0);
-                expect(value.days).toBe((referenceTime - completedTime) / 86400000);
-                expect(value.years * 12 + value.months).toBe(value.totalMonths);
-                expect(value.months).toBeGreaterThanOrEqual(0);
-                expect(value.months).toBeLessThan(12);
-                expect(value.totalDays).toBe((referenceTime - Date.UTC(birth.year, birth.month - 1, birth.day)) / 86400000);
-                expect(value.totalWeeks).toBe(Math.floor(value.totalDays / 7));
-                expect(value.totalMonths).toBeGreaterThanOrEqual(previousMonths);
-                expect(value.daysUntilBirthday).not.toBeNull();
-                expect(value.daysUntilBirthday!).toBeGreaterThanOrEqual(0);
-                expect(value.daysUntilBirthday!).toBeLessThanOrEqual(366);
-                expect(value.birthdayToday).toBe(value.daysUntilBirthday === 0);
+                if (!(value.days >= 0)) fail("remaining-days-nonnegative", ">= 0", value.days);
+                const remainingDays = (referenceTime - completedTime!) / DAY_MS;
+                if (value.days !== remainingDays) fail("remaining-days-exact", String(remainingDays), value.days);
+                if (value.years * 12 + value.months !== value.totalMonths) {
+                    fail("year-month-decomposition", `years * 12 + months = ${value.totalMonths}`, `${value.years} * 12 + ${value.months}`);
+                }
+                if (!(value.months >= 0)) fail("months-nonnegative", ">= 0", value.months);
+                if (!(value.months < 12)) fail("months-below-twelve", "< 12", value.months);
+                const elapsedDays = (referenceTime - birthTime) / DAY_MS;
+                if (value.totalDays !== elapsedDays) fail("total-days-elapsed", String(elapsedDays), value.totalDays);
+                const weeks = Math.floor(value.totalDays / 7);
+                if (value.totalWeeks !== weeks) fail("total-weeks", String(weeks), value.totalWeeks);
+                if (value.daysUntilBirthday === null) fail("birthday-countdown-present", "a number", null);
+                const countdown = value.daysUntilBirthday!;
+                if (!(countdown >= 0)) fail("birthday-countdown-nonnegative", ">= 0", countdown);
+                if (!(countdown <= 366)) fail("birthday-countdown-at-most-366", "<= 366", countdown);
+                const birthday = nextBirthdayTime(birth, referenceTime, reference.year);
+                const expectedCountdown = birthday === null ? null : (birthday - referenceTime) / DAY_MS;
+                if (countdown !== expectedCountdown) fail("birthday-countdown-exact", String(expectedCountdown), countdown);
+                if (value.birthdayToday !== (countdown === 0)) fail("birthday-today-flag", String(countdown === 0), value.birthdayToday);
+
                 previousMonths = value.totalMonths;
+                evaluated += 1;
             }
         }
+        return evaluated;
+    }
+
+    function corruptAt(birthText: string, referenceText: string, change: (value: AgeCalculation) => Partial<AgeCalculation>): AgeCalculate {
+        return (birth, reference) => {
+            const value = success(birth, reference);
+            return birth === birthText && reference === referenceText ? { ...value, ...change(value) } : value;
+        };
+    }
+
+    // Keeps years and months consistent with a changed totalMonths so only the intended invariant breaks.
+    const withTotalMonths = (totalMonths: number): Partial<AgeCalculation> => ({ totalMonths, years: Math.floor(totalMonths / 12), months: totalMonths % 12 });
+
+    function violationOf(action: () => unknown): AgeInvariantViolation {
+        try {
+            action();
+        } catch (error) {
+            if (error instanceof AgeInvariantViolation) {
+                return error;
+            }
+            throw error;
+        }
+        throw new Error("expected an AgeInvariantViolation");
+    }
+
+    it("completed-month anniversaries bracket the reference date and the counts are coherent", () => {
+        expect(sweepAgeInvariants()).toBe(BIRTHS.length * REFERENCES_PER_BIRTH);
+        expect(BIRTHS.length * REFERENCES_PER_BIRTH).toBe(12808);
+    });
+
+    // 2021-07-15 + 50 days = 2021-09-03 (1 month 19 days); 2021-08-15 is the day a month completes.
+    it.each<[string, string, (value: AgeCalculation) => Partial<AgeCalculation>, string]>([
+        ["a completed month counted early", "2021-09-03", (value) => withTotalMonths(value.totalMonths + 1), "completed-not-after-reference"],
+        ["a completed month missed on its anniversary", "2021-08-15", (value) => withTotalMonths(value.totalMonths - 1), "following-after-reference"],
+        ["negative remaining days", "2021-09-03", () => ({ days: -1 }), "remaining-days-nonnegative"],
+        ["off-by-one remaining days", "2021-09-03", (value) => ({ days: value.days + 1 }), "remaining-days-exact"],
+        ["months not matching totalMonths", "2021-09-03", (value) => ({ months: value.months + 1 }), "year-month-decomposition"],
+        ["negative months with a compensating year", "2021-09-03", (value) => ({ years: value.years + 1, months: value.months - 12 }), "months-nonnegative"],
+        ["twelve or more months with a compensating year", "2021-09-03", (value) => ({ years: value.years - 1, months: value.months + 12 }), "months-below-twelve"],
+        ["an off-by-one elapsed-day total", "2021-09-03", (value) => ({ totalDays: value.totalDays + 1 }), "total-days-elapsed"],
+        ["an off-by-one completed-week total", "2021-09-03", (value) => ({ totalWeeks: value.totalWeeks + 1 }), "total-weeks"],
+        ["totalMonths decreasing as the reference advances", "2021-09-03", (value) => withTotalMonths(value.totalMonths - 1), "total-months-monotonic"],
+        ["a missing birthday countdown", "2021-09-03", () => ({ daysUntilBirthday: null }), "birthday-countdown-present"],
+        ["a negative birthday countdown", "2021-09-03", () => ({ daysUntilBirthday: -1 }), "birthday-countdown-nonnegative"],
+        ["a birthday countdown above 366", "2021-09-03", () => ({ daysUntilBirthday: 367 }), "birthday-countdown-at-most-366"],
+        ["an off-by-one birthday countdown", "2021-09-03", (value) => ({ daysUntilBirthday: value.daysUntilBirthday! + 1 }), "birthday-countdown-exact"],
+        ["a birthday flag set on an ordinary day", "2021-09-03", () => ({ birthdayToday: true }), "birthday-today-flag"],
+        ["a birthday flag cleared on the birthday", "2022-07-15", () => ({ birthdayToday: false }), "birthday-today-flag"],
+    ])("the sweep rejects %s", (_label, referenceText, change, invariant) => {
+        const violation = violationOf(() => sweepAgeInvariants(corruptAt("2021-07-15", referenceText, change)));
+        expect(violation.invariant).toBe(invariant);
+        expect(violation.message).toContain("birth 2021-07-15");
+        expect(violation.message).toContain(`reference ${referenceText}`);
+        expect(violation.message).toMatch(/expected .+, actual .+/);
+    });
+
+    it("the sweep rejects a reference generator that drops or adds a case", () => {
+        const dropsLast: ReferenceGenerator = (birth) => utcReferences(birth).slice(0, -1);
+        const addsOne: ReferenceGenerator = (birth) => [...utcReferences(birth), date(2030, 1, 1)];
+        expect(violationOf(() => sweepAgeInvariants(success, dropsLast)).invariant).toBe("case-coverage");
+        expect(violationOf(() => sweepAgeInvariants(success, addsOne)).invariant).toBe("case-coverage");
+    });
+
+    it("the sweep rejects a reference that disagrees with the shared calendar", () => {
+        const shifted: ReferenceGenerator = (birth) => utcReferences(birth).map((reference, offset) => (offset === 10 ? date(reference.year, reference.month, reference.day === 1 ? 2 : 1) : reference));
+        expect(violationOf(() => sweepAgeInvariants(success, shifted)).invariant).toBe("reference-generation-agreement");
     });
 });

@@ -53,9 +53,9 @@ category identity; no duplicate catalog or palette.
 
 HomeClient renders one presentation-only SectionIsland for each populated
 registry category in canonical order. Tool membership is registry-derived, and
-every registered tool appears exactly once in the unfiltered catalog: 30 in
-v0.6.0, 27 in v0.5.0. The header's All tools
-link navigates to Discover. Metadata selection and ToolGrid remain local; SectionIsland owns no
+every registered tool appears exactly once in the unfiltered catalog. The
+header's All tools link navigates to Discover. Metadata selection and ToolGrid
+remain local. SectionIsland owns no
 category, tool, search or routing behavior. Shared section styling is consistent
 across categories and appearance palettes.
 

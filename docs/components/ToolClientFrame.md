@@ -1,7 +1,9 @@
 # Component: ToolClientFrame
 
-The frame reads route query parameters, fills missing defaults from the
-server-supplied `defaultQuery` and passes `query` and `setQuery` to the tool.
+The frame resolves the implementation bound to its `toolId` through
+`componentRegistry.client.tsx` (an optional `ToolComponent` prop overrides it in tests;
+an unbound id throws to `ToolErrorBoundary`). It reads route query parameters, fills
+missing defaults from the server-supplied `defaultQuery` and passes `query` and `setQuery` to the tool.
 The callback replaces the route query when invoked. The frame does not gate
 the callback on `shareableQuery` or implement `persist`. Private tools own
 their input and output state and skip URL writes and persistence for content.
