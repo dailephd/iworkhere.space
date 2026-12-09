@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.6.1 — Correctness, Security and Architecture Maintenance
+
+Public application package `0.6.1`. Dashboard and Reporting retain independent
+`0.1.0` versions. GitHub publication and production deployment have separate records.
+
+- Give missing routes explicit noindex metadata and return HTTP 400 for malformed dynamic parameters.
+- Apply per-document CSP nonces across all three apps and verify worker policy against served scripts and WASM.
+- Separate catalog metadata from lazy tool implementations and preserve all 30 utilities.
+- Bind offline documents and worker caches to their build generation, including waiting, retirement and nonce/header replay.
+- Share clipboard result handling across 12 tools and suppress stale outcomes.
+- Improve browser reliability, isolate the test environment and expand hosted provider, database, permissions and standalone coverage.
+- Reconcile historical evidence links and suppress automatic Vercel deployments from `validation/**`.
+
+Live advertising stays disabled. The [maintenance plan](docs/plans/v0.6.1-implementation-plan.md)
+records the R9 TinyAdz exception, code-rot disposition and remaining acceptance.
+
 ## v0.6.0 — Time & Everyday Calculators — 2026-12-05
 
 Public application package `0.6.0`; Dashboard and Reporting remain `0.1.0`. GitHub Release and production deployment identity are separate records.

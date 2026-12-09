@@ -100,7 +100,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The current public application source is v0.6.0; GitHub Release and deployment
+The current public application source is v0.6.1. GitHub Release and deployment
 records are verified separately. The v0.5.0 GitHub Release was published
 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
 v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)

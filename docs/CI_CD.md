@@ -316,3 +316,14 @@ that namespace. Use `preview/full/**` when acceptance requires previews for all
 three applications. Ordinary previews use the existing platform default.
 Confirm this policy on all three hosted projects before relying on it.
 Existing M6 exact-candidate CI and external acceptance obligations remain open.
+
+## v0.6.1 release gates
+
+R9 passed 18 of 19 jobs on the accepted implementation SHA. GP-01 applies to
+the exact TinyAdz Demo failure documented in the
+[maintenance ledger](plans/v0.6.1-implementation-plan.md#def-21--unexplained-intermittent-browser-failures).
+Require actual release-head checks, CodeQL or an approved equivalent, and
+effective master protection before release PR merge. Use `preview/full/**`
+for separately authorized full previews. Apply the
+[production configuration gate](DEPLOYMENT.md#production-configuration-gate-for-release)
+before a production-triggering action.

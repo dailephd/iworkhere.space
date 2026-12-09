@@ -34,7 +34,7 @@ effectively enabled. Registry declarations still determine tool eligibility.
 Shared support configuration suppresses both providers.
 See [advertising](ADVERTISING.md).
 
-## v0.6.0 architecture extension (current)
+## v0.6.0 catalog architecture extension
 
 The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) specifies
 three client tool components with private domain logic, a shared Gregorian

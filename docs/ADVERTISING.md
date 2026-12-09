@@ -182,7 +182,9 @@ does not supply executable acceptance for this page.
 ## Owner-side prerequisites for live delivery
 
 - `CONTROLLED_PROVIDER_ACCEPTANCE` = historical local passes with isolated
-  doubles. Hosted execution of the exact maintenance candidate is pending.
+  doubles. The exact R9 lane outcomes and the TinyAdz owner exception are
+  recorded in the [maintenance ledger](plans/v0.6.1-implementation-plan.md#def-21--unexplained-intermittent-browser-failures).
+  Targeted TinyAdz requalification is required before activation.
 - `LIVE_PROVIDER_ACCEPTANCE` = blocked on the owner-side prerequisites below.
 - `ADVERTISING_ACTIVATION_AUTHORIZED=false` for v0.6.1 maintenance.
 
