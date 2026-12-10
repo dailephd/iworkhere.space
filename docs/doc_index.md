@@ -217,6 +217,12 @@ yet, do not invent batches from the roadmap; prepare the plan first.
 **Relations:** Subordinate to the roadmap's version-level scope. It is planning
 authority, not evidence that a batch or version was implemented.
 
+### plans/v0.7.0-implementation-plan.md
+
+**Summary:** Frozen first-wave converter scope, P0 evidence admission, exact rational arithmetic, quantity-specific units, UI and privacy contracts, integration inventories, batch responsibilities and workspace/acceptance policy. No implementation or release is claimed.
+**When to read:** Before beginning any v0.7.0 batch.
+**Relations:** [Plan](plans/v0.7.0-implementation-plan.md), [original proposal](plans/converter-catalog-expansion.md), ROADMAP.md, architecture.md, DESIGN.md and TESTING.md.
+
 ### plans/v0.6.1-implementation-plan.md
 
 **Summary:** Sole authoritative v0.6.1 maintenance plan and defect ledger
