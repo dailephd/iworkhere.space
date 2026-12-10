@@ -1,7 +1,7 @@
 import type { BrowserContext, Page, ViewportSize } from "@playwright/test";
 import { expect, isolatedTest as test, type CreateIsolatedContext } from "./support/fixture";
 import { waitForHydration } from "./support/hydration";
-import { expectPopupDestination, openToolPopup, waitForProtectedTool } from "./support/providerNewTab";
+import { expectPopupDestination, holdNewTabNavigation, openToolPopup, waitForProtectedTool } from "./support/providerNewTab";
 
 const DOCUMENT_MARKER = "data-test-document";
 const DOCUMENT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -356,6 +356,42 @@ test("provider popup control rejects the wrong destination for an actual popup",
     }
 });
 
+test("new-tab gate control releases a navigation only after a new tab reports ready", async ({ page, context, baseURL }) => {
+    const source = new URL("/__r1-new-tab/source", baseURL).href;
+    const destination = new URL("/__r1-new-tab/destination", baseURL).href;
+    let served = 0;
+    await context.route(source, route => route.fulfill({ contentType: "text/html", body: "<h1>Source</h1>" }));
+    await context.route(destination, route => {
+        served++;
+        return route.fulfill({ contentType: "text/html", body: "<h1>Synthetic destination</h1>" });
+    });
+    await page.goto(source);
+
+    await test.step("refuse a navigation when no new tab reports ready", async () => {
+        const gate = await holdNewTabNavigation(context, destination, 750);
+        try {
+            await expect(page.goto(destination)).rejects.toThrow("net::ERR_FAILED");
+            await expect(gate.failure).rejects.toThrow("its navigation was not released");
+            expect(gate.isTabReady()).toBe(false);
+            expect(served).toBe(0);
+        } finally {
+            await gate.release();
+        }
+    });
+    await test.step("release the navigation of a tab that reports ready", async () => {
+        const gate = await holdNewTabNavigation(context, destination);
+        try {
+            const tab = await context.newPage();
+            await tab.goto(destination);
+            await expect(tab.getByRole("heading", { name: "Synthetic destination" })).toBeVisible();
+            expect(gate.isTabReady()).toBe(true);
+            expect(served).toBe(1);
+        } finally {
+            await gate.release();
+        }
+    });
+});
+
 test("protected destination controls reject incomplete readiness and provider execution", async ({ page, context }) => {
     await installDocumentMarker(context);
     await page.route("**/__r8-destination/**", route => {
@@ -382,7 +418,7 @@ test("protected destination controls reject incomplete readiness and provider ex
 
 test("document marker controls reject invalid identity and wrong navigation", async ({ page, context }) => {
     const path = "/__r1-document-marker";
-    await page.route("**/__r1-document-marker/**", route => {
+    await context.route("**/__r1-document-marker/**", route => {
         const invalid = new URL(route.request().url()).pathname.endsWith("/invalid");
         return route.fulfill({
             contentType: "text/html",
@@ -412,6 +448,20 @@ test("document marker controls reject invalid identity and wrong navigation", as
         await page.goto(path + "/replacement");
         await expectDocumentIdentity(page, initial, "fresh");
         await expect(expectDocumentIdentity(page, initial, "same")).rejects.toThrow("Expected the same document");
+    });
+    await test.step("keep one identity per document across observations, tabs and reload", async () => {
+        const current = await readyDocumentId(page);
+        await expectDocumentIdentity(page, current, "same");
+        const other = await context.newPage();
+        try {
+            await other.goto(page.url());
+            await expectDocumentIdentity(other, current, "fresh");
+        } finally {
+            await other.close();
+        }
+        await expectDocumentIdentity(page, current, "same");
+        await page.reload();
+        await expectDocumentIdentity(page, current, "fresh");
     });
 });
 
