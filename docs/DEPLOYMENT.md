@@ -570,3 +570,16 @@ previews disconnected by default and preserve Vercel Authentication. Reporting
 has an existing protected Test OAuth synthetic fixture; do not configure a
 database credential in that fixture mode. Staging is not provisioned by this
 documentation change.
+
+### Post-publication acceptance (2026-12-10)
+
+The annotated v0.6.1 tag and numbered GitHub Release were verified. The
+coding-agent production acceptance report found no application defect.
+Route metadata, sampled resource isolation, deployed service-worker checks,
+malformed paths and legacy redirects passed. Public and Reporting security
+headers, observed worker policy, and anonymous Dashboard protection passed.
+Authenticated Dashboard application responses and Stytch Live sign-in remain
+unobserved. Live multi-generation transitions cannot be inferred from one
+served generation; the existing hosted transition evidence is accepted.
+See the [maintenance ledger](plans/v0.6.1-implementation-plan.md) for limits
+and dispositions. No extra production deployment is required.

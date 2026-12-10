@@ -1,12 +1,14 @@
 # Changelog
 
-## v0.6.1 — Correctness, Security and Architecture Maintenance
+## v0.6.1 — Correctness, Security and Architecture Maintenance — 2026-12-09
 
 Public application package `0.6.1`. Dashboard and Reporting retain independent
 `0.1.0` versions. Production deployed on 2026-12-09 from `9ad55f74359a34ca11b1ea5415c7e6e4fae8a65d`.
 All 18 required merged-master application checks and both CodeQL analyses passed.
-The numbered GitHub Release and annotated tag were not yet present at this
-checkpoint; see [project status](docs/project-status.md) for their separate records.
+[Numbered GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.6.1)
+published 2026-12-09T22:45:26Z; annotated tag object
+`e41d123b7de4e2113d14036c8f46f35da0d0efe6` resolves to the deployed commit.
+See [project status](docs/project-status.md) for production acceptance.
 
 - Give missing routes explicit noindex metadata and return HTTP 400 for malformed dynamic parameters.
 - Apply per-document CSP nonces across all three apps and verify worker policy against served scripts and WASM.

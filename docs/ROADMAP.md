@@ -817,8 +817,10 @@ v0.6.0 is complete when:
 
 The source is integrated and all three Production deployments are Ready
 (2026-12-09); merged-master CI passed 18/18 and CodeQL analysis completed.
-The maintenance plan retains outstanding deployed acceptance, deferred work
-and the separate numbered GitHub Release record. See [project status](project-status.md).
+The numbered GitHub Release was published on 2026-12-09. Production acceptance
+on 2026-12-10 was partial with no demonstrated application defect. The
+maintenance plan retains outstanding authenticated acceptance, deferred work
+and evidence limitations. See [project status](project-status.md).
 
 ### Goal
 

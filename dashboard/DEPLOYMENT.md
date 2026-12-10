@@ -103,7 +103,9 @@ As verified on 2026-12-09, `OBSERVABILITY_DASHBOARD_DATABASE_URL` is configured
 for Production only. Protected Preview builds are valid, but the authenticated
 Dashboard displays its expected unavailable state without a database. Do not
 copy the Production connection into Preview. The v0.6.1 owner deferred isolated
-Preview runtime acceptance; attended production rendering remains outstanding.
+Preview runtime acceptance. The 2026-12-10 production acceptance report
+confirms anonymous production and generated URLs are protected; attended
+production rendering and authenticated application headers remain outstanding.
 
 For the proposed persistent staging environment, provision an isolated Neon
 database or branch with synthetic observability rows and the existing schema

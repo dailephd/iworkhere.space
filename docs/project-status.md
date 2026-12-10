@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-## Current release — v0.6.1 (2026-12-09 reconciliation)
+## Current release — v0.6.1 (2026-12-10 reconciliation)
 
 Public application package `0.6.1`; Dashboard and Reporting retain independent
 `0.1.0` versions. The maintenance source is integrated and deployed. GitHub
@@ -18,10 +18,11 @@ Release publication and final deployed acceptance are distinct records.
   `dpl_47hdUfv7nHGJRJMq4iMcnZLZSbNV`, Reporting
   `dpl_5VxqyXgBW1KvMJoHui441Sbq7DeG`. Public and Dashboard domain aliases
   were also verified against those deployment IDs.
-- At the 2026-12-09 reconciliation checkpoint, neither the annotated `v0.6.1`
-  tag nor numbered GitHub Release existed. The verified preceding numbered
-  release was v0.6.0 (2026-12-05). Pin the v0.6.1 tag to the merged production
-  commit, not a subsequent documentation commit.
+- [GitHub Release v0.6.1](https://github.com/dailephd/iworkhere.space/releases/tag/v0.6.1)
+  ID `475923675`, published 2026-12-09T22:45:26Z, neither draft nor prerelease.
+  The independently verified annotated tag object
+  `e41d123b7de4e2113d14036c8f46f35da0d0efe6` targets the exact deployed merge
+  commit. Do not move it to a subsequent documentation commit.
 - GP-07 passed immediately before merge: complete redacted production metadata
   (28 entries, 25 Production targets, zero hidden Production entries), no
   forbidden endpoint overrides, approved HTTPS defaults. AdSense was explicitly
@@ -41,9 +42,23 @@ Release publication and final deployed acceptance are distinct records.
   defect dispositions, residual risks and deferred responsibilities. Lab
   0.11.1 native code-rot INCOMPLETE (exit 2, 90 findings, 612 coverage gaps)
   remains accepted with documented exception under GP-05.
-- Next: complete remaining applicable deployed acceptance, create and verify
-  the annotated tag and GitHub Release, then authorized resource closeout.
-  No additional TinyAdz verification or implementation is a publication gate.
+- Post-publication acceptance (2026-12-10): coding-agent report
+  `PARTIAL_PRODUCTION_ACCEPTANCE`, no confirmed production application defect.
+  Planner accepts DEF-01, DEF-03, DEF-04 and DEF-17 as resolved; DEF-02 and
+  DEF-05 retain authenticated Dashboard obligations, and DEF-02/06 retain
+  Stytch Live sign-in/enrollment evidence limitations. DEF-04 combines
+  successful deployed single-generation evidence with hosted transition CI;
+  live multi-generation transitions were not observable. DEF-03 chunk
+  attribution sampled eight identifiable tools, not all 30.
+- Remaining Reporting negative cases and full activity coverage: the planner
+  accepts existing authorization/permission regression evidence and bounded
+  production refusal checks for this release. Direct live observation of all
+  cases is not claimed; do not manufacture events or disrupt credentials.
+- Next: attended Dashboard acceptance and, if safely available, existing
+  enrolled-operator Stytch Live sign-in evidence; integrate documentation
+  under master protection and perform separately authorized resource closeout.
+  Publication is complete. No additional TinyAdz qualification or general
+  implementation campaign is authorized.
 
 ## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
 

@@ -1205,3 +1205,14 @@ Dashboard and Reporting Preview builds passed; their isolated database/OAuth
 runtime acceptance was deferred with owner approval. The Dashboard correctly
 showed unavailable with no Preview database credential. Future authenticated
 Preview gates require an actually configured isolated staging environment.
+
+Post-publication acceptance (2026-12-10): the supplied agent report records
+`PARTIAL_PRODUCTION_ACCEPTANCE` with no confirmed production application defect.
+The planner accepts four resolved defect dispositions (DEF-01/03/04/17) with
+sampled resource attribution and live single-generation limitations preserved.
+Authenticated Dashboard and Stytch Live sign-in evidence remain outstanding.
+Existing authorization regression and database-permission evidence plus
+production refusal checks are accepted for this release; direct live coverage
+of every negative credential case and all 30 tool activity rows is not claimed.
+Do not manufacture activity, redeploy, revoke credentials or restart CI to
+obtain these observations.
