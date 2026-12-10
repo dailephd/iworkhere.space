@@ -13,16 +13,26 @@ Release publication and final deployed acceptance are distinct records.
 - Final PR and merged-master campaigns each passed all 18 applicable application
   jobs. CodeQL succeeded on the final PR and both language analyses on master.
   [CI evidence](CI_CD.md#v061-release-gates) records the exact runs and active governance.
-- All three Vercel Production deployments are Ready on the merged commit:
+- Initial v0.6.1 Vercel Production deployments were Ready on the release merge commit:
   public `dpl_Bk8SJQqdqKoGGxYuZ5fpivyQivcY`, Dashboard
   `dpl_47hdUfv7nHGJRJMq4iMcnZLZSbNV`, Reporting
   `dpl_5VxqyXgBW1KvMJoHui441Sbq7DeG`. Public and Dashboard domain aliases
   were also verified against those deployment IDs.
+- Subsequent documentation-only [PR #75](https://github.com/dailephd/iworkhere.space/pull/75)
+  merged at `77419d5b59a2b6a0176442f9aefd8c64e9b131c7`. All 18 PR and
+  merged-master application jobs and both CodeQL analyses passed. The exact
+  source difference from the release is 12 Markdown files. On 2026-12-10,
+  all three new Production deployments and their domain aliases were verified:
+  public `dpl_F9ALGeu4hgJNLXdNDfpRmfPAYbGB`, Dashboard
+  `dpl_DFJSA52JbiNF8sRbCYaX4mCjZXvc`, Reporting
+  `dpl_HMMEEBXFQZcuz38SFWBKN2nCBhRU`. This is the last observed deployed
+  checkpoint, not a claim that later documentation commits cannot deploy.
 - [GitHub Release v0.6.1](https://github.com/dailephd/iworkhere.space/releases/tag/v0.6.1)
   ID `475923675`, published 2026-12-09T22:45:26Z, neither draft nor prerelease.
   The independently verified annotated tag object
-  `e41d123b7de4e2113d14036c8f46f35da0d0efe6` targets the exact deployed merge
-  commit. Do not move it to a subsequent documentation commit.
+  `e41d123b7de4e2113d14036c8f46f35da0d0efe6` targets the original qualified
+  release merge `9ad55f74359a34ca11b1ea5415c7e6e4fae8a65d`. Do not move it to
+  a subsequent documentation commit.
 - GP-07 passed immediately before merge: complete redacted production metadata
   (28 entries, 25 Production targets, zero hidden Production entries), no
   forbidden endpoint overrides, approved HTTPS defaults. AdSense was explicitly
@@ -62,11 +72,40 @@ Release publication and final deployed acceptance are distinct records.
   controls are sufficient for v0.6.1 closeout; the residual is not a new
   release gate or a confirmed defect. Empty/unavailable Dashboard states are
   supported by retained controlled evidence, not induced in Production.
-- Next: integrate documentation under master protection and perform separately
-  authorized resource closeout. Publication and functional production acceptance
-  are complete with documented evidence limitations and owner deferrals.
-  No additional TinyAdz qualification or general implementation campaign is
-  authorized.
+- Step 8 administrative closeout: **COMPLETE**, accepted 2026-12-10. The
+  operator-supplied reports `v061-post-release-closeout-20261210` and
+  `iworkhere-storage-compaction-20261210` both returned `CLOSEOUT_COMPLETE`.
+  First pass reduced the three cleanup roots from 39.29 GB to 22.48 GB logical
+  (18.80 GB allocated reduction); the subsequent whole-project compaction
+  reduced 25.80 GB to 4.97 GB logical (5.26 GB allocated), with 20.11 GB
+  observed additional free disk space. These are different census scopes;
+  do not add their savings as if they were one measurement. Historical
+  archives shrank from 16.45 GB to 0.82 GB in the second pass.
+- Agent-reported preservation: published identity, all 205 refs, original
+  protected user edits and worktrees, the retained current verification
+  dependency closure (1,971 files at the compaction checkpoint), and
+  101,683 retained historical records preserved. No verifier was rerun.
+  Superseded executable environments and intentionally retired historical
+  seal members cannot be restored in full; original manifests and retirement
+  catalogs remain. The prior release-preparation BUILD_ID/server.js overwrite
+  remains documented; structural preservation does not repair it. The agent
+  classified archive members by rules and checked protected state before and
+  after the compaction, not per archive. Local receipts were not independently
+  inspected by the planner.
+- Report roots (relative to project root, not tracked in Git):
+  `.my-dev-kit-workflow/closeout/v0.6.1/` and
+  `.my-dev-kit-workflow/closeout/storage-compaction-20261210/`.
+  Preserve the authoritative reports, catalogs and restoration/retirement
+  maps. Keep registration IWORKHERE-REG-01-R1 and the current release verifier.
+  The primary Dashboard dependency installation was retired; run `npm ci`
+  in `dashboard/` before its next local development task.
+- v0.6.1 is closed. Ledger: 21 resolved, one reproducible nondefect, three
+  external prerequisites and four residual in-progress entries. Publication,
+  functional acceptance, documentation reconciliation and resource closeout
+  are complete with documented limitations and deferrals. No further release
+  testing, cleanup or TinyAdz qualification is authorized. Next planning
+  should address the [storage lifecycle](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle)
+  and staging prerequisites before another large readiness campaign.
 
 ## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
 

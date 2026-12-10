@@ -54,6 +54,24 @@ Forbidden:
 - Do NOT write placeholder or "most likely" implementations.
 - Do NOT create a parallel subsystem when an existing owner can be extended.
 
+## Development workspace retention
+
+Apply the project-specific [storage lifecycle](docs/ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle)
+when planning future validation workspaces. The normal logical project target
+is 5 GB, warning threshold 6 GB and mandatory storage review threshold 8 GB.
+Estimate incremental storage before large campaigns. Record allocated storage
+and volume free space separately from logical bytes.
+
+Preserve user-owned state, immutable final-verifier dependencies, unique
+source/evidence and rollback material. Retire qualified disposable workspaces
+and reproducible historical bulk under the authorized closeout contract;
+do not retain complete historical executable environments by default. Preserve
+original historical manifests and explicit retirement records. Never delete
+active resources to meet a numeric target, rerun a verifier merely for
+cleanup, or treat Git-ignored files as automatically disposable. These are
+planning/retention instructions, not implemented automation or permission for
+unbounded deletion. Shared workflow changes require separate authorization.
+
 ## Design Philosophy
 
 Clarity over cleverness. Code should look like it was written by a careful senior engineer.
