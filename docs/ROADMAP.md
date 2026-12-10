@@ -849,6 +849,18 @@ M9 separately.
 - any move of Version TBD feature items other than the security-header
   defect (DEF-02).
 
+## Version 0.7.0 — Converter Utility Expansion (Wave 1)
+
+**Status: planner scope and implementation specification frozen; implementation not started.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
+
+### Goal and scope
+
+Add Temperature, Volume, Area, Speed and Data Storage Converters to the existing Converters category. Deliver 35 tools, seven categories, four existing workflows and 53 canonical sitemap URLs. Reuse the metadata registry and lazy component bindings, preserve Length/Weight and QR behavior, and keep all five tools browser-local with no persisted or shared input. Both live advertising providers remain off.
+
+### Acceptance and exclusions
+
+Prove exact defining ratios and domain bounds with independent numerical tests, complete each tool's catalog and browser integration, preserve the v0.6.1 loading/offline/privacy contracts, and validate independent inventories and required CI. No universal conversion engine, new runtime dependencies, existing converter migration, new backend or category, staging provisioning, v0.8.0 wave, currency, authentication, payments or live advertising activation. Address operational prerequisites separately before applicable readiness gates.
+
 ## Planned operational maintenance — persistent isolated staging
 
 **Status: proposed, not provisioned.** Prioritize this before requiring another
@@ -1140,6 +1152,8 @@ v0.6.0  Time & Everyday Calculators
         ↓
 v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         Closeout complete 2026-12-10
+        ↓
+v0.7.0  Converter Utility Expansion (Wave 1; planned)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1220,18 +1234,7 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint (2026-12-10): v0.6.1 is published and its implementation,
-functional acceptance and administrative closeout are complete with documented
-limitations. Integrate the closeout documentation through the protected PR
-process. Do not reopen the completed release or repeat cleanup/qualification.
-The next numbered product version is not yet approved. The proposed v0.7.0
-converter wave is a candidate for explicit scope approval, not a frozen plan.
-Before a new implementation, assess the storage lifecycle and isolated staging
-prerequisites above, preserve the residual ledger obligations, inspect current
-source with fresh my-dev-kit retrieval, and freeze the selected version's
-implementation plan. Staging must be established before requiring another
-authenticated Preview gate; no external resource provisioning or feature work
-is authorized by this status reconciliation.
+Current checkpoint (2026-12-10): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
 Historical checkpoint (2026-12-05): v0.6.1 maintenance followed the
 [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1
@@ -1314,13 +1317,13 @@ The new category migration replaces public Everyday with Converters (converter),
 keeps Length/Weight and all tool URLs, moves QR to Developer, and permanently
 redirects /category/everyday. This records a later decision; the historical v0.4
 decision is unchanged. The migration shipped in v0.4.1 (verified from tag source: the
-`v0.4.0` category definition is `everyday`, the `v0.4.1` definition is `converter`); only the
-converter waves below remain proposals without approved release assignments.
+`v0.4.0` category definition is `everyday`, the `v0.4.1` definition is `converter`); the
+converter waves below were originally proposals. The first wave is now assigned to v0.7.0; the second remains unapproved.
 
-Planner approval is requested for a separate v0.7.0 converter wave:
-Temperature, Volume, Area, Speed and Data Storage. A second wave is proposed for
-v0.8.0: Pressure, Energy, Power, Angle and Fuel Economy. These are proposals,
-not frozen implementation scope or release promises. v0.5.0 and v0.6.0 are
+The original first wave (Temperature, Volume, Area, Speed and Data Storage)
+is assigned to v0.7.0 by the [implementation plan](plans/v0.7.0-implementation-plan.md).
+A second wave is proposed for v0.8.0: Pressure, Energy, Power, Angle and Fuel Economy.
+The second wave remains a proposal, not frozen scope or a release promise. v0.5.0 and v0.6.0 are
 unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
 interface are recorded in [the catalog proposal](plans/converter-catalog-expansion.md).
 Currency remains deferred until its data/freshness/cache/failure/disclosure
