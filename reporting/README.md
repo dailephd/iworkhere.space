@@ -14,6 +14,33 @@ reports currently return `INSUFFICIENT_EVIDENCE` for monitoring health.
 See [project status](../docs/project-status.md).
 Keep the dashboard's Vercel Authentication on **All Deployments** unchanged.
 
+## v0.6.1 deployment checkpoint (2026-12-09)
+
+Production deployment `dpl_5VxqyXgBW1KvMJoHui441Sbq7DeG` is Ready on
+`9ad55f74359a34ca11b1ea5415c7e6e4fae8a65d`; the public package is 0.6.1 and Reporting remains 0.1.0. Final hosted
+Reporting/runtime and permission checks passed. An authenticated 24-hour
+aggregate MCP call at 21:45:11 UTC succeeded after deployment; monitoring health
+remains `INSUFFICIENT_EVIDENCE`. This positive call does not prove all negative
+authorization cases or full tool coverage, and the response has no release SHA.
+The 2026-12-10 production acceptance report additionally records successful
+unauthenticated/fabricated-token refusal and discovery checks and all 30
+supported tool identities. Full observed activity and credential-dependent
+negative cases are not directly established; existing regression and permission
+evidence is accepted for this release. The owner subsequently confirmed real
+Stytch Live sign-in and consent PASS on 2026-12-10. Functional Reporting
+acceptance is resolved on combined evidence. Direct sign-in response header
+capture and the full live negative matrix are not claimed. Do not manufacture
+traffic or disrupt working access.
+
+The full-preview build resolved the shared Dashboard imports. Unconfigured
+Reporting Preview correctly returned `503 configuration_unavailable`. The
+owner deferred isolated Preview runtime acceptance for this release. Future
+protected Preview acceptance should use the existing Stytch Test profile and
+synthetic fixture where applicable, with a stable exact resource audience.
+Never copy Live credentials into Preview or attach a database to fixture mode.
+If separate database-backed staging is required, use only an isolated reader
+and synthetic data under the [proposed staging plan](../docs/ROADMAP.md#planned-operational-maintenance--persistent-isolated-staging).
+
 ## Historical pre-activation checkpoint (2026-11-17)
 
 At this checkpoint the configured resource was `https://iworkhere-reporting.vercel.app/mcp`.

@@ -1,19 +1,72 @@
 # PROJECT STATUS
 
-## Current source — v0.6.1 maintenance
+## Current release — v0.6.1 (2026-12-10 reconciliation)
 
-- Public application package `0.6.1`. Dashboard and Reporting retain their
-  independent `0.1.0` versions. GitHub Release and Vercel deployment records
-  establish publication and production state.
-- Step 5 accepted implementation SHA `fdec7bd620d0ae75814ced5d13a06f71450e86dc`.
-  The [maintenance plan](plans/v0.6.1-implementation-plan.md) owns the 29-defect
-  ledger, the native 18/19 R9 outcome and the narrow TinyAdz exception.
-- Lab 0.11.1 reported code-rot INCOMPLETE, exit 2, with 90 findings and 612
-  coverage gaps. GP-05 accepted the limitation with zero demonstrated
-  release-blocking findings.
-- The [deployment policy](DEPLOYMENT.md) owns the fail-closed production
-  endpoint recheck. Full-preview, physical-device, GitHub governance and
-  deployed acceptance remain separate gates. Live advertising stays disabled.
+Public application package `0.6.1`; Dashboard and Reporting retain independent
+`0.1.0` versions. The maintenance source is integrated and deployed. GitHub
+Release publication and final deployed acceptance are distinct records.
+
+- Implementation readiness: `fdec7bd620d0ae75814ced5d13a06f71450e86dc`
+  (R9 native 18/19; historical TinyAdz exception).
+- Final release head: `26b30d861afc861c7612c814de79f86fbf54a83d`; [PR #74](https://github.com/dailephd/iworkhere.space/pull/74)
+  merged to `9ad55f74359a34ca11b1ea5415c7e6e4fae8a65d`, tree `d41172edf4ab924cd137f12d140cd08ceece7a19`.
+- Final PR and merged-master campaigns each passed all 18 applicable application
+  jobs. CodeQL succeeded on the final PR and both language analyses on master.
+  [CI evidence](CI_CD.md#v061-release-gates) records the exact runs and active governance.
+- All three Vercel Production deployments are Ready on the merged commit:
+  public `dpl_Bk8SJQqdqKoGGxYuZ5fpivyQivcY`, Dashboard
+  `dpl_47hdUfv7nHGJRJMq4iMcnZLZSbNV`, Reporting
+  `dpl_5VxqyXgBW1KvMJoHui441Sbq7DeG`. Public and Dashboard domain aliases
+  were also verified against those deployment IDs.
+- [GitHub Release v0.6.1](https://github.com/dailephd/iworkhere.space/releases/tag/v0.6.1)
+  ID `475923675`, published 2026-12-09T22:45:26Z, neither draft nor prerelease.
+  The independently verified annotated tag object
+  `e41d123b7de4e2113d14036c8f46f35da0d0efe6` targets the exact deployed merge
+  commit. Do not move it to a subsequent documentation commit.
+- GP-07 passed immediately before merge: complete redacted production metadata
+  (28 entries, 25 Production targets, zero hidden Production entries), no
+  forbidden endpoint overrides, approved HTTPS defaults. AdSense was explicitly
+  disabled and TinyAdz mode absent/default-off. Both live providers remain off.
+- Dashboard Preview authentication reached the expected unavailable state;
+  its database variable is Production-only. Isolated Reporting Preview
+  returned fail-closed 503 without configuration. The owner authorized
+  proceeding on 2026-12-09 with isolated-runtime and physical-device
+  checks deferred; they were not marked passed. Full authenticated public
+  Preview checklist completion was not separately recorded. The owner later
+  confirmed successful authenticated Production Dashboard rendering.
+- A post-deployment authenticated Reporting MCP `observability_report` call
+  (24h, 2026-12-09 21:45:11 UTC) returned aggregate data successfully; monitoring
+  health remains `INSUFFICIENT_EVIDENCE`. This is positive runtime evidence,
+  not proof of complete monitoring or every negative authorization case.
+- The [maintenance ledger](plans/v0.6.1-implementation-plan.md) owns all 29
+  defect dispositions, residual risks and deferred responsibilities. Lab
+  0.11.1 native code-rot INCOMPLETE (exit 2, 90 findings, 612 coverage gaps)
+  remains accepted with documented exception under GP-05.
+- Post-publication acceptance (2026-12-10): coding-agent report
+  `PARTIAL_PRODUCTION_ACCEPTANCE`, no confirmed production application defect.
+  Planner accepts DEF-01, DEF-03, DEF-04 and DEF-17 as resolved. DEF-04 combines
+  successful deployed single-generation evidence with hosted transition CI;
+  live multi-generation transitions were not observable. DEF-03 chunk
+  attribution sampled eight identifiable tools, not all 30.
+- Remaining Reporting negative cases and full activity coverage: the planner
+  accepts existing authorization/permission regression evidence and bounded
+  production refusal checks for this release. Direct live observation of all
+  cases is not claimed; do not manufacture events or disrupt credentials.
+- Subsequent attended owner acceptance (2026-12-10): Vercel sign-in,
+  database-backed Dashboard metrics, range selection, rendering, and Stytch
+  Live sign-in and consent all PASS (owner-reported). Combined with existing
+  hosted, production protection and Reporting evidence, the planner accepts
+  DEF-05 and DEF-06 functional acceptance as resolved. Direct authenticated
+  security-header/cache-policy inspection was not performed by the owner;
+  DEF-02 retains this narrow evidence limitation. Existing qualified security
+  controls are sufficient for v0.6.1 closeout; the residual is not a new
+  release gate or a confirmed defect. Empty/unavailable Dashboard states are
+  supported by retained controlled evidence, not induced in Production.
+- Next: integrate documentation under master protection and perform separately
+  authorized resource closeout. Publication and functional production acceptance
+  are complete with documented evidence limitations and owner deferrals.
+  No additional TinyAdz qualification or general implementation campaign is
+  authorized.
 
 ## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
 

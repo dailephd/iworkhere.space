@@ -18,8 +18,11 @@ are separate. Docker is optional for normal development. Active CI uses Node 24;
 production Docker packaging uses Next standalone output. Do not bypass the
 container gate for deployment-runtime changes. Normal development uses
 `npm run dev`; Docker preview is opt-in through `npm run dev:docker`.
-Nine validation workflows define fourteen jobs on pull requests and pushes to
-`main`, `master`, and `validation/**`. The public app runs typecheck, lint,
+Nine validation workflows define 18 required application jobs on pull requests
+and pushes to `main`, `master`, and `validation/**`. Active master ruleset
+29116025 also requires CodeQL. Dedicated TinyAdz Demo qualification is a
+separately authorized activation gate, not a v0.6.1 publication gate. See
+`docs/CI_CD.md` for the current check policy. The public app runs typecheck, lint,
 unit tests, build, container acceptance, and browser and telemetry validation.
 E2E also runs independent support navigation, a provider and preview lane matrix,
 deployment transitions, and disposable PostgreSQL support database and submission

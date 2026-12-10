@@ -97,6 +97,26 @@ settings and apply only the DNS records Vercel specifies. No domain/DNS change
 is part of the implementation. Deploy the two projects separately after review,
 protect the dashboard, and verify the public site remains anonymously reachable.
 
+## Preview database isolation (v0.6.1)
+
+As verified on 2026-12-09, `OBSERVABILITY_DASHBOARD_DATABASE_URL` is configured
+for Production only. Protected Preview builds are valid, but the authenticated
+Dashboard displays its expected unavailable state without a database. Do not
+copy the Production connection into Preview. The v0.6.1 owner deferred isolated
+Preview runtime acceptance. The 2026-12-10 production acceptance report
+confirms anonymous production and generated URLs are protected. The owner
+subsequently confirmed Vercel sign-in, actual metrics, range selection and
+rendering PASS. Direct authenticated application headers and cache-policy
+inspection remain an evidence limitation; controlled failure-state evidence
+is retained, not induced in production.
+
+For the proposed persistent staging environment, provision an isolated Neon
+database or branch with synthetic observability rows and the existing schema
+and read-only role contract. Bind a separate credential to a specifically
+authorized protected Preview environment only; preserve ordinary Preview
+default-off behavior and Vercel Authentication on All Deployments. This is
+planned, not provisioned. See the [roadmap](../docs/ROADMAP.md#planned-operational-maintenance--persistent-isolated-staging).
+
 ## Local development
 
 ```powershell
