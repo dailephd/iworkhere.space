@@ -186,10 +186,12 @@ does not supply executable acceptance for this page.
 
 ## Owner-side prerequisites for live delivery
 
-- `CONTROLLED_PROVIDER_ACCEPTANCE` = historical local passes with isolated
-  doubles. The exact R9 lane outcomes and the TinyAdz owner exception are
-  recorded in the [maintenance ledger](plans/v0.6.1-implementation-plan.md#def-21--unexplained-intermittent-browser-failures).
-  Targeted TinyAdz requalification is required before activation.
+- `CONTROLLED_PROVIDER_ACCEPTANCE` = applicable final v0.6.1 PR and master
+  lanes passed with isolated doubles; the dedicated TinyAdz Demo lane was
+  excluded from publication by the Step 7D owner decision. R9 and later
+  native failures remain in the [maintenance ledger](plans/v0.6.1-implementation-plan.md#def-21--unexplained-intermittent-browser-failures).
+  TinyAdz-specific verification remains outstanding for separate activation.
+  GP-07 verified production AdSense false and TinyAdz default-off before merge.
 - `LIVE_PROVIDER_ACCEPTANCE` = blocked on the owner-side prerequisites below.
 - `ADVERTISING_ACTIVATION_AUTHORIZED=false` for v0.6.1 maintenance.
 

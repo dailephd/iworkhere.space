@@ -4,10 +4,11 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current public application source is `0.6.1` — Correctness, Security and
-Architecture Maintenance. GitHub Release and deployment records are verified separately;
-`v0.5.0` was published as a numbered GitHub Release on 2026-12-03. The
-dashboard and reporting packages remain at `0.1.0`. Version `v0.4.2` was the preceding numbered GitHub
+The current public application is `0.6.1` — Correctness, Security and
+Architecture Maintenance, deployed on 2026-12-09. Numbered GitHub Release
+publication is tracked separately; v0.6.0 was published on 2026-12-05 and
+v0.5.0 on 2026-12-03. Dashboard and Reporting remain at `0.1.0`.
+Historically, version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
 #39 at `854477488ca5dddad9a47cc4a5036b3fba1bbf37`. Production deployment and
 Contact operation were verified separately from source integration. GitHub
@@ -814,9 +815,12 @@ v0.6.0 is complete when:
 
 ## Version 0.6.1 — Correctness, Security and Architecture Maintenance
 
-The source version is `0.6.1`. The maintenance plan records the accepted
-implementation checkpoint, release exceptions and remaining acceptance.
-GitHub publication and deployment are tracked separately.
+The source is integrated and all three Production deployments are Ready
+(2026-12-09); merged-master CI passed 18/18 and CodeQL analysis completed.
+The numbered GitHub Release was published on 2026-12-09. Production acceptance
+on 2026-12-10 was initially partial with no demonstrated application defect;
+subsequent owner-attended functional checks passed. The maintenance plan retains
+the authenticated header-evidence limitation, deferred work and closeout status. See [project status](project-status.md).
 
 ### Goal
 
@@ -841,6 +845,36 @@ M9 separately.
 - the separate unreleased TinyAdz/v0.5.1 provider work;
 - any move of Version TBD feature items other than the security-header
   defect (DEF-02).
+
+## Planned operational maintenance — persistent isolated staging
+
+**Status: proposed, not provisioned.** Prioritize this before requiring another
+authenticated Preview runtime acceptance gate. Version assignment and external
+resource creation require separate planning/owner authorization; do not expand
+the deployed v0.6.1 scope.
+
+- Establish a dedicated Neon staging database or isolated branch seeded with
+  synthetic observability data. Use the existing schema and least-privilege
+  writer and read-only roles; never copy Production credentials or real user
+  data into Preview.
+- Bind Preview-only configuration to an explicitly selected stable protected
+  staging environment for Public and Dashboard; keep ordinary previews
+  fail-closed by default. Exercise authenticated Dashboard rendering and
+  read-only permissions with representative data.
+- For Reporting, reuse the existing protected Stytch Test OAuth and synthetic
+  aggregate fixture contract where applicable. Any database-backed staging
+  acceptance must use an isolated reader; do not combine database credentials
+  with the existing fixture mode that rejects them.
+- Define exact staging identity, access protection, configuration, acceptance,
+  cost and resource lifecycle before implementation. No new resources or
+  secret changes follow from this roadmap entry.
+- Freeze release-critical and feature-activation gates before readiness.
+  Qualify new governance/scanning before the release PR. Preserve native
+  failures and use bounded evidence-based recovery rather than changing
+  application code to obtain green instrumentation checks.
+
+See [deployment policy](DEPLOYMENT.md), [Dashboard deployment](../dashboard/DEPLOYMENT.md)
+and [Reporting authentication](../reporting/README.md).
 
 ## Post-v0.6 catalog architecture checkpoint
 
