@@ -3,12 +3,15 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The public application is v0.6.1, deployed to Vercel Production on 2026-12-09. It contains 30 utilities across seven
-categories, four browser-local workflows and a Guide finder. This maintenance
-version covers correctness, security, reliability and deployment safeguards. See
+The public application is v0.6.1, published and initially deployed to Vercel
+Production on 2026-12-09. It contains 30 utilities across seven categories,
+four browser-local workflows and a Guide finder. This maintenance version
+covers correctness, security, reliability and deployment safeguards. The
+2026-12-10 closeout is complete with documented evidence limitations and
+owner deferrals. See the [numbered release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.6.1),
 [project status](docs/project-status.md) and [the changelog](CHANGELOG.md).
-Deployment, numbered GitHub Release publication and final runtime acceptance
-are tracked separately.
+Deployment, numbered GitHub Release publication and runtime acceptance are
+tracked separately.
 
 v0.6.0 adds three browser-local tools:
 
@@ -168,19 +171,22 @@ or operator database; migrations never run on startup. Local SQL validation is
 `npm run test:observability-db` with disposable Docker Postgres 17. Dashboard
 CI/verify is independent and requires no production secret. Production services and deployment settings are configured separately; see [deployment documentation](docs/DEPLOYMENT.md) for their requirements.
 
-The six public-app validation workflows define eight jobs:
+The six public-app validation workflows define ten job definitions before
+matrix expansion:
 
 - `typecheck.yaml` — `npm run typecheck`
 - `lint.yaml` — `npm run lint`
 - `test.yaml` — `npm run test`
 - `build.yaml` — `npm run build`
-- `e2e.yaml` — `e2e` runs `npm run test:e2e`; `e2e-support` selects `footer-flow.spec.ts`, `v0.4.2-integration.spec.ts` and `v0.4.3-contact-footer.spec.ts` in a support-enabled build
+- `e2e.yaml` — ordinary E2E and telemetry, the support-only lane, a five-lane provider matrix (AdSense, coexist, preview, support-providers and discovery-enabled), and service-worker transition coverage
 - `e2e-support-database` in `e2e.yaml` runs both native support database and submission checks with disposable PostgreSQL.
 - `container.yaml` — `npm run test:container` (Docker production runtime and browser gate)
 
 Separate dashboard, observability database and reporting workflows add four
-validation jobs, yielding twelve jobs across nine validation workflows. The
-operational collector is a separate workflow. See [CI/CD](docs/CI_CD.md).
+job definitions, yielding fourteen definitions and eighteen expanded application
+jobs across nine validation workflows. The dedicated TinyAdz Demo lane is
+activation-only, not a current required job; CodeQL is a separate required
+master protection check. The operational collector is separate. See [CI/CD](docs/CI_CD.md).
 
 All nine validation workflows run on pull requests and pushes to `main`, `master`, and
 `validation/**`. The validation namespace is reserved for immutable exact-SHA
