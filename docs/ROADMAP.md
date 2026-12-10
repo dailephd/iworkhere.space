@@ -820,7 +820,9 @@ The source is integrated and all three Production deployments are Ready
 The numbered GitHub Release was published on 2026-12-09. Production acceptance
 on 2026-12-10 was initially partial with no demonstrated application defect;
 subsequent owner-attended functional checks passed. The maintenance plan retains
-the authenticated header-evidence limitation, deferred work and closeout status. See [project status](project-status.md).
+the authenticated header-evidence limitation and deferred work. Step 8 and
+historical storage compaction are complete as of 2026-12-10; v0.6.1 is closed.
+See [project status](project-status.md).
 
 ### Goal
 
@@ -875,6 +877,40 @@ the deployed v0.6.1 scope.
 
 See [deployment policy](DEPLOYMENT.md), [Dashboard deployment](../dashboard/DEPLOYMENT.md)
 and [Reporting authentication](../reporting/README.md).
+
+## Planned operational maintenance — development storage lifecycle
+
+**Status: proposed preventive improvements; current v0.6.1 cleanup complete.**
+The accepted compaction report reduced the whole project from 25.80 GB to
+4.97 GB logical (5.26 GB allocated). Do not reopen v0.6.1 for another cleanup.
+
+Project planning thresholds (decimal GB, logical whole-project census; also
+record allocated size and free disk space):
+
+- Normal target: 5 GB.
+- Warning: 6 GB; identify new major allocations.
+- Mandatory storage review: 8 GB; document projected resource needs and
+  retirement plan before expanding the workspace.
+
+These are planning controls, not automatic deletion triggers or implemented CI
+gates. Preservation and active-resource requirements take precedence.
+
+| Improvement | Responsible owner |
+| --- | --- |
+| One required live verification environment for the latest release; additional live environments need an explicit consumer | Global Planner |
+| Retire disposable/superseded workspaces after each campaign; reuse compatible dependencies where safe | my-dev-kit-orchestrator and readiness harness |
+| Retain meaningful failure evidence and limit routine screenshot/video/trace bulk | Browser test harness |
+| Preserve immutable final build identities and exact required verification dependencies | Release workflow |
+| Compact superseded historical evidence; preserve original manifests and record retired members, rather than archiving reproducible bulk by default | Closeout workflow |
+| Estimate storage before large campaigns and report budget deviations | Orchestrator and Global Planner |
+
+Retain meaningful historical reports, unique inputs/patches, original manifests,
+recovery material and the current final-verification closure. Superseded full
+historical replay is no longer a default requirement. Never silently retire an
+active or final-verifier dependency. Keep the registered my-centcom inputs
+until separately authorized. Standardized shared workflow/starter-kit changes
+require their own work outside this repository; this entry does not implement
+them.
 
 ## Post-v0.6 catalog architecture checkpoint
 

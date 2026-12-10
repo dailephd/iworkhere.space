@@ -368,3 +368,23 @@ Preview-only or disabled-feature activation evidence must not silently expand
 the publication gate. Preserve applicable privacy, security and functional
 responsibilities. Documentation-only follow-up PRs remain subject to the
 active ruleset; do not move the release tag to their later commits.
+
+### Documentation integration and resource lifecycle (2026-12-10)
+
+PR #75 merged as `77419d5b59a2b6a0176442f9aefd8c64e9b131c7` with only 12
+Markdown files changed relative to the tagged v0.6.1 commit. Final PR CI and
+merged-master CI each passed all 18 application jobs and both CodeQL analyses.
+The merged-master runs include E2E 48534363404, Container 48534360920 and CodeQL
+48534361546. The subsequent three Production deployments were Ready with
+matching domain aliases; see [project status](project-status.md). The release
+tag remains on the original qualified release merge. No additional acceptance
+campaign is required solely because a documentation-only build deployed.
+
+Step 8 and historical storage compaction completed. For future campaigns,
+follow the [development storage lifecycle](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle):
+plan the workspace budget, avoid redundant dependency/build copies, retain
+immutable final-verifier dependencies and meaningful historical results, and
+retire qualified disposable resources after each campaign. Thresholds are
+planning controls; automated retention/budget enforcement has not yet been
+implemented. Existing branch protection, CI jobs, artifact retention and
+validation requirements are unchanged by this documentation record.
