@@ -586,3 +586,21 @@ multi-generation transitions cannot be inferred from one
 served generation; the existing hosted transition evidence is accepted.
 See the [maintenance ledger](plans/v0.6.1-implementation-plan.md) for limits
 and dispositions. No extra production deployment is required.
+
+### Documentation-only deployment checkpoint (2026-12-10)
+
+After PR #75 merged, the production aliases were independently verified on
+these Ready deployments, each derived from master
+`77419d5b59a2b6a0176442f9aefd8c64e9b131c7`:
+
+- Public (iworkhere.space): `dpl_F9ALGeu4hgJNLXdNDfpRmfPAYbGB`.
+- Dashboard (dashboard.iworkhere.space): `dpl_DFJSA52JbiNF8sRbCYaX4mCjZXvc`.
+- Reporting (iworkhere-reporting.vercel.app): `dpl_HMMEEBXFQZcuz38SFWBKN2nCBhRU`.
+
+The verified source delta from the published v0.6.1 release is 12 Markdown
+files. All merged-master application and CodeQL checks passed. The annotated
+release tag still targets the original release commit; automatic documentation
+builds do not move that tag or imply a new application release. This records
+an observed deployment checkpoint, not perpetual alias identity. Step 8
+closeout and compaction were accepted complete; no additional production
+acceptance or deployment action is required for those cleanup tasks.

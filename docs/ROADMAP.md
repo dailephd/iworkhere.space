@@ -6,7 +6,8 @@
 
 The current public application is `0.6.1` — Correctness, Security and
 Architecture Maintenance, deployed on 2026-12-09. Numbered GitHub Release
-publication is tracked separately; v0.6.0 was published on 2026-12-05 and
+publication is tracked separately: v0.6.1 was published on 2026-12-09,
+v0.6.0 on 2026-12-05 and
 v0.5.0 on 2026-12-03. Dashboard and Reporting remain at `0.1.0`.
 Historically, version `v0.4.2` was the preceding numbered GitHub
 Release when v0.4.3 development began. The v0.4.3 scope is complete and merged to `master` by PR
@@ -820,7 +821,9 @@ The source is integrated and all three Production deployments are Ready
 The numbered GitHub Release was published on 2026-12-09. Production acceptance
 on 2026-12-10 was initially partial with no demonstrated application defect;
 subsequent owner-attended functional checks passed. The maintenance plan retains
-the authenticated header-evidence limitation, deferred work and closeout status. See [project status](project-status.md).
+the authenticated header-evidence limitation and deferred work. Step 8 and
+historical storage compaction are complete as of 2026-12-10; v0.6.1 is closed.
+See [project status](project-status.md).
 
 ### Goal
 
@@ -875,6 +878,40 @@ the deployed v0.6.1 scope.
 
 See [deployment policy](DEPLOYMENT.md), [Dashboard deployment](../dashboard/DEPLOYMENT.md)
 and [Reporting authentication](../reporting/README.md).
+
+## Planned operational maintenance — development storage lifecycle
+
+**Status: proposed preventive improvements; current v0.6.1 cleanup complete.**
+The accepted compaction report reduced the whole project from 25.80 GB to
+4.97 GB logical (5.26 GB allocated). Do not reopen v0.6.1 for another cleanup.
+
+Project planning thresholds (decimal GB, logical whole-project census; also
+record allocated size and free disk space):
+
+- Normal target: 5 GB.
+- Warning: 6 GB; identify new major allocations.
+- Mandatory storage review: 8 GB; document projected resource needs and
+  retirement plan before expanding the workspace.
+
+These are planning controls, not automatic deletion triggers or implemented CI
+gates. Preservation and active-resource requirements take precedence.
+
+| Improvement | Responsible owner |
+| --- | --- |
+| One required live verification environment for the latest release; additional live environments need an explicit consumer | Global Planner |
+| Retire disposable/superseded workspaces after each campaign; reuse compatible dependencies where safe | my-dev-kit-orchestrator and readiness harness |
+| Retain meaningful failure evidence and limit routine screenshot/video/trace bulk | Browser test harness |
+| Preserve immutable final build identities and exact required verification dependencies | Release workflow |
+| Compact superseded historical evidence; preserve original manifests and record retired members, rather than archiving reproducible bulk by default | Closeout workflow |
+| Estimate storage before large campaigns and report budget deviations | Orchestrator and Global Planner |
+
+Retain meaningful historical reports, unique inputs/patches, original manifests,
+recovery material and the current final-verification closure. Superseded full
+historical replay is no longer a default requirement. Never silently retire an
+active or final-verifier dependency. Keep the registered my-centcom inputs
+until separately authorized. Standardized shared workflow/starter-kit changes
+require their own work outside this repository; this entry does not implement
+them.
 
 ## Post-v0.6 catalog architecture checkpoint
 
@@ -1003,13 +1040,14 @@ They must not be silently folded into a catalog version without an explicit plan
 
 ### HTTP security-header hardening
 
-A security-header policy remains planned.
-
-Assignment (2026-12-05): the missing headers are now ledger defect DEF-02 in
-the [v0.6.1 maintenance plan](plans/v0.6.1-implementation-plan.md), batch M2.
-The requirements below still apply to that work.
-
-Before assignment to a version, define the exact policy, owner, environment differences, compatibility requirements, and validation evidence. This work is likely to become relevant when network/server-backed capabilities materially expand.
+The security-header policy was assigned to DEF-02 in v0.6.1, batch M2, and
+implemented across the public application, Dashboard and Reporting. The
+[maintenance plan](plans/v0.6.1-implementation-plan.md) retains the residual
+direct authenticated header/cache-policy evidence limitation and future
+provider-activation qualification. Existing qualified controls were accepted
+for v0.6.1 closeout; the residual is not a new release gate. Define any future
+policy expansion, ownership, environment differences, compatibility and
+validation evidence before assigning additional work.
 
 ### Recently-used tool integration
 
@@ -1039,7 +1077,11 @@ duplicating canonical tool events.
 
 ### Advertising provider integration
 
-Advertising placeholders exist, but provider, privacy, loading, security, responsive, failure, and slot behavior are unresolved.
+AdSense and TinyAdz integration capabilities exist; both live providers remain
+disabled. The [advertising contract](ADVERTISING.md) owns current eligibility,
+privacy and loading boundaries. Live activation, consent, provider-specific
+security and acceptance remain separate unassigned operational work, not
+implemented or approved activation.
 
 ### Server-side storage backend
 
@@ -1096,7 +1138,8 @@ v0.5.0  Developer & Text Utility Suite (released 2026-12-03)
 v0.6.0  Time & Everyday Calculators
         Priority A+B complete
         ↓
-v0.6.1  Correctness, Security and Architecture Maintenance
+v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
+        Closeout complete 2026-12-10
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1177,6 +1220,19 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
+Current checkpoint (2026-12-10): v0.6.1 is published and its implementation,
+functional acceptance and administrative closeout are complete with documented
+limitations. Integrate the closeout documentation through the protected PR
+process. Do not reopen the completed release or repeat cleanup/qualification.
+The next numbered product version is not yet approved. The proposed v0.7.0
+converter wave is a candidate for explicit scope approval, not a frozen plan.
+Before a new implementation, assess the storage lifecycle and isolated staging
+prerequisites above, preserve the residual ledger obligations, inspect current
+source with fresh my-dev-kit retrieval, and freeze the selected version's
+implementation plan. Staging must be established before requiring another
+authenticated Preview gate; no external resource provisioning or feature work
+is authorized by this status reconciliation.
+
 Historical checkpoint (2026-12-05): v0.6.1 maintenance followed the
 [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1
 are recorded there; M2 is next and needs its own authorization. The v0.6.0
@@ -1198,7 +1254,7 @@ exclude the separate blocked v0.5.1 maintenance work. The approved catalog
 scope remains Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, preserving the existing time/math
 architecture, seven categories and all 27 existing tools. The post-catalog
-architecture checkpoint remains required. Converter expansion proposals and
+architecture checkpoint was subsequently completed in v0.6.0. Converter expansion proposals and
 Version-TBD work remain outside this release. External advertising and deployment
 follow-up remains separate from the catalog scope.
 
@@ -1274,4 +1330,4 @@ Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/gui
 
 ## Production status of the sitewide refresh
 
-The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 source extends that catalog. The planned v0.6.0 scope and ordering remain unchanged.
+The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 source extends that catalog. The v0.6.0 scope was subsequently implemented and published; its original ordering remains unchanged.
