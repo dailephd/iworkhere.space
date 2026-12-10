@@ -26,8 +26,11 @@ The 2026-12-10 production acceptance report additionally records successful
 unauthenticated/fabricated-token refusal and discovery checks and all 30
 supported tool identities. Full observed activity and credential-dependent
 negative cases are not directly established; existing regression and permission
-evidence is accepted for this release. Real Stytch Live sign-in evidence
-remains outstanding. Do not manufacture traffic or disrupt working access.
+evidence is accepted for this release. The owner subsequently confirmed real
+Stytch Live sign-in and consent PASS on 2026-12-10. Functional Reporting
+acceptance is resolved on combined evidence. Direct sign-in response header
+capture and the full live negative matrix are not claimed. Do not manufacture
+traffic or disrupt working access.
 
 The full-preview build resolved the shared Dashboard imports. Unconfigured
 Reporting Preview correctly returned `503 configuration_unavailable`. The

@@ -1210,7 +1210,10 @@ Post-publication acceptance (2026-12-10): the supplied agent report records
 `PARTIAL_PRODUCTION_ACCEPTANCE` with no confirmed production application defect.
 The planner accepts four resolved defect dispositions (DEF-01/03/04/17) with
 sampled resource attribution and live single-generation limitations preserved.
-Authenticated Dashboard and Stytch Live sign-in evidence remain outstanding.
+Subsequent owner-attended Dashboard sign-in, database metrics, range selection,
+rendering and Stytch Live sign-in/consent passed. DEF-05/06 are resolved on
+combined evidence; authenticated response header/cache inspection was not
+supplied and remains a documented DEF-02 observation gap, not a new release gate.
 Existing authorization regression and database-permission evidence plus
 production refusal checks are accepted for this release; direct live coverage
 of every negative credential case and all 30 tool activity rows is not claimed.

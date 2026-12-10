@@ -104,8 +104,11 @@ for Production only. Protected Preview builds are valid, but the authenticated
 Dashboard displays its expected unavailable state without a database. Do not
 copy the Production connection into Preview. The v0.6.1 owner deferred isolated
 Preview runtime acceptance. The 2026-12-10 production acceptance report
-confirms anonymous production and generated URLs are protected; attended
-production rendering and authenticated application headers remain outstanding.
+confirms anonymous production and generated URLs are protected. The owner
+subsequently confirmed Vercel sign-in, actual metrics, range selection and
+rendering PASS. Direct authenticated application headers and cache-policy
+inspection remain an evidence limitation; controlled failure-state evidence
+is retained, not induced in production.
 
 For the proposed persistent staging environment, provision an isolated Neon
 database or branch with synthetic observability rows and the existing schema

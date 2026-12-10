@@ -32,8 +32,8 @@ Release publication and final deployed acceptance are distinct records.
   returned fail-closed 503 without configuration. The owner authorized
   proceeding on 2026-12-09 with isolated-runtime and physical-device
   checks deferred; they were not marked passed. Full authenticated public
-  Preview checklist completion was not separately recorded. Production
-  Dashboard rendering still requires an attended session.
+  Preview checklist completion was not separately recorded. The owner later
+  confirmed successful authenticated Production Dashboard rendering.
 - A post-deployment authenticated Reporting MCP `observability_report` call
   (24h, 2026-12-09 21:45:11 UTC) returned aggregate data successfully; monitoring
   health remains `INSUFFICIENT_EVIDENCE`. This is positive runtime evidence,
@@ -44,9 +44,7 @@ Release publication and final deployed acceptance are distinct records.
   remains accepted with documented exception under GP-05.
 - Post-publication acceptance (2026-12-10): coding-agent report
   `PARTIAL_PRODUCTION_ACCEPTANCE`, no confirmed production application defect.
-  Planner accepts DEF-01, DEF-03, DEF-04 and DEF-17 as resolved; DEF-02 and
-  DEF-05 retain authenticated Dashboard obligations, and DEF-02/06 retain
-  Stytch Live sign-in/enrollment evidence limitations. DEF-04 combines
+  Planner accepts DEF-01, DEF-03, DEF-04 and DEF-17 as resolved. DEF-04 combines
   successful deployed single-generation evidence with hosted transition CI;
   live multi-generation transitions were not observable. DEF-03 chunk
   attribution sampled eight identifiable tools, not all 30.
@@ -54,11 +52,21 @@ Release publication and final deployed acceptance are distinct records.
   accepts existing authorization/permission regression evidence and bounded
   production refusal checks for this release. Direct live observation of all
   cases is not claimed; do not manufacture events or disrupt credentials.
-- Next: attended Dashboard acceptance and, if safely available, existing
-  enrolled-operator Stytch Live sign-in evidence; integrate documentation
-  under master protection and perform separately authorized resource closeout.
-  Publication is complete. No additional TinyAdz qualification or general
-  implementation campaign is authorized.
+- Subsequent attended owner acceptance (2026-12-10): Vercel sign-in,
+  database-backed Dashboard metrics, range selection, rendering, and Stytch
+  Live sign-in and consent all PASS (owner-reported). Combined with existing
+  hosted, production protection and Reporting evidence, the planner accepts
+  DEF-05 and DEF-06 functional acceptance as resolved. Direct authenticated
+  security-header/cache-policy inspection was not performed by the owner;
+  DEF-02 retains this narrow evidence limitation. Existing qualified security
+  controls are sufficient for v0.6.1 closeout; the residual is not a new
+  release gate or a confirmed defect. Empty/unavailable Dashboard states are
+  supported by retained controlled evidence, not induced in Production.
+- Next: integrate documentation under master protection and perform separately
+  authorized resource closeout. Publication and functional production acceptance
+  are complete with documented evidence limitations and owner deferrals.
+  No additional TinyAdz qualification or general implementation campaign is
+  authorized.
 
 ## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
 

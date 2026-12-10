@@ -578,8 +578,11 @@ coding-agent production acceptance report found no application defect.
 Route metadata, sampled resource isolation, deployed service-worker checks,
 malformed paths and legacy redirects passed. Public and Reporting security
 headers, observed worker policy, and anonymous Dashboard protection passed.
-Authenticated Dashboard application responses and Stytch Live sign-in remain
-unobserved. Live multi-generation transitions cannot be inferred from one
+The owner subsequently confirmed authenticated Dashboard rendering/metrics,
+range selection and Stytch Live sign-in/consent passed on 2026-12-10. Direct
+authenticated response header/cache-policy inspection remains unobserved;
+existing qualified security evidence is accepted for closeout. Live
+multi-generation transitions cannot be inferred from one
 served generation; the existing hosted transition evidence is accepted.
 See the [maintenance ledger](plans/v0.6.1-implementation-plan.md) for limits
 and dispositions. No extra production deployment is required.
