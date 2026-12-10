@@ -88,6 +88,13 @@ any SQL assertion; its exact-SHA failed-job-only retry (attempt 2, job
 schema/product failure. At that checkpoint all eight workflows remained required. No retry policy
 was added.
 
+The `discovery-enabled` lane failed in the same mobile new-tab journey on
+2026-12-10, in run 48576203546 (attempt 1; the exact-commit attempt 2 passed) and
+run 48610170502. The two error messages differ but share one test-driver race,
+corrected in the test support code; see
+[TESTING](TESTING.md#modifier-clicked-new-tabs-ci-r1-def-21). Both native
+failures keep their results, and no retry policy was added.
+
 For local aggregate validation, run `npm run verify`. This command runs the
 same four checks sequentially with a shared `RUN_ID` and per-command logs; it
 does not include E2E or Container and does not replace the required hosted
