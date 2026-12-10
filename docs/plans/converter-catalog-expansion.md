@@ -1,10 +1,7 @@
 # Converter catalog expansion proposal
 
-Research recorded 2026-10-11. Planning only: no new tools, dependencies or runtime
-conversion framework are implemented. Proposed v0.7.0 for wave 1 and v0.8.0 for
-wave 2, both pending planner approval. Frozen v0.5.0 and v0.6.0 remain unchanged.
-The category migration was a separate post-v0.4 change shipped in v0.4.1;
-only the converter expansion waves remain proposed and unapproved.
+Research recorded 2026-10-11. Historical proposal; no new tools are claimed implemented.
+On 2026-12-10 the first wave was assigned to v0.7.0 in the [frozen implementation plan](v0.7.0-implementation-plan.md), which supersedes preliminary numerical and UI choices below for that wave. v0.8.0 remains proposed and unapproved. Frozen v0.5.0 and v0.6.0 remain unchanged; the category migration shipped in v0.4.1.
 
 ## Accuracy and feasibility
 
@@ -26,7 +23,7 @@ distinct, following [NIST binary prefixes](https://physics.nist.gov/cuu/Units/bi
 Below is a proposed product selection, not a claim that every possible unit is
 supported or that all similarly named historical units are interchangeable.
 
-## First expansion — proposed v0.7.0
+## First expansion — assigned v0.7.0 (historical proposal details)
 
 | Tool | Expected units | Mathematical requirements | Expected user value and specific tests |
 |---|---|---|---|
