@@ -818,9 +818,9 @@ v0.6.0 is complete when:
 The source is integrated and all three Production deployments are Ready
 (2026-12-09); merged-master CI passed 18/18 and CodeQL analysis completed.
 The numbered GitHub Release was published on 2026-12-09. Production acceptance
-on 2026-12-10 was partial with no demonstrated application defect. The
-maintenance plan retains outstanding authenticated acceptance, deferred work
-and evidence limitations. See [project status](project-status.md).
+on 2026-12-10 was initially partial with no demonstrated application defect;
+subsequent owner-attended functional checks passed. The maintenance plan retains
+the authenticated header-evidence limitation, deferred work and closeout status. See [project status](project-status.md).
 
 ### Goal
 
