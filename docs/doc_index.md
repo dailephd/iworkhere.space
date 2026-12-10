@@ -101,8 +101,9 @@ production-license release gate. The generated positive fixture is within the fr
 ## 1. Overview
 
 The current public application source is v0.6.1. GitHub Release and deployment
-records are verified separately. The v0.5.0 GitHub Release was published
-2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
+records are verified separately. v0.6.1 was published on 2026-12-09 and its
+closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
+published on 2026-12-05 and v0.5.0 on 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
 v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
 preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md)
 records the preceding site-quality milestone. The v0.5.0 source includes the
@@ -116,9 +117,11 @@ points to the release-time `master` commit
 may advance `master` without changing the numbered release tag.
 The v0.5.0 source contains 27 tools, seven populated categories
 and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
-30 URLs after About and Contact, up from 28 in v0.4.1. The site includes homepage category sections,
-Calculator keyboard equals, the integrated six-palette appearance system and
-the converter category migration. See `CHANGELOG.md`, `project-status.md` and
+30 URLs after About and Contact, up from 28 in v0.4.1. The v0.4.1 release
+introduced homepage category sections, Calculator keyboard equals, the earlier
+appearance system and the converter category migration. The current Home is a
+searchable catalog of 30 tools and the current appearance system offers seven
+palettes (six with Light/Dark/System plus fixed-dark One Dark). See `CHANGELOG.md`, `project-status.md` and
 `ROADMAP.md`. Current category ownership is described in `modules/Category.md`;
 homepage membership in `components/HomeClient.md`; and appearance behavior in
 `modules/ThemeRegistry.md`, `modules/ThemeRuntime.md` and `modules/ThemeStorage.md`.
