@@ -11,7 +11,7 @@ npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
 npm run verify       # Aggregate local validation with shared reports
 
-Nine validation workflows define fourteen jobs on pull requests and pushes to
+Nine validation workflows define fourteen job definitions and eighteen expanded application jobs on pull requests and pushes to
 `main`, `master`, and `validation/**`. The public app runs typecheck, lint,
 unit tests, build, container acceptance, and browser and telemetry validation.
 E2E also runs independent support navigation, a provider and preview lane matrix,
@@ -123,12 +123,15 @@ Forbidden patterns:
 
 ### Tool system
 
-Tools are the core domain concept. Each tool is a React component registered in src/module/tool/registry.ts via tool_definition_list.
+Tools are the core domain concept. registry.ts owns metadata only; componentRegistry.client.tsx owns explicit lazy component bindings.
 
 Adding a new tool:
-1. Create a component in src/module/tool/<category> implementing ToolComponentProp
-2. Register it in registry.ts with id, slug, name, description, category, seo metadata, capabilities, and state policy
-3. The tool automatically gets a page at /tool/[slug] and appears in listings
+1. Create the component and pure domain logic under the planner-authorized module path, implementing ToolComponentProp.
+2. Append metadata to registry.ts and a literal lazy binding to componentRegistry.client.tsx; preserve loading-boundary checks.
+3. Complete category guidance, usage guide, finder, icon, generated reporting identity and independent acceptance inventories. The existing /tool/[slug] route and listings derive from the registry.
+4. Follow the frozen version plan for complete tests and runtime acceptance.
+
+Planned v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
 
 Tool component interface:
 
@@ -167,8 +170,6 @@ Gregorian calendar primitives belong in the private
 `src/module/tool/time/calendarDate.ts`, shared only by sibling Time tools. It
 has no barrel, no `src/lib` abstraction and no clock access; do not create
 another date framework.
-
-The Guide finder is owned by `src/module/content/toolFinder.ts` (frozen decision graph that stores only ToolId and WorkflowSlug references) and `src/module/content/ToolFinderClient.tsx` (in-memory path stack, Back, Start over, focus). `src/app/guide/page.tsx` resolves targets from the registries. Search is owned by `src/component/common/ToolSearch.tsx` with the pure matcher `src/component/common/toolSearchMatch.ts`; neither holds a second tool list.
 
 The Guide finder is owned by `src/module/content/toolFinder.ts` (frozen decision graph that stores only ToolId and WorkflowSlug references) and `src/module/content/ToolFinderClient.tsx` (in-memory path stack, Back, Start over, focus). `src/app/guide/page.tsx` resolves targets from the registries. Search is owned by `src/component/common/ToolSearch.tsx` with the pure matcher `src/component/common/toolSearchMatch.ts`; neither holds a second tool list.
 
