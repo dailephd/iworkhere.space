@@ -788,6 +788,7 @@ Use structural assertions, not pixel-perfect comparisons:
 1. Unit test for tool logic functions (pure transformation, validation).
 2. Contract test: verify slug and ID uniqueness after registration.
 3. E2E test: verify the tool page loads and renders the tool component by slug.
+4. Verify independent binding, route/title, category guidance, finder, journey and reporting-identity inventories; extend the existing metadata/loading guard and relevant catalog/search/theme tests. Add component behavior, privacy/telemetry, clipboard and warmed offline coverage as applicable. The frozen version plan owns exact responsibilities; see [v0.7.0](plans/v0.7.0-implementation-plan.md) for the planned converter expansion.
 
 ### New category
 
