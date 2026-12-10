@@ -53,8 +53,9 @@ Postgres 17 schema/rollup/query/role smoke and uploads each complete run directo
 The six primary public-app workflows define ten jobs before matrix expansion.
 The dashboard and observability database add one job each. The independent
 Reporting MCP workflow adds verification and isolated PostgreSQL permission
-jobs. Together these define nine validation workflows and fourteen jobs,
-including a six-lane provider matrix. The separate operational collector
+jobs. Together these define nine validation workflows, fourteen job definitions
+and eighteen expanded application jobs, including a five-lane provider matrix.
+CodeQL is an additional required master protection check. The separate operational collector
 workflow supports manual dispatch.
 
 The six primary public-app workflows run on pull requests and pushes to
@@ -68,12 +69,14 @@ The six primary public-app workflows run on pull requests and pushes to
 | `build` | `npm run build` | Next.js production build, RSC correctness |
 | `e2e` | `npm run test:e2e` after build | Production desktop/mobile Chromium behavior and diagnostics |
 | `e2e-support` | `npm run test:e2e:lane -- support-only` | Support navigation and dialog acceptance using a controlled build and isolated browser contexts |
-| `e2e-provider` | `npm run test:e2e:lane -- <lane>` | AdSense, TinyAdz demo, coexistence, preview denial, support-provider suppression and enabled discovery |
+| `e2e-provider` | `npm run test:e2e:lane -- <lane>` | AdSense, coexistence, preview denial, support-provider suppression and enabled discovery; dedicated TinyAdz Demo qualification is activation-only |
 | `e2e-transition` | `npm run test:e2e:transition` | Two standalone production builds and service-worker generation handover |
 | `e2e-support-database` (job in `e2e.yaml`) | `npm run test:support-db`, then `npm run test:support-e2e` | Disposable digest-pinned PostgreSQL, isolated provider substitutes, support submission and dashboard query verification |
 | `container` | `npm run test:container` | Built Docker runtime, health, image hygiene, and the same browser suite against the container without host `.next` dependencies |
 
-The public-app jobs, all provider matrix lanes, the dashboard, observability database and both Reporting jobs must pass.
+The current required public-app jobs, all five configured provider matrix lanes,
+the dashboard, observability database, both Reporting jobs and required CodeQL
+checks must pass.
 If any job fails, merge is blocked.
 
 The Delivery 2 production launch on master SHA
@@ -87,11 +90,12 @@ was added.
 
 For local aggregate validation, run `npm run verify`. This command runs the
 same four checks sequentially with a shared `RUN_ID` and per-command logs; it
-does not include E2E or Container and does not replace the eight public-app or
-two additional GitHub Actions jobs. `npm run test:container` is the
+does not include E2E or Container and does not replace the required hosted
+application and CodeQL checks. `npm run test:container` is the
 production-container gate.
 
-Each job runs in a separate GitHub Actions workflow file under `.github/workflows/`.
+The job definitions are grouped into workflow files under `.github/workflows/`;
+E2E includes multiple jobs and the provider matrix.
 
 ---
 
@@ -176,7 +180,8 @@ The public application has six primary gate types: Typecheck, Lint, Test, Build,
 E2E and Container; E2E defines five job definitions (the provider job is a matrix
 of six lanes), so these workflows cover ten public-app job definitions. The repository also runs separate Dashboard
 and Observability database workflows and a two-job Reporting MCP workflow.
-The nine validation workflows define fourteen jobs and use Node 24. The E2E gate installs pinned Chromium,
+The nine validation workflows define fourteen job definitions (eighteen expanded
+application jobs) and use Node 24. The E2E gate installs pinned Chromium,
 builds, and runs `npm run test:e2e`; the Container gate checks Docker, installs
 Chromium, and runs `npm run test:container`. All nine validation workflows trigger on
 pull requests and pushes to `main`, `master`, and `validation/**`. E2E and
@@ -368,3 +373,23 @@ Preview-only or disabled-feature activation evidence must not silently expand
 the publication gate. Preserve applicable privacy, security and functional
 responsibilities. Documentation-only follow-up PRs remain subject to the
 active ruleset; do not move the release tag to their later commits.
+
+### Documentation integration and resource lifecycle (2026-12-10)
+
+PR #75 merged as `77419d5b59a2b6a0176442f9aefd8c64e9b131c7` with only 12
+Markdown files changed relative to the tagged v0.6.1 commit. Final PR CI and
+merged-master CI each passed all 18 application jobs and both CodeQL analyses.
+The merged-master runs include E2E 48534363404, Container 48534360920 and CodeQL
+48534361546. The subsequent three Production deployments were Ready with
+matching domain aliases; see [project status](project-status.md). The release
+tag remains on the original qualified release merge. No additional acceptance
+campaign is required solely because a documentation-only build deployed.
+
+Step 8 and historical storage compaction completed. For future campaigns,
+follow the [development storage lifecycle](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle):
+plan the workspace budget, avoid redundant dependency/build copies, retain
+immutable final-verifier dependencies and meaningful historical results, and
+retire qualified disposable resources after each campaign. Thresholds are
+planning controls; automated retention/budget enforcement has not yet been
+implemented. Existing branch protection, CI jobs, artifact retention and
+validation requirements are unchanged by this documentation record.
