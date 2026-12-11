@@ -1,5 +1,9 @@
 # ARCHITECTURE
 
+## Planned v0.7.0 converter architecture (2026-12-10)
+
+The [frozen plan](plans/v0.7.0-implementation-plan.md) authorizes a new private `src/module/tool/converter/` family with quantity-specific pure domain modules and one bounded rational arithmetic owner. Keep `everyday/` and its existing Length/Weight/QR implementations unchanged. New tools append metadata only to `registry.ts` and literal lazy bindings to `componentRegistry.client.tsx`; extend the existing loading boundary guard for the new directory before adding implementation. After two real slices prove identical presentation, extract the controlled presentation-only `src/component/tool/ConverterForm.tsx`; no module imports, domain calculations or telemetry in that component. The existing tool route, frame, service worker, clipboard hook and identity projections remain the owners. This is planned architecture, not current production behavior.
+
 ## v0.5.0 baseline implementation
 
 The v0.5.0 canonical registry owned 27 tools in seven ordered categories, including
