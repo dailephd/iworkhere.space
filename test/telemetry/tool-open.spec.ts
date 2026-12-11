@@ -260,3 +260,58 @@ for (const tool of toolCase) {
         expect(JSON.stringify(metric)).not.toContain("2009-02-13");
     });
 }
+
+// B5 integrated journey: the shared converter presentation must not duplicate, drop or cross-attribute any event.
+test("the five new converters emit exactly one open, one execution and one copy each, identity only, in one document", async ({ page }) => {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const metric: MetricRequest[] = [];
+    await page.route("**/api/metric", async route => {
+        metric.push(route.request().postDataJSON() as MetricRequest);
+        await route.fulfill({ status: 204 });
+    });
+    await page.route("**/api/log", route => route.fulfill({ status: 204 }));
+    const toolEvent = () => metric.flatMap(item => item.type === "analytic-event" && item.event.startsWith("tool_") ? [{ event: item.event, prop: item.prop, pathname: item.pathname }] : []);
+
+    const journey = [
+        { slug: "temperature-converter", prefix: "temperature", enter: "123.456" },
+        { slug: "volume-converter", prefix: "volume", enter: "3.785411784" },
+        { slug: "area-converter", prefix: "area", enter: "0.09290304" },
+        { slug: "speed-converter", prefix: "speed", enter: "1.852" },
+        { slug: "data-storage-converter", prefix: "data-storage", enter: "1" },
+    ];
+    await page.goto("/category/converter");
+    await settle(page);
+    expect(toolEvent()).toEqual([]);
+    await page.evaluate(() => { Object.assign(window, { telemetryDocument: "same-document" }); });
+
+    for (const step of journey) {
+        await page.getByRole("main").locator(`a[href="/tool/${step.slug}"]`).first().click();
+        await page.waitForURL(`**/tool/${step.slug}`);
+        await settle(page);
+        // An invalid explicit submit, edits and unit changes emit nothing.
+        await page.locator(`#${step.prefix}-value`).fill("not a number");
+        await page.locator(`#${step.prefix}-convert`).click();
+        await expect(page.locator(`#${step.prefix}-value-error`)).toBeVisible();
+        await page.locator(`#${step.prefix}-value`).fill(step.enter);
+        await page.locator(`#${step.prefix}-swap`).click();
+        await page.locator(`#${step.prefix}-swap`).click();
+        await page.locator(`#${step.prefix}-convert`).click();
+        await expect(page.locator(`#${step.prefix}-result-value`)).toBeVisible();
+        await page.locator(`#${step.prefix}-copy`).click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        await settle(page);
+        await page.goBack();
+        await expect(page).toHaveURL(/\/category\/converter$/);
+        await settle(page);
+    }
+
+    const expected = journey.flatMap(step => ["tool_opened", "tool_executed", "tool_result_copied"].map(event => ({
+        event, prop: { toolId: step.slug, slug: step.slug }, pathname: `/tool/${step.slug}`,
+    })));
+    expect(toolEvent()).toEqual(expected);
+    expect(await page.evaluate(() => Reflect.get(window, "telemetryDocument"))).toBe("same-document");
+    const serialized = JSON.stringify(metric);
+    for (const privateValue of ["123.456", "396.606", "3.785411784", "0.09290304", "1.852", "0.931322574615478515625", "not a number"]) {
+        expect(serialized, privateValue).not.toContain(privateValue);
+    }
+});
