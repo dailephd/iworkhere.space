@@ -65,7 +65,7 @@ describe("home page catalog", () => {
         const host = render();
         const card = [...host.querySelectorAll<HTMLAnchorElement>('a.catalog-card[href^="/tool/"]')];
         const registered = getAllTool();
-        expect(registered).toHaveLength(33);
+        expect(registered).toHaveLength(34);
         expect(card).toHaveLength(registered.length);
         expect(new Set(card.map(one => one.getAttribute("href"))).size).toBe(registered.length);
         for (const tool of registered) {

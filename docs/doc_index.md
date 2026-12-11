@@ -102,6 +102,19 @@ hectare, international acre and square mile, negative rejection and sources.
 defaults, messages, copy payload, telemetry and privacy.
 **When to read:** Changing the area converter's interface or its browser tests.
 
+### docs/modules/SpeedConverter.md
+
+**Summary:** v0.7.0 B3 pure speed domain: m/s, km/h, mph, ft/s and knots from
+exact mile, foot, nautical-mile and hour definitions, negative rejection and
+sources.
+**When to read:** Changing Speed Converter logic.
+
+### docs/components/SpeedConverterTool.md
+
+**Summary:** v0.7.0 B3 client UI for Speed Converter on ConverterForm:
+defaults, messages, copy payload, telemetry and privacy.
+**When to read:** Changing the speed converter's interface or its browser tests.
+
 ### docs/modules/CompressPdf.md
 
 **Summary:** Lossless structural QPDF compression, strict independent PDF.js
@@ -161,7 +174,8 @@ Developer and Text catalog. The v0.6.0 source adds Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
 Unreleased v0.7.0 source (batch B1) adds Temperature Converter, giving 31 tools,
 three converters and 49 sitemap URLs. Batch B2 adds Volume and Area Converters,
-giving 33 tools, five converters and 51 sitemap URLs.
+giving 33 tools, five converters and 51 sitemap URLs. Batch B3 adds Speed
+Converter, giving 34 tools, six converters and 52 sitemap URLs.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit

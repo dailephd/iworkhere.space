@@ -28,6 +28,8 @@ import { VolumeConverterTool } from "./converter/VolumeConverterTool";
 import { convertVolume } from "./converter/volumeConverter";
 import { AreaConverterTool } from "./converter/AreaConverterTool";
 import { convertArea } from "./converter/areaConverter";
+import { SpeedConverterTool } from "./converter/SpeedConverterTool";
+import { convertSpeed } from "./converter/speedConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -515,6 +517,54 @@ it("points the Length guide to the separate Area and Volume converters", () => {
     const prose = proseOf("length-converter");
     expect(prose).toContain("use the Area Converter for areas and the Volume Converter for volumes");
     expect(prose).not.toContain("area or volume conversions are not available");
+});
+
+it.each([
+    ["60", "mph", "km-h", "96.56064", "gives 96.56064 km/h"],
+    ["1", "m-s", "km-h", "3.6", "gives 3.6 km/h"],
+    ["1", "mph", "m-s", "0.44704", "1 mph is exactly 0.44704 m/s"],
+    ["1", "mph", "km-h", "1.609344", "or 1.609344 km/h"],
+    ["1", "ft-s", "m-s", "0.3048", "1 ft/s is 0.3048 m/s"],
+    ["1", "ft-s", "km-h", "1.09728", "or 1.09728 km/h"],
+    ["1", "knot", "km-h", "1.852", "is exactly 1.852 km/h"],
+    ["900", "knot", "m-s", "463", "or 463/900 m/s"],
+    ["100", "km-h", "mph", "62.137119223733397", "100 km/h is about 62.137119223733397 mph"],
+    ["1", "knot", "m-s", "0.514444444444444444", "1 knot is about 0.514444444444444444 m/s"],
+] as const)("verifies the speed guide example %s %s to %s through convertSpeed", (raw, from, to, value, phrase) => {
+    const result = convertSpeed(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("speed-converter")).toContain(phrase);
+});
+
+it("verifies the speed guide's negative, rounding, unsupported-quantity and input claims through convertSpeed", () => {
+    const prose = proseOf("speed-converter");
+    expect(convertSpeed("-1", "m-s", "m-s")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertSpeed("0", "km-h", "mph")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("it cannot be negative; zero is accepted.");
+    const repeating = convertSpeed("100", "km-h", "mph");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(convertSpeed("60", "mph", "km-h")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertSpeed("1".repeat(31), "km-h", "mph")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertSpeed(`0.${"1".repeat(25)}`, "km-h", "mph")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertSpeed(rejected, "km-h", "mph")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    for (const unsupported of ["mach", "min-per-mile", "mpg", "m-s2"]) expect(convertSpeed("1", unsupported as "m-s", "m-s")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("Mach numbers");
+    expect(prose).toContain("fuel economy");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
+    expect(prose).not.toContain("Data Storage");
+});
+
+it("labels the speed converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(SpeedConverterTool, { toolId: "speed-converter" })));
+    const instruction = getToolGuide("speed-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
 });
 
 const proseOf = (id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");

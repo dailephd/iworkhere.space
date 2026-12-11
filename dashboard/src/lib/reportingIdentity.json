@@ -93,6 +93,10 @@
       "route": "/tool/slugify"
     },
     {
+      "id": "speed-converter",
+      "route": "/tool/speed-converter"
+    },
+    {
       "id": "split-pdf",
       "route": "/tool/split-pdf"
     },
@@ -170,6 +174,7 @@
     "/tool/qr-code-generator",
     "/tool/regex-tester",
     "/tool/slugify",
+    "/tool/speed-converter",
     "/tool/split-pdf",
     "/tool/temperature-converter",
     "/tool/text-diff",

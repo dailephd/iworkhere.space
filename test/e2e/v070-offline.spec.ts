@@ -145,6 +145,7 @@ test("warmed controlled Volume Converter converts, validates, copies, resets and
 });
 
 const AREA_PATH = "/tool/area-converter";
+const SPEED_PATH = "/tool/speed-converter";
 
 test("warmed controlled Area Converter converts, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
     const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
@@ -200,6 +201,65 @@ test("warmed controlled Area Converter converts, validates, copies, resets and r
         expect(failureList).toEqual([]);
     } finally {
         await testInfo.attach("area-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("warmed controlled Speed Converter converts, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(SPEED_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === SPEED_PATH)).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { speedDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        await page.locator("#speed-value").fill("5");
+        await page.locator("#speed-convert").click();
+        await expect(page.locator("#speed-result-value")).toHaveText("3.10685596118666985 mph");
+        await page.locator("#speed-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        await page.locator("#speed-swap").click();
+        await page.locator("#speed-value").press("Enter");
+        await expect(page.locator("#speed-result-value")).toHaveText("8.04672 km/h");
+        await page.locator("#speed-value").fill("-5");
+        await page.locator("#speed-convert").click();
+        await expect(page.locator("#speed-value-error")).toHaveText("A speed cannot be negative. Enter zero or a positive amount.");
+        await expect(page.locator("#speed-result-value")).toHaveCount(0);
+        await page.locator("#speed-reset").click();
+        await expect(page.locator("#speed-value")).toBeFocused();
+        await expect(page.locator("#speed-value")).toHaveValue("");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#speed-to").selectOption("knot");
+        await page.locator("#speed-value").fill("1.852");
+        await page.locator("#speed-convert").click();
+        await expect(page.locator("#speed-result-value")).toHaveText("1 kn");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "speedDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === SPEED_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("speed-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
         await context.setOffline(false);
         await context.close();
     }

@@ -18,6 +18,7 @@ const WITNESS: Record<string, string> = {
     "temperature-converter": "That is below absolute zero. Enter a higher temperature.",
     "volume-converter": "A volume cannot be negative. Enter zero or a positive amount.",
     "area-converter": "An area cannot be negative. Enter zero or a positive amount.",
+    "speed-converter": "A speed cannot be negative. Enter zero or a positive amount.",
 };
 
 async function loadedScriptText(page: Page, route: string): Promise<string> {
@@ -44,7 +45,7 @@ for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/c
     });
 }
 
-for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter"]) {
+for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter", "speed-converter"]) {
     test(`/tool/${toolId} receives only its own implementation and renders it`, async ({ page }) => {
         const text = await loadedScriptText(page, `/tool/${toolId}`);
         expect(witnessIn(text)).toEqual([toolId]);

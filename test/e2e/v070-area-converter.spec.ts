@@ -243,7 +243,7 @@ test("is found through search and recommended by the Guide finder", async ({ pag
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(5);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(6);
     await finder.getByRole("button", { name: "Area", exact: true }).click();
     await expect(finder).toContainText("Converts metric and customary areas, including hectares and international acres, using exact defining factors; US survey units are not included.");
     await finder.locator(`a[href="${ROUTE}"]`).click();

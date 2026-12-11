@@ -72,17 +72,18 @@ export const tool_category_definition_list = [
     {
         id: "converter",
         title: "Converters",
-        description: "Convert length, weight, temperature, volume and area between units.",
+        description: "Convert length, weight, temperature, volume, area and speed between units.",
         guidance: {
-            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, or an area such as square metres to square feet.",
+            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, or a speed such as kilometres per hour to miles per hour.",
             choice: [
                 { toolId: "length-converter", when: "You have a distance or size in m, km, cm, mm, inches, feet, yards or miles." },
                 { toolId: "weight-converter", when: "You have a mass in g, kg, lb or oz." },
                 { toolId: "temperature-converter", when: "You have a temperature in Celsius, Fahrenheit or Kelvin." },
                 { toolId: "volume-converter", when: "You have a volume in mL, L, m³, cm³, or US liquid or Imperial fluid ounces, pints, quarts or gallons." },
                 { toolId: "area-converter", when: "You have an area in mm², cm², m², km², hectares, in², ft², yd², international acres or mi²." },
+                { toolId: "speed-converter", when: "You have a speed in m/s, km/h, mph, ft/s or knots." },
             ],
-            limitation: "Only length, weight, temperature, volume and area are covered; there is no currency conversion, no dry or cup measures and no US survey units. Length and weight results are rounded to at most six decimal places using ordinary numbers; temperature, volume and area use exact arithmetic. No result establishes the accuracy of a measurement.",
+            limitation: "Only length, weight, temperature, volume, area and speed are covered; there is no currency conversion, no dry or cup measures, no US survey units and no Mach numbers, pace or fuel economy. Length and weight results are rounded to at most six decimal places using ordinary numbers; temperature, volume, area and speed use exact arithmetic. No result establishes the accuracy of a measurement.",
         },
     },
     {

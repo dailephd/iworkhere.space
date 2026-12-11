@@ -37,6 +37,7 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "temperature-converter": "Temperature Converter - iworkhere",
     "volume-converter": "Volume Converter - iworkhere",
     "area-converter": "Area Converter - iworkhere",
+    "speed-converter": "Speed Converter - iworkhere",
 }
 
 const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
@@ -55,17 +56,17 @@ const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
 ]
 
 describe("registry browser titles", () => {
-    it("maps all 33 registered tools to their exact descriptive browser titles", () => {
-        expect(tool_definition_list).toHaveLength(33)
+    it("maps all 34 registered tools to their exact descriptive browser titles", () => {
+        expect(tool_definition_list).toHaveLength(34)
         for (const tool of tool_definition_list) {
             expect(buildToolMetadata(tool.seo).title, tool.slug).toBe(EXPECTED_TOOL_BROWSER_TITLE[tool.slug])
         }
     })
 
-    it("keeps all 45 normal public route titles unique", () => {
+    it("keeps all 46 normal public route titles unique", () => {
         const all = [...Object.values(EXPECTED_TOOL_BROWSER_TITLE), ...EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE]
-        expect(all).toHaveLength(45)
-        expect(new Set(all).size).toBe(45)
+        expect(all).toHaveLength(46)
+        expect(new Set(all).size).toBe(46)
     })
 
     it("derives the seven category titles from the category owner", () => {
@@ -171,7 +172,7 @@ describe("registry invariants", () => {
             seo: { title: "Image Compressor", canonicalPath: "/tool/image-compressor", description: "Compress JPEG, PNG, and WebP images locally in your browser." },
             capability: ["client-only", "offline"], tag: ["image", "compress", "utility"], statePolicy: { persist: "none", shareableQuery: false } })
         expect(getToolByCategory("image").map(entry => entry.slug)).toEqual(["image-resizer", "image-compressor", "image-converter", "heic-converter"])
-        expect(tool_definition_list).toHaveLength(33)
+        expect(tool_definition_list).toHaveLength(34)
     })
 
     it("registers Converter with its exact offline contract", () => {
@@ -221,7 +222,7 @@ describe("registry invariants", () => {
             statePolicy: { persist: "none", shareableQuery: false },
         })
         expect(tool?.popularity).toBeUndefined()
-        expect(getToolByCategory("converter").map(entry => entry.id)).toEqual(["length-converter", "weight-converter", "temperature-converter", "volume-converter", "area-converter"])
+        expect(getToolByCategory("converter").map(entry => entry.id)).toEqual(["length-converter", "weight-converter", "temperature-converter", "volume-converter", "area-converter", "speed-converter"])
         expect(getToolByCategory("developer").map(entry => entry.id)).toEqual(["json-formatter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator"])
     })
 
@@ -264,15 +265,15 @@ const V050_TOOL_ORDER = [
 const AD_INELIGIBLE_ID = new Set([
     "html-text-extractor", "password-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester",
     "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator",
-    "temperature-converter", "volume-converter", "area-converter",
+    "temperature-converter", "volume-converter", "area-converter", "speed-converter",
 ])
 
 it("keeps the v0.5.0 order and appends later tools after it", () => {
-    expect(tool_definition_list.map(tool => tool.id)).toEqual([...V050_TOOL_ORDER, "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter"])
+    expect(tool_definition_list.map(tool => tool.id)).toEqual([...V050_TOOL_ORDER, "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter"])
 })
 
 it("declares advertising eligibility by explicit identity, preserving every inherited flag", () => {
-    expect(AD_INELIGIBLE_ID.size).toBe(15)
+    expect(AD_INELIGIBLE_ID.size).toBe(16)
     for (const tool of tool_definition_list) {
         expect(tool.adsEligible, tool.id).toBe(AD_INELIGIBLE_ID.has(tool.id) ? false : undefined)
     }
@@ -354,6 +355,23 @@ it("registers Area Converter with its exact local, offline, non-shareable conver
         },
         capability: ["client-only", "offline"],
         tag: ["area", "square-meter", "square-foot", "hectare", "acre", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    })
+})
+
+it("registers Speed Converter with its exact local, offline, non-shareable converter contract", () => {
+    const tool = getToolBySlug("speed-converter")
+    expect(tool).toEqual({
+        id: "speed-converter", slug: "speed-converter", name: "Speed Converter", category: "converter",
+        description: "Convert speed between metric, customary and nautical units.",
+        seo: {
+            title: "Speed Converter",
+            description: "Convert metres per second, kilometres per hour, miles per hour, feet per second and knots locally in your browser.",
+            canonicalPath: "/tool/speed-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["speed", "velocity", "mph", "km-h", "knot", "unit-conversion"],
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     })

@@ -390,6 +390,24 @@ the provider lanes) and `v070-offline.spec.ts` (warmed offline use only). Later
 v0.7.0 converters extend the last two. `catalog-loading.spec.ts` witnesses that
 the implementation is delivered only on its own route.
 
+## v0.7.0 B3 Speed Converter coverage
+
+`speedConverter.test.ts` (129) owns the defining reference vectors and their
+inverses, every ordered pair for zero, signed zero, negative and identity input,
+the smallest and largest inputs, grammar, unknown units, missing `BigInt`, and
+an independent oracle on a km/h decimal-literal base with round trips and exact
+inverses over all 25 pairs. Local mutation controls were each detected: a
+reversed ratio, a wrong hour-to-second factor, a wrong international mile, a
+wrong nautical mile, an omitted negative check and premature intermediate
+rounding. `SpeedConverterTool.test.tsx` (31) runs through `ConverterForm` with
+the real domain module.
+
+Browser acceptance: `v070-speed-converter.spec.ts` (journey, validation,
+keyboard, exact copy, four viewports, theme change, search, Guide and related
+tools), with Speed scenarios added to `v070-catalog-privacy.spec.ts`,
+`v070-offline.spec.ts`, `catalog-loading.spec.ts`,
+`sitewide-tool-theme.spec.ts` and `test/telemetry/tool-open.spec.ts`.
+
 ## v0.7.0 B2 Volume and Area Converter coverage
 
 `volumeConverter.test.ts` (351) and `areaConverter.test.ts` (256) own the
@@ -1207,8 +1225,8 @@ Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-ca
 
 ## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 33
-tools and 51 sitemap URLs (v0.7.0 B2; B1 had 31 and 49; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
+Browser release guards state the inventory independently of the registry: 34
+tools and 52 sitemap URLs (v0.7.0 B3; B2 had 33 and 51; B1 had 31 and 49; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.

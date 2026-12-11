@@ -16,11 +16,11 @@ const DESCRIPTION = "Convert temperatures between Celsius, Fahrenheit and Kelvin
 const lane = resolveProviderLane();
 
 // The current converter catalog, in registry order, and the converters that have not shipped yet.
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter"];
-const CONVERTER_DESCRIPTION = "Convert length, weight, temperature, volume and area between units.";
-const UNSHIPPED_CONVERTER = /Speed Converter|Data Storage/;
-const TOOL_COUNT = 33;
-const SITEMAP_COUNT = 51;
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter"];
+const CONVERTER_DESCRIPTION = "Convert length, weight, temperature, volume, area and speed between units.";
+const UNSHIPPED_CONVERTER = /Data Storage/;
+const TOOL_COUNT = 34;
+const SITEMAP_COUNT = 52;
 
 // A value that appears nowhere else on the site, and every output derived from it.
 const SENTINEL = "1234.5678";
@@ -503,5 +503,163 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
     expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
     expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
     for (const observed of sent.slice(start)) for (const value of [SENTINEL, ...AREA_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
+    expect(adScript).toHaveLength(scriptCount);
+});
+
+/* Speed Converter (B3). */
+
+const SPEED_SLUG = "speed-converter";
+const SPEED_PATH = `/tool/${SPEED_SLUG}`;
+const SPEED_NAME = "Speed Converter";
+// The same sentinel kilometres per hour, and every output derived from it by hand from the reference values.
+const SPEED_SENTINEL_OUTPUT = ["767.124865783822477", "666.613282937365011"];
+
+async function exerciseSpeedSentinel(page: Page): Promise<void> {
+    await page.locator("#speed-value").fill(SENTINEL);
+    await page.locator("#speed-convert").click();
+    await expect(page.locator("#speed-result-value")).toHaveText(`${SPEED_SENTINEL_OUTPUT[0]} mph`);
+    await page.locator("#speed-copy").click();
+    await page.locator("#speed-to").selectOption("knot");
+    await page.locator("#speed-value").press("Enter");
+    await expect(page.locator("#speed-result-value")).toHaveText(`${SPEED_SENTINEL_OUTPUT[1]} kn`);
+    await page.locator("#speed-swap").click();
+    await page.locator("#speed-value").fill(REJECTED_SENTINEL);
+    await page.locator("#speed-convert").click();
+    await expect(page.locator("#speed-value-error")).toBeVisible();
+}
+
+test("the Speed Converter appears once on Home, Discover, the Converters category and the sitemap", async ({ page, request }) => {
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main.locator('a.catalog-card[href^="/tool/"]')).toHaveCount(TOOL_COUNT);
+    const card = main.locator(`a.catalog-card[href="${SPEED_PATH}"]`);
+    await expect(card).toHaveCount(1);
+    await expect(card.locator("h3")).toHaveText(SPEED_NAME);
+    await expect(card.locator("p")).toHaveText("Convert speed between metric, customary and nautical units.");
+    await expect(card).toHaveAttribute("data-category", "converter");
+
+    await page.goto("/discover");
+    await expect(page.getByRole("main").locator(`a[href="${SPEED_PATH}"]`)).toHaveCount(1);
+
+    await page.goto("/category/converter");
+    // The dedicated speed-gauge icon, not the generic fallback.
+    await expect(page.getByRole("main").locator(`svg[data-tool-icon="${SPEED_SLUG}"]`)).toHaveCount(1);
+    await expect(page.getByRole("main")).toContainText("You have a speed in m/s, km/h, mph, ft/s or knots.");
+
+    const xml = await (await request.get("/sitemap.xml")).text();
+    const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    expect(location.filter(url => url === `https://iworkhere.space${SPEED_PATH}`)).toHaveLength(1);
+
+    await page.goto(SPEED_PATH);
+    await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
+    expect(await page.locator("[data-tool-related] a").evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/length-converter", "/tool/time-arithmetic"]);
+    for (const heading of ["Convert a speed", "Defining factors and sources", "Supported speeds and limits", "Exact arithmetic and rounding", "Input format and privacy"]) {
+        await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    }
+});
+
+test("speed entries, units, results and errors stay local: no address, request, storage or console disclosure", async ({ page, context, baseURL }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const sent: string[] = [];
+    const diagnostic: string[] = [];
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
+    page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
+    page.on("console", message => diagnostic.push(message.text()));
+    await page.goto(SPEED_PATH);
+    await waitForHydration(page);
+    const urls: string[] = [];
+    page.on("framenavigated", frame => urls.push(frame.url()));
+    await exerciseSpeedSentinel(page);
+    await page.locator("#speed-reset").click();
+    await page.waitForLoadState("networkidle");
+    const stored = await page.evaluate(async () => JSON.stringify([
+        Object.entries(localStorage), Object.entries(sessionStorage), document.cookie,
+        "caches" in window ? await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(request => request.url))) : [],
+    ]));
+    for (const observed of [page.url(), ...urls, ...sent, ...diagnostic, stored]) {
+        for (const value of [SENTINEL, ...SPEED_SENTINEL_OUTPUT, REJECTED_SENTINEL, "knot", "km-h"]) expect(observed, value).not.toContain(value);
+    }
+    expect(new URL(page.url()).search).toBe("");
+    expect(new URL(page.url()).hash).toBe("");
+    await page.reload();
+    await expect(page.locator("#speed-value")).toHaveValue("");
+    await expect(page.locator("#speed-result-value")).toHaveCount(0);
+});
+
+test("a query string neither fills nor is rewritten by the Speed Converter", async ({ page }) => {
+    await page.goto(`${SPEED_PATH}?value=100&from=knot&to=ft-s`);
+    await waitForHydration(page);
+    await expect(page.locator("#speed-value")).toHaveValue("");
+    await expect(page.locator("#speed-from")).toHaveValue("km-h");
+    await expect(page.locator("#speed-to")).toHaveValue("mph");
+    await expect(page.locator("#speed-result-value")).toHaveCount(0);
+    expect(new URL(page.url()).search).toBe("?value=100&from=knot&to=ft-s");
+});
+
+test("default-off build renders no advertising on the Speed Converter", async ({ page, request }) => {
+    test.skip(lane.adsense, "This scenario runs in a lane where AdSense does not render.");
+    const html = await (await request.get(SPEED_PATH)).text();
+    expect(html).not.toContain("adsbygoogle");
+    expect(html).not.toContain('id="google-adsense"');
+    expect(html).not.toContain("Advertisement");
+    expect(html).not.toContain("tinyadz");
+    await page.goto(SPEED_PATH);
+    await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
+    expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
+});
+
+test("an executed stub AdSense document cannot reach or observe the ad-ineligible Speed Converter", async ({ createIsolatedContext, baseURL }, testInfo) => {
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
+    test.setTimeout(90_000);
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
+    const sent: string[] = [];
+    const adScript: string[] = [];
+    await context.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => { document.documentElement.dataset.testDocument = crypto.randomUUID(); }, { once: true });
+    });
+    await context.route("**/*", route => {
+        const url = route.request().url();
+        sent.push(url + " " + (route.request().postData() ?? ""));
+        if (url.startsWith("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?")) {
+            adScript.push(url);
+            return route.fulfill({
+                contentType: "application/javascript",
+                body: `document.documentElement.dataset.testAdExecuted = "yes";
+                    document.addEventListener("input", event => { document.documentElement.dataset.testAdObserved = event.target.value; }, true);`,
+            });
+        }
+        return url.startsWith(baseURL + "/") ? route.continue() : route.fallback();
+    });
+    const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
+    const page = await context.newPage();
+
+    await page.goto(SPEED_PATH);
+    await expect(page.getByRole("heading", { level: 1, name: SPEED_NAME })).toBeVisible();
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(adScript).toHaveLength(0);
+
+    await page.goto("/tool/length-converter");
+    await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+    const eligibleId = await readyDocumentId(page);
+    const scriptCount = adScript.length;
+    await page.locator('nav[aria-label="Breadcrumb"] a[href="/category/converter"]').press("Enter");
+    await expect(page).toHaveURL(/\/category\/converter$/);
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await page.getByRole("main").locator(`a[href="${SPEED_PATH}"]`).first().press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${SPEED_PATH}$`));
+    await expect(page.getByRole("heading", { level: 1, name: SPEED_NAME })).toBeVisible();
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(adScript).toHaveLength(scriptCount);
+
+    const start = sent.length;
+    await page.locator("#speed-value").fill(SENTINEL);
+    await page.locator("#speed-convert").click();
+    await expect(page.locator("#speed-result-value")).toHaveText(`${SPEED_SENTINEL_OUTPUT[0]} mph`);
+    await page.waitForLoadState("networkidle");
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
+    for (const observed of sent.slice(start)) for (const value of [SENTINEL, ...SPEED_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
     expect(adScript).toHaveLength(scriptCount);
 });
