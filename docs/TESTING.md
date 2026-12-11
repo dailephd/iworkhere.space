@@ -109,7 +109,7 @@ hosted run shows that it passed.
   StrictMode, out-of-order attempts for one target and across targets, and
   telemetry exceptions. Telemetry, captured errors and storage are inspected
   for content.
-- `src/module/tool/clipboardConsumer.test.tsx`: every one of the 12 consumers
+- `src/module/tool/clipboardConsumer.test.tsx`: every one of the 13 consumers
   through its real component. Each target's exact payload is checked against an
   independent expectation. The test covers the tool's own success and failure
   feedback, the fixed failure report, and stale success and failure after each
@@ -235,8 +235,8 @@ other external provider. Every Playwright test runs inside two boundaries:
   that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
   attempts, an unisolated manual context, pages, popups and navigations, a
   conflicting broad `continue()` route, per-lane loader tables, lane resolution,
-  and a served-identity mismatch. It also checks that all 30 tools render the
-  AdSense double exactly where eligible and that the 12 ineligible tools never
+  and a served-identity mismatch. It also checks that all 31 tools render the
+  AdSense double exactly where eligible and that the 13 ineligible tools never
   observe the loader across history, reload and fresh documents.
 - **Not covered.** Requests a service worker makes itself may bypass Playwright
   context routes; they still go through the network boundary. Docker-dependent lanes
@@ -371,6 +371,24 @@ populated, error and long-output states are verified by Playwright.
   passed 10/10 three times. It uses a stub; real ad delivery is not verified.
 - Merge PDF 10-file limit: one timing failure under 4 workers; three canonical
   runs passed 8/8. The precise cause was not established.
+
+## v0.7.0 B1 Temperature Converter coverage
+
+`converterArithmetic.test.ts` and `temperatureConverter.test.ts` own the
+grammar, bounds, exact and rounded display, all nine unit pairs, absolute-zero
+boundaries, missing `BigInt` and an independent fraction oracle. Local mutation
+controls (reversed ratio, wrong Celsius or Fahrenheit offset, removed
+absolute-zero check, early rounding) each made the domain tests fail.
+`TemperatureConverterTool.test.tsx` uses the real domain module.
+`toolLoadingBoundary.test.ts` additionally rejects any metadata import that
+reaches into a tool implementation directory, including pure domain modules.
+
+Browser acceptance: `v070-temperature-converter.spec.ts` (journey, validation,
+keyboard, exact copy, four viewports, theme change, search and Guide),
+`v070-catalog-privacy.spec.ts` (catalog, privacy, advertising isolation; also in
+the provider lanes) and `v070-offline.spec.ts` (warmed offline use only). Later
+v0.7.0 converters extend the last two. `catalog-loading.spec.ts` witnesses that
+the implementation is delivered only on its own route.
 
 ## v0.6.0 B3 Percentage Calculator coverage
 
@@ -1167,10 +1185,10 @@ Container gate: `script/publicRouteInventory.ts` listed 30 public URLs while the
 
 Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. Windows loopback runs apply the mitigation described in the M6 section above by default. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
 
-## v0.6.0 current-inventory expectations
+## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 30
-tools and 48 sitemap URLs. When the catalog changes, update every such guard,
+Browser release guards state the inventory independently of the registry: 31
+tools and 49 sitemap URLs (v0.7.0 B1; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.

@@ -457,6 +457,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "temperature-converter",
+        slug: "temperature-converter",
+        name: "Temperature Converter",
+        description: "Convert temperatures between Celsius, Fahrenheit and Kelvin.",
+        category: "converter",
+        seo: {
+            title: "Temperature Converter",
+            description: "Convert Celsius, Fahrenheit and Kelvin temperatures locally in your browser, with absolute-zero validation.",
+            canonicalPath: "/tool/temperature-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["temperature", "celsius", "fahrenheit", "kelvin", "weather", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

@@ -50,6 +50,24 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         ],
         relatedToolId: ["length-converter", "calculator"],
     },
+    "temperature-converter": {
+        instruction: [
+            "Enter a temperature in Value as a plain decimal number, such as 25, -40 or 98.6.",
+            "Choose the unit of that temperature in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a temperature", text: "From describes the temperature you entered and To describes the result. For example, 0 with From Celsius (°C) and To Fahrenheit (°F) gives 32 °F, and 100 with To Kelvin (K) gives 373.15 K. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Absolute zero", text: "No temperature can be lower than absolute zero: 0 K, -273.15 °C or -459.67 °F. A lower value is rejected rather than adjusted, even when From and To are the same unit." },
+            { heading: "Temperatures are not temperature differences", text: "This tool converts a temperature reading. A change or difference in temperature scales differently: a rise of 1 °C is a rise of 1.8 °F, but a reading of 1 °C is 33.8 °F. Temperature differences and the Rankine scale are not supported." },
+            { heading: "Defining relationships and source", text: "K = °C + 273.15 and K = (°F + 459.67) × 5/9, so °C = K - 273.15 and °F = K × 9/5 - 459.67. These exact relationships follow the National Institute of Standards and Technology guide NIST SP 811." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 °F is about -17.2222222222222222 °C. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + or - sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["length-converter", "weight-converter"],
+    },
     "html-text-extractor": {
         instruction: [
             "Choose HTML to Text or Text to HTML.",

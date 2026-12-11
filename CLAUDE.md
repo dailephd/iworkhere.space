@@ -44,6 +44,14 @@ Forbidden:
 - Do NOT write placeholder or "most likely" implementations.
 - Do NOT create a parallel subsystem when an existing owner can be extended.
 
+## Development workspace retention
+
+Follow the [storage lifecycle](docs/ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle).
+There is no fixed project-size ceiling. Targeted cleanup is mandatory at the
+end of each completed batch, with a comprehensive resource closeout after each
+version. Preserve user-owned state, final-verifier dependencies, unique
+evidence and rollback material; never purge a shared cache broadly.
+
 ## Design Philosophy
 
 Clarity over cleverness. Code should look like it was written by a careful senior engineer.

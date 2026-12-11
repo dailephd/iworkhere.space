@@ -12,6 +12,7 @@ const toolCase: ToolCase[] = [
     { slug: "timestamp-date-converter", name: "Timestamp / Date Converter" },
     { slug: "age-calculator", name: "Age Calculator" },
     { slug: "percentage-calculator", name: "Percentage Calculator" },
+    { slug: "temperature-converter", name: "Temperature Converter" },
 ];
 
 async function settle(page: Page) {
@@ -87,6 +88,14 @@ for (const tool of toolCase) {
             await page.locator("#percentage-b").fill("123456");
             await page.getByRole("button", { name: "Calculate", exact: true }).click();
             await expect(page.locator("#percentage-result-value")).toHaveText("0.5%");
+        } else if (tool.slug === "temperature-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#temperature-to").selectOption("k");
+            await page.locator("#temperature-swap").click();
+            await page.locator("#temperature-swap").click();
+            await page.locator("#temperature-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#temperature-result-value")).toHaveText("123729.15 K");
         } else {
             await page.locator("#json-input").fill('{"private":"synthetic-marker"}');
             await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -130,6 +139,21 @@ for (const tool of toolCase) {
             expect(JSON.stringify(metric)).not.toContain("617.28");
             expect(JSON.stringify(metric)).not.toContain("part-of-whole");
             expect(JSON.stringify(metric)).not.toContain("0.5%");
+        }
+        if (tool.slug === "temperature-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#temperature-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("123729.15");
         }
         expect(JSON.stringify(metric)).not.toContain("synthetic-marker");
         expect(JSON.stringify(metric)).not.toContain("123456");

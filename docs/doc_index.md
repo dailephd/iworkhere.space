@@ -52,6 +52,25 @@ adjustment direction, relabelled values, per-field errors and focus, result,
 formula and rounding notice, Copy result, Reset, telemetry and privacy.
 **When to read:** Changing the percentage calculator's interface or its browser tests.
 
+### docs/modules/ConverterArithmetic.md
+
+**Summary:** v0.7.0 B1 exact rational arithmetic private to the Converter tool
+family: input grammar and bounds, reduced BigInt fractions, 18-significant-digit
+display and the unsupported-arithmetic path.
+**When to read:** Changing converter parsing, arithmetic or number display.
+
+### docs/modules/TemperatureConverter.md
+
+**Summary:** v0.7.0 B1 pure temperature domain: Celsius, Fahrenheit and Kelvin,
+exact formulas, absolute-zero validation, NIST source and the result interface.
+**When to read:** Changing Temperature Converter logic.
+
+### docs/components/TemperatureConverterTool.md
+
+**Summary:** v0.7.0 B1 client UI for Temperature Converter: explicit Convert,
+Swap units, Reset, errors and focus, Copy result, telemetry and privacy.
+**When to read:** Changing the temperature converter's interface or its browser tests.
+
 ### docs/modules/CompressPdf.md
 
 **Summary:** Lossless structural QPDF compression, strict independent PDF.js
@@ -109,6 +128,8 @@ preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4
 records the preceding site-quality milestone. The v0.5.0 source includes the
 Developer and Text catalog. The v0.6.0 source adds Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
+Unreleased v0.7.0 source (batch B1) adds Temperature Converter, giving 31 tools,
+three converters and 49 sitemap URLs.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit
@@ -120,7 +141,7 @@ and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
 30 URLs after About and Contact, up from 28 in v0.4.1. The v0.4.1 release
 introduced homepage category sections, Calculator keyboard equals, the earlier
 appearance system and the converter category migration. The current Home is a
-searchable catalog of 30 tools and the current appearance system offers seven
+searchable catalog of 31 tools and the current appearance system offers seven
 palettes (six with Light/Dark/System plus fixed-dark One Dark). See `CHANGELOG.md`, `project-status.md` and
 `ROADMAP.md`. Current category ownership is described in `modules/Category.md`;
 homepage membership in `components/HomeClient.md`; and appearance behavior in

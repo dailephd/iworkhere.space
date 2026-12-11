@@ -42,6 +42,7 @@ const tool_component: Record<RegisteredToolId, ComponentType<ToolComponentProp>>
     "timestamp-date-converter": dynamic(() => import("./time/TimestampDateConverterTool").then(module => module.TimestampDateConverterTool)),
     "age-calculator": dynamic(() => import("./time/AgeCalculatorTool").then(module => module.AgeCalculatorTool)),
     "percentage-calculator": dynamic(() => import("./math/PercentageCalculatorTool").then(module => module.PercentageCalculatorTool)),
+    "temperature-converter": dynamic(() => import("./converter/TemperatureConverterTool").then(module => module.TemperatureConverterTool)),
 };
 
 /** Returns the bound implementation for a registered tool id, or undefined for any other string. */

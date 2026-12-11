@@ -95,6 +95,10 @@ corrected in the test support code; see
 [TESTING](TESTING.md#modifier-clicked-new-tabs-ci-r1-def-21). Both native
 failures keep their results, and no retry policy was added.
 
+For PR #76, run 48576203546 attempt 1 also failed in the `coexist` lane (job
+149257265819) beside `discovery-enabled` (job 149257265356). Both passed on the
+same-commit retry and are retained as transient flakes.
+
 For local aggregate validation, run `npm run verify`. This command runs the
 same four checks sequentially with a shared `RUN_ID` and per-command logs; it
 does not include E2E or Container and does not replace the required hosted
