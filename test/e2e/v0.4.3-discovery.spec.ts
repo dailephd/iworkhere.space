@@ -10,7 +10,7 @@ const FEATURED = [
     { slug: "image-converter", name: "JPG / PNG / WebP Converter" },
 ] as const;
 const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"] as const;
-const TOOL_COUNT = 30;
+const TOOL_COUNT = 31;
 
 async function expectNoHorizontalOverflow(page: import("@playwright/test").Page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -26,7 +26,7 @@ async function expectFooterReachable(page: import("@playwright/test").Page) {
 }
 
 test.describe("home page catalog entry points", () => {
-    test("is the catalog only: all 30 cards after search, with no featured-task or workflow sections", async ({ page }) => {
+    test("is the catalog only: all 31 cards after search, with no featured-task or workflow sections", async ({ page }) => {
         expect((await page.goto("/"))?.status()).toBe(200);
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         await expect(page.getByRole("region", { name: "Start with a common task", exact: true })).toHaveCount(0);
@@ -96,7 +96,7 @@ test.describe("home page catalog entry points", () => {
 });
 
 test.describe("discover page", () => {
-    test("explains search versus category browsing, links the seven categories and keeps all 30 tools", async ({ page, request }) => {
+    test("explains search versus category browsing, links the seven categories and keeps all 31 tools", async ({ page, request }) => {
         expect((await page.goto("/discover"))?.status()).toBe(200);
         await expect(page.getByRole("heading", { level: 1, name: "All tools", exact: true })).toBeVisible();
         const main = page.getByRole("main");

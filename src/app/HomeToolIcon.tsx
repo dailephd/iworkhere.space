@@ -30,6 +30,8 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "length-converter": <><rect x="2" y="8" width="20" height="8" rx="1.5" /><path d="M6 8v3M10 8v4M14 8v3M18 8v4" /></>,
     // weighing scale
     "weight-converter": <><path d="M12 4v16M7 20h10M5 7h14" /><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z" /></>,
+    // thermometer
+    "temperature-converter": <><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z" /><path d="M12 9v8" /></>,
     // clock
     "time-arithmetic": <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
     // clock and calendar with exchange arrows

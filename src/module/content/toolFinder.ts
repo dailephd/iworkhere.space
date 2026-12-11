@@ -83,6 +83,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     question("converter-task", "What do you want to convert?", [
         choice("length", "Length or distance", "recommend-tool-length-converter"),
         choice("weight", "Weight or mass", "recommend-tool-weight-converter"),
+        choice("temperature", "Temperature", "recommend-tool-temperature-converter"),
     ]),
     question("developer-task", "Which developer task?", [
         choice("json", "Format or validate JSON", "recommend-tool-json-formatter"),
@@ -122,6 +123,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     toolRecommendation("word-character-counter", "Counts words, characters and lines in your text without interpreting the document."),
     toolRecommendation("length-converter", "Converts between the supported length units only."),
     toolRecommendation("weight-converter", "Converts between the supported weight units only."),
+    toolRecommendation("temperature-converter", "Converts temperature readings between Celsius, Fahrenheit and Kelvin, not temperature differences."),
     toolRecommendation("json-formatter", "Formats, minifies and validates strict JSON and never executes any of it."),
     toolRecommendation("qr-code-generator", "Encodes the text or URL you enter as a QR code and does not verify where it leads."),
     toolRecommendation("calculator", "Does basic arithmetic on ordinary JavaScript numbers."),

@@ -11,11 +11,12 @@ const guideRoute = [
 ];
 
 describe("public sitemap route inventory", () => {
-  it("expects the 48 canonical public routes, including workflows, privacy, about and contact exactly once", () => {
+  it("expects the 49 canonical public routes, including workflows, privacy, about and contact exactly once", () => {
     const expectedUrls = getExpectedPublicSitemapUrls();
 
-    expect(expectedUrls).toHaveLength(48);
-    expect(new Set(expectedUrls).size).toBe(48);
+    expect(expectedUrls).toHaveLength(49);
+    expect(new Set(expectedUrls).size).toBe(49);
+    expect(expectedUrls.filter(url => url === `${origin}/tool/temperature-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/timestamp-date-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/age-calculator`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/percentage-calculator`)).toHaveLength(1);

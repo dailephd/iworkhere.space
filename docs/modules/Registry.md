@@ -2,7 +2,7 @@
 
 ## v0.5.0 utility contracts
 
-`src/module/tool/registry.ts` owns the 30 tool identities, display names,
+`src/module/tool/registry.ts` owns the 31 tool identities, display names,
 categories and metadata. Since v0.6.1 M3 it holds no component registrations: the
 implementations are bound to these ids by `componentRegistry.client.tsx`. The nine v0.5.0 additions occupy
 seven Developer entries and two Text entries. Text / HTML Converter expands an
@@ -33,6 +33,16 @@ differences.", tags `percentage`, `percent`, `discount`, `increase`,
 false`. Processing, including the private exact rational arithmetic, is owned by
 `percentageCalculator.ts`; see [PercentageCalculator](PercentageCalculator.md).
 No earlier registration moves.
+
+v0.7.0 B1 appends Temperature Converter (`temperature-converter`) after
+Percentage Calculator: category `converter`, SEO title "Temperature
+Converter", description "Convert temperatures between Celsius, Fahrenheit and
+Kelvin.", tags `temperature`, `celsius`, `fahrenheit`, `kelvin`, `weather`,
+`unit-conversion`, `client-only` + `offline`,
+`statePolicy: { persist: "none", shareableQuery: false }`, `adsEligible:
+false`. Processing is owned by `temperatureConverter.ts` and the converter
+family's `converterArithmetic.ts`; see
+[TemperatureConverter](TemperatureConverter.md). No earlier registration moves.
 
 | Tool and slug | Processing owner | Contract |
 |---|---|---|

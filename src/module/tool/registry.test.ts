@@ -34,6 +34,7 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "timestamp-date-converter": "Unix Timestamp and Date Converter - iworkhere",
     "age-calculator": "Age Calculator by Birth Date - iworkhere",
     "percentage-calculator": "Percentage Calculator - iworkhere",
+    "temperature-converter": "Temperature Converter - iworkhere",
 }
 
 const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
@@ -52,17 +53,17 @@ const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
 ]
 
 describe("registry browser titles", () => {
-    it("maps all 30 registered tools to their exact descriptive browser titles", () => {
-        expect(tool_definition_list).toHaveLength(30)
+    it("maps all 31 registered tools to their exact descriptive browser titles", () => {
+        expect(tool_definition_list).toHaveLength(31)
         for (const tool of tool_definition_list) {
             expect(buildToolMetadata(tool.seo).title, tool.slug).toBe(EXPECTED_TOOL_BROWSER_TITLE[tool.slug])
         }
     })
 
-    it("keeps all 42 normal public route titles unique", () => {
+    it("keeps all 43 normal public route titles unique", () => {
         const all = [...Object.values(EXPECTED_TOOL_BROWSER_TITLE), ...EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE]
-        expect(all).toHaveLength(42)
-        expect(new Set(all).size).toBe(42)
+        expect(all).toHaveLength(43)
+        expect(new Set(all).size).toBe(43)
     })
 
     it("derives the seven category titles from the category owner", () => {
@@ -168,7 +169,7 @@ describe("registry invariants", () => {
             seo: { title: "Image Compressor", canonicalPath: "/tool/image-compressor", description: "Compress JPEG, PNG, and WebP images locally in your browser." },
             capability: ["client-only", "offline"], tag: ["image", "compress", "utility"], statePolicy: { persist: "none", shareableQuery: false } })
         expect(getToolByCategory("image").map(entry => entry.slug)).toEqual(["image-resizer", "image-compressor", "image-converter", "heic-converter"])
-        expect(tool_definition_list).toHaveLength(30)
+        expect(tool_definition_list).toHaveLength(31)
     })
 
     it("registers Converter with its exact offline contract", () => {
@@ -218,7 +219,7 @@ describe("registry invariants", () => {
             statePolicy: { persist: "none", shareableQuery: false },
         })
         expect(tool?.popularity).toBeUndefined()
-        expect(getToolByCategory("converter").map(entry => entry.id)).toEqual(["length-converter", "weight-converter"])
+        expect(getToolByCategory("converter").map(entry => entry.id)).toEqual(["length-converter", "weight-converter", "temperature-converter"])
         expect(getToolByCategory("developer").map(entry => entry.id)).toEqual(["json-formatter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator"])
     })
 
@@ -257,18 +258,19 @@ const V050_TOOL_ORDER = [
     "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator", "password-generator", "uuid-generator",
     "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html",
 ]
-/** Explicitly advertising-ineligible identities: the nine inherited from v0.5.0 plus each implemented v0.6.0 tool. */
+/** Explicitly advertising-ineligible identities: the nine inherited from v0.5.0 plus each implemented later tool. */
 const AD_INELIGIBLE_ID = new Set([
     "html-text-extractor", "password-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester",
     "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator",
+    "temperature-converter",
 ])
 
-it("keeps the v0.5.0 order and appends v0.6.0 tools after it", () => {
-    expect(tool_definition_list.map(tool => tool.id)).toEqual([...V050_TOOL_ORDER, "timestamp-date-converter", "age-calculator", "percentage-calculator"])
+it("keeps the v0.5.0 order and appends later tools after it", () => {
+    expect(tool_definition_list.map(tool => tool.id)).toEqual([...V050_TOOL_ORDER, "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter"])
 })
 
 it("declares advertising eligibility by explicit identity, preserving every inherited flag", () => {
-    expect(AD_INELIGIBLE_ID.size).toBe(12)
+    expect(AD_INELIGIBLE_ID.size).toBe(13)
     for (const tool of tool_definition_list) {
         expect(tool.adsEligible, tool.id).toBe(AD_INELIGIBLE_ID.has(tool.id) ? false : undefined)
     }
@@ -301,7 +303,24 @@ it("registers Timestamp / Date Converter with its exact local, offline, non-shar
     })
     expect(tool?.popularity).toBeUndefined()
     expect(getToolByCategory("time").map(entry => entry.id)).toEqual(["time-arithmetic", "timestamp-date-converter", "age-calculator"])
-    expect(tool_definition_list.map(entry => entry.id).at(-1)).toBe("percentage-calculator")
+    expect(tool_definition_list.map(entry => entry.id).indexOf("timestamp-date-converter")).toBe(V050_TOOL_ORDER.length)
+})
+
+it("registers Temperature Converter with its exact local, offline, non-shareable converter contract", () => {
+    const tool = getToolBySlug("temperature-converter")
+    expect(tool).toEqual({
+        id: "temperature-converter", slug: "temperature-converter", name: "Temperature Converter", category: "converter",
+        description: "Convert temperatures between Celsius, Fahrenheit and Kelvin.",
+        seo: {
+            title: "Temperature Converter",
+            description: "Convert Celsius, Fahrenheit and Kelvin temperatures locally in your browser, with absolute-zero validation.",
+            canonicalPath: "/tool/temperature-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["temperature", "celsius", "fahrenheit", "kelvin", "weather", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    })
 })
 
 it("registers Age Calculator with its exact local, offline, non-shareable time contract", () => {

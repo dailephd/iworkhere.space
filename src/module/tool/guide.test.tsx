@@ -132,6 +132,24 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         ],
         related: ["timestamp-date-converter", "time-arithmetic"],
     },
+    "temperature-converter": {
+        instruction: [
+            "Enter a temperature in Value as a plain decimal number, such as 25, -40 or 98.6.",
+            "Choose the unit of that temperature in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a temperature",
+            "Absolute zero",
+            "Temperatures are not temperature differences",
+            "Defining relationships and source",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["length-converter", "weight-converter"],
+    },
     "percentage-calculator": {
         instruction: [
             "Choose the calculation in Calculation type; the two value labels change to match it.",

@@ -72,14 +72,15 @@ export const tool_category_definition_list = [
     {
         id: "converter",
         title: "Converters",
-        description: "Convert length and weight between units.",
+        description: "Convert length, weight and temperature between units.",
         guidance: {
-            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, or a weight such as pounds to kilograms.",
+            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, or a temperature such as Celsius to Fahrenheit.",
             choice: [
                 { toolId: "length-converter", when: "You have a distance or size in m, km, cm, mm, inches, feet, yards or miles." },
                 { toolId: "weight-converter", when: "You have a mass in g, kg, lb or oz." },
+                { toolId: "temperature-converter", when: "You have a temperature in Celsius, Fahrenheit or Kelvin." },
             ],
-            limitation: "Only length and weight are covered; there is no currency, volume, area or temperature conversion. Results are rounded to at most six decimal places using ordinary numbers and do not establish the accuracy of a measurement.",
+            limitation: "Only length, weight and temperature are covered; there is no currency, volume or area conversion. Length and weight results are rounded to at most six decimal places using ordinary numbers; temperature uses exact arithmetic. No result establishes the accuracy of a measurement.",
         },
     },
     {

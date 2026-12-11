@@ -11,6 +11,7 @@ import { JwtDecoderTool } from "./developer/JwtDecoderTool";
 import { PasswordGeneratorTool } from "./developer/PasswordGeneratorTool";
 import { UrlCodecTool } from "./developer/UrlCodecTool";
 import { UuidGeneratorTool } from "./developer/UuidGeneratorTool";
+import { TemperatureConverterTool } from "./converter/TemperatureConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -201,6 +202,19 @@ const CONSUMER: readonly Consumer[] = [
             mode: () => choose("#percentage-mode", "part-of-whole"),
             replace: () => pressId("percentage-calculate"),
             reset: () => pressId("percentage-reset"),
+        },
+    },
+    {
+        name: "TemperatureConverterTool", component: TemperatureConverterTool, toolId: "temperature-converter", slug: "temperature-converter",
+        boundary: "TemperatureConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#temperature-value", "-12.5"); await pressId("temperature-convert"); },
+        targets: single("result", () => pressId("temperature-copy"), () => "9.5 °F", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#temperature-value", "-12.6"),
+            mode: () => choose("#temperature-to", "k"),
+            swap: () => pressId("temperature-swap"),
+            replace: () => pressId("temperature-convert"),
+            reset: () => pressId("temperature-reset"),
         },
     },
     {
@@ -424,7 +438,7 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
 it("covers every production clipboard consumer exactly once", () => {
     expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual([
         "AgeCalculatorTool", "Base64Tool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
-        "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "TimestampDateConverterTool", "UrlCodecTool",
-        "UuidGeneratorTool",
+        "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "TemperatureConverterTool", "TimestampDateConverterTool",
+        "UrlCodecTool", "UuidGeneratorTool",
     ]);
 });

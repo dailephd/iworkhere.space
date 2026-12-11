@@ -93,6 +93,10 @@
       "route": "/tool/split-pdf"
     },
     {
+      "id": "temperature-converter",
+      "route": "/tool/temperature-converter"
+    },
+    {
       "id": "text-diff",
       "route": "/tool/text-diff"
     },
@@ -158,6 +162,7 @@
     "/tool/regex-tester",
     "/tool/slugify",
     "/tool/split-pdf",
+    "/tool/temperature-converter",
     "/tool/text-diff",
     "/tool/time-arithmetic",
     "/tool/timestamp-date-converter",

@@ -59,6 +59,11 @@ export function findLoadingViolation(known: SourceMap, entry: string[]): string[
     return violation
 }
 
+/** Imports that reach into a tool implementation directory, including pure domain modules that are not *Tool.tsx. */
+function findImplementationDirectoryImport(source: string): string[] {
+    return importTarget(source).filter(one => /\/(math|text|time|image|document|developer|everyday|converter)\//.test(one))
+}
+
 function collect(directory: string, into: SourceMap): void {
     for (const name of readdirSync(path.join(root, directory))) {
         const relative = `${directory}/${name}`
@@ -89,7 +94,7 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(30)
+        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(31)
     })
 
     it("keeps tool implementations and the resolver out of every metadata-only consumer", () => {
@@ -106,7 +111,7 @@ describe("tool loading boundary", () => {
     it("keeps the registry from importing the resolver in any form", () => {
         const specifier = importTarget(known.get("src/module/tool/registry.ts")!)
         expect(specifier.filter(one => /componentRegistry/.test(one))).toEqual([])
-        expect(specifier.filter(one => /\/(math|text|time|image|document|developer|everyday)\//.test(one))).toEqual([])
+        expect(findImplementationDirectoryImport(known.get("src/module/tool/registry.ts")!)).toEqual([])
     })
 })
 
@@ -141,6 +146,22 @@ describe("tool loading boundary negative controls", () => {
             .set("src/component/Shared.tsx", 'import { bound } from "@/module/tool/componentRegistry.client"\nexport const shared = bound')
             .set("src/app/page.tsx", 'import { shared } from "@/component/Shared"\nexport default shared')
         expect(findLoadingViolation(next, ["src/app/page.tsx"])).toHaveLength(1)
+    })
+
+    it.each([
+        ["a converter component", "./converter/TemperatureConverterTool"],
+        ["a converter domain module", "./converter/temperatureConverter"],
+        ["the private converter arithmetic", "./converter/converterArithmetic"],
+        ["converter arithmetic through the alias", "@/module/tool/converter/converterArithmetic"],
+    ])("flags the registry importing %s", (_name, specifier) => {
+        expect(findImplementationDirectoryImport(`import { value } from "${specifier}"\nexport const list = [value]`)).toEqual([specifier])
+    })
+
+    it("flags metadata that reaches a converter component", () => {
+        const next = new Map(base)
+            .set("src/module/tool/converter/TemperatureConverterTool.tsx", "export function TemperatureConverterTool() { return null }")
+            .set("src/module/tool/registry.ts", 'import { TemperatureConverterTool } from "./converter/TemperatureConverterTool"\nexport const list = [TemperatureConverterTool]')
+        expect(findLoadingViolation(next, ["src/module/tool/registry.ts"])).toEqual(["src/module/tool/registry.ts -> src/module/tool/converter/TemperatureConverterTool.tsx"])
     })
 
     it("ignores type-only imports because they are erased at build time", () => {

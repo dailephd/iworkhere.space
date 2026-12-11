@@ -22,6 +22,8 @@ import { AgeCalculatorTool } from "./time/AgeCalculatorTool";
 import { calculateAge } from "./time/ageCalculator";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { calculatePercentage } from "./math/percentageCalculator";
+import { TemperatureConverterTool } from "./converter/TemperatureConverterTool";
+import { convertTemperature } from "./converter/temperatureConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -374,6 +376,46 @@ it("labels the percentage calculator controls exactly as the guide instructions 
     const select = host.querySelector<HTMLSelectElement>("#percentage-mode")!;
     await act(async () => { select.value = "adjust-by-percent"; select.dispatchEvent(new Event("change", { bubbles: true })); });
     expect([...host.querySelectorAll("label")].map(label => label.textContent!.trim())).toEqual(["Calculation type", "Adjustment direction", "Original value", "Percentage (%)"]);
+});
+
+it.each([
+    ["0", "c", "f", "32", "gives 32 °F"],
+    ["100", "c", "k", "373.15", "373.15 K"],
+    ["0", "k", "c", "-273.15", "-273.15 °C"],
+    ["0", "k", "f", "-459.67", "-459.67 °F"],
+    ["1", "c", "f", "33.8", "a reading of 1 °C is 33.8 °F"],
+    ["1", "f", "c", "-17.2222222222222222", "1 °F is about -17.2222222222222222 °C"],
+] as const)("verifies the temperature guide example %s %s to %s through convertTemperature", (raw, from, to, value, phrase) => {
+    const result = convertTemperature(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("temperature-converter")).toContain(phrase);
+});
+
+it("verifies the temperature guide's absolute-zero, rounding and input claims through convertTemperature", () => {
+    const prose = proseOf("temperature-converter");
+    for (const [raw, unit] of [["-0.01", "k"], ["-273.16", "c"], ["-459.68", "f"]] as const) {
+        expect(convertTemperature(raw, unit, unit)).toMatchObject({ ok: false, code: "below-absolute-zero" });
+    }
+    expect(prose).toContain("even when From and To are the same unit");
+    const repeating = convertTemperature("1", "f", "c");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertTemperature("1".repeat(31), "c", "f")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertTemperature(`0.${"1".repeat(25)}`, "c", "f")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertTemperature(rejected, "c", "f")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("NIST SP 811");
+});
+
+it("labels the temperature converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(TemperatureConverterTool, { toolId: "temperature-converter" })));
+    const instruction = getToolGuide("temperature-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
 });
 
 const proseOf = (id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");
