@@ -12,9 +12,9 @@ test("historical category redirects permanently and converter SEO is canonical",
     await expect(page).toHaveURL(/\/category\/converter$/);
     await expect(page.getByRole("heading", { level: 1, name: "Converters", exact: true })).toBeVisible();
     const tools = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(tools).toHaveCount(3);
+    await expect(tools).toHaveCount(5);
     expect(await tools.evaluateAll(elements => elements.map(element => element.getAttribute("href")))).toEqual([
-        "/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter",
+        "/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter",
     ]);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://iworkhere.space/category/converter");
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://iworkhere.space/category/converter");
@@ -33,11 +33,11 @@ test("homepage groups every discoverable tool exactly once and keyboard navigati
     // Registry cards only: the featured task links are separate entry points and are checked in v0.4.3-discovery.spec.ts.
     const links = main.locator('a.catalog-card[href^="/tool/"]');
     const home = await links.evaluateAll(elements => elements.map(element => element.getAttribute("href")));
-    expect(new Set(home).size).toBe(31);
-    expect(home).toHaveLength(31);
+    expect(new Set(home).size).toBe(33);
+    expect(home).toHaveLength(33);
     expect([...home].sort()).toEqual([...catalog].sort());
     const section = page.getByRole("region", { name: "Converters", exact: true });
-    await expect(section.locator('a[href^="/tool/"]')).toHaveCount(3);
+    await expect(section.locator('a[href^="/tool/"]')).toHaveCount(5);
     await expect(page.getByRole("region", { name: DEVELOPER_TITLE, exact: true }).locator('a[href="/tool/qr-code-generator"]')).toHaveCount(1);
     const navigation = page.getByRole("navigation", { name: "Primary navigation" });
     const categories = await navigation.locator('a[href^="/category/"]').evaluateAll(elements => elements.map(element => element.getAttribute("href")?.split("/").pop()));

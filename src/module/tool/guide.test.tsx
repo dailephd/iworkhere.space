@@ -150,6 +150,42 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         ],
         related: ["length-converter", "weight-converter"],
     },
+    "volume-converter": {
+        instruction: [
+            "Enter a volume in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that volume in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a volume",
+            "US liquid and Imperial units are different",
+            "Defining factors and sources",
+            "Supported volumes and limits",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["area-converter", "length-converter"],
+    },
+    "area-converter": {
+        instruction: [
+            "Enter an area in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that area in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert an area",
+            "Square units are squared lengths",
+            "Defining factors and sources",
+            "Supported areas and limits",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["length-converter", "volume-converter"],
+    },
     "percentage-calculator": {
         instruction: [
             "Choose the calculation in Calculation type; the two value labels change to match it.",

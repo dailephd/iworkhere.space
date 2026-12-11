@@ -32,6 +32,9 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "weight-converter": <><path d="M12 4v16M7 20h10M5 7h14" /><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z" /></>,
     // thermometer
     "temperature-converter": <><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z" /><path d="M12 9v8" /></>,
+    // measuring jug: a vessel with a spout, handle and graduation marks
+    "volume-converter": <><path d="M6 4h10l-1 16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" /><path d="M16 7h1.5a2.5 2.5 0 0 1 0 5H15.6" /><path d="M8 9h3M8 12.5h4M8 16h3" /></>,
+    "area-converter": <><rect x="5" y="5" width="14" height="14" rx="1" /><path d="M5 9h4M5 13h2M9 19v-4M13 19v-2" /><path d="M13 5l6 6M9 5l10 10" /></>,
     // clock
     "time-arithmetic": <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
     // clock and calendar with exchange arrows

@@ -36,7 +36,7 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         instruction: ["Enter a number in Value.", "Choose the input unit in From and the desired output unit in To.", "Read Result with its destination-unit abbreviation; changing the value or either unit updates it immediately."],
         section: [
             { heading: "Convert a length", text: "Use this tool to express the same length in another unit. From describes the value you entered; To describes the result. For example, Value 1 with From Meters (m) and To Feet (ft) displays 3.28084 ft. Switching To to Centimeters (cm) displays 100 cm." },
-            { heading: "Supported length units", text: "Choose meters (m), kilometers (km), centimeters (cm), millimeters (mm), inches (inch), feet (ft), yards (yd) or miles (mile). Conversion goes through meters; an inch is 0.0254 meters and a mile is 1609.344 meters. Other length units and area or volume conversions are not available." },
+            { heading: "Supported length units", text: "Choose meters (m), kilometers (km), centimeters (cm), millimeters (mm), inches (inch), feet (ft), yards (yd) or miles (mile). Conversion goes through meters; an inch is 0.0254 meters and a mile is 1609.344 meters. Other length units are not available; use the Area Converter for areas and the Volume Converter for volumes." },
             { heading: "Rounding and numeric input", text: "Results are rounded to at most six decimal places, with trailing zeros removed. Very small results can round to zero. The calculation uses ordinary JavaScript numbers, not arbitrary-precision arithmetic; displayed decimals do not guarantee measurement accuracy. The whole value must be a number: a blank value displays “Invalid input: enter a number.”, and a value too large to represent displays “Invalid input: the number is too large.” If the converted result is too large to represent, such as 1e308 miles in millimeters, the tool shows “Result is out of range for this conversion.” instead of a number; converting a very large value to the same unit still works, so 1e308 meters stays 1e+308 m. Rounding is only a display choice: it does not make a measurement more or less accurate, so check the selected units and the precision of your source value." },
         ],
         relatedToolId: ["weight-converter", "calculator"],
@@ -67,6 +67,42 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
             { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + or - sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
         ],
         relatedToolId: ["length-converter", "weight-converter"],
+    },
+    "volume-converter": {
+        instruction: [
+            "Enter a volume in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that volume in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a volume", text: "From describes the volume you entered and To describes the result. For example, 1 with From US liquid gallons (US liquid gal) and To Litres (L) gives 3.785411784 L, and 2 with From Litres (L) and To Millilitres (mL) gives 2000 mL. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "US liquid and Imperial units are different", text: "A US liquid gallon and an Imperial gallon are different sizes: 1 US liquid gallon is 3.785411784 L and 1 Imperial gallon is 4.54609 L, so 1 US liquid gallon is about 0.832674184628988867 Imperial gallons. Their fluid ounces differ too: 1 US fluid ounce is 29.5735295625 mL and 1 Imperial fluid ounce is 28.4130625 mL. Every customary unit is labelled US or Imperial, and the copied result keeps that label." },
+            { heading: "Defining factors and sources", text: "1 L is 0.001 m³ and 1 mL is 1 cm³. The US liquid gallon is 231 cubic inches with the inch exactly 0.0254 m, which makes it 0.003785411784 m³; it holds 128 US fluid ounces, 8 US liquid pints or 4 US liquid quarts. The Imperial gallon is exactly 4.54609 L and holds 160 Imperial fluid ounces, 8 Imperial pints or 4 Imperial quarts. These definitions follow the National Institute of Standards and Technology (NIST), the US Code of Federal Regulations and the UK Weights and Measures Act 1985." },
+            { heading: "Supported volumes and limits", text: "Volumes cannot be negative; zero is accepted. US dry measures, cups, tablespoons, teaspoons and barrels are not supported, and the tool converts a volume, not a mass, so it cannot turn litres of a liquid into kilograms." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 L is about 0.264172052358148415 US liquid gal. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["area-converter", "length-converter"],
+    },
+    "area-converter": {
+        instruction: [
+            "Enter an area in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that area in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert an area", text: "From describes the area you entered and To describes the result. For example, 1 with From International acres (ac) and To Square feet (ft²) gives 43560 ft², and 2 with From Square metres (m²) and To Square millimetres (mm²) gives 2000000 mm². Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Square units are squared lengths", text: "A square unit is a square whose sides are one length unit, so its size is the length factor multiplied by itself. A foot is 0.3048 m, so a square foot is 0.09290304 m², not 0.3048 m², and 1 m² is about 10.7639104167097223 ft². Likewise 1 m² is 1000000 mm² because a metre is 1000 mm." },
+            { heading: "Defining factors and sources", text: "The square units square the exact international lengths: 1 mm is 0.001 m, 1 cm is 0.01 m, 1 km is 1000 m, 1 inch is 0.0254 m, 1 foot is 0.3048 m, 1 yard is 0.9144 m and 1 mile is 1609.344 m. 1 hectare (ha) is 10000 m². 1 international acre is 43560 ft², which is 4046.8564224 m², and 1 square mile is 2589988.110336 m², or 640 acres. These definitions follow the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44." },
+            { heading: "Supported areas and limits", text: "Areas cannot be negative; zero is accepted. Acres are international acres; US survey acres and other US survey units are not supported, and the tool converts an area, not a length, so it cannot turn square feet into feet." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 ha is about 2.47105381467165342 ac. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["length-converter", "volume-converter"],
     },
     "html-text-extractor": {
         instruction: [

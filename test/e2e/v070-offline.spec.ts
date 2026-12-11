@@ -82,3 +82,125 @@ test("warmed controlled Temperature Converter converts, validates, copies, reset
         await context.close();
     }
 });
+
+const VOLUME_PATH = "/tool/volume-converter";
+
+test("warmed controlled Volume Converter converts, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(VOLUME_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === VOLUME_PATH)).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { volumeDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        await page.locator("#volume-value").fill("5");
+        await page.locator("#volume-convert").click();
+        await expect(page.locator("#volume-result-value")).toHaveText("1.32086026179074208 US liquid gal");
+        await page.locator("#volume-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        await page.locator("#volume-swap").click();
+        await page.locator("#volume-value").press("Enter");
+        await expect(page.locator("#volume-result-value")).toHaveText("18.92705892 L");
+        await page.locator("#volume-value").fill("-5");
+        await page.locator("#volume-convert").click();
+        await expect(page.locator("#volume-value-error")).toHaveText("A volume cannot be negative. Enter zero or a positive amount.");
+        await expect(page.locator("#volume-result-value")).toHaveCount(0);
+        await page.locator("#volume-reset").click();
+        await expect(page.locator("#volume-value")).toBeFocused();
+        await expect(page.locator("#volume-value")).toHaveValue("");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#volume-to").selectOption("imp-gal");
+        await page.locator("#volume-value").fill("4.54609");
+        await page.locator("#volume-convert").click();
+        await expect(page.locator("#volume-result-value")).toHaveText("1 imp gal");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "volumeDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === VOLUME_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("volume-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+const AREA_PATH = "/tool/area-converter";
+
+test("warmed controlled Area Converter converts, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(AREA_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === AREA_PATH)).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { areaDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        await page.locator("#area-value").fill("5");
+        await page.locator("#area-convert").click();
+        await expect(page.locator("#area-result-value")).toHaveText("53.8195520835486115 ft²");
+        await page.locator("#area-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        await page.locator("#area-swap").click();
+        await page.locator("#area-value").press("Enter");
+        await expect(page.locator("#area-result-value")).toHaveText("0.4645152 m²");
+        await page.locator("#area-value").fill("-5");
+        await page.locator("#area-convert").click();
+        await expect(page.locator("#area-value-error")).toHaveText("An area cannot be negative. Enter zero or a positive amount.");
+        await expect(page.locator("#area-result-value")).toHaveCount(0);
+        await page.locator("#area-reset").click();
+        await expect(page.locator("#area-value")).toBeFocused();
+        await expect(page.locator("#area-value")).toHaveValue("");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#area-to").selectOption("acre");
+        await page.locator("#area-value").fill("4046.8564224");
+        await page.locator("#area-convert").click();
+        await expect(page.locator("#area-result-value")).toHaveText("1 ac");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "areaDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === AREA_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("area-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});

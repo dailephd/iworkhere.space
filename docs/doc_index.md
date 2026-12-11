@@ -71,6 +71,37 @@ exact formulas, absolute-zero validation, NIST source and the result interface.
 Swap units, Reset, errors and focus, Copy result, telemetry and privacy.
 **When to read:** Changing the temperature converter's interface or its browser tests.
 
+### docs/components/ConverterForm.md
+
+**Summary:** v0.7.0 B2 controlled, presentation-only converter form shared by
+Temperature, Volume and Area: props, stable ids, accessibility semantics and
+its no-module boundary.
+**When to read:** Changing the shared converter form or adding a converter.
+
+### docs/modules/VolumeConverter.md
+
+**Summary:** v0.7.0 B2 pure volume domain: metric, US liquid and Imperial
+units, exact defining factors, negative rejection and sources.
+**When to read:** Changing Volume Converter logic.
+
+### docs/components/VolumeConverterTool.md
+
+**Summary:** v0.7.0 B2 client UI for Volume Converter on ConverterForm:
+defaults, messages, copy payload, telemetry and privacy.
+**When to read:** Changing the volume converter's interface or its browser tests.
+
+### docs/modules/AreaConverter.md
+
+**Summary:** v0.7.0 B2 pure area domain: squared exact length factors,
+hectare, international acre and square mile, negative rejection and sources.
+**When to read:** Changing Area Converter logic.
+
+### docs/components/AreaConverterTool.md
+
+**Summary:** v0.7.0 B2 client UI for Area Converter on ConverterForm:
+defaults, messages, copy payload, telemetry and privacy.
+**When to read:** Changing the area converter's interface or its browser tests.
+
 ### docs/modules/CompressPdf.md
 
 **Summary:** Lossless structural QPDF compression, strict independent PDF.js
@@ -129,7 +160,8 @@ records the preceding site-quality milestone. The v0.5.0 source includes the
 Developer and Text catalog. The v0.6.0 source adds Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
 Unreleased v0.7.0 source (batch B1) adds Temperature Converter, giving 31 tools,
-three converters and 49 sitemap URLs.
+three converters and 49 sitemap URLs. Batch B2 adds Volume and Area Converters,
+giving 33 tools, five converters and 51 sitemap URLs.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit

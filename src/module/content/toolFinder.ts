@@ -84,6 +84,8 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
         choice("length", "Length or distance", "recommend-tool-length-converter"),
         choice("weight", "Weight or mass", "recommend-tool-weight-converter"),
         choice("temperature", "Temperature", "recommend-tool-temperature-converter"),
+        choice("volume", "Volume or liquid capacity", "recommend-tool-volume-converter"),
+        choice("area", "Area", "recommend-tool-area-converter"),
     ]),
     question("developer-task", "Which developer task?", [
         choice("json", "Format or validate JSON", "recommend-tool-json-formatter"),
@@ -124,6 +126,8 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     toolRecommendation("length-converter", "Converts between the supported length units only."),
     toolRecommendation("weight-converter", "Converts between the supported weight units only."),
     toolRecommendation("temperature-converter", "Converts temperature readings between Celsius, Fahrenheit and Kelvin, not temperature differences."),
+    toolRecommendation("volume-converter", "Converts metric volumes and US liquid or Imperial measures, which differ in size, using exact defining factors; dry and cup measures are not included."),
+    toolRecommendation("area-converter", "Converts metric and customary areas, including hectares and international acres, using exact defining factors; US survey units are not included."),
     toolRecommendation("json-formatter", "Formats, minifies and validates strict JSON and never executes any of it."),
     toolRecommendation("qr-code-generator", "Encodes the text or URL you enter as a QR code and does not verify where it leads."),
     toolRecommendation("calculator", "Does basic arithmetic on ordinary JavaScript numbers."),
