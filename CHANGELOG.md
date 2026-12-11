@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased — v0.7.0 Converter Utility Expansion (local candidate, not published)
+
+Implemented on the local branch `feature/v0.7.0-converter-expansion`. This
+section is not a release: the published and deployed product is v0.6.1, the root
+package version stays `0.6.1`, no date is assigned, and pre-release readiness
+has not started. See [project status](docs/project-status.md) and the
+[v0.7.0 plan](docs/plans/v0.7.0-implementation-plan.md).
+
+### Added
+
+- Temperature Converter: Celsius, Fahrenheit and kelvin absolute temperatures with exact absolute-zero validation (no temperature intervals or Rankine).
+- Volume Converter: mL, L, m³ and cm³ plus distinct US liquid and Imperial fluid ounces, pints, quarts and gallons (no dry measures or cups).
+- Area Converter: mm², cm², m², km², hectares, in², ft², yd², international acres and mi² (no survey-foot variants).
+- Speed Converter: m/s, km/h, mph, ft/s and knots as a nonnegative scalar (no direction or Mach number).
+- Data Storage Converter: case-sensitive bit, byte, decimal kB to PB and binary KiB to PiB, with exact terminating decimal output.
+
+### Changed
+
+- Converters holds seven tools. The candidate catalog is 35 tools, 53 canonical sitemap URLs, 47 page-title entries, 47 Guide finder nodes (39 recommendations, seven converter choices) and 17 advertising-ineligible tools.
+- Search, related links, usage guides, catalog icons and the generated reporting identity include the five tools. The Length guide points to the separate Area and Volume tools, and the privacy page states that converters and calculators process input in the browser.
+- All five tools are client-only and offline-capable, persist nothing, share no query state and are excluded from advertising.
+
+### Architecture
+
+- One private exact-rational arithmetic owner (64-character input cap, up to 30 integer and 24 fractional digits, 18-significant-digit rounding only for nonterminating results), five quantity-specific domain modules and one presentation-only `ConverterForm`, all under the new `src/module/tool/converter/` directory and `src/component/tool/`. No new runtime dependency, persistence, API or service-worker change.
+
+### Testing
+
+- Independent numerical oracles over all 422 ordered unit pairs, recorded mutation controls, shared result-bound tests, component, browser, telemetry, privacy, route-loading and warmed-offline coverage. Local verification: 5843 unit tests and 283 dashboard tests. Hosted CI, CodeQL, the complete provider lanes and container validation are outstanding; the final AdSense lane run had one unreproduced theme-acceptance failure (DEF-21 watch list in the plan).
+
 ## v0.6.1 — Correctness, Security and Architecture Maintenance — 2026-12-09
 
 Public application package `0.6.1`. Dashboard and Reporting retain independent

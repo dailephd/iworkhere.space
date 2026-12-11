@@ -34,7 +34,13 @@ factor:
 - 1 international square mile = 2589988.110336 m² (640 acres).
 
 A conversion is `value × from-factor ÷ to-factor`. Source: NIST SP 811 and
-Handbook 44. US survey units are not supported.
+Handbook 44. US survey units are not supported. Source URLs (recorded in the
+frozen plan section 4.6, planner-verified 2026-12-10; no runtime request is made
+to any of them):
+
+- NIST international-foot area and mile definitions: https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors
+- NIST exact inch: https://www.nist.gov/pml/owm/si-units-length
+- NIST SP 811 Chapter 5 (hectare): https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si
 
 ## Interface
 

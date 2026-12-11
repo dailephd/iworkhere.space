@@ -107,6 +107,37 @@ Release publication and final deployed acceptance are distinct records.
   should address the [storage lifecycle](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle)
   and staging prerequisites before another large readiness campaign.
 
+## v0.7.0 local implementation candidate (unreleased) — B6 audit, 2026-12-11
+
+Version-state distinction: the **published and deployed product is v0.6.1**
+(30 tools, 48 sitemap URLs); the **locally implemented feature candidate is
+v0.7.0**; implementation completeness was determined by the B6 audit; **release
+readiness is not established**. The root package version stays `0.6.1`, no tag,
+release, push, pull request or deployment exists for v0.7.0, and Dashboard and
+Reporting keep `0.1.0`.
+
+- Branch `feature/v0.7.0-converter-expansion` from master
+  `cf58e4857c0dd14b020502e8633f563f593ae7f3`; B6 started at
+  `a1002e6488ac89cd935ec4bfc4091966ce3372e3` (source-bearing B4 commit
+  `240d81a`; B5 added only tests and the plan).
+- Implemented: Temperature, Volume, Area, Speed and Data Storage Converters.
+  Inventory: 35 tools, seven converters, seven categories, four workflows, 53
+  sitemap URLs and public titles, 47 registry titles and Guide finder nodes (39
+  recommendations, eight questions, seven converter choices), 35 literal lazy
+  bindings and implementation files, 17 advertising-ineligible tools and
+  clipboard consumers, nine worked file examples, 13 appearances and 35
+  TinyAdz-excluded routes.
+- Local evidence: `npm run verify` RUN_ID `2026-12-11T21-48-06-072Z-e84bb341`
+  (5843 tests), dashboard verify 283 tests, 422 ordered numerical pairs,
+  telemetry acceptance 28, cross-tool journey on desktop and mobile. This is
+  local validation, not hosted CI.
+- Limitations carried forward: the Volume mobile Observer lane remains
+  REVIEW_REQUIRED natively with a planner exception; the last complete AdSense
+  lane run had one unreproduced failure (`compress-pdf`, One Dark, 390 px),
+  recorded on the DEF-21 watch list; no matched bundle baseline exists.
+- Outstanding: the Step 5 readiness gates in the
+  [plan handoff](plans/v0.7.0-implementation-plan.md#b6-implementation-completeness-and-documentation-record-2026-12-11).
+
 ## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
@@ -364,7 +395,10 @@ Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long
 
 ## Application inventory
 
-The public application package is `0.6.0` and uses Next.js 16.4.6.
+The public application package is `0.6.1` (published) and uses Next.js 16.4.6.
+The unreleased v0.7.0 candidate keeps package `0.6.1`; its 35-tool inventory is
+recorded in the v0.7.0 section above, and the counts in this section describe
+the published and earlier catalogs.
 Dashboard and Reporting are independent applications at `0.1.0`.
 
 The released v0.5.0 catalog contains 27 tools, including nine Developer and five

@@ -30,7 +30,13 @@ definitions in rational arithmetic; no rounded decimal coefficient is stored:
   1 knot = 1.852 km/h = 463/900 m/s exactly.
 
 A conversion is `value × from-factor ÷ to-factor`. Sources: NIST SP 811 and
-Handbook 44. Speed is a non-negative scalar magnitude; there is no direction
+Handbook 44. Source URLs (recorded in the frozen plan section 4.6,
+planner-verified 2026-12-10; no runtime request is made to any of them):
+
+- NIST international-foot and mile definitions: https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors
+- NIST SP 811 Chapter 5 (nautical mile and knot): https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si
+
+Speed is a non-negative scalar magnitude; there is no direction
 (velocity), Mach number, acceleration, pace or fuel economy.
 
 ## Interface

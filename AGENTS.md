@@ -72,7 +72,10 @@ active resources, rerun a verifier merely for cleanup, treat Git-ignored files
 as automatically disposable, or purge a shared cache broadly (including
 through side effects such as npm `--logs-max=0`). These are
 planning/retention instructions, not implemented automation or permission for
-unbounded deletion. Shared workflow changes require separate authorization.
+unbounded deletion. Before every destructive step, verify path containment,
+ownership and the absence of active consumers, write the retirement intent to
+the receipt and confirm it persisted; verify a lossless archive independently
+before removing its original files. Shared workflow changes require separate authorization.
 
 ## Design Philosophy
 

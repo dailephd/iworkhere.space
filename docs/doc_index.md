@@ -203,7 +203,7 @@ and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
 30 URLs after About and Contact, up from 28 in v0.4.1. The v0.4.1 release
 introduced homepage category sections, Calculator keyboard equals, the earlier
 appearance system and the converter category migration. The current Home is a
-searchable catalog of 31 tools and the current appearance system offers seven
+searchable catalog of 30 published tools (35 in the unreleased v0.7.0 candidate) and the current appearance system offers seven
 palettes (six with Light/Dark/System plus fixed-dark One Dark). See `CHANGELOG.md`, `project-status.md` and
 `ROADMAP.md`. Current category ownership is described in `modules/Category.md`;
 homepage membership in `components/HomeClient.md`; and appearance behavior in
@@ -302,7 +302,7 @@ authority, not evidence that a batch or version was implemented.
 
 ### plans/v0.7.0-implementation-plan.md
 
-**Summary:** Frozen first-wave converter scope, P0 evidence admission, exact rational arithmetic, quantity-specific units, UI and privacy contracts, integration inventories, batch responsibilities and workspace/acceptance policy. No implementation or release is claimed.
+**Summary:** Frozen first-wave converter scope, P0 evidence admission, exact rational arithmetic, quantity-specific units, UI and privacy contracts, integration inventories, batch responsibilities and workspace/acceptance policy, plus dated B1 to B6 implementation records and the Step 5 readiness handoff. The converter wave is implemented locally and unreleased; no release or publication is claimed.
 **When to read:** Before beginning any v0.7.0 batch.
 **Relations:** [Plan](plans/v0.7.0-implementation-plan.md), [original proposal](plans/converter-catalog-expansion.md), ROADMAP.md, architecture.md, DESIGN.md and TESTING.md.
 

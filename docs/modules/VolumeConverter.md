@@ -37,7 +37,14 @@ BigInt exists before a conversion is requested:
 
 A conversion is `value × from-factor ÷ to-factor` in exact rationals. Sources:
 NIST (SP 811, Handbook 44), the US Code of Federal Regulations and the UK
-Weights and Measures Act 1985.
+Weights and Measures Act 1985. Source URLs (recorded in the frozen plan section
+4.6, planner-verified 2026-12-10; no runtime request is made to any of them):
+
+- NIST exact inch: https://www.nist.gov/pml/owm/si-units-length
+- US gallon of 231 cubic inches: https://www.govinfo.gov/content/pkg/CFR-2024-title16-vol1/xhtml/CFR-2024-title16-vol1-chapI-subchapE.html
+- US liquid subdivisions (128 fluid ounces per gallon): https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=00800600
+- UK Weights and Measures Act 1985, Schedule 1: https://www.legislation.gov.uk/ukpga/1985/72/schedule/1/2026-10-14
+- NIST SP 811 Chapter 5 (litre): https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si
 
 ## Interface
 
