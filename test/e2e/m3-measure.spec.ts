@@ -15,11 +15,12 @@ const repetition = Math.max(1, Number(process.env.M3_REPETITIONS ?? "3"));
 test.use({ serviceWorkers: "block" });
 test.skip(!outDir, "Set M3_MEASURE_DIR to record a measurement");
 
-const NON_TOOL_ROUTE = ["/", "/discover", "/about", "/privacy", "/guide", "/workflows", "/category/document", "/category/time", "/category/math", "/no-such-page"];
+const NON_TOOL_ROUTE = ["/", "/discover", "/about", "/privacy", "/guide", "/workflows", "/category/document", "/category/time", "/category/math", "/category/converter", "/no-such-page"];
 const TOOL_ROUTE = [
     "/tool/timestamp-date-converter", "/tool/age-calculator", "/tool/percentage-calculator",
     "/tool/calculator", "/tool/merge-pdf", "/tool/compress-pdf", "/tool/heic-converter",
     "/tool/markdown-to-html", "/tool/regex-tester", "/tool/json-formatter",
+    "/tool/length-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter",
 ];
 
 interface ResourceRecord {

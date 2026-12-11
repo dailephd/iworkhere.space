@@ -823,3 +823,112 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
     for (const observed of sent.slice(start)) for (const value of [SENTINEL, ...DATA_STORAGE_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
     expect(adScript).toHaveLength(scriptCount);
 });
+
+// B5 integrated journey: the five new converters used in one document, one after another, from the Converters category.
+interface JourneyStep {
+    slug: string;
+    name: string;
+    prefix: string;
+    fromDefault: string;
+    toDefault: string;
+    pickTo?: string;
+    enter: string;
+    expected: string | RegExp;
+}
+
+const JOURNEY: JourneyStep[] = [
+    { slug: "temperature-converter", name: "Temperature Converter", prefix: "temperature", fromDefault: "c", toDefault: "f", pickTo: "k", enter: "123.456", expected: "396.606 K" },
+    { slug: "volume-converter", name: "Volume Converter", prefix: "volume", fromDefault: "l", toDefault: "us-gal", enter: "3.785411784", expected: /^1 \S/ },
+    { slug: "area-converter", name: "Area Converter", prefix: "area", fromDefault: "m2", toDefault: "ft2", enter: "0.09290304", expected: /^1 \S/ },
+    { slug: "speed-converter", name: "Speed Converter", prefix: "speed", fromDefault: "km-h", toDefault: "mph", pickTo: "knot", enter: "1.852", expected: "1 kn" },
+    { slug: "data-storage-converter", name: "Data Storage Converter", prefix: "data-storage", fromDefault: "GB", toDefault: "GiB", enter: "1", expected: "0.931322574615478515625 GiB" },
+];
+
+test("the five new converters run in one document with no shared input, units, results, copy feedback or disclosure", async ({ page, context, baseURL }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const sent: string[] = [];
+    const diagnostic: string[] = [];
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
+    page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
+    page.on("console", message => diagnostic.push(message.text()));
+    const visited: string[] = [];
+    page.on("framenavigated", frame => visited.push(frame.url()));
+
+    await page.goto("/category/converter");
+    await waitForHydration(page);
+    await page.evaluate(() => { Object.assign(window, { journeyDocument: "same-document" }); });
+    const categoryLink = () => page.getByRole("main").locator('a[href^="/tool/"]');
+    expect(await categoryLink().evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(CONVERTER_PATH);
+
+    for (const step of JOURNEY) {
+        const id = (suffix: string) => page.locator(`#${step.prefix}-${suffix}`);
+        await page.getByRole("main").locator(`a[href="/tool/${step.slug}"]`).first().click();
+        await page.waitForURL(`**/tool/${step.slug}`);
+        await expect(page.getByRole("heading", { name: step.name, exact: true, level: 1 })).toBeVisible();
+
+        // Quantity-specific defaults, a blank amount, and nothing carried over from an earlier converter.
+        await expect(id("value")).toHaveValue("");
+        await expect(id("from")).toHaveValue(step.fromDefault);
+        await expect(id("to")).toHaveValue(step.toDefault);
+        await expect(id("result-value")).toHaveCount(0);
+        await expect(id("copy")).toHaveCount(0);
+        await expect(page.getByText("Result copied to the clipboard.")).toHaveCount(0);
+        await expect(page.locator("[data-tool-ui] [role=alert]:not(:empty)")).toHaveCount(0);
+
+        // An error is shown by an explicit empty submit and is cleared by editing.
+        await id("convert").click();
+        await expect(id("value-error")).toBeVisible();
+        await id("value").fill(step.enter);
+        await expect(id("value-error")).toHaveCount(0);
+        await expect(id("result-value")).toHaveCount(0);
+
+        if (step.pickTo) await id("to").selectOption(step.pickTo);
+        await id("value").press("Enter");
+        await expect(id("result-value")).toHaveText(step.expected);
+        const shown = (await id("result-value").textContent()) ?? "";
+        await id("copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shown);
+        expect(new URL(page.url()).search).toBe("");
+
+        // Back to the category; the next tool must start fresh.
+        await page.goBack();
+        await expect(page).toHaveURL(/\/category\/converter$/);
+        expect(await categoryLink().evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(CONVERTER_PATH);
+    }
+
+    // Returning to a converter after the round starts from its own defaults, not from any earlier state.
+    await page.getByRole("main").locator('a[href="/tool/temperature-converter"]').first().click();
+    await page.waitForURL("**/tool/temperature-converter");
+    await expect(page.locator("#temperature-value")).toHaveValue("");
+    await expect(page.locator("#temperature-from")).toHaveValue("c");
+    await expect(page.locator("#temperature-to")).toHaveValue("f");
+    await expect(page.locator("#temperature-result-value")).toHaveCount(0);
+    await expect(page.getByText("Result copied to the clipboard.")).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/category\/converter$/);
+
+    // A preserved converter keeps its historical contract: live result, default amount 1, metres to feet.
+    await page.getByRole("main").locator('a[href="/tool/length-converter"]').first().click();
+    await page.waitForURL("**/tool/length-converter");
+    await expect(page.locator("#length-value")).toHaveValue("1");
+    await expect(page.locator("#length-from")).toHaveValue("m");
+    await expect(page.locator("#length-to")).toHaveValue("ft");
+    await expect(page.getByRole("region", { name: "Length result" })).toContainText("3.28084");
+    await page.locator("#length-value").fill("2");
+    await expect(page.getByRole("region", { name: "Length result" })).toContainText("6.56168");
+    await expect(page.locator("#length-convert, #length-swap, #length-reset")).toHaveCount(0);
+
+    // Without advertising one document serves the whole journey; an advertising build deliberately enters a fresh document for every
+    // cross-path navigation (the CI-R1 policy), so no earlier document state may survive. Either way nothing entered or produced
+    // reached the address, a request, storage or the console.
+    expect(await page.evaluate(() => Reflect.get(window, "journeyDocument"))).toBe(lane.adsense ? undefined : "same-document");
+    const stored = await page.evaluate(async () => JSON.stringify([
+        Object.entries(localStorage), Object.entries(sessionStorage), document.cookie,
+        "caches" in window ? await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(request => request.url))) : [],
+    ]));
+    const observed = [...visited, ...sent, ...diagnostic, stored];
+    for (const value of ["123.456", "396.606", "3.785411784", "0.09290304", "1.852", "0.931322574615478515625"]) {
+        for (const one of observed) expect(one, value).not.toContain(value);
+    }
+});
