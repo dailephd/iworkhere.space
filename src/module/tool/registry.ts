@@ -473,6 +473,38 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "volume-converter",
+        slug: "volume-converter",
+        name: "Volume Converter",
+        description: "Convert metric, US liquid and Imperial volume units.",
+        category: "converter",
+        seo: {
+            title: "Volume Converter",
+            description: "Convert litres, millilitres, cubic metres and US liquid or Imperial volume units locally in your browser.",
+            canonicalPath: "/tool/volume-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["volume", "liter", "litre", "milliliter", "gallon", "fluid-ounce", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
+    {
+        id: "area-converter",
+        slug: "area-converter",
+        name: "Area Converter",
+        description: "Convert metric and customary area measurements.",
+        category: "converter",
+        seo: {
+            title: "Area Converter",
+            description: "Convert square metres, square feet, hectares, international acres and other supported area units locally in your browser.",
+            canonicalPath: "/tool/area-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["area", "square-meter", "square-foot", "hectare", "acre", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

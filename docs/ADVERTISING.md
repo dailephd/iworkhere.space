@@ -116,14 +116,15 @@ Verification does not require live ads. These identifiers are public configurati
 
 ## Page eligibility
 
-Thirteen registered utilities set `adsEligible: false` for page-level AdSense
+Fifteen registered utilities set `adsEligible: false` for page-level AdSense
 injection: Password Generator, Base64 Encoder / Decoder, URL Encoder /
 Decoder, JWT Decoder, Regex Tester, Hash Generator, Text Diff, Markdown /
 HTML Converter, Text / HTML Converter, (v0.6.0 B1) Timestamp / Date
-Converter, (v0.6.0 B2) Age Calculator, (v0.6.0 B3) Percentage Calculator and
-(v0.7.0 B1) Temperature Converter.
+Converter, (v0.6.0 B2) Age Calculator, (v0.6.0 B3) Percentage Calculator,
+(v0.7.0 B1) Temperature Converter and (v0.7.0 B2) Volume Converter and Area
+Converter.
 The general Calculator keeps its inherited default eligibility. UUID Generator omits the flag, so it retains default eligibility
-subject to the deployment gate. All 31 utility routes are excluded from TinyAdz.
+subject to the deployment gate. All 33 utility routes are excluded from TinyAdz.
 Registry tests assert eligibility by tool identity, never by list position. Both providers use the shared document
 navigation policy when they are effectively enabled.
 

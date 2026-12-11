@@ -24,6 +24,10 @@ import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { calculatePercentage } from "./math/percentageCalculator";
 import { TemperatureConverterTool } from "./converter/TemperatureConverterTool";
 import { convertTemperature } from "./converter/temperatureConverter";
+import { VolumeConverterTool } from "./converter/VolumeConverterTool";
+import { convertVolume } from "./converter/volumeConverter";
+import { AreaConverterTool } from "./converter/AreaConverterTool";
+import { convertArea } from "./converter/areaConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -416,6 +420,101 @@ it("labels the temperature converter controls exactly as the guide instructions 
     const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
     expect(button).toEqual(["Convert", "Swap units", "Reset"]);
     for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "us-gal", "l", "3.785411784", "gives 3.785411784 L"],
+    ["2", "l", "ml", "2000", "gives 2000 mL"],
+    ["1", "imp-gal", "l", "4.54609", "1 Imperial gallon is 4.54609 L"],
+    ["1", "us-gal", "imp-gal", "0.832674184628988867", "about 0.832674184628988867 Imperial gallons"],
+    ["1", "us-fl-oz", "ml", "29.5735295625", "1 US fluid ounce is 29.5735295625 mL"],
+    ["1", "imp-fl-oz", "ml", "28.4130625", "1 Imperial fluid ounce is 28.4130625 mL"],
+    ["1", "l", "us-gal", "0.264172052358148415", "1 L is about 0.264172052358148415 US liquid gal"],
+    ["1", "us-gal", "us-fl-oz", "128", "it holds 128 US fluid ounces"],
+    ["1", "imp-gal", "imp-fl-oz", "160", "holds 160 Imperial fluid ounces"],
+] as const)("verifies the volume guide example %s %s to %s through convertVolume", (raw, from, to, value, phrase) => {
+    const result = convertVolume(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("volume-converter")).toContain(phrase);
+});
+
+it("verifies the volume guide's negative, rounding and input claims through convertVolume", () => {
+    const prose = proseOf("volume-converter");
+    expect(convertVolume("-1", "l", "l")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertVolume("0", "l", "us-gal")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("Volumes cannot be negative; zero is accepted.");
+    const repeating = convertVolume("1", "l", "us-gal");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertVolume("1".repeat(31), "l", "ml")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertVolume(`0.${"1".repeat(25)}`, "l", "ml")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertVolume(rejected, "l", "ml")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    for (const unsupported of ["us-cup", "us-dry-gal", "us-tbsp"]) expect(convertVolume("1", unsupported as "l", "l")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("US dry measures, cups, tablespoons, teaspoons and barrels are not supported");
+    for (const source of ["National Institute of Standards and Technology", "Code of Federal Regulations", "Weights and Measures Act 1985"]) expect(prose).toContain(source);
+});
+
+it("labels the volume converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(VolumeConverterTool, { toolId: "volume-converter" })));
+    const instruction = getToolGuide("volume-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "acre", "ft2", "43560", "gives 43560 ft²"],
+    ["2", "m2", "mm2", "2000000", "gives 2000000 mm²"],
+    ["1", "ft2", "m2", "0.09290304", "a square foot is 0.09290304 m²"],
+    ["1", "m2", "ft2", "10.7639104167097223", "1 m² is about 10.7639104167097223 ft²"],
+    ["1", "m2", "mm2", "1000000", "1 m² is 1000000 mm²"],
+    ["1", "ha", "m2", "10000", "1 hectare (ha) is 10000 m²"],
+    ["1", "acre", "m2", "4046.8564224", "which is 4046.8564224 m²"],
+    ["1", "mi2", "m2", "2589988.110336", "1 square mile is 2589988.110336 m²"],
+    ["1", "mi2", "acre", "640", "or 640 acres"],
+    ["1", "ha", "acre", "2.47105381467165342", "1 ha is about 2.47105381467165342 ac"],
+] as const)("verifies the area guide example %s %s to %s through convertArea", (raw, from, to, value, phrase) => {
+    const result = convertArea(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("area-converter")).toContain(phrase);
+});
+
+it("verifies the area guide's negative, rounding, survey-unit and input claims through convertArea", () => {
+    const prose = proseOf("area-converter");
+    expect(convertArea("-1", "m2", "m2")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertArea("0", "m2", "ft2")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("Areas cannot be negative; zero is accepted.");
+    const repeating = convertArea("1", "m2", "ft2");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertArea("1".repeat(31), "m2", "ft2")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertArea(`0.${"1".repeat(25)}`, "m2", "ft2")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertArea(rejected, "m2", "ft2")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    for (const unsupported of ["us-survey-acre", "survey-ft2", "m"]) expect(convertArea("1", unsupported as "m2", "m2")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("US survey acres and other US survey units are not supported");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
+});
+
+it("labels the area converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(AreaConverterTool, { toolId: "area-converter" })));
+    const instruction = getToolGuide("area-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it("points the Length guide to the separate Area and Volume converters", () => {
+    const prose = proseOf("length-converter");
+    expect(prose).toContain("use the Area Converter for areas and the Volume Converter for volumes");
+    expect(prose).not.toContain("area or volume conversions are not available");
 });
 
 const proseOf = (id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");

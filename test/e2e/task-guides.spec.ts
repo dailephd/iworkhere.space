@@ -19,7 +19,7 @@ const GUIDE: GuideCase[] = [
     { slug: "heic-photos-to-pdf", title: "Turn HEIC Photos into a PDF", tool: ["heic-converter", "images-to-pdf"], category: "image" },
     { slug: "pdf-pages-for-slides", title: "Prepare PDF Pages for Slides", tool: ["pdf-to-image", "image-resizer"], category: "document" },
 ];
-const TOOL = ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor", "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter"];
+const TOOL = ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor", "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter"];
 const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"];
 const FIXED = ["/", "/discover", "/privacy", "/about", "/contact"];
 const GUIDE_FOR_TOOL: Record<string, string[]> = {
@@ -75,7 +75,7 @@ test.describe("guide routes, metadata and discovery", () => {
         expect(sitemap).not.toContain("unknown-guide");
     });
 
-    test("the sitemap lists exactly 49 unique canonical URLs: including the guide hub, Workflows hub and four live workflows, with no redirecting guide page", async ({ request }) => {
+    test("the sitemap lists exactly 51 unique canonical URLs: including the guide hub, Workflows hub and four live workflows, with no redirecting guide page", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
         const expected = [
@@ -83,8 +83,8 @@ test.describe("guide routes, metadata and discovery", () => {
             "/workflows/prepare-image-for-upload", "/workflows/heic-photos-to-pdf", "/workflows/assemble-pdf-packet", "/workflows/pdf-pages-for-slides",
             "/guide",
         ].map(value => `https://iworkhere.space${value}`);
-        expect(location).toHaveLength(49);
-        expect(new Set(location).size).toBe(49);
+        expect(location).toHaveLength(51);
+        expect(new Set(location).size).toBe(51);
         expect([...location].sort()).toEqual([...expected].sort());
         for (const value of location) expect(value).not.toMatch(/[?#]|dashboard|api\/|examples/);
     });
@@ -115,9 +115,9 @@ test.describe("guide routes, metadata and discovery", () => {
         await expect(page.locator("[data-guide-finder] h2")).toHaveText("What do you need to do?");
         await expect(page.getByRole("main").locator('a[href^="/guide/"]')).toHaveCount(0);
     });
-    test("the home page is the 31-tool catalog only: no featured tasks or workflow cards, and the guide hub recommends the four workflows instead of listing manual guides", async ({ page }) => {
+    test("the home page is the 33-tool catalog only: no featured tasks or workflow cards, and the guide hub recommends the four workflows instead of listing manual guides", async ({ page }) => {
         await page.goto("/");
-        await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(31);
+        await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(33);
         await expect(page.locator("[data-featured-task]")).toHaveCount(0);
         await expect(page.locator("[data-workflow-section]")).toHaveCount(0);
         await expect(page.getByRole("main").locator('a[href^="/guide"]')).toHaveCount(0);
@@ -136,7 +136,7 @@ test.describe("guide routes, metadata and discovery", () => {
         await expect(page).toHaveURL(/\/workflows\/assemble-pdf-packet$/);
     });
 
-    test("each of the 31 tool pages links exactly its participating workflows directly, after the guidance, and twenty-two have none", async ({ page }) => {
+    test("each of the 33 tool pages links exactly its participating workflows directly, after the guidance, and twenty-four have none", async ({ page }) => {
         for (const slug of TOOL) {
             await page.goto(`/tool/${slug}`);
             await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);

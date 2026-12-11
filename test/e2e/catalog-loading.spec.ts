@@ -16,6 +16,8 @@ const WITNESS: Record<string, string> = {
     "timestamp-date-converter": "The resulting UTC date must be between 0001-01-01 and 9999-12-31.",
     "password-generator": "Choose a whole-number password length from 8 to 128.",
     "temperature-converter": "That is below absolute zero. Enter a higher temperature.",
+    "volume-converter": "A volume cannot be negative. Enter zero or a positive amount.",
+    "area-converter": "An area cannot be negative. Enter zero or a positive amount.",
 };
 
 async function loadedScriptText(page: Page, route: string): Promise<string> {
@@ -42,7 +44,7 @@ for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/c
     });
 }
 
-for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter"]) {
+for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter"]) {
     test(`/tool/${toolId} receives only its own implementation and renders it`, async ({ page }) => {
         const text = await loadedScriptText(page, `/tool/${toolId}`);
         expect(witnessIn(text)).toEqual([toolId]);

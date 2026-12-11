@@ -44,6 +44,19 @@ false`. Processing is owned by `temperatureConverter.ts` and the converter
 family's `converterArithmetic.ts`; see
 [TemperatureConverter](TemperatureConverter.md). No earlier registration moves.
 
+v0.7.0 B2 appends Volume Converter (`volume-converter`) and then Area
+Converter (`area-converter`), both category `converter`, `client-only` +
+`offline`, `statePolicy: { persist: "none", shareableQuery: false }` and
+`adsEligible: false`. Volume: description "Convert metric, US liquid and
+Imperial volume units.", tags `volume`, `liter`, `litre`, `milliliter`,
+`gallon`, `fluid-ounce`, `unit-conversion`; see
+[VolumeConverter](VolumeConverter.md). Area: description "Convert metric and
+customary area measurements.", SEO description "Convert square metres, square
+feet, hectares, international acres and other supported area units locally in
+your browser.", tags `area`, `square-meter`, `square-foot`, `hectare`, `acre`,
+`unit-conversion`; see [AreaConverter](AreaConverter.md). No earlier
+registration moves.
+
 | Tool and slug | Processing owner | Contract |
 |---|---|---|
 | Password Generator · `password-generator` | `passwordGenerator.ts`, `PasswordGeneratorTool.tsx` | Browser `crypto.getRandomValues` and rejection sampling. Length 8–128, default 20. Lowercase, uppercase, digits and symbols are selectable. Output starts masked. Secure-random failure produces an error. |

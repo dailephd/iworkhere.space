@@ -4,7 +4,9 @@
 client UI for `temperature-converter`. It implements `ToolComponentProp`, owns
 only interaction state and delegates all conversion to
 [Temperature Converter](../modules/TemperatureConverter.md). It is bound lazily
-in `componentRegistry.client.tsx`.
+in `componentRegistry.client.tsx`. Since B2 it renders through the shared
+[ConverterForm](ConverterForm.md) (id prefix `temperature`); its ids, markup,
+messages and behavior below are unchanged by that extraction.
 
 ## Initial state
 

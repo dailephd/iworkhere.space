@@ -390,6 +390,26 @@ the provider lanes) and `v070-offline.spec.ts` (warmed offline use only). Later
 v0.7.0 converters extend the last two. `catalog-loading.spec.ts` witnesses that
 the implementation is delivered only on its own route.
 
+## v0.7.0 B2 Volume and Area Converter coverage
+
+`volumeConverter.test.ts` (351) and `areaConverter.test.ts` (256) own the
+reference vectors, every ordered pair for zero, negative and identity input,
+extrema, grammar, unknown units, missing `BigInt`, and independent literal
+oracles with round trips. Local mutation controls were each detected: for
+Volume a reversed ratio, wrong US gallon, US/Imperial gallon confusion, wrong US
+and Imperial fluid-ounce subdivisions and an omitted negative check; for Area
+linear instead of squared factors, a reversed ratio, wrong acre, wrong hectare
+and an omitted negative check. `ConverterForm.test.tsx` covers the shared
+controlled presentation; the three tool component tests run through it with
+the real domain modules.
+
+Browser acceptance: `v070-volume-converter.spec.ts` and
+`v070-area-converter.spec.ts` (journey, validation, keyboard, exact copy, four
+viewports, theme change, search and Guide), with Volume and Area scenarios added
+to `v070-catalog-privacy.spec.ts`, `v070-offline.spec.ts`,
+`catalog-loading.spec.ts`, `sitewide-tool-theme.spec.ts` and
+`test/telemetry/tool-open.spec.ts`.
+
 ## v0.6.0 B3 Percentage Calculator coverage
 
 `percentageCalculator.test.ts` checks the frozen grammar (raw 64-character
@@ -1187,8 +1207,8 @@ Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-ca
 
 ## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 31
-tools and 49 sitemap URLs (v0.7.0 B1; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
+Browser release guards state the inventory independently of the registry: 33
+tools and 51 sitemap URLs (v0.7.0 B2; B1 had 31 and 49; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.

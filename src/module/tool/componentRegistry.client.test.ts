@@ -41,6 +41,8 @@ const EXPECTED_BINDING: Record<string, [string, string]> = {
     "age-calculator": ["./time/AgeCalculatorTool", "AgeCalculatorTool"],
     "percentage-calculator": ["./math/PercentageCalculatorTool", "PercentageCalculatorTool"],
     "temperature-converter": ["./converter/TemperatureConverterTool", "TemperatureConverterTool"],
+    "volume-converter": ["./converter/VolumeConverterTool", "VolumeConverterTool"],
+    "area-converter": ["./converter/AreaConverterTool", "AreaConverterTool"],
 }
 
 const toolDirectory = path.resolve(__dirname)

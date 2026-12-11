@@ -186,6 +186,20 @@ it.each([
     expect(executed()).toHaveLength(1);
 });
 
+it("renders through the shared converter form with its own surfaces and rejects an unknown unit on the From field", async () => {
+    await render();
+    expect([...host.querySelectorAll("[aria-label]")].map(element => element.getAttribute("aria-label"))).toEqual(["Temperature conversion", "Temperature result"]);
+    await type("1");
+    // A unit id outside the list (here, an emptied select) reaches the domain module, which refuses it.
+    await choose(fromSelect(), "not-a-unit");
+    await click("Convert");
+    expect(errorText("temperature-from")).toBe("Choose a unit from the list.");
+    expect(fromSelect().getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(fromSelect());
+    expect(result()).toBeNull();
+    expect(executed()).toHaveLength(0);
+});
+
 it("clears a field error as soon as the form is edited", async () => {
     await render();
     await convert("abc");

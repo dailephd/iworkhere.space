@@ -13,6 +13,8 @@ const toolCase: ToolCase[] = [
     { slug: "age-calculator", name: "Age Calculator" },
     { slug: "percentage-calculator", name: "Percentage Calculator" },
     { slug: "temperature-converter", name: "Temperature Converter" },
+    { slug: "volume-converter", name: "Volume Converter" },
+    { slug: "area-converter", name: "Area Converter" },
 ];
 
 async function settle(page: Page) {
@@ -96,6 +98,22 @@ for (const tool of toolCase) {
             await page.locator("#temperature-value").fill("123456");
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#temperature-result-value")).toHaveText("123729.15 K");
+        } else if (tool.slug === "volume-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#volume-to").selectOption("imp-fl-oz");
+            await page.locator("#volume-swap").click();
+            await page.locator("#volume-swap").click();
+            await page.locator("#volume-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#volume-result-value")).toHaveText("4345043.7628819491 imp fl oz");
+        } else if (tool.slug === "area-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#area-to").selectOption("acre");
+            await page.locator("#area-swap").click();
+            await page.locator("#area-swap").click();
+            await page.locator("#area-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#area-result-value")).toHaveText("30.5066419744103645 ac");
         } else {
             await page.locator("#json-input").fill('{"private":"synthetic-marker"}');
             await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -139,6 +157,38 @@ for (const tool of toolCase) {
             expect(JSON.stringify(metric)).not.toContain("617.28");
             expect(JSON.stringify(metric)).not.toContain("part-of-whole");
             expect(JSON.stringify(metric)).not.toContain("0.5%");
+        }
+        if (tool.slug === "volume-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#volume-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("4345043");
+            expect(JSON.stringify(metric)).not.toContain("imp-fl-oz");
+        }
+        if (tool.slug === "area-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#area-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("30.5066");
+            expect(JSON.stringify(metric)).not.toContain("acre");
         }
         if (tool.slug === "temperature-converter") {
             await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
