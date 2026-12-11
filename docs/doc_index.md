@@ -115,6 +115,20 @@ sources.
 defaults, messages, copy payload, telemetry and privacy.
 **When to read:** Changing the speed converter's interface or its browser tests.
 
+### docs/modules/DataStorageConverter.md
+
+**Summary:** v0.7.0 B4 pure data storage domain: bit, byte, decimal kB–PB and
+binary KiB–PiB from exact bit counts, case-sensitive ids, always-exact output
+bounds, fraction semantics and sources.
+**When to read:** Changing Data Storage Converter logic.
+
+### docs/components/DataStorageConverterTool.md
+
+**Summary:** v0.7.0 B4 client UI for Data Storage Converter on ConverterForm:
+defaults, messages, copy payload, telemetry, privacy and offline use.
+**When to read:** Changing the data storage converter's interface or its browser
+tests.
+
 ### docs/modules/CompressPdf.md
 
 **Summary:** Lossless structural QPDF compression, strict independent PDF.js
@@ -175,7 +189,9 @@ Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
 Unreleased v0.7.0 source (batch B1) adds Temperature Converter, giving 31 tools,
 three converters and 49 sitemap URLs. Batch B2 adds Volume and Area Converters,
 giving 33 tools, five converters and 51 sitemap URLs. Batch B3 adds Speed
-Converter, giving 34 tools, six converters and 52 sitemap URLs.
+Converter, giving 34 tools, six converters and 52 sitemap URLs. Batch B4 adds
+Data Storage Converter, giving 35 tools, seven converters and 53 sitemap URLs;
+the v0.7.0 feature inventory is then complete (not yet released).
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit

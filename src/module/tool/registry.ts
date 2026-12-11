@@ -521,6 +521,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "data-storage-converter",
+        slug: "data-storage-converter",
+        name: "Data Storage Converter",
+        description: "Convert bits, bytes, and decimal or binary data storage units.",
+        category: "converter",
+        seo: {
+            title: "Data Storage Converter",
+            description: "Convert bits, bytes, kilobytes, gigabytes and binary storage units locally in your browser with exact arithmetic.",
+            canonicalPath: "/tool/data-storage-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["data-storage", "bits", "bytes", "kilobyte", "gigabyte", "binary-prefix", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

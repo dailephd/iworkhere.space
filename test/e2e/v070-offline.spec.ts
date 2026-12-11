@@ -146,6 +146,7 @@ test("warmed controlled Volume Converter converts, validates, copies, resets and
 
 const AREA_PATH = "/tool/area-converter";
 const SPEED_PATH = "/tool/speed-converter";
+const DATA_STORAGE_PATH = "/tool/data-storage-converter";
 
 test("warmed controlled Area Converter converts, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
     const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
@@ -260,6 +261,65 @@ test("warmed controlled Speed Converter converts, validates, copies, resets and 
         expect(failureList).toEqual([]);
     } finally {
         await testInfo.attach("speed-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("warmed controlled Data Storage Converter converts, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(DATA_STORAGE_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === DATA_STORAGE_PATH)).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { dataStorageDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        await page.locator("#data-storage-value").fill("5");
+        await page.locator("#data-storage-convert").click();
+        await expect(page.locator("#data-storage-result-value")).toHaveText("4.656612873077392578125 GiB");
+        await page.locator("#data-storage-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        await page.locator("#data-storage-swap").click();
+        await page.locator("#data-storage-value").press("Enter");
+        await expect(page.locator("#data-storage-result-value")).toHaveText("5.36870912 GB");
+        await page.locator("#data-storage-value").fill("-5");
+        await page.locator("#data-storage-convert").click();
+        await expect(page.locator("#data-storage-value-error")).toHaveText("A data storage amount cannot be negative. Enter zero or a positive amount.");
+        await expect(page.locator("#data-storage-result-value")).toHaveCount(0);
+        await page.locator("#data-storage-reset").click();
+        await expect(page.locator("#data-storage-value")).toBeFocused();
+        await expect(page.locator("#data-storage-value")).toHaveValue("");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#data-storage-to").selectOption("MB");
+        await page.locator("#data-storage-value").fill("0.001");
+        await page.locator("#data-storage-convert").click();
+        await expect(page.locator("#data-storage-result-value")).toHaveText("1 MB");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "dataStorageDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === DATA_STORAGE_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("data-storage-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
         await context.setOffline(false);
         await context.close();
     }

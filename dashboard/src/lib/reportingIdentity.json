@@ -21,6 +21,10 @@
       "route": "/tool/compress-pdf"
     },
     {
+      "id": "data-storage-converter",
+      "route": "/tool/data-storage-converter"
+    },
+    {
       "id": "hash-generator",
       "route": "/tool/hash-generator"
     },
@@ -156,6 +160,7 @@
     "/tool/base64-encoder-decoder",
     "/tool/calculator",
     "/tool/compress-pdf",
+    "/tool/data-storage-converter",
     "/tool/hash-generator",
     "/tool/heic-converter",
     "/tool/html-text-extractor",

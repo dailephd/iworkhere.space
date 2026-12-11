@@ -239,7 +239,7 @@ test("is found through search and recommended by the Guide finder", async ({ pag
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(6);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(7);
     await finder.getByRole("button", { name: "Speed", exact: true }).click();
     await expect(finder).toContainText("Converts speeds between metres per second, kilometres per hour, miles per hour, feet per second and knots using exact defining factors; Mach numbers, pace and fuel economy are not included.");
     await finder.locator(`a[href="${ROUTE}"]`).click();

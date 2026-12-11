@@ -37,6 +37,8 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "area-converter": <><rect x="5" y="5" width="14" height="14" rx="1" /><path d="M5 9h4M5 13h2M9 19v-4M13 19v-2" /><path d="M13 5l6 6M9 5l10 10" /></>,
     // speed gauge: a dial with tick marks and a needle
     "speed-converter": <><path d="M4 17a8 8 0 1 1 16 0" /><path d="M6.3 11.3l1.1.9M12 9v1.4M17.7 11.3l-1.1.9" /><path d="M12 17l4-5" /><path d="M8 20h8" /></>,
+    // storage device: a drive case with two bays, each with a label slot and a status light
+    "data-storage-converter": <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 12h16" /><path d="M8 8h5M8 16h5" /><circle cx="16.5" cy="8" r="0.8" /><circle cx="16.5" cy="16" r="0.8" /></>,
     // clock
     "time-arithmetic": <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
     // clock and calendar with exchange arrows

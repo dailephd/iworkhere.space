@@ -67,6 +67,17 @@ and knots locally in your browser.", tags `speed`, `velocity`, `mph`, `km-h`,
 registry now holds 34 tools, six of them converters. No earlier registration
 moves.
 
+v0.7.0 B4 appends Data Storage Converter (`data-storage-converter`), category
+`converter`, `client-only` + `offline`, `statePolicy: { persist: "none",
+shareableQuery: false }` and `adsEligible: false`: description "Convert bits,
+bytes, and decimal or binary data storage units.", SEO title "Data Storage
+Converter", SEO description "Convert bits, bytes, kilobytes, gigabytes and
+binary storage units locally in your browser with exact arithmetic.", tags
+`data-storage`, `bits`, `bytes`, `kilobyte`, `gigabyte`, `binary-prefix`,
+`unit-conversion`; see [DataStorageConverter](DataStorageConverter.md). The
+registry now holds 35 tools, seven of them converters, which completes the
+v0.7.0 catalog. No earlier registration moves.
+
 | Tool and slug | Processing owner | Contract |
 |---|---|---|
 | Password Generator · `password-generator` | `passwordGenerator.ts`, `PasswordGeneratorTool.tsx` | Browser `crypto.getRandomValues` and rejection sampling. Length 8–128, default 20. Lowercase, uppercase, digits and symbols are selectable. Output starts masked. Secure-random failure produces an error. |

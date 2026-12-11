@@ -15,6 +15,7 @@ import { TemperatureConverterTool } from "./converter/TemperatureConverterTool";
 import { VolumeConverterTool } from "./converter/VolumeConverterTool";
 import { AreaConverterTool } from "./converter/AreaConverterTool";
 import { SpeedConverterTool } from "./converter/SpeedConverterTool";
+import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -260,6 +261,19 @@ const CONSUMER: readonly Consumer[] = [
         },
     },
     {
+        name: "DataStorageConverterTool", component: DataStorageConverterTool, toolId: "data-storage-converter", slug: "data-storage-converter",
+        boundary: "DataStorageConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#data-storage-value", "1024"); await pressId("data-storage-convert"); },
+        targets: single("result", () => pressId("data-storage-copy"), () => "953.67431640625 GiB", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#data-storage-value", "1025"),
+            mode: () => choose("#data-storage-to", "MiB"),
+            swap: () => pressId("data-storage-swap"),
+            replace: () => pressId("data-storage-convert"),
+            reset: () => pressId("data-storage-reset"),
+        },
+    },
+    {
         name: "AgeCalculatorTool", component: AgeCalculatorTool, toolId: "age-calculator", slug: "age-calculator",
         boundary: "AgeCalculatorTool.handleCopy", failureText: "Copying failed. Select the results above and copy them manually.",
         produce: async () => { await type("#age-birth-date", "1990-06-15"); await type("#age-reference-date", "2026-12-03"); await pressId("age-calculate"); },
@@ -479,7 +493,7 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
 
 it("covers every production clipboard consumer exactly once", () => {
     expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual([
-        "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
+        "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
         "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "SpeedConverterTool", "TemperatureConverterTool", "TimestampDateConverterTool",
         "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
     ]);

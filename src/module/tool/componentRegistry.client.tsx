@@ -46,6 +46,7 @@ const tool_component: Record<RegisteredToolId, ComponentType<ToolComponentProp>>
     "volume-converter": dynamic(() => import("./converter/VolumeConverterTool").then(module => module.VolumeConverterTool)),
     "area-converter": dynamic(() => import("./converter/AreaConverterTool").then(module => module.AreaConverterTool)),
     "speed-converter": dynamic(() => import("./converter/SpeedConverterTool").then(module => module.SpeedConverterTool)),
+    "data-storage-converter": dynamic(() => import("./converter/DataStorageConverterTool").then(module => module.DataStorageConverterTool)),
 };
 
 /** Returns the bound implementation for a registered tool id, or undefined for any other string. */
