@@ -2,7 +2,8 @@
 
 `src/component/tool/ConverterForm.tsx` (v0.7.0 B2) is the controlled,
 presentation-only form shared by the v0.7.0 converter tools (Temperature,
-Volume and Area from B2; Speed from B3, without change to the form). It was extracted
+Volume and Area from B2; Speed from B3 and Data Storage from B4, without change
+to the form). It was extracted
 after the Temperature (B1) and Volume (B2) tools were compared: their markup
 differed only in identifiers, labels, default units, error messages, the domain
 note and the empty-result text, so exactly that markup moved here and those

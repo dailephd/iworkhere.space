@@ -130,10 +130,10 @@ test("document registry discovery, search and initial SEO/guides", async ({ page
     await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(5);
 });
 
-test("the sitemap includes 52 canonical URLs and the document family routes", async ({ request }) => {
+test("the sitemap includes 53 canonical URLs and the document family routes", async ({ request }) => {
     const response = await request.get("/sitemap.xml");
     expect(response.ok()).toBe(true);
-    const xml = await response.text(); expect(xml.match(/<loc>/g)).toHaveLength(52); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
+    const xml = await response.text(); expect(xml.match(/<loc>/g)).toHaveLength(53); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
     for (const route of ["/tool/merge-pdf", "/tool/split-pdf", "/category/document"]) expect(xml.split(`<loc>https://iworkhere.space${route}</loc>`)).toHaveLength(2);
     expect(xml).not.toMatch(/vercel\.app|<loc>[^<]*[?#]/);
 });

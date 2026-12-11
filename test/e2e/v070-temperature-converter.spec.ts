@@ -224,7 +224,7 @@ test("is found through search and recommended by the Guide finder", async ({ pag
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(6);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(7);
     await finder.getByRole("button", { name: "Temperature", exact: true }).click();
     await expect(finder).toContainText("Converts temperature readings between Celsius, Fahrenheit and Kelvin, not temperature differences.");
     await finder.locator(`a[href="${ROUTE}"]`).click();

@@ -30,6 +30,8 @@ import { AreaConverterTool } from "./converter/AreaConverterTool";
 import { convertArea } from "./converter/areaConverter";
 import { SpeedConverterTool } from "./converter/SpeedConverterTool";
 import { convertSpeed } from "./converter/speedConverter";
+import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
+import { convertDataStorage } from "./converter/dataStorageConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -567,7 +569,66 @@ it("labels the speed converter controls exactly as the guide instructions name t
     for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
 });
 
-const proseOf = (id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");
+it.each([
+    ["1", "GB", "GiB", "0.931322574615478515625", "gives 0.931322574615478515625 GiB"],
+    ["1", "KiB", "B", "1024", "gives 1024 B"],
+    ["1", "B", "bit", "8", "1 B is 8 bit"],
+    ["1", "kB", "B", "1000", "1 kB is 1000 B"],
+    ["1", "MB", "B", "1000000", "1 MB is 1000000 B"],
+    ["1", "GB", "B", "1000000000", "1 GB is 1000000000 B"],
+    ["1", "MiB", "B", "1048576", "1 MiB is 1048576 B"],
+    ["1", "GiB", "B", "1073741824", "1 GiB is 1073741824 B"],
+    ["1", "KiB", "kB", "1.024", "1 KiB is 1.024 kB"],
+    ["1", "GiB", "GB", "1.073741824", "1 GiB is 1.073741824 GB"],
+    ["0.5", "B", "bit", "4", "0.5 B is 4 bit"],
+    ["1", "bit", "B", "0.125", "1 bit is 0.125 B"],
+    ["1", "PiB", "bit", "9007199254740992", "1 PiB is 9007199254740992 bit"],
+    ["9007199254740993", "bit", "B", "1125899906842624.125", "9007199254740993 bit is 1125899906842624.125 B"],
+] as const)("verifies the data storage guide example %s %s to %s through convertDataStorage", (raw, from, to, value, phrase) => {
+    const result = convertDataStorage(raw, from, to);
+    expect(result).toEqual({ ok: true, text: value, rounded: false });
+    expect(proseOf("data-storage-converter")).toContain(phrase);
+});
+
+it("verifies the data storage guide's prefix, case, exactness, scope and input claims through convertDataStorage", () => {
+    const prose = proseOf("data-storage-converter");
+    expect(convertDataStorage("1", "kB", "KiB")).toMatchObject({ ok: true, text: "0.9765625" });
+    expect(prose).toContain("not two spellings of the same one, so kB and KiB differ, as do GB and GiB");
+    for (const rejected of ["KB", "Kb", "Mb"]) expect(convertDataStorage("1", rejected as "kB", "B")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("KB, Kb and Mb are not accepted as other names for kB or MB");
+    expect(convertDataStorage(`${"9".repeat(30)}.${"9".repeat(24)}`, "PiB", "bit")).toMatchObject({ ok: true, rounded: false });
+    expect(convertDataStorage("0.000000000000000000000001", "bit", "PiB")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("shown exactly, in full, without rounding or exponent notation");
+    expect(prose).not.toContain("Rounded to 18 significant digits");
+    expect(convertDataStorage("-1", "B", "B")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertDataStorage("0", "GB", "GiB")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("a negative amount is rejected and zero is accepted");
+    expect(convertDataStorage("1".repeat(31), "GB", "GiB")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertDataStorage(`0.${"1".repeat(25)}`, "GB", "GiB")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3", "1 GB"]) expect(convertDataStorage(rejected, "GB", "GiB")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    const longResult = convertDataStorage("1", "bit", "PiB");
+    expect(longResult.ok && longResult.text.split(".")[1].length).toBeGreaterThan(24);
+    expect(convertDataStorage(longResult.ok ? longResult.text : "", "PiB", "bit")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("a very long result cannot always be entered again");
+    for (const unsupported of ["bps", "Mbps", "EB", "EiB", "KB"]) expect(convertDataStorage("1", unsupported as "B", "B")).toMatchObject({ ok: false, code: "invalid-unit" });
+    for (const scope of ["transfer rates such as bits per second", "download times", "exabyte units", "file-system allocation"]) expect(prose).toContain(scope);
+    for (const source of ["(NIST) SP 330", "International Electrotechnical Commission (IEC)"]) expect(prose).toContain(source);
+    expect(prose).not.toMatch(/Currency/);
+});
+
+it("labels the data storage converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(DataStorageConverterTool, { toolId: "data-storage-converter" })));
+    const instruction = getToolGuide("data-storage-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+const proseOf =(id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");
 async function typeInto(element: HTMLTextAreaElement, value: string) {
     await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(element, value);

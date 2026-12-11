@@ -2,7 +2,7 @@ import { test, expect, type CreateIsolatedContext } from "./support/fixture";
 import { missingResourceRobotsViolation, robotsToken } from "./support/robots";
 import { INVALID_ROUTE_FAMILY, LEGACY_REDIRECT, PUBLIC_PAGE_TITLE as expectedTitle } from "../acceptance/inventory";
 
-// The sitemap is the existing list of public routes: 5 site pages, 34 tools, 7 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
+// The sitemap is the existing list of public routes: 5 site pages, 35 tools, 7 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
 async function publicPath(request: import("@playwright/test").APIRequestContext): Promise<string[]> {
     const response = await request.get("/sitemap.xml");
     expect(response.ok()).toBe(true);
@@ -16,10 +16,10 @@ const expectedPath = Object.keys(expectedTitle);
 
 test("the sitemap and initial page descriptions cover the public route inventory", async ({ page, request }) => {
     const pathList = await publicPath(request);
-    expect(pathList).toHaveLength(52);
-    expect(new Set(pathList).size).toBe(52);
+    expect(pathList).toHaveLength(53);
+    expect(new Set(pathList).size).toBe(53);
     expect([...pathList].sort()).toEqual([...expectedPath].sort());
-    expect(new Set(Object.values(expectedTitle)).size).toBe(52);
+    expect(new Set(Object.values(expectedTitle)).size).toBe(53);
 
     const descriptionList = new Set<string>();
     for (let offset = 0; offset < pathList.length; offset += 6) {

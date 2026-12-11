@@ -121,6 +121,23 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         ],
         relatedToolId: ["length-converter", "time-arithmetic"],
     },
+    "data-storage-converter": {
+        instruction: [
+            "Enter a data storage amount in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that amount in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the exact result, written out in full.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a data storage amount", text: "From describes the amount you entered and To describes the result. For example, 1 with From Gigabyte (GB) and To Gibibyte (GiB) gives 0.931322574615478515625 GiB, and 1 with From Kibibyte (KiB) and To Byte (B) gives 1024 B. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Bits, bytes and the two kinds of prefix", text: "Lowercase bit is the bit and uppercase B is the byte, and 1 B is 8 bit. The decimal prefixes kilo, mega, giga, tera and peta use powers of 1000: 1 kB is 1000 B, 1 MB is 1000000 B and 1 GB is 1000000000 B. The binary prefixes kibi, mebi, gibi, tebi and pebi use powers of 1024: 1 KiB is 1024 B, 1 MiB is 1048576 B and 1 GiB is 1073741824 B. They are different units, not two spellings of the same one, so kB and KiB differ, as do GB and GiB: 1 KiB is 1.024 kB and 1 GiB is 1.073741824 GB. Symbols are case-sensitive, and KB, Kb and Mb are not accepted as other names for kB or MB. These definitions follow the SI prefixes in the National Institute of Standards and Technology (NIST) SP 330 and the binary prefixes of the International Electrotechnical Commission (IEC) as summarized by NIST." },
+            { heading: "Fractions and what the tool does not cover", text: "Fractions are mathematical equivalents: 0.5 B is 4 bit and 1 bit is 0.125 B. A fractional bit is not something a device can address or store on its own. The usable space a device reports can be smaller than its labelled size for reasons this tool does not model, such as formatting, file-system allocation and reserved space. The tool converts stored amounts only: it has no transfer rates such as bits per second, download times, compression or exabyte units." },
+            { heading: "Exact arithmetic and large values", text: "Every unit is a whole number of bits, and every factor is built from powers of 2 and 5, so each result ends and is shown exactly, in full, without rounding or exponent notation. Very large values keep every digit: 1 PiB is 9007199254740992 bit, and 9007199254740993 bit is 1125899906842624.125 B. Exact arithmetic does not make the original amount more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign; a negative amount is rejected and zero is accepted. Commas, spaces inside the number, unit names in the Value field and exponents such as 1e3 are rejected with a message under the field. A result can be longer than the input allows, so a very long result cannot always be entered again. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["base64-encoder-decoder", "percentage-calculator"],
+    },
     "html-text-extractor": {
         instruction: [
             "Choose HTML to Text or Text to HTML.",

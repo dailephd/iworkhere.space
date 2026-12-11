@@ -186,7 +186,7 @@ test.describe("thirteen appearances", () => {
 
             // ---- Home: hero, boards, cards, chips ----
             await open(page, appearance, "/");
-            expect(await page.locator('a[href^="/tool/"]').evaluateAll(list => new Set(list.map(a => a.getAttribute("href"))).size), "34 unique Home tools").toBe(34);
+            expect(await page.locator('a[href^="/tool/"]').evaluateAll(list => new Set(list.map(a => a.getAttribute("href"))).size), "35 unique Home tools").toBe(35);
             const hero = await sample(page, "[data-home-hero] h1, [data-home-hero] p");
             expect(hero.length).toBeGreaterThan(0);
             await checkText(page, appearance, "home-hero", "/", "[data-home-hero] h1, [data-home-hero] p");

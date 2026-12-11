@@ -390,6 +390,35 @@ the provider lanes) and `v070-offline.spec.ts` (warmed offline use only). Later
 v0.7.0 converters extend the last two. `catalog-loading.spec.ts` witnesses that
 the implementation is delivered only on its own route.
 
+## v0.7.0 B4 Data Storage Converter coverage
+
+`dataStorageConverter.test.ts` (384) owns the required reference vectors
+(bit/byte, every decimal and binary prefix, 1 PiB = 9007199254740992 bit,
+9007199254740993 bit = 1125899906842624.125 B, 1 GB = 0.931322574615478515625
+GiB, fractional bits and bytes), adjacent integers beyond
+`Number.MAX_SAFE_INTEGER`, every ordered pair for zero, signed zero, negative and
+identity input, the largest and smallest inputs with an output-bound proof (at
+most 46 integer and 77 fractional digits over all 144 pairs, within the 48/100
+bounds), grammar, unknown and incorrectly cased units, missing `BigInt`, and an
+independent oracle on literal bit counts with its own exact decimal writer:
+exact text and `rounded: false` for all 144 pairs, and exact inverses, through
+the input grammar where the shown result fits it. Local mutation controls were
+each detected: a wrong bit-to-byte factor, decimal prefixes as powers of 1024,
+binary prefixes as powers of 1000, a reversed ratio, exact integers through
+`Number`, an omitted negative check, premature rounding to whole bits,
+fractional precision lost through `Number`, long exact results marked rounded,
+and case-insensitive unit folding. `DataStorageConverterTool.test.tsx` (42) runs
+through `ConverterForm` with the real domain module.
+
+Browser acceptance: `v070-data-storage-converter.spec.ts` (journey, exact
+decimal/binary/fractional/large values, validation, keyboard, exact copy, four
+viewports with a beyond-safe-integer, a 46-digit integer and a 77-place binary
+result, theme change, search, Guide and related tools), with Data Storage
+scenarios added to `v070-catalog-privacy.spec.ts`, `v070-offline.spec.ts`,
+`catalog-loading.spec.ts`, `sitewide-tool-theme.spec.ts` and
+`test/telemetry/tool-open.spec.ts`. The privacy spec now also asserts that
+Currency and the proposed v0.8.0 converters are not advertised.
+
 ## v0.7.0 B3 Speed Converter coverage
 
 `speedConverter.test.ts` (129) owns the defining reference vectors and their
@@ -1225,8 +1254,8 @@ Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-ca
 
 ## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 34
-tools and 52 sitemap URLs (v0.7.0 B3; B2 had 33 and 51; B1 had 31 and 49; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
+Browser release guards state the inventory independently of the registry: 35
+tools and 53 sitemap URLs (v0.7.0 B4; B3 had 34 and 52; B2 had 33 and 51; B1 had 31 and 49; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.

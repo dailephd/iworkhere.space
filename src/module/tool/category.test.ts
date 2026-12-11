@@ -148,7 +148,7 @@ describe("category guidance", () => {
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/do not get smaller/)
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/not full PDF editors/)
         expect(getToolCategoryDefinition("image").guidance.limitation).toMatch(/does not recover detail/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no currency conversion, no dry or cup measures, no US survey units and no Mach numbers, pace or fuel economy/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no currency conversion, no dry or cup measures, no US survey units, no Mach numbers, pace or fuel economy, and no data transfer rates or transfer times/)
         expect(getToolCategoryDefinition("developer").guidance.limitation).toMatch(/do not run, debug or compile code/)
     })
 })
@@ -178,7 +178,7 @@ describe("single category identity owner", () => {
 })
 
 it("migrates the public converter title and labels without accepting the historical id", () => {
-    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert length, weight, temperature, volume, area and speed between units." });
+    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert length, weight, temperature, volume, area, speed and data storage between units." });
     expect(getToolCategoryLabel("converter")).toBe("Converters");
     expect(getToolCategoryLabel("developer")).toBe("Developer Tools");
     expect(isToolCategory("everyday")).toBe(false);

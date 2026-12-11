@@ -379,11 +379,11 @@ test("the lane's controlled loaders genuinely execute only where the lane render
     expect(controlled.filter(provider => provider === "tinyadz").length > 0).toBe(lane.tinyAdz);
 });
 
-test("all thirty-four tools: the sixteen denied tools never load AdSense, the rest load only the controlled double", async ({ page, request, providerIsolation }) => {
+test("all thirty-five tools: the seventeen denied tools never load AdSense, the rest load only the controlled double", async ({ page, request, providerIsolation }) => {
     test.setTimeout(150_000);
     const lane = providerIsolation.lane;
     const tools = await toolPath(request);
-    expect(tools).toHaveLength(34);
+    expect(tools).toHaveLength(35);
     const denied = TOOL_DENIED.map(slug => `/tool/${slug}`);
     for (const path of denied) expect(tools).toContain(path);
     for (const path of tools) {

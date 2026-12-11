@@ -31,6 +31,7 @@ const OUTCOME: Outcome[] = [
     { family: "Converters", task: "Volume or liquid capacity", href: "/tool/volume-converter" },
     { family: "Converters", task: "Area", href: "/tool/area-converter" },
     { family: "Converters", task: "Speed", href: "/tool/speed-converter" },
+    { family: "Converters", task: "Data storage", href: "/tool/data-storage-converter" },
     { family: "Developer", task: "Format or validate JSON", href: "/tool/json-formatter" },
     { family: "Developer", task: "Generate a QR code", href: "/tool/qr-code-generator" },
     { family: "Math", task: "Evaluate an arithmetic expression", href: "/tool/calculator" },
@@ -105,15 +106,15 @@ test.describe("hub metadata, sitemap and direct links (TST-007)", () => {
         } finally { await context.close(); }
     });
 
-    test("the sitemap has exactly 52 unique canonical URLs: no redirecting guide URL, hubs once, four workflows, 34 tools, 7 categories", async ({ request }) => {
+    test("the sitemap has exactly 53 unique canonical URLs: no redirecting guide URL, hubs once, four workflows, 35 tools, 7 categories", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(52);
-        expect(new Set(location).size).toBe(52);
+        expect(location).toHaveLength(53);
+        expect(new Set(location).size).toBe(53);
         expect(location.filter(url => url.includes("/guide"))).toEqual(["https://iworkhere.space/guide"]);
         expect(location.filter(url => url === "https://iworkhere.space/workflows")).toHaveLength(1);
         expect(location.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual(WORKFLOW_SLUG.map(slug => `https://iworkhere.space/workflows/${slug}`));
-        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(34);
+        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(35);
         expect(location.filter(url => url.includes("/category/"))).toHaveLength(7);
         for (const url of ["/", "/discover", "/privacy", "/about", "/contact"]) expect(location).toContain(`https://iworkhere.space${url}`);
     });
@@ -158,7 +159,7 @@ test.describe("finder behavior (TST-003, TST-005)", () => {
 
     test("every branch needs exactly one task choice after the family, including Math since B3", async ({ page }) => {
         await page.goto("/guide");
-        for (const [family, count] of [["Image", 6], ["PDF", 7], ["Text", 5], ["Converters", 6], ["Developer", 9], ["Math", 2], ["Time", 3]] as const) {
+        for (const [family, count] of [["Image", 6], ["PDF", 7], ["Text", 5], ["Converters", 7], ["Developer", 9], ["Math", 2], ["Time", 3]] as const) {
             await choice(page, family).click();
             await expect(finder(page).locator("[data-guide-choice]")).toHaveCount(count);
             await expect(page.locator("[data-guide-recommendation]")).toHaveCount(0);

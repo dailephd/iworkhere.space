@@ -203,6 +203,23 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         ],
         related: ["length-converter", "time-arithmetic"],
     },
+    "data-storage-converter": {
+        instruction: [
+            "Enter a data storage amount in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that amount in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the exact result, written out in full.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a data storage amount",
+            "Bits, bytes and the two kinds of prefix",
+            "Fractions and what the tool does not cover",
+            "Exact arithmetic and large values",
+            "Input format and privacy",
+        ],
+        related: ["base64-encoder-decoder", "percentage-calculator"],
+    },
     "percentage-calculator": {
         instruction: [
             "Choose the calculation in Calculation type; the two value labels change to match it.",
