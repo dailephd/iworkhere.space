@@ -13,6 +13,17 @@ owner deferrals. See the [numbered release](https://github.com/dailephd/iworkher
 Deployment, numbered GitHub Release publication and runtime acceptance are
 tracked separately.
 
+**Unreleased v0.7.0 feature candidate (not published, not deployed, not release-qualified).**
+The local branch `feature/v0.7.0-converter-expansion` adds five browser-local
+converters to the Converters category: Temperature, Volume, Area, Speed and
+Data Storage. The candidate catalog has 35 tools in seven categories, four
+workflows and 53 canonical sitemap URLs; the published v0.6.1 product still has
+30 tools and 48 URLs, and the root package version stays `0.6.1`. All five
+converters use exact rational arithmetic, persist and share nothing, and are
+excluded from advertising. Pre-release readiness has not started. See the
+[changelog](CHANGELOG.md), [project status](docs/project-status.md) and the
+[v0.7.0 plan](docs/plans/v0.7.0-implementation-plan.md).
+
 v0.6.0 adds three browser-local tools:
 
 - **Timestamp / Date Converter** converts Unix seconds or milliseconds to UTC
@@ -225,6 +236,7 @@ Each Vitest run writes JSON and JUnit output under a unique
 
 ## Documentation
 
+- [v0.7.0 implementation plan](docs/plans/v0.7.0-implementation-plan.md) — frozen converter-wave specification with dated B1–B6 implementation records (unreleased local candidate)
 - [v0.6.0 implementation plan](docs/plans/v0.6.0-implementation-plan.md) — three-tool expansion contracts, architecture and acceptance (implemented in the v0.6.0 source)
 - [v0.6.0 catalog architecture checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) — measured before/after results and follow-ups
 - `docs/plans/v0.4.3-implementation-plan.md` — frozen five-batch v0.4.3 scope and acceptance

@@ -4,7 +4,8 @@
 
 `src/module/tool/guide.ts` owns typed operation-specific explanatory sections,
 short instructions and related canonical ToolId lists. Coverage includes all
-30 registered tools. Earlier cohorts include image and document tools, JSON
+registered tools (30 in published v0.6.1; 35 in the unreleased v0.7.0 candidate,
+whose five converter guides carry factors, limits, rounding and source names). Earlier cohorts include image and document tools, JSON
 Formatter / Validator, Word / Character Counter, QR Code Generator, Slugify,
 Length Converter, Weight Converter, Calculator and Time Arithmetic. The
 v0.5.0 additions cover the nine new utilities and the updated Text / HTML guide
@@ -25,7 +26,10 @@ difference) are verified through `calculatePercentage` in
 
 The separate Guide finder graph in `src/module/content/toolFinder.ts` has
 eight question nodes (one root and seven task questions), 30 tool
-recommendations and four operational workflow recommendations (42 nodes).
+recommendations and four operational workflow recommendations (42 nodes) in
+published v0.6.1. The unreleased v0.7.0 candidate has 47 nodes (eight questions,
+39 tool recommendations, four workflow recommendations) and seven converter
+choices.
 Time asks "What time or date task do you need?" (durations, Unix timestamps
 and dates, or "Calculate an age or birthday"); Math asks "Which calculation do
 you need?" (`arithmetic`, "Evaluate an arithmetic expression", or `percentage`,

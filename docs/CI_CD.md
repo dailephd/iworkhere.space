@@ -398,9 +398,20 @@ campaign is required solely because a documentation-only build deployed.
 
 Step 8 and historical storage compaction completed. For future campaigns,
 follow the [development storage lifecycle](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle):
-plan the workspace budget, avoid redundant dependency/build copies, retain
-immutable final-verifier dependencies and meaningful historical results, and
-retire qualified disposable resources after each campaign. Thresholds are
-planning controls; automated retention/budget enforcement has not yet been
-implemented. Existing branch protection, CI jobs, artifact retention and
+account for storage (no fixed project size blocks execution), avoid redundant
+dependency/build copies, retain immutable final-verifier dependencies and
+meaningful historical results, and retire qualified disposable resources after
+each campaign. The lifecycle is a planning control; automated retention
+enforcement has not yet been implemented. Existing branch protection, CI jobs, artifact retention and
 validation requirements are unchanged by this documentation record.
+
+### v0.7.0 candidate gates (unreleased, 2026-12-11)
+
+No hosted CI or CodeQL run has been executed for the v0.7.0 candidate. Step 5
+owns the 18 required application jobs, CodeQL, the complete provider lanes, the
+transition, Container and database gates. Candidate-specific watch item (DEF-21
+responsibility): the last complete AdSense lane run failed one `compress-pdf`
+One Dark 390 px test by a 5 s timeout that did not reproduce. Preserve the failed
+run, execute the complete lane on the exact candidate, require a clean result and
+investigate recurrence instead of retrying or weakening the assertion. See the
+[plan](plans/v0.7.0-implementation-plan.md#b6-implementation-completeness-and-documentation-record-2026-12-11).

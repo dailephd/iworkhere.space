@@ -235,8 +235,8 @@ other external provider. Every Playwright test runs inside two boundaries:
   that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
   attempts, an unisolated manual context, pages, popups and navigations, a
   conflicting broad `continue()` route, per-lane loader tables, lane resolution,
-  and a served-identity mismatch. It also checks that all 31 tools render the
-  AdSense double exactly where eligible and that the 13 ineligible tools never
+  and a served-identity mismatch. It also checks that all 35 tools render the
+  AdSense double exactly where eligible and that the 17 ineligible tools never
   observe the loader across history, reload and fresh documents.
 - **Not covered.** Requests a service worker makes itself may bypass Playwright
   context routes; they still go through the network boundary. Docker-dependent lanes
@@ -371,6 +371,28 @@ populated, error and long-output states are verified by Playwright.
   passed 10/10 three times. It uses a stub; real ad delivery is not verified.
 - Merge PDF 10-file limit: one timing failure under 4 workers; three canonical
   runs passed 8/8. The precise cause was not established.
+
+## v0.7.0 B5 integrated validation and B6 audit coverage
+
+`src/module/tool/converter/converterBound.test.ts` (11 tests, test-only, imports
+the five domain modules and no production arithmetic) converts every ordered
+pair (9, 144, 100, 25 and 144 = 422) at the largest and smallest accepted input
+and asserts success, at most 48 integer and 100 fractional digits and no zero
+shown for a nonzero input; its limits are frozen specification values, not
+production constants. `v070-catalog-privacy.spec.ts` adds the cross-tool
+journey (the five converters in one context, then Length), with a lane-aware
+document assertion: one document without advertising, a fresh document per
+cross-path navigation in the AdSense lane. `test/telemetry/tool-open.spec.ts`
+adds the matching identity-only journey. `catalog-loading.spec.ts` witnesses that
+the shared arithmetic and ConverterForm are absent from catalog and unrelated
+routes and present on the five converter routes, and `m3-measure.spec.ts`
+records converter route weights (no matched baseline, so no regression claim).
+
+The B6 audit re-executed ten inventory and contract suites (406 tests, RUN_ID
+`2026-12-11T22-18-18-189Z-56020646`) and reused the B5 verification; it ran no
+browser lane. The final AdSense lane run did not pass cleanly (see the
+[plan](plans/v0.7.0-implementation-plan.md) watch list), so complete provider-lane
+qualification belongs to the pre-release readiness workflow.
 
 ## v0.7.0 B1 Temperature Converter coverage
 

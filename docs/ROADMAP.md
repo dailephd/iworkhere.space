@@ -851,7 +851,7 @@ M9 separately.
 
 ## Version 0.7.0 — Converter Utility Expansion (Wave 1)
 
-**Status: planner scope and implementation specification frozen; implementation not started.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
+**Status: planner scope and implementation specification frozen; local implementation complete (batches B1 to B6, 2026-12-11) and unreleased. Pre-release readiness has not started; v0.6.1 remains the published product.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
 
 ### Goal and scope
 
@@ -912,6 +912,14 @@ blocks execution.
 - Cleanup is required even when disk space is plentiful. Preservation and
   active-resource requirements take precedence, and there are no automatic
   deletion triggers or implemented CI gates.
+- Assess actual volume capacity before large campaigns, keep one active
+  implementation environment per version and reuse compatible dependencies,
+  tools and browsers.
+- Before every destructive operation, verify path containment, ownership and
+  the absence of active consumers, name the evidence that is retained, write the
+  retirement intent to the receipt and verify that it persisted; then execute
+  and record the actual outcome.
+- Verify a lossless archive independently before removing its original files.
 
 Recorded cleanup: on 2026-12-11 the v0.7.0 B1-R1 targeted CI-R1 cleanup took the
 project from 7,137,491,903 to 5,448,322,477 logical bytes (7,525,965,824 to
@@ -1164,7 +1172,7 @@ v0.6.0  Time & Everyday Calculators
 v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         Closeout complete 2026-12-10
         ↓
-v0.7.0  Converter Utility Expansion (Wave 1; planned)
+v0.7.0  Converter Utility Expansion (Wave 1; implemented locally, unreleased)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1245,7 +1253,9 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint (2026-12-10): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
+Current checkpoint (2026-12-11): the v0.7.0 converter wave is implemented on the local branch `feature/v0.7.0-converter-expansion` (35 tools, 53 sitemap URLs) and the B6 completeness audit found it internally consistent. It is not published, deployed or release-qualified; the separate pre-release readiness workflow owns the outstanding gates listed in the [plan](plans/v0.7.0-implementation-plan.md). v0.8.0 remains proposed and unapproved and Currency remains deferred.
+
+Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
 Historical checkpoint (2026-12-05): v0.6.1 maintenance followed the
 [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1

@@ -50,7 +50,9 @@ Follow the [storage lifecycle](docs/ROADMAP.md#planned-operational-maintenance--
 There is no fixed project-size ceiling. Targeted cleanup is mandatory at the
 end of each completed batch, with a comprehensive resource closeout after each
 version. Preserve user-owned state, final-verifier dependencies, unique
-evidence and rollback material; never purge a shared cache broadly.
+evidence and rollback material; never purge a shared cache broadly. Write and
+verify the retirement intent before every destructive step, and verify a
+lossless archive before removing its original files.
 
 ## Design Philosophy
 
