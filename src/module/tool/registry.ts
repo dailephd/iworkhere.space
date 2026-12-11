@@ -505,6 +505,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "speed-converter",
+        slug: "speed-converter",
+        name: "Speed Converter",
+        description: "Convert speed between metric, customary and nautical units.",
+        category: "converter",
+        seo: {
+            title: "Speed Converter",
+            description: "Convert metres per second, kilometres per hour, miles per hour, feet per second and knots locally in your browser.",
+            canonicalPath: "/tool/speed-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["speed", "velocity", "mph", "km-h", "knot", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

@@ -246,7 +246,7 @@ it("renders task-guide links in their own labelled section after the tool guidan
 });
 
 it("shows the canonical category cue for every registered tool, from the registry category only (AUD-013)", async () => {
-    expect(tool_definition_list).toHaveLength(33);
+    expect(tool_definition_list).toHaveLength(34);
     for (const tool of tool_definition_list) {
         await act(async () => root.render(<ToolPageTemplate tool={tool} breadcrumb={[]} relatedTool={[]}
             toolUi={<ToolClientFrame toolId={tool.id} ToolComponent={RecoverableTool} />} />));

@@ -94,7 +94,7 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(33)
+        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(34)
     })
 
     it("keeps tool implementations and the resolver out of every metadata-only consumer", () => {

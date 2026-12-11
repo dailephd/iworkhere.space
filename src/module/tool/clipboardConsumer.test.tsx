@@ -14,6 +14,7 @@ import { UuidGeneratorTool } from "./developer/UuidGeneratorTool";
 import { TemperatureConverterTool } from "./converter/TemperatureConverterTool";
 import { VolumeConverterTool } from "./converter/VolumeConverterTool";
 import { AreaConverterTool } from "./converter/AreaConverterTool";
+import { SpeedConverterTool } from "./converter/SpeedConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -246,6 +247,19 @@ const CONSUMER: readonly Consumer[] = [
         },
     },
     {
+        name: "SpeedConverterTool", component: SpeedConverterTool, toolId: "speed-converter", slug: "speed-converter",
+        boundary: "SpeedConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#speed-value", "96.56064"); await pressId("speed-convert"); },
+        targets: single("result", () => pressId("speed-copy"), () => "60 mph", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#speed-value", "96.56065"),
+            mode: () => choose("#speed-to", "knot"),
+            swap: () => pressId("speed-swap"),
+            replace: () => pressId("speed-convert"),
+            reset: () => pressId("speed-reset"),
+        },
+    },
+    {
         name: "AgeCalculatorTool", component: AgeCalculatorTool, toolId: "age-calculator", slug: "age-calculator",
         boundary: "AgeCalculatorTool.handleCopy", failureText: "Copying failed. Select the results above and copy them manually.",
         produce: async () => { await type("#age-birth-date", "1990-06-15"); await type("#age-reference-date", "2026-12-03"); await pressId("age-calculate"); },
@@ -466,7 +480,7 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
 it("covers every production clipboard consumer exactly once", () => {
     expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual([
         "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
-        "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "TemperatureConverterTool", "TimestampDateConverterTool",
+        "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "SpeedConverterTool", "TemperatureConverterTool", "TimestampDateConverterTool",
         "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
     ]);
 });

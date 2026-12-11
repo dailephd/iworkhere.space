@@ -15,6 +15,7 @@ const toolCase: ToolCase[] = [
     { slug: "temperature-converter", name: "Temperature Converter" },
     { slug: "volume-converter", name: "Volume Converter" },
     { slug: "area-converter", name: "Area Converter" },
+    { slug: "speed-converter", name: "Speed Converter" },
 ];
 
 async function settle(page: Page) {
@@ -114,6 +115,14 @@ for (const tool of toolCase) {
             await page.locator("#area-value").fill("123456");
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#area-result-value")).toHaveText("30.5066419744103645 ac");
+        } else if (tool.slug === "speed-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#speed-to").selectOption("knot");
+            await page.locator("#speed-swap").click();
+            await page.locator("#speed-swap").click();
+            await page.locator("#speed-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#speed-result-value")).toHaveText("66660.9071274298056 kn");
         } else {
             await page.locator("#json-input").fill('{"private":"synthetic-marker"}');
             await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -189,6 +198,22 @@ for (const tool of toolCase) {
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
             expect(JSON.stringify(metric)).not.toContain("30.5066");
             expect(JSON.stringify(metric)).not.toContain("acre");
+        }
+        if (tool.slug === "speed-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#speed-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("66660");
+            expect(JSON.stringify(metric)).not.toContain("knot");
         }
         if (tool.slug === "temperature-converter") {
             await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);

@@ -57,6 +57,16 @@ your browser.", tags `area`, `square-meter`, `square-foot`, `hectare`, `acre`,
 `unit-conversion`; see [AreaConverter](AreaConverter.md). No earlier
 registration moves.
 
+v0.7.0 B3 appends Speed Converter (`speed-converter`), category `converter`,
+`client-only` + `offline`, `statePolicy: { persist: "none", shareableQuery:
+false }` and `adsEligible: false`: description "Convert speed between metric,
+customary and nautical units.", SEO title "Speed Converter", SEO description
+"Convert metres per second, kilometres per hour, miles per hour, feet per second
+and knots locally in your browser.", tags `speed`, `velocity`, `mph`, `km-h`,
+`knot`, `unit-conversion`; see [SpeedConverter](SpeedConverter.md). The
+registry now holds 34 tools, six of them converters. No earlier registration
+moves.
+
 | Tool and slug | Processing owner | Contract |
 |---|---|---|
 | Password Generator · `password-generator` | `passwordGenerator.ts`, `PasswordGeneratorTool.tsx` | Browser `crypto.getRandomValues` and rejection sampling. Length 8–128, default 20. Lowercase, uppercase, digits and symbols are selectable. Output starts masked. Secure-random failure produces an error. |

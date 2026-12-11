@@ -2,7 +2,7 @@
 
 `src/module/tool/converter/converterArithmetic.ts` is the exact rational
 arithmetic owned privately by the Converter tool family (introduced in v0.7.0
-B1; used by Temperature, and in B2 by Volume and Area without change). It has no React, browser or registry dependency. It is not a general
+B1; used by Temperature, in B2 by Volume and Area, and in B3 by Speed, without change). It has no React, browser or registry dependency. It is not a general
 calculation library: Percentage Calculator keeps its own arithmetic, and the
 Length and Weight converters are unchanged.
 

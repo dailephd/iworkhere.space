@@ -53,8 +53,8 @@ test("all new canonical routes appear on Home, Discover, their categories and th
     }
     const xml = await (await request.get("/sitemap.xml")).text();
     const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-    expect(location).toHaveLength(51);
-    expect(new Set(location).size).toBe(51);
+    expect(location).toHaveLength(52);
+    expect(new Set(location).size).toBe(52);
     for (const [slug] of newTool) expect(location).toContain("https://iworkhere.space/tool/" + slug);
 });
 

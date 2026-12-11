@@ -35,6 +35,8 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     // measuring jug: a vessel with a spout, handle and graduation marks
     "volume-converter": <><path d="M6 4h10l-1 16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" /><path d="M16 7h1.5a2.5 2.5 0 0 1 0 5H15.6" /><path d="M8 9h3M8 12.5h4M8 16h3" /></>,
     "area-converter": <><rect x="5" y="5" width="14" height="14" rx="1" /><path d="M5 9h4M5 13h2M9 19v-4M13 19v-2" /><path d="M13 5l6 6M9 5l10 10" /></>,
+    // speed gauge: a dial with tick marks and a needle
+    "speed-converter": <><path d="M4 17a8 8 0 1 1 16 0" /><path d="M6.3 11.3l1.1.9M12 9v1.4M17.7 11.3l-1.1.9" /><path d="M12 17l4-5" /><path d="M8 20h8" /></>,
     // clock
     "time-arithmetic": <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
     // clock and calendar with exchange arrows

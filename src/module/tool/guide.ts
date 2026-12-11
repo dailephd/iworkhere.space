@@ -104,6 +104,23 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         ],
         relatedToolId: ["length-converter", "volume-converter"],
     },
+    "speed-converter": {
+        instruction: [
+            "Enter a speed in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that speed in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a speed", text: "From describes the speed you entered and To describes the result. For example, 60 with From Miles per hour (mph) and To Kilometres per hour (km/h) gives 96.56064 km/h, and 1 with From Metres per second (m/s) and To Kilometres per hour (km/h) gives 3.6 km/h. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Defining factors and sources", text: "Each unit is a length per unit of time, built from exact definitions: 1 hour is 3600 seconds, 1 kilometre is 1000 m, 1 international mile is 1609.344 m, 1 international foot is 0.3048 m and 1 international nautical mile is 1852 m. So 1 km/h is 1000/3600 m/s, 1 mph is exactly 0.44704 m/s or 1.609344 km/h, 1 ft/s is 0.3048 m/s or 1.09728 km/h, and 1 knot, one nautical mile per hour, is exactly 1.852 km/h or 463/900 m/s. These definitions follow the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44." },
+            { heading: "Supported speeds and limits", text: "Speed here is a magnitude without direction, so it cannot be negative; zero is accepted. The tool does not convert velocities with a direction, Mach numbers, which depend on the speed of sound in the surrounding air, acceleration, running or walking pace such as minutes per mile, or fuel economy." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded once to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 100 km/h is about 62.137119223733397 mph and 1 knot is about 0.514444444444444444 m/s. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["length-converter", "time-arithmetic"],
+    },
     "html-text-extractor": {
         instruction: [
             "Choose HTML to Text or Text to HTML.",
