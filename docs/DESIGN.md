@@ -1,5 +1,9 @@
 # Design system
 
+## Planned v0.7.0 converter interface (2026-12-10)
+
+The [implementation plan](plans/v0.7.0-implementation-plan.md) defines five new browser-local converter forms: labelled Value, From and To; explicit Convert/Enter; Swap units retaining the input; Reset; Copy result; field errors and factor notes. Blank initial state, no automatic execution, stale result/copy invalidation on edits, accessible focus and result announcements. Preserve existing ToolSurface and token system, 44px actions, aligned desktop fields and stacked narrow controls with no overflow at 320/390px. Theme changes preserve input/result. Existing Length and Weight behavior remains unchanged; no redesign or component library migration is authorized. These are planned requirements.
+
 ## Redesign baseline — v0.5.0
 
 The catalog-only Home and sitewide redesign shipped through PR #51 in v0.4.4;

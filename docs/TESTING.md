@@ -10,6 +10,39 @@ results, but input made before React attaches is ignored. A journey that starts
 load-dependent work waits for the application's own completion signal, bounded by
 the test timeout. Do not add retries, sleeps or a larger global timeout.
 
+### Modifier-clicked new tabs (CI-R1, DEF-21)
+
+Open a tool in a new tab with `openToolPopup`
+(`test/e2e/support/providerNewTab.ts`). A bare `context.waitForEvent("page")`
+around a Ctrl/Meta-click is unreliable with Playwright 1.63.0 and headless
+Chromium: the new tab's navigation can start before its renderer has applied
+Playwright's DevTools setup, and events fired in that gap are lost.
+
+- A lost frame navigation: no `page` event, so the wait runs to the test timeout
+  ([PR #76 job 149257265356](https://github.com/dailephd/iworkhere.space/actions/runs/48576203546/job/149257265356);
+  the exact-commit retry passed).
+- A lost request event: the intercepted stylesheet is paused and never resumed,
+  the document stays `loading` with no `body`, and `DOMContentLoaded` never
+  stamps the document marker
+  ([PR #77 job 149380040772](https://github.com/dailephd/iworkhere.space/actions/runs/48610170502/job/149380040772)).
+
+Both artifacts and a local protocol log show this. On the unchanged tests the
+JWT Decoder journey failed 2 of 40 mobile repetitions. The application was not
+at fault and the document marker was not changed.
+
+The helper holds the browser's own navigation request until the new tab's
+initial blank document, which runs context init scripts only after that setup,
+requests a beacon. This waits for a signal, not a duration. Without the beacon
+the navigation is aborted after 10 s and the helper fails. The native click,
+single-tab, referrer, opener, document-identity and ad-free assertions are
+unchanged. `new-tab gate control` covers refusal and release;
+`document marker controls` also cover repeated observation, a second tab at the
+same URL and reload.
+
+The corrected journey passed 50 of 50 repetitions in each browser project
+locally. That is observed stability, not proof. The gate relies on the ordering
+of Playwright's tab setup, so re-run the repetitions after a Playwright upgrade.
+
 ### Windows loopback mitigation (DEF-09)
 
 On win32, when the base URL is loopback, the global setup adds
@@ -788,6 +821,7 @@ Use structural assertions, not pixel-perfect comparisons:
 1. Unit test for tool logic functions (pure transformation, validation).
 2. Contract test: verify slug and ID uniqueness after registration.
 3. E2E test: verify the tool page loads and renders the tool component by slug.
+4. Verify independent binding, route/title, category guidance, finder, journey and reporting-identity inventories; extend the existing metadata/loading guard and relevant catalog/search/theme tests. Add component behavior, privacy/telemetry, clipboard and warmed offline coverage as applicable. The frozen version plan owns exact responsibilities; see [v0.7.0](plans/v0.7.0-implementation-plan.md) for the planned converter expansion.
 
 ### New category
 

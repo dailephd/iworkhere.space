@@ -141,12 +141,15 @@ Forbidden patterns:
 
 ### Tool system
 
-Tools are the core domain concept. Each tool is a React component registered in src/module/tool/registry.ts via tool_definition_list.
+Tools are the core domain concept. registry.ts owns metadata only; componentRegistry.client.tsx owns explicit lazy component bindings.
 
 Adding a new tool:
-1. Create a component in src/module/tool/<category> implementing ToolComponentProp
-2. Register it in registry.ts with id, slug, name, description, category, seo metadata, capabilities, and state policy
-3. The tool automatically gets a page at /tool/[slug] and appears in listings
+1. Create the component and pure domain logic under the planner-authorized module path, implementing ToolComponentProp.
+2. Append metadata to registry.ts and a literal lazy binding to componentRegistry.client.tsx; preserve loading-boundary checks.
+3. Complete category guidance, usage guide, finder, icon, generated reporting identity and independent acceptance inventories. The existing /tool/[slug] route and listings derive from the registry.
+4. Follow the frozen version plan for complete tests and runtime acceptance.
+
+Planned v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
 
 Tool component interface:
 
