@@ -1,0 +1,156 @@
+"use client";
+
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ToolComponentProp } from "../type";
+import { ConverterForm, type ConverterUnitOption } from "@/component/tool/ConverterForm";
+import { useClipboardResult } from "@/component/tool/useClipboardResult";
+import { trackEvent } from "@/module/observability";
+import {
+    convertVolume,
+    VOLUME_UNIT_LIST,
+    type VolumeConversionError,
+    type VolumeField,
+    type VolumeUnit,
+} from "./volumeConverter";
+
+const slug = "volume-converter";
+const ID_PREFIX = "volume";
+const DEFAULT_FROM: VolumeUnit = "l";
+const DEFAULT_TO: VolumeUnit = "us-gal";
+
+const FIELD_ID: Record<Exclude<VolumeField, "result">, string> = {
+    value: `${ID_PREFIX}-value`,
+    from: `${ID_PREFIX}-from`,
+    to: `${ID_PREFIX}-to`,
+};
+
+const ERROR_MESSAGE: Record<VolumeConversionError, string> = {
+    "missing-value": "Enter a volume.",
+    "invalid-value": "Enter a plain decimal number, such as 2, 0.5 or 1250.",
+    "input-out-of-range": "Use at most 30 digits before the decimal point and 24 after it.",
+    "invalid-unit": "Choose a unit from the list.",
+    "negative-value": "A volume cannot be negative. Enter zero or a positive amount.",
+    "result-out-of-range": "This result is outside the supported range.",
+    "unsupported-arithmetic": "This browser does not support the exact arithmetic this converter needs.",
+};
+
+const VOLUME_NOTE = "Volumes cannot be negative. US liquid and Imperial units differ: 1 US liquid gallon is 3.785411784 L and 1 Imperial gallon is 4.54609 L.";
+const ROUNDED_NOTICE = "Rounded to 18 significant digits";
+
+const UNIT_OPTION: readonly ConverterUnitOption[] = VOLUME_UNIT_LIST.map(definition => ({ value: definition.id, label: definition.label }));
+
+interface Outcome {
+    text: string;
+    symbol: string;
+    rounded: boolean;
+}
+
+interface FieldError {
+    field: VolumeField;
+    message: string;
+}
+
+function unitSymbol(unit: VolumeUnit): string {
+    return VOLUME_UNIT_LIST.find(definition => definition.id === unit)?.symbol ?? "";
+}
+
+export function VolumeConverterTool({ toolId }: ToolComponentProp): React.ReactElement {
+    // Query state is deliberately ignored: this tool never reads or writes the page address or storage.
+    const [value, setValue] = useState("");
+    const [from, setFrom] = useState<VolumeUnit>(DEFAULT_FROM);
+    const [to, setTo] = useState<VolumeUnit>(DEFAULT_TO);
+    const [outcome, setOutcome] = useState<Outcome | null>(null);
+    const [error, setError] = useState<FieldError | null>(null);
+    const [focusRequest, setFocusRequest] = useState<{ id: string; sequence: number } | null>(null);
+    const { status: copyStatus, copy, invalidate: invalidateCopy } = useClipboardResult({
+        toolId,
+        slug,
+        boundary: "VolumeConverterTool.handleCopy",
+    });
+
+    useEffect(() => {
+        if (focusRequest) {
+            document.getElementById(focusRequest.id)?.focus();
+        }
+    }, [focusRequest]);
+
+    const requestFocus = useCallback((id: string) => {
+        setFocusRequest(current => ({ id, sequence: (current?.sequence ?? 0) + 1 }));
+    }, []);
+
+    const clearResult = useCallback(() => {
+        setOutcome(null);
+        setError(null);
+        invalidateCopy();
+    }, [invalidateCopy]);
+
+    const handleSubmit = () => {
+        clearResult();
+        const conversion = convertVolume(value, from, to);
+        if (!conversion.ok) {
+            setError({ field: conversion.field, message: ERROR_MESSAGE[conversion.code] });
+            if (conversion.field !== "result") requestFocus(FIELD_ID[conversion.field]);
+            return;
+        }
+        setOutcome({ text: conversion.text, symbol: unitSymbol(to), rounded: conversion.rounded });
+        trackEvent("tool_executed", { toolId, slug });
+    };
+
+    const handleSwap = () => {
+        setFrom(to);
+        setTo(from);
+        clearResult();
+    };
+
+    const handleReset = () => {
+        setValue("");
+        setFrom(DEFAULT_FROM);
+        setTo(DEFAULT_TO);
+        clearResult();
+        requestFocus(FIELD_ID.value);
+    };
+
+    const fieldError = (field: VolumeField) => (error?.field === field ? error.message : null);
+    const result = outcome ? { text: `${outcome.text} ${outcome.symbol}`, rounded: outcome.rounded } : null;
+
+    return (
+        <ConverterForm
+            idPrefix={ID_PREFIX}
+            workLabel="Volume conversion"
+            resultLabel="Volume result"
+            value={value}
+            unitOption={UNIT_OPTION}
+            from={from}
+            to={to}
+            valueError={fieldError("value")}
+            fromError={fieldError("from")}
+            toError={fieldError("to")}
+            generalError={fieldError("result")}
+            note={VOLUME_NOTE}
+            emptyResultText="Enter a volume, choose the units and select Convert."
+            result={result}
+            roundedNotice={ROUNDED_NOTICE}
+            copyState={copyStatus.kind}
+            onValueChange={next => {
+                setValue(next);
+                clearResult();
+            }}
+            onFromChange={unit => {
+                // The domain module rejects any id outside the unit list, so no unchecked value is converted.
+                setFrom(unit as VolumeUnit);
+                clearResult();
+            }}
+            onToChange={unit => {
+                setTo(unit as VolumeUnit);
+                clearResult();
+            }}
+            onSubmit={handleSubmit}
+            onSwap={handleSwap}
+            onReset={handleReset}
+            onCopy={() => {
+                if (result !== null) void copy("result", result.text);
+            }}
+        />
+    );
+}

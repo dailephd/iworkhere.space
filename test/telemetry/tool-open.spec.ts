@@ -12,6 +12,11 @@ const toolCase: ToolCase[] = [
     { slug: "timestamp-date-converter", name: "Timestamp / Date Converter" },
     { slug: "age-calculator", name: "Age Calculator" },
     { slug: "percentage-calculator", name: "Percentage Calculator" },
+    { slug: "temperature-converter", name: "Temperature Converter" },
+    { slug: "volume-converter", name: "Volume Converter" },
+    { slug: "area-converter", name: "Area Converter" },
+    { slug: "speed-converter", name: "Speed Converter" },
+    { slug: "data-storage-converter", name: "Data Storage Converter" },
 ];
 
 async function settle(page: Page) {
@@ -87,6 +92,46 @@ for (const tool of toolCase) {
             await page.locator("#percentage-b").fill("123456");
             await page.getByRole("button", { name: "Calculate", exact: true }).click();
             await expect(page.locator("#percentage-result-value")).toHaveText("0.5%");
+        } else if (tool.slug === "temperature-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#temperature-to").selectOption("k");
+            await page.locator("#temperature-swap").click();
+            await page.locator("#temperature-swap").click();
+            await page.locator("#temperature-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#temperature-result-value")).toHaveText("123729.15 K");
+        } else if (tool.slug === "volume-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#volume-to").selectOption("imp-fl-oz");
+            await page.locator("#volume-swap").click();
+            await page.locator("#volume-swap").click();
+            await page.locator("#volume-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#volume-result-value")).toHaveText("4345043.7628819491 imp fl oz");
+        } else if (tool.slug === "area-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#area-to").selectOption("acre");
+            await page.locator("#area-swap").click();
+            await page.locator("#area-swap").click();
+            await page.locator("#area-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#area-result-value")).toHaveText("30.5066419744103645 ac");
+        } else if (tool.slug === "speed-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#speed-to").selectOption("knot");
+            await page.locator("#speed-swap").click();
+            await page.locator("#speed-swap").click();
+            await page.locator("#speed-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#speed-result-value")).toHaveText("66660.9071274298056 kn");
+        } else if (tool.slug === "data-storage-converter") {
+            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            await page.locator("#data-storage-to").selectOption("TiB");
+            await page.locator("#data-storage-swap").click();
+            await page.locator("#data-storage-swap").click();
+            await page.locator("#data-storage-value").fill("123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#data-storage-result-value")).toHaveText("112.2825779020786285400390625 TiB");
         } else {
             await page.locator("#json-input").fill('{"private":"synthetic-marker"}');
             await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -131,8 +176,142 @@ for (const tool of toolCase) {
             expect(JSON.stringify(metric)).not.toContain("part-of-whole");
             expect(JSON.stringify(metric)).not.toContain("0.5%");
         }
+        if (tool.slug === "volume-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#volume-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("4345043");
+            expect(JSON.stringify(metric)).not.toContain("imp-fl-oz");
+        }
+        if (tool.slug === "area-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#area-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("30.5066");
+            expect(JSON.stringify(metric)).not.toContain("acre");
+        }
+        if (tool.slug === "speed-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#speed-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("66660");
+            expect(JSON.stringify(metric)).not.toContain("knot");
+        }
+        if (tool.slug === "data-storage-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#data-storage-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("112.28");
+            expect(JSON.stringify(metric)).not.toContain("TiB");
+        }
+        if (tool.slug === "temperature-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#temperature-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            expect(JSON.stringify(metric)).not.toContain("123729.15");
+        }
         expect(JSON.stringify(metric)).not.toContain("synthetic-marker");
         expect(JSON.stringify(metric)).not.toContain("123456");
         expect(JSON.stringify(metric)).not.toContain("2009-02-13");
     });
 }
+
+// B5 integrated journey: the shared converter presentation must not duplicate, drop or cross-attribute any event.
+test("the five new converters emit exactly one open, one execution and one copy each, identity only, in one document", async ({ page }) => {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const metric: MetricRequest[] = [];
+    await page.route("**/api/metric", async route => {
+        metric.push(route.request().postDataJSON() as MetricRequest);
+        await route.fulfill({ status: 204 });
+    });
+    await page.route("**/api/log", route => route.fulfill({ status: 204 }));
+    const toolEvent = () => metric.flatMap(item => item.type === "analytic-event" && item.event.startsWith("tool_") ? [{ event: item.event, prop: item.prop, pathname: item.pathname }] : []);
+
+    const journey = [
+        { slug: "temperature-converter", prefix: "temperature", enter: "123.456" },
+        { slug: "volume-converter", prefix: "volume", enter: "3.785411784" },
+        { slug: "area-converter", prefix: "area", enter: "0.09290304" },
+        { slug: "speed-converter", prefix: "speed", enter: "1.852" },
+        { slug: "data-storage-converter", prefix: "data-storage", enter: "1" },
+    ];
+    await page.goto("/category/converter");
+    await settle(page);
+    expect(toolEvent()).toEqual([]);
+    await page.evaluate(() => { Object.assign(window, { telemetryDocument: "same-document" }); });
+
+    for (const step of journey) {
+        await page.getByRole("main").locator(`a[href="/tool/${step.slug}"]`).first().click();
+        await page.waitForURL(`**/tool/${step.slug}`);
+        await settle(page);
+        // An invalid explicit submit, edits and unit changes emit nothing.
+        await page.locator(`#${step.prefix}-value`).fill("not a number");
+        await page.locator(`#${step.prefix}-convert`).click();
+        await expect(page.locator(`#${step.prefix}-value-error`)).toBeVisible();
+        await page.locator(`#${step.prefix}-value`).fill(step.enter);
+        await page.locator(`#${step.prefix}-swap`).click();
+        await page.locator(`#${step.prefix}-swap`).click();
+        await page.locator(`#${step.prefix}-convert`).click();
+        await expect(page.locator(`#${step.prefix}-result-value`)).toBeVisible();
+        await page.locator(`#${step.prefix}-copy`).click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        await settle(page);
+        await page.goBack();
+        await expect(page).toHaveURL(/\/category\/converter$/);
+        await settle(page);
+    }
+
+    const expected = journey.flatMap(step => ["tool_opened", "tool_executed", "tool_result_copied"].map(event => ({
+        event, prop: { toolId: step.slug, slug: step.slug }, pathname: `/tool/${step.slug}`,
+    })));
+    expect(toolEvent()).toEqual(expected);
+    expect(await page.evaluate(() => Reflect.get(window, "telemetryDocument"))).toBe("same-document");
+    const serialized = JSON.stringify(metric);
+    for (const privateValue of ["123.456", "396.606", "3.785411784", "0.09290304", "1.852", "0.931322574615478515625", "not a number"]) {
+        expect(serialized, privateValue).not.toContain(privateValue);
+    }
+});

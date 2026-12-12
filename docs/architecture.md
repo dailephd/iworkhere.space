@@ -1,8 +1,27 @@
 # ARCHITECTURE
 
-## Planned v0.7.0 converter architecture (2026-12-10)
+## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 
-The [frozen plan](plans/v0.7.0-implementation-plan.md) authorizes a new private `src/module/tool/converter/` family with quantity-specific pure domain modules and one bounded rational arithmetic owner. Keep `everyday/` and its existing Length/Weight/QR implementations unchanged. New tools append metadata only to `registry.ts` and literal lazy bindings to `componentRegistry.client.tsx`; extend the existing loading boundary guard for the new directory before adding implementation. After two real slices prove identical presentation, extract the controlled presentation-only `src/component/tool/ConverterForm.tsx`; no module imports, domain calculations or telemetry in that component. The existing tool route, frame, service worker, clipboard hook and identity projections remain the owners. This is planned architecture, not current production behavior.
+The [frozen plan](plans/v0.7.0-implementation-plan.md) authorizes a new private `src/module/tool/converter/` family with quantity-specific pure domain modules and one bounded rational arithmetic owner. Keep `everyday/` and its existing Length/Weight/QR implementations unchanged. New tools append metadata only to `registry.ts` and literal lazy bindings to `componentRegistry.client.tsx`; extend the existing loading boundary guard for the new directory before adding implementation. After two real slices prove identical presentation, extract the controlled presentation-only `src/component/tool/ConverterForm.tsx`; no module imports, domain calculations or telemetry in that component. The existing tool route, frame, service worker, clipboard hook and identity projections remain the owners. Implementation status after B2: Temperature (B1), Volume and Area (B2) are implemented; after Temperature and Volume were compared, their identical markup was extracted into [ConverterForm](components/ConverterForm.md), which all three now render, while each tool keeps its state, domain call, focus, clipboard hook and telemetry. `converterArithmetic.ts` was not changed in B2.
+
+Implemented state (B6 audit, 2026-12-11): all five converters exist.
+Five pure domain modules (`temperatureConverter.ts`, `volumeConverter.ts`,
+`areaConverter.ts`, `speedConverter.ts`, `dataStorageConverter.ts`) own their units,
+factors and physical validation; their only shared dependency is the private
+`converterArithmetic.ts`, which has no imports and no quantity factor. Five
+registered tool components own state, focus, clipboard and telemetry and render
+through the presentation-only `ConverterForm.tsx`, which imports only React and
+ToolSurface. The registry and metadata import no converter code; the five
+literal lazy bindings in `componentRegistry.client.tsx` are the only non-test
+importers of `converter/`. There is no new runtime dependency, persistence, API,
+service-worker change or directory beyond `src/module/tool/converter/`. Length,
+Weight, QR Code Generator and Percentage Calculator are not in the version delta.
+Accepted differences from the frozen proposal: `converterBound.test.ts` (a
+test-only shared bound suite) was added in B5; each converter chunk carries its
+own 11 to 12 KB copy of the arithmetic and form instead of a shared chunk, which
+keeps route isolation intact; `v070-catalog-privacy` joined the provider lanes in
+`script/e2eLane.ts`; and Data Storage factors are built on demand by `BigInt`
+multiplication. No optimization or architectural improvement was made in B6.
 
 ## v0.5.0 baseline implementation
 

@@ -42,7 +42,7 @@ export default function PrivacyPage() {
 
             <section className="space-y-3">
                 <h2 id="privacy-tool-inputs" tabIndex={-1} className={headingClass}>Tool inputs and local processing</h2>
-                <p>The current image, PDF, text, JSON and QR code tools process selected files and entered content in your browser. Their processing does not upload those files or content to our servers. Tool inputs, filenames and generated results are excluded from our application analytics and diagnostic reporting.</p>
+                <p>The current image, PDF, text, JSON, QR code, converter and calculator tools process selected files and entered content in your browser. Their processing does not upload those files or content to our servers. Tool inputs, filenames and generated results are excluded from our application analytics and diagnostic reporting.</p>
                 <p>Some tools can put settings or values in the page URL. For example, the calculator includes its expression in URL query parameters. URLs may be kept in browser history, sent when a page is requested, or disclosed when you share a link. Avoid sensitive information in shareable URLs. Our analytics remove query strings and fragments from the page URL they report.</p>
             </section>
 

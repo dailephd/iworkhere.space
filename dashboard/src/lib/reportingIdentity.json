@@ -5,6 +5,10 @@
       "route": "/tool/age-calculator"
     },
     {
+      "id": "area-converter",
+      "route": "/tool/area-converter"
+    },
+    {
       "id": "base64-encoder-decoder",
       "route": "/tool/base64-encoder-decoder"
     },
@@ -15,6 +19,10 @@
     {
       "id": "compress-pdf",
       "route": "/tool/compress-pdf"
+    },
+    {
+      "id": "data-storage-converter",
+      "route": "/tool/data-storage-converter"
     },
     {
       "id": "hash-generator",
@@ -89,8 +97,16 @@
       "route": "/tool/slugify"
     },
     {
+      "id": "speed-converter",
+      "route": "/tool/speed-converter"
+    },
+    {
       "id": "split-pdf",
       "route": "/tool/split-pdf"
+    },
+    {
+      "id": "temperature-converter",
+      "route": "/tool/temperature-converter"
     },
     {
       "id": "text-diff",
@@ -111,6 +127,10 @@
     {
       "id": "uuid-generator",
       "route": "/tool/uuid-generator"
+    },
+    {
+      "id": "volume-converter",
+      "route": "/tool/volume-converter"
     },
     {
       "id": "weight-converter",
@@ -136,9 +156,11 @@
     "/guide",
     "/privacy",
     "/tool/age-calculator",
+    "/tool/area-converter",
     "/tool/base64-encoder-decoder",
     "/tool/calculator",
     "/tool/compress-pdf",
+    "/tool/data-storage-converter",
     "/tool/hash-generator",
     "/tool/heic-converter",
     "/tool/html-text-extractor",
@@ -157,12 +179,15 @@
     "/tool/qr-code-generator",
     "/tool/regex-tester",
     "/tool/slugify",
+    "/tool/speed-converter",
     "/tool/split-pdf",
+    "/tool/temperature-converter",
     "/tool/text-diff",
     "/tool/time-arithmetic",
     "/tool/timestamp-date-converter",
     "/tool/url-encoder-decoder",
     "/tool/uuid-generator",
+    "/tool/volume-converter",
     "/tool/weight-converter",
     "/tool/word-character-counter",
     "/workflows",

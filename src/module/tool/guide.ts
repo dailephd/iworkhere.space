@@ -36,7 +36,7 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         instruction: ["Enter a number in Value.", "Choose the input unit in From and the desired output unit in To.", "Read Result with its destination-unit abbreviation; changing the value or either unit updates it immediately."],
         section: [
             { heading: "Convert a length", text: "Use this tool to express the same length in another unit. From describes the value you entered; To describes the result. For example, Value 1 with From Meters (m) and To Feet (ft) displays 3.28084 ft. Switching To to Centimeters (cm) displays 100 cm." },
-            { heading: "Supported length units", text: "Choose meters (m), kilometers (km), centimeters (cm), millimeters (mm), inches (inch), feet (ft), yards (yd) or miles (mile). Conversion goes through meters; an inch is 0.0254 meters and a mile is 1609.344 meters. Other length units and area or volume conversions are not available." },
+            { heading: "Supported length units", text: "Choose meters (m), kilometers (km), centimeters (cm), millimeters (mm), inches (inch), feet (ft), yards (yd) or miles (mile). Conversion goes through meters; an inch is 0.0254 meters and a mile is 1609.344 meters. Other length units are not available; use the Area Converter for areas and the Volume Converter for volumes." },
             { heading: "Rounding and numeric input", text: "Results are rounded to at most six decimal places, with trailing zeros removed. Very small results can round to zero. The calculation uses ordinary JavaScript numbers, not arbitrary-precision arithmetic; displayed decimals do not guarantee measurement accuracy. The whole value must be a number: a blank value displays “Invalid input: enter a number.”, and a value too large to represent displays “Invalid input: the number is too large.” If the converted result is too large to represent, such as 1e308 miles in millimeters, the tool shows “Result is out of range for this conversion.” instead of a number; converting a very large value to the same unit still works, so 1e308 meters stays 1e+308 m. Rounding is only a display choice: it does not make a measurement more or less accurate, so check the selected units and the precision of your source value." },
         ],
         relatedToolId: ["weight-converter", "calculator"],
@@ -49,6 +49,94 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
             { heading: "Rounding and numeric input", text: "Results are rounded to at most six decimal places and trailing zeros are removed. Very small results can round to zero. Ordinary JavaScript numbers have finite precision; this display does not provide arbitrary precision or establish the accuracy of a measurement. The whole value must be a number: a blank value displays “Invalid input: enter a number.”, and a value too large to represent displays “Invalid input: the number is too large.” If the converted result is too large to represent, such as 1e308 kilograms in grams, the tool shows “Result is out of range for this conversion.” instead of a number; converting a very large value to the same unit still works, so 1e308 grams stays 1e+308 g. Rounding is only a display choice: it does not make a measurement more or less accurate, so check the selected units and the precision of your source value." },
         ],
         relatedToolId: ["length-converter", "calculator"],
+    },
+    "temperature-converter": {
+        instruction: [
+            "Enter a temperature in Value as a plain decimal number, such as 25, -40 or 98.6.",
+            "Choose the unit of that temperature in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a temperature", text: "From describes the temperature you entered and To describes the result. For example, 0 with From Celsius (°C) and To Fahrenheit (°F) gives 32 °F, and 100 with To Kelvin (K) gives 373.15 K. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Absolute zero", text: "No temperature can be lower than absolute zero: 0 K, -273.15 °C or -459.67 °F. A lower value is rejected rather than adjusted, even when From and To are the same unit." },
+            { heading: "Temperatures are not temperature differences", text: "This tool converts a temperature reading. A change or difference in temperature scales differently: a rise of 1 °C is a rise of 1.8 °F, but a reading of 1 °C is 33.8 °F. Temperature differences and the Rankine scale are not supported." },
+            { heading: "Defining relationships and source", text: "K = °C + 273.15 and K = (°F + 459.67) × 5/9, so °C = K - 273.15 and °F = K × 9/5 - 459.67. These exact relationships follow the National Institute of Standards and Technology guide NIST SP 811." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 °F is about -17.2222222222222222 °C. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + or - sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["length-converter", "weight-converter"],
+    },
+    "volume-converter": {
+        instruction: [
+            "Enter a volume in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that volume in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a volume", text: "From describes the volume you entered and To describes the result. For example, 1 with From US liquid gallons (US liquid gal) and To Litres (L) gives 3.785411784 L, and 2 with From Litres (L) and To Millilitres (mL) gives 2000 mL. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "US liquid and Imperial units are different", text: "A US liquid gallon and an Imperial gallon are different sizes: 1 US liquid gallon is 3.785411784 L and 1 Imperial gallon is 4.54609 L, so 1 US liquid gallon is about 0.832674184628988867 Imperial gallons. Their fluid ounces differ too: 1 US fluid ounce is 29.5735295625 mL and 1 Imperial fluid ounce is 28.4130625 mL. Every customary unit is labelled US or Imperial, and the copied result keeps that label." },
+            { heading: "Defining factors and sources", text: "1 L is 0.001 m³ and 1 mL is 1 cm³. The US liquid gallon is 231 cubic inches with the inch exactly 0.0254 m, which makes it 0.003785411784 m³; it holds 128 US fluid ounces, 8 US liquid pints or 4 US liquid quarts. The Imperial gallon is exactly 4.54609 L and holds 160 Imperial fluid ounces, 8 Imperial pints or 4 Imperial quarts. These definitions follow the National Institute of Standards and Technology (NIST), the US Code of Federal Regulations and the UK Weights and Measures Act 1985." },
+            { heading: "Supported volumes and limits", text: "Volumes cannot be negative; zero is accepted. US dry measures, cups, tablespoons, teaspoons and barrels are not supported, and the tool converts a volume, not a mass, so it cannot turn litres of a liquid into kilograms." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 L is about 0.264172052358148415 US liquid gal. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["area-converter", "length-converter"],
+    },
+    "area-converter": {
+        instruction: [
+            "Enter an area in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that area in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert an area", text: "From describes the area you entered and To describes the result. For example, 1 with From International acres (ac) and To Square feet (ft²) gives 43560 ft², and 2 with From Square metres (m²) and To Square millimetres (mm²) gives 2000000 mm². Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Square units are squared lengths", text: "A square unit is a square whose sides are one length unit, so its size is the length factor multiplied by itself. A foot is 0.3048 m, so a square foot is 0.09290304 m², not 0.3048 m², and 1 m² is about 10.7639104167097223 ft². Likewise 1 m² is 1000000 mm² because a metre is 1000 mm." },
+            { heading: "Defining factors and sources", text: "The square units square the exact international lengths: 1 mm is 0.001 m, 1 cm is 0.01 m, 1 km is 1000 m, 1 inch is 0.0254 m, 1 foot is 0.3048 m, 1 yard is 0.9144 m and 1 mile is 1609.344 m. 1 hectare (ha) is 10000 m². 1 international acre is 43560 ft², which is 4046.8564224 m², and 1 square mile is 2589988.110336 m², or 640 acres. These definitions follow the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44." },
+            { heading: "Supported areas and limits", text: "Areas cannot be negative; zero is accepted. Acres are international acres; US survey acres and other US survey units are not supported, and the tool converts an area, not a length, so it cannot turn square feet into feet." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 ha is about 2.47105381467165342 ac. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["length-converter", "volume-converter"],
+    },
+    "speed-converter": {
+        instruction: [
+            "Enter a speed in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that speed in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a speed", text: "From describes the speed you entered and To describes the result. For example, 60 with From Miles per hour (mph) and To Kilometres per hour (km/h) gives 96.56064 km/h, and 1 with From Metres per second (m/s) and To Kilometres per hour (km/h) gives 3.6 km/h. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Defining factors and sources", text: "Each unit is a length per unit of time, built from exact definitions: 1 hour is 3600 seconds, 1 kilometre is 1000 m, 1 international mile is 1609.344 m, 1 international foot is 0.3048 m and 1 international nautical mile is 1852 m. So 1 km/h is 1000/3600 m/s, 1 mph is exactly 0.44704 m/s or 1.609344 km/h, 1 ft/s is 0.3048 m/s or 1.09728 km/h, and 1 knot, one nautical mile per hour, is exactly 1.852 km/h or 463/900 m/s. These definitions follow the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44." },
+            { heading: "Supported speeds and limits", text: "Speed here is a magnitude without direction, so it cannot be negative; zero is accepted. The tool does not convert velocities with a direction, Mach numbers, which depend on the speed of sound in the surrounding air, acceleration, running or walking pace such as minutes per mile, or fuel economy." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded once to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 100 km/h is about 62.137119223733397 mph and 1 knot is about 0.514444444444444444 m/s. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign. Commas, spaces inside the number and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["length-converter", "time-arithmetic"],
+    },
+    "data-storage-converter": {
+        instruction: [
+            "Enter a data storage amount in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that amount in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the exact result, written out in full.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a data storage amount", text: "From describes the amount you entered and To describes the result. For example, 1 with From Gigabyte (GB) and To Gibibyte (GiB) gives 0.931322574615478515625 GiB, and 1 with From Kibibyte (KiB) and To Byte (B) gives 1024 B. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Bits, bytes and the two kinds of prefix", text: "Lowercase bit is the bit and uppercase B is the byte, and 1 B is 8 bit. The decimal prefixes kilo, mega, giga, tera and peta use powers of 1000: 1 kB is 1000 B, 1 MB is 1000000 B and 1 GB is 1000000000 B. The binary prefixes kibi, mebi, gibi, tebi and pebi use powers of 1024: 1 KiB is 1024 B, 1 MiB is 1048576 B and 1 GiB is 1073741824 B. They are different units, not two spellings of the same one, so kB and KiB differ, as do GB and GiB: 1 KiB is 1.024 kB and 1 GiB is 1.073741824 GB. Symbols are case-sensitive, and KB, Kb and Mb are not accepted as other names for kB or MB. These definitions follow the SI prefixes in the National Institute of Standards and Technology (NIST) SP 330 and the binary prefixes of the International Electrotechnical Commission (IEC) as summarized by NIST." },
+            { heading: "Fractions and what the tool does not cover", text: "Fractions are mathematical equivalents: 0.5 B is 4 bit and 1 bit is 0.125 B. A fractional bit is not something a device can address or store on its own. The usable space a device reports can be smaller than its labelled size for reasons this tool does not model, such as formatting, file-system allocation and reserved space. The tool converts stored amounts only: it has no transfer rates such as bits per second, download times, compression or exabyte units." },
+            { heading: "Exact arithmetic and large values", text: "Every unit is a whole number of bits, and every factor is built from powers of 2 and 5, so each result ends and is shown exactly, in full, without rounding or exponent notation. Very large values keep every digit: 1 PiB is 9007199254740992 bit, and 9007199254740993 bit is 1125899906842624.125 B. Exact arithmetic does not make the original amount more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign; a negative amount is rejected and zero is accepted. Commas, spaces inside the number, unit names in the Value field and exponents such as 1e3 are rejected with a message under the field. A result can be longer than the input allows, so a very long result cannot always be entered again. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["base64-encoder-decoder", "percentage-calculator"],
     },
     "html-text-extractor": {
         instruction: [

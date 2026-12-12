@@ -95,6 +95,10 @@ corrected in the test support code; see
 [TESTING](TESTING.md#modifier-clicked-new-tabs-ci-r1-def-21). Both native
 failures keep their results, and no retry policy was added.
 
+For PR #76, run 48576203546 attempt 1 also failed in the `coexist` lane (job
+149257265819) beside `discovery-enabled` (job 149257265356). Both passed on the
+same-commit retry and are retained as transient flakes.
+
 For local aggregate validation, run `npm run verify`. This command runs the
 same four checks sequentially with a shared `RUN_ID` and per-command logs; it
 does not include E2E or Container and does not replace the required hosted
@@ -394,9 +398,22 @@ campaign is required solely because a documentation-only build deployed.
 
 Step 8 and historical storage compaction completed. For future campaigns,
 follow the [development storage lifecycle](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle):
-plan the workspace budget, avoid redundant dependency/build copies, retain
-immutable final-verifier dependencies and meaningful historical results, and
-retire qualified disposable resources after each campaign. Thresholds are
-planning controls; automated retention/budget enforcement has not yet been
-implemented. Existing branch protection, CI jobs, artifact retention and
+account for storage (no fixed project size blocks execution), avoid redundant
+dependency/build copies, retain immutable final-verifier dependencies and
+meaningful historical results, and retire qualified disposable resources after
+each campaign. The lifecycle is a planning control; automated retention
+enforcement has not yet been implemented. Existing branch protection, CI jobs, artifact retention and
 validation requirements are unchanged by this documentation record.
+
+### v0.7.0 release gates
+
+The implementation candidate `639b5a663706ea5556dec758a4d08cdacd1a7313` passed
+all 18 required application jobs on `validation/v0.7.0-readiness-639b5a66` and
+on validation-only PR #78 (closed without merge), each at the first attempt,
+with CodeQL JavaScript/TypeScript and Actions analyses on the same commit. That
+evidence does not qualify a later commit: the release head requires its own 18
+jobs and CodeQL, and merged master requires its own campaign. Watch item (DEF-21
+responsibility): one earlier local AdSense lane run failed a `compress-pdf` One
+Dark 390 px test by a 5 s timeout that did not reproduce. It stays open;
+investigate recurrence instead of retrying or weakening the assertion. See the
+[plan](plans/v0.7.0-implementation-plan.md#b6-implementation-completeness-and-documentation-record-2026-12-11).

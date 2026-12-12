@@ -22,6 +22,16 @@ import { AgeCalculatorTool } from "./time/AgeCalculatorTool";
 import { calculateAge } from "./time/ageCalculator";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { calculatePercentage } from "./math/percentageCalculator";
+import { TemperatureConverterTool } from "./converter/TemperatureConverterTool";
+import { convertTemperature } from "./converter/temperatureConverter";
+import { VolumeConverterTool } from "./converter/VolumeConverterTool";
+import { convertVolume } from "./converter/volumeConverter";
+import { AreaConverterTool } from "./converter/AreaConverterTool";
+import { convertArea } from "./converter/areaConverter";
+import { SpeedConverterTool } from "./converter/SpeedConverterTool";
+import { convertSpeed } from "./converter/speedConverter";
+import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
+import { convertDataStorage } from "./converter/dataStorageConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -376,7 +386,249 @@ it("labels the percentage calculator controls exactly as the guide instructions 
     expect([...host.querySelectorAll("label")].map(label => label.textContent!.trim())).toEqual(["Calculation type", "Adjustment direction", "Original value", "Percentage (%)"]);
 });
 
-const proseOf = (id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");
+it.each([
+    ["0", "c", "f", "32", "gives 32 °F"],
+    ["100", "c", "k", "373.15", "373.15 K"],
+    ["0", "k", "c", "-273.15", "-273.15 °C"],
+    ["0", "k", "f", "-459.67", "-459.67 °F"],
+    ["1", "c", "f", "33.8", "a reading of 1 °C is 33.8 °F"],
+    ["1", "f", "c", "-17.2222222222222222", "1 °F is about -17.2222222222222222 °C"],
+] as const)("verifies the temperature guide example %s %s to %s through convertTemperature", (raw, from, to, value, phrase) => {
+    const result = convertTemperature(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("temperature-converter")).toContain(phrase);
+});
+
+it("verifies the temperature guide's absolute-zero, rounding and input claims through convertTemperature", () => {
+    const prose = proseOf("temperature-converter");
+    for (const [raw, unit] of [["-0.01", "k"], ["-273.16", "c"], ["-459.68", "f"]] as const) {
+        expect(convertTemperature(raw, unit, unit)).toMatchObject({ ok: false, code: "below-absolute-zero" });
+    }
+    expect(prose).toContain("even when From and To are the same unit");
+    const repeating = convertTemperature("1", "f", "c");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertTemperature("1".repeat(31), "c", "f")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertTemperature(`0.${"1".repeat(25)}`, "c", "f")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertTemperature(rejected, "c", "f")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("NIST SP 811");
+});
+
+it("labels the temperature converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(TemperatureConverterTool, { toolId: "temperature-converter" })));
+    const instruction = getToolGuide("temperature-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "us-gal", "l", "3.785411784", "gives 3.785411784 L"],
+    ["2", "l", "ml", "2000", "gives 2000 mL"],
+    ["1", "imp-gal", "l", "4.54609", "1 Imperial gallon is 4.54609 L"],
+    ["1", "us-gal", "imp-gal", "0.832674184628988867", "about 0.832674184628988867 Imperial gallons"],
+    ["1", "us-fl-oz", "ml", "29.5735295625", "1 US fluid ounce is 29.5735295625 mL"],
+    ["1", "imp-fl-oz", "ml", "28.4130625", "1 Imperial fluid ounce is 28.4130625 mL"],
+    ["1", "l", "us-gal", "0.264172052358148415", "1 L is about 0.264172052358148415 US liquid gal"],
+    ["1", "us-gal", "us-fl-oz", "128", "it holds 128 US fluid ounces"],
+    ["1", "imp-gal", "imp-fl-oz", "160", "holds 160 Imperial fluid ounces"],
+] as const)("verifies the volume guide example %s %s to %s through convertVolume", (raw, from, to, value, phrase) => {
+    const result = convertVolume(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("volume-converter")).toContain(phrase);
+});
+
+it("verifies the volume guide's negative, rounding and input claims through convertVolume", () => {
+    const prose = proseOf("volume-converter");
+    expect(convertVolume("-1", "l", "l")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertVolume("0", "l", "us-gal")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("Volumes cannot be negative; zero is accepted.");
+    const repeating = convertVolume("1", "l", "us-gal");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertVolume("1".repeat(31), "l", "ml")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertVolume(`0.${"1".repeat(25)}`, "l", "ml")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertVolume(rejected, "l", "ml")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    for (const unsupported of ["us-cup", "us-dry-gal", "us-tbsp"]) expect(convertVolume("1", unsupported as "l", "l")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("US dry measures, cups, tablespoons, teaspoons and barrels are not supported");
+    for (const source of ["National Institute of Standards and Technology", "Code of Federal Regulations", "Weights and Measures Act 1985"]) expect(prose).toContain(source);
+});
+
+it("labels the volume converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(VolumeConverterTool, { toolId: "volume-converter" })));
+    const instruction = getToolGuide("volume-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "acre", "ft2", "43560", "gives 43560 ft²"],
+    ["2", "m2", "mm2", "2000000", "gives 2000000 mm²"],
+    ["1", "ft2", "m2", "0.09290304", "a square foot is 0.09290304 m²"],
+    ["1", "m2", "ft2", "10.7639104167097223", "1 m² is about 10.7639104167097223 ft²"],
+    ["1", "m2", "mm2", "1000000", "1 m² is 1000000 mm²"],
+    ["1", "ha", "m2", "10000", "1 hectare (ha) is 10000 m²"],
+    ["1", "acre", "m2", "4046.8564224", "which is 4046.8564224 m²"],
+    ["1", "mi2", "m2", "2589988.110336", "1 square mile is 2589988.110336 m²"],
+    ["1", "mi2", "acre", "640", "or 640 acres"],
+    ["1", "ha", "acre", "2.47105381467165342", "1 ha is about 2.47105381467165342 ac"],
+] as const)("verifies the area guide example %s %s to %s through convertArea", (raw, from, to, value, phrase) => {
+    const result = convertArea(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("area-converter")).toContain(phrase);
+});
+
+it("verifies the area guide's negative, rounding, survey-unit and input claims through convertArea", () => {
+    const prose = proseOf("area-converter");
+    expect(convertArea("-1", "m2", "m2")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertArea("0", "m2", "ft2")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("Areas cannot be negative; zero is accepted.");
+    const repeating = convertArea("1", "m2", "ft2");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertArea("1".repeat(31), "m2", "ft2")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertArea(`0.${"1".repeat(25)}`, "m2", "ft2")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertArea(rejected, "m2", "ft2")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    for (const unsupported of ["us-survey-acre", "survey-ft2", "m"]) expect(convertArea("1", unsupported as "m2", "m2")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("US survey acres and other US survey units are not supported");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
+});
+
+it("labels the area converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(AreaConverterTool, { toolId: "area-converter" })));
+    const instruction = getToolGuide("area-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it("points the Length guide to the separate Area and Volume converters", () => {
+    const prose = proseOf("length-converter");
+    expect(prose).toContain("use the Area Converter for areas and the Volume Converter for volumes");
+    expect(prose).not.toContain("area or volume conversions are not available");
+});
+
+it.each([
+    ["60", "mph", "km-h", "96.56064", "gives 96.56064 km/h"],
+    ["1", "m-s", "km-h", "3.6", "gives 3.6 km/h"],
+    ["1", "mph", "m-s", "0.44704", "1 mph is exactly 0.44704 m/s"],
+    ["1", "mph", "km-h", "1.609344", "or 1.609344 km/h"],
+    ["1", "ft-s", "m-s", "0.3048", "1 ft/s is 0.3048 m/s"],
+    ["1", "ft-s", "km-h", "1.09728", "or 1.09728 km/h"],
+    ["1", "knot", "km-h", "1.852", "is exactly 1.852 km/h"],
+    ["900", "knot", "m-s", "463", "or 463/900 m/s"],
+    ["100", "km-h", "mph", "62.137119223733397", "100 km/h is about 62.137119223733397 mph"],
+    ["1", "knot", "m-s", "0.514444444444444444", "1 knot is about 0.514444444444444444 m/s"],
+] as const)("verifies the speed guide example %s %s to %s through convertSpeed", (raw, from, to, value, phrase) => {
+    const result = convertSpeed(raw, from, to);
+    expect(result.ok && result.text).toBe(value);
+    expect(proseOf("speed-converter")).toContain(phrase);
+});
+
+it("verifies the speed guide's negative, rounding, unsupported-quantity and input claims through convertSpeed", () => {
+    const prose = proseOf("speed-converter");
+    expect(convertSpeed("-1", "m-s", "m-s")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertSpeed("0", "km-h", "mph")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("it cannot be negative; zero is accepted.");
+    const repeating = convertSpeed("100", "km-h", "mph");
+    expect(repeating.ok && repeating.rounded).toBe(true);
+    expect(convertSpeed("60", "mph", "km-h")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertSpeed("1".repeat(31), "km-h", "mph")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertSpeed(`0.${"1".repeat(25)}`, "km-h", "mph")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3"]) expect(convertSpeed(rejected, "km-h", "mph")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    for (const unsupported of ["mach", "min-per-mile", "mpg", "m-s2"]) expect(convertSpeed("1", unsupported as "m-s", "m-s")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("Mach numbers");
+    expect(prose).toContain("fuel economy");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
+    expect(prose).not.toContain("Data Storage");
+});
+
+it("labels the speed converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(SpeedConverterTool, { toolId: "speed-converter" })));
+    const instruction = getToolGuide("speed-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "GB", "GiB", "0.931322574615478515625", "gives 0.931322574615478515625 GiB"],
+    ["1", "KiB", "B", "1024", "gives 1024 B"],
+    ["1", "B", "bit", "8", "1 B is 8 bit"],
+    ["1", "kB", "B", "1000", "1 kB is 1000 B"],
+    ["1", "MB", "B", "1000000", "1 MB is 1000000 B"],
+    ["1", "GB", "B", "1000000000", "1 GB is 1000000000 B"],
+    ["1", "MiB", "B", "1048576", "1 MiB is 1048576 B"],
+    ["1", "GiB", "B", "1073741824", "1 GiB is 1073741824 B"],
+    ["1", "KiB", "kB", "1.024", "1 KiB is 1.024 kB"],
+    ["1", "GiB", "GB", "1.073741824", "1 GiB is 1.073741824 GB"],
+    ["0.5", "B", "bit", "4", "0.5 B is 4 bit"],
+    ["1", "bit", "B", "0.125", "1 bit is 0.125 B"],
+    ["1", "PiB", "bit", "9007199254740992", "1 PiB is 9007199254740992 bit"],
+    ["9007199254740993", "bit", "B", "1125899906842624.125", "9007199254740993 bit is 1125899906842624.125 B"],
+] as const)("verifies the data storage guide example %s %s to %s through convertDataStorage", (raw, from, to, value, phrase) => {
+    const result = convertDataStorage(raw, from, to);
+    expect(result).toEqual({ ok: true, text: value, rounded: false });
+    expect(proseOf("data-storage-converter")).toContain(phrase);
+});
+
+it("verifies the data storage guide's prefix, case, exactness, scope and input claims through convertDataStorage", () => {
+    const prose = proseOf("data-storage-converter");
+    expect(convertDataStorage("1", "kB", "KiB")).toMatchObject({ ok: true, text: "0.9765625" });
+    expect(prose).toContain("not two spellings of the same one, so kB and KiB differ, as do GB and GiB");
+    for (const rejected of ["KB", "Kb", "Mb"]) expect(convertDataStorage("1", rejected as "kB", "B")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("KB, Kb and Mb are not accepted as other names for kB or MB");
+    expect(convertDataStorage(`${"9".repeat(30)}.${"9".repeat(24)}`, "PiB", "bit")).toMatchObject({ ok: true, rounded: false });
+    expect(convertDataStorage("0.000000000000000000000001", "bit", "PiB")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("shown exactly, in full, without rounding or exponent notation");
+    expect(prose).not.toContain("Rounded to 18 significant digits");
+    expect(convertDataStorage("-1", "B", "B")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertDataStorage("0", "GB", "GiB")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("a negative amount is rejected and zero is accepted");
+    expect(convertDataStorage("1".repeat(31), "GB", "GiB")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertDataStorage(`0.${"1".repeat(25)}`, "GB", "GiB")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3", "1 GB"]) expect(convertDataStorage(rejected, "GB", "GiB")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    const longResult = convertDataStorage("1", "bit", "PiB");
+    expect(longResult.ok && longResult.text.split(".")[1].length).toBeGreaterThan(24);
+    expect(convertDataStorage(longResult.ok ? longResult.text : "", "PiB", "bit")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("a very long result cannot always be entered again");
+    for (const unsupported of ["bps", "Mbps", "EB", "EiB", "KB"]) expect(convertDataStorage("1", unsupported as "B", "B")).toMatchObject({ ok: false, code: "invalid-unit" });
+    for (const scope of ["transfer rates such as bits per second", "download times", "exabyte units", "file-system allocation"]) expect(prose).toContain(scope);
+    for (const source of ["(NIST) SP 330", "International Electrotechnical Commission (IEC)"]) expect(prose).toContain(source);
+    expect(prose).not.toMatch(/Currency/);
+});
+
+it("labels the data storage converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(DataStorageConverterTool, { toolId: "data-storage-converter" })));
+    const instruction = getToolGuide("data-storage-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+const proseOf =(id: string) => getToolGuide(id)!.section.map(section => section.text).join(" ");
 async function typeInto(element: HTMLTextAreaElement, value: string) {
     await act(async () => {
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(element, value);

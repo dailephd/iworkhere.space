@@ -2,7 +2,8 @@
 
 ## v0.5.0 utility contracts
 
-`src/module/tool/registry.ts` owns the 30 tool identities, display names,
+`src/module/tool/registry.ts` owns the tool identities (35 in v0.7.0;
+30 in v0.6.1), display names,
 categories and metadata. Since v0.6.1 M3 it holds no component registrations: the
 implementations are bound to these ids by `componentRegistry.client.tsx`. The nine v0.5.0 additions occupy
 seven Developer entries and two Text entries. Text / HTML Converter expands an
@@ -33,6 +34,50 @@ differences.", tags `percentage`, `percent`, `discount`, `increase`,
 false`. Processing, including the private exact rational arithmetic, is owned by
 `percentageCalculator.ts`; see [PercentageCalculator](PercentageCalculator.md).
 No earlier registration moves.
+
+v0.7.0 B1 appends Temperature Converter (`temperature-converter`) after
+Percentage Calculator: category `converter`, SEO title "Temperature
+Converter", description "Convert temperatures between Celsius, Fahrenheit and
+Kelvin.", tags `temperature`, `celsius`, `fahrenheit`, `kelvin`, `weather`,
+`unit-conversion`, `client-only` + `offline`,
+`statePolicy: { persist: "none", shareableQuery: false }`, `adsEligible:
+false`. Processing is owned by `temperatureConverter.ts` and the converter
+family's `converterArithmetic.ts`; see
+[TemperatureConverter](TemperatureConverter.md). No earlier registration moves.
+
+v0.7.0 B2 appends Volume Converter (`volume-converter`) and then Area
+Converter (`area-converter`), both category `converter`, `client-only` +
+`offline`, `statePolicy: { persist: "none", shareableQuery: false }` and
+`adsEligible: false`. Volume: description "Convert metric, US liquid and
+Imperial volume units.", tags `volume`, `liter`, `litre`, `milliliter`,
+`gallon`, `fluid-ounce`, `unit-conversion`; see
+[VolumeConverter](VolumeConverter.md). Area: description "Convert metric and
+customary area measurements.", SEO description "Convert square metres, square
+feet, hectares, international acres and other supported area units locally in
+your browser.", tags `area`, `square-meter`, `square-foot`, `hectare`, `acre`,
+`unit-conversion`; see [AreaConverter](AreaConverter.md). No earlier
+registration moves.
+
+v0.7.0 B3 appends Speed Converter (`speed-converter`), category `converter`,
+`client-only` + `offline`, `statePolicy: { persist: "none", shareableQuery:
+false }` and `adsEligible: false`: description "Convert speed between metric,
+customary and nautical units.", SEO title "Speed Converter", SEO description
+"Convert metres per second, kilometres per hour, miles per hour, feet per second
+and knots locally in your browser.", tags `speed`, `velocity`, `mph`, `km-h`,
+`knot`, `unit-conversion`; see [SpeedConverter](SpeedConverter.md). The
+registry now holds 34 tools, six of them converters. No earlier registration
+moves.
+
+v0.7.0 B4 appends Data Storage Converter (`data-storage-converter`), category
+`converter`, `client-only` + `offline`, `statePolicy: { persist: "none",
+shareableQuery: false }` and `adsEligible: false`: description "Convert bits,
+bytes, and decimal or binary data storage units.", SEO title "Data Storage
+Converter", SEO description "Convert bits, bytes, kilobytes, gigabytes and
+binary storage units locally in your browser with exact arithmetic.", tags
+`data-storage`, `bits`, `bytes`, `kilobyte`, `gigabyte`, `binary-prefix`,
+`unit-conversion`; see [DataStorageConverter](DataStorageConverter.md). The
+registry now holds 35 tools, seven of them converters, which completes the
+v0.7.0 catalog. No earlier registration moves.
 
 | Tool and slug | Processing owner | Contract |
 |---|---|---|

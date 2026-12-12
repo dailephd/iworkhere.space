@@ -2,7 +2,9 @@
 
 ## Current route inventory
 
-In v0.6.0, `src/app/sitemap.ts` derives 48 canonical URLs:
+In v0.7.0, `src/app/sitemap.ts` derives 53 canonical URLs
+(the same structure with 35 tool routes). v0.6.1 and v0.6.0 derive 48
+canonical URLs:
 five fixed pages, 30 tool routes, seven category pages, the workflow hub, four
 operational workflow pages and `/guide`. v0.5.0 had 45 canonical URLs,
 with 27 tool routes. The Guide finder uses the metadata title `Find the Right

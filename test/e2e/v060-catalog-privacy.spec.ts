@@ -34,7 +34,7 @@ const AGE_DESCRIPTION = "Calculate calendar age, elapsed days and the next birth
 test("the canonical tool appears once on Home, Discover, the Time category and the sitemap, with its own metadata", async ({ page, request }) => {
     await page.goto("/");
     const main = page.getByRole("main");
-    await expect(main.locator('a.catalog-card[href^="/tool/"]')).toHaveCount(30);
+    await expect(main.locator('a.catalog-card[href^="/tool/"]')).toHaveCount(35);
     const card = main.locator(`a.catalog-card[href="${PATH}"]`);
     await expect(card).toHaveCount(1);
     await expect(card.locator("h3")).toHaveText(NAME);
@@ -55,8 +55,8 @@ test("the canonical tool appears once on Home, Discover, the Time category and t
 
     const xml = await (await request.get("/sitemap.xml")).text();
     const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-    expect(location).toHaveLength(48);
-    expect(new Set(location).size).toBe(48);
+    expect(location).toHaveLength(53);
+    expect(new Set(location).size).toBe(53);
     expect(location.filter(url => url === `https://iworkhere.space${PATH}`)).toHaveLength(1);
     // B3 adds the Percentage Calculator URL exactly once; it is a Math tool, never a Time tool.
     expect(location.filter(url => /percentage-calculator/.test(url))).toEqual(["https://iworkhere.space/tool/percentage-calculator"]);

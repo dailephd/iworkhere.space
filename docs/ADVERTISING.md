@@ -17,6 +17,7 @@ For v0.6.1 production, TinyAdz stays off. The owner deferred all TinyAdz-specifi
 release verification and further test corrections to a separately authorized
 activation task. Historical failures remain recorded. Existing advertising
 denial, privacy, consent and provider-isolation checks remain release coverage.
+v0.7.0 activates no advertising: both live providers stay disabled.
 
 The default mode is `TINYADZ_MODE=off`. Empty and invalid values also resolve
 to off. The setting is resolved by the root layout and may be captured in
@@ -116,13 +117,15 @@ Verification does not require live ads. These identifiers are public configurati
 
 ## Page eligibility
 
-Twelve registered utilities set `adsEligible: false` for page-level AdSense
+Seventeen registered utilities set `adsEligible: false` for page-level AdSense
 injection: Password Generator, Base64 Encoder / Decoder, URL Encoder /
 Decoder, JWT Decoder, Regex Tester, Hash Generator, Text Diff, Markdown /
 HTML Converter, Text / HTML Converter, (v0.6.0 B1) Timestamp / Date
-Converter, (v0.6.0 B2) Age Calculator and (v0.6.0 B3) Percentage Calculator.
+Converter, (v0.6.0 B2) Age Calculator, (v0.6.0 B3) Percentage Calculator,
+(v0.7.0 B1) Temperature Converter, (v0.7.0 B2) Volume Converter and Area
+Converter, (v0.7.0 B3) Speed Converter and (v0.7.0 B4) Data Storage Converter.
 The general Calculator keeps its inherited default eligibility. UUID Generator omits the flag, so it retains default eligibility
-subject to the deployment gate. All 30 utilities are excluded from TinyAdz.
+subject to the deployment gate. All 35 utility routes are excluded from TinyAdz.
 Registry tests assert eligibility by tool identity, never by list position. Both providers use the shared document
 navigation policy when they are effectively enabled.
 
@@ -193,7 +196,7 @@ does not supply executable acceptance for this page.
   TinyAdz-specific verification remains outstanding for separate activation.
   GP-07 verified production AdSense false and TinyAdz default-off before merge.
 - `LIVE_PROVIDER_ACCEPTANCE` = blocked on the owner-side prerequisites below.
-- `ADVERTISING_ACTIVATION_AUTHORIZED=false` for v0.6.1 maintenance.
+- `ADVERTISING_ACTIVATION_AUTHORIZED=false` for v0.6.1 maintenance and v0.7.0.
 
 ### AdSense
 
@@ -265,7 +268,7 @@ checked before tests run. Each result belongs to its own mode.
 The unit contracts cover frame and slot eligibility, initialization and
 tool-error fallback. Browser contracts cover invalid routes, support
 suppression, placement, absence of reserved space, provider failure and
-navigation privacy boundaries, including all twelve ineligible tools.
+navigation privacy boundaries, including all seventeen ineligible tools of v0.7.0 (thirteen at the v0.7.0 B1 checkpoint, twelve in v0.6.1).
 The 2026-10-27 controlled layout review used three tools at 1280x720 and
 390x844 and recorded the labeled top unit, desktop rail and no horizontal
 overflow. The container gate uses disabled advertising defaults and verifies

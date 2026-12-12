@@ -3,15 +3,35 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The public application is v0.6.1, published and initially deployed to Vercel
-Production on 2026-12-09. It contains 30 utilities across seven categories,
-four browser-local workflows and a Guide finder. This maintenance version
-covers correctness, security, reliability and deployment safeguards. The
-2026-12-10 closeout is complete with documented evidence limitations and
-owner deferrals. See the [numbered release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.6.1),
-[project status](docs/project-status.md) and [the changelog](CHANGELOG.md).
-Deployment, numbered GitHub Release publication and runtime acceptance are
-tracked separately.
+The current application version is **v0.7.0 — Converter Utility Expansion**. It
+contains 35 registered utilities across seven
+populated categories, including seven converter tools, with four browser-local
+workflows, a Guide finder and 53 canonical sitemap URLs.
+
+v0.7.0 adds five converters to the Converters category:
+
+- **Temperature Converter**: Celsius, Fahrenheit and kelvin absolute
+  temperatures, refusing values below absolute zero.
+- **Volume Converter**: metric units plus distinct US liquid and Imperial fluid
+  ounces, pints, quarts and gallons.
+- **Area Converter**: metric units, hectares, square inches, feet and yards,
+  international acres and square miles.
+- **Speed Converter**: m/s, km/h, mph, ft/s and knots.
+- **Data Storage Converter**: bits, bytes, decimal kB to PB and binary KiB to
+  PiB, with exact terminating decimal results.
+
+All five use exact rational arithmetic on the entered decimal and the defining
+unit ratios. This is mathematical exactness, not a statement about the accuracy
+of a measurement; a result that does not terminate is rounded to 18 significant
+digits and marked as rounded. Input is processed in the browser, is not stored,
+placed in the page address or sent to analytics, and the five tools are excluded
+from advertising. Each converter's code loads only on its own page, and a page
+that has been loaded once can be used offline.
+
+Source version, numbered GitHub Release, Vercel Production deployment and
+runtime acceptance are separate records. See
+[project status](docs/project-status.md), [the changelog](CHANGELOG.md) and the
+[releases page](https://github.com/dailephd/iworkhere.space/releases).
 
 v0.6.0 adds three browser-local tools:
 
@@ -32,6 +52,14 @@ v0.6.0 also keeps long Time Arithmetic results inside the result panel.
 
 GitHub Release and deployment records are verified separately from the source
 version.
+
+## Published v0.6.1 release
+
+v0.6.1 was published and initially deployed to Vercel Production on 2026-12-09.
+That maintenance version contains 30 utilities and covers correctness, security,
+reliability and deployment safeguards. Its 2026-12-10 closeout is complete with
+documented evidence limitations and owner deferrals. See the
+[numbered release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.6.1).
 
 ## Published v0.5.0 release
 
@@ -96,10 +124,10 @@ for the initial checkpoint.
 
 The separately validated A3 appearance test patch remains unintegrated.
 The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
-this milestone. The redesign baseline contained 18 individual tools. The v0.6.0 source
-extends the same catalog and navigation:
+this milestone. The redesign baseline contained 18 individual tools. The current
+catalog extends the same navigation:
 
-- Home (`/`) is the searchable catalog of the 30 individual tools in seven
+- Home (`/`) is the searchable catalog of the 35 individual tools in seven
   categories; it has no task, guide or workflow cards. `/discover` is the
   single-list search page, and each category has a page under `/category/<id>`.
 - `/workflows` and four detail pages (`prepare-image-for-upload`,
@@ -110,8 +138,8 @@ extends the same catalog and navigation:
   `src/module/content/toolFinder.ts`) that recommends a tool or a workflow. The
   four former `/guide/<slug>` URLs permanently redirect (HTTP 308) to the
   matching workflow; any other `/guide/<slug>` is a 404.
-- The v0.6.0 sitemap lists 48 canonical URLs (Home, Discover, About, Contact,
-  Privacy, `/guide`, `/workflows`, 4 workflow pages, 30 tools, 7 categories).
+- The sitemap lists 53 canonical URLs (Home, Discover, About, Contact,
+  Privacy, `/guide`, `/workflows`, 4 workflow pages, 35 tools, 7 categories).
 - Seven palettes (Original, Mineral, Oxblood, Signal, Cobalt, Amber, One Dark)
   resolve to 13 appearances: six palettes in light and dark, plus fixed-dark
   One Dark; System follows the operating system. Themes may differ in color,
@@ -225,6 +253,7 @@ Each Vitest run writes JSON and JUnit output under a unique
 
 ## Documentation
 
+- [v0.7.0 implementation plan](docs/plans/v0.7.0-implementation-plan.md) — frozen converter-wave specification with its dated implementation records
 - [v0.6.0 implementation plan](docs/plans/v0.6.0-implementation-plan.md) — three-tool expansion contracts, architecture and acceptance (implemented in the v0.6.0 source)
 - [v0.6.0 catalog architecture checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) — measured before/after results and follow-ups
 - `docs/plans/v0.4.3-implementation-plan.md` — frozen five-batch v0.4.3 scope and acceptance

@@ -44,6 +44,16 @@ Forbidden:
 - Do NOT write placeholder or "most likely" implementations.
 - Do NOT create a parallel subsystem when an existing owner can be extended.
 
+## Development workspace retention
+
+Follow the [storage lifecycle](docs/ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle).
+There is no fixed project-size ceiling. Targeted cleanup is mandatory at the
+end of each completed batch, with a comprehensive resource closeout after each
+version. Preserve user-owned state, final-verifier dependencies, unique
+evidence and rollback material; never purge a shared cache broadly. Write and
+verify the retirement intent before every destructive step, and verify a
+lossless archive before removing its original files.
+
 ## Design Philosophy
 
 Clarity over cleverness. Code should look like it was written by a careful senior engineer.
@@ -131,7 +141,7 @@ Adding a new tool:
 3. Complete category guidance, usage guide, finder, icon, generated reporting identity and independent acceptance inventories. The existing /tool/[slug] route and listings derive from the registry.
 4. Follow the frozen version plan for complete tests and runtime acceptance.
 
-Planned v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
+v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
 
 Tool component interface:
 

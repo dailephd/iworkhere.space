@@ -4,9 +4,9 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current public application is `0.6.1` — Correctness, Security and
-Architecture Maintenance, deployed on 2026-12-09. Numbered GitHub Release
-publication is tracked separately: v0.6.1 was published on 2026-12-09,
+The current application version is `0.7.0` — Converter Utility Expansion
+(Wave 1). Deployment and numbered GitHub Release publication are tracked
+separately: v0.6.1 was published and deployed on 2026-12-09,
 v0.6.0 on 2026-12-05 and
 v0.5.0 on 2026-12-03. Dashboard and Reporting remain at `0.1.0`.
 Historically, version `v0.4.2` was the preceding numbered GitHub
@@ -851,7 +851,7 @@ M9 separately.
 
 ## Version 0.7.0 — Converter Utility Expansion (Wave 1)
 
-**Status: planner scope and implementation specification frozen; implementation not started.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
+**Status: v0.7.0 scope implemented. Publication and deployment are recorded separately.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
 
 ### Goal and scope
 
@@ -866,7 +866,7 @@ Prove exact defining ratios and domain bounds with independent numerical tests, 
 **Status: proposed, not provisioned.** Prioritize this before requiring another
 authenticated Preview runtime acceptance gate. Version assignment and external
 resource creation require separate planning/owner authorization; do not expand
-the deployed v0.6.1 scope.
+the released application scope.
 
 - Establish a dedicated Neon staging database or isolated branch seeded with
   synthetic observability data. Use the existing schema and least-privilege
@@ -897,16 +897,35 @@ and [Reporting authentication](../reporting/README.md).
 The accepted compaction report reduced the whole project from 25.80 GB to
 4.97 GB logical (5.26 GB allocated). Do not reopen v0.6.1 for another cleanup.
 
-Project planning thresholds (decimal GB, logical whole-project census; also
-record allocated size and free disk space):
+Storage is managed by artifact lifecycle, not by size (policy corrected
+2026-12-11). The earlier planning thresholds (5 GB target, 6 GB warning, 8 GB
+review, and the v0.7.0 7.5 GB ceiling) are withdrawn; no fixed project size
+blocks execution.
 
-- Normal target: 5 GB.
-- Warning: 6 GB; identify new major allocations.
-- Mandatory storage review: 8 GB; document projected resource needs and
-  retirement plan before expanding the workspace.
+- Measure the whole project (decimal GB, logical and allocated bytes, free
+  disk space) as resource information, and account for new major allocations.
+- At the end of each completed batch, retire superseded build outputs,
+  disposable diagnostic scripts, redundant temporary copies, obsolete caches
+  and reproducible bulk that has no active consumer. Keep dependencies the next
+  batch needs.
+- After each version, perform a comprehensive resource closeout.
+- Cleanup is required even when disk space is plentiful. Preservation and
+  active-resource requirements take precedence, and there are no automatic
+  deletion triggers or implemented CI gates.
+- Assess actual volume capacity before large campaigns, keep one active
+  implementation environment per version and reuse compatible dependencies,
+  tools and browsers.
+- Before every destructive operation, verify path containment, ownership and
+  the absence of active consumers, name the evidence that is retained, write the
+  retirement intent to the receipt and verify that it persisted; then execute
+  and record the actual outcome.
+- Verify a lossless archive independently before removing its original files.
 
-These are planning controls, not automatic deletion triggers or implemented CI
-gates. Preservation and active-resource requirements take precedence.
+Recorded cleanup: on 2026-12-11 the v0.7.0 B1-R1 targeted CI-R1 cleanup took the
+project from 7,137,491,903 to 5,448,322,477 logical bytes (7,525,965,824 to
+5,743,763,456 allocated) by removing reproducible bulk and losslessly
+compressing diagnostic output. The local receipt is
+`.my-dev-kit-workflow/tmp/v0.7.0/implementation/b1/cleanup/ci-r1-cleanup-receipt.json`.
 
 | Improvement | Responsible owner |
 | --- | --- |
@@ -915,7 +934,7 @@ gates. Preservation and active-resource requirements take precedence.
 | Retain meaningful failure evidence and limit routine screenshot/video/trace bulk | Browser test harness |
 | Preserve immutable final build identities and exact required verification dependencies | Release workflow |
 | Compact superseded historical evidence; preserve original manifests and record retired members, rather than archiving reproducible bulk by default | Closeout workflow |
-| Estimate storage before large campaigns and report budget deviations | Orchestrator and Global Planner |
+| Account for storage before large campaigns and verify cleanup afterwards | Orchestrator and Global Planner |
 
 Retain meaningful historical reports, unique inputs/patches, original manifests,
 recovery material and the current final-verification closure. Superseded full
@@ -1153,7 +1172,7 @@ v0.6.0  Time & Everyday Calculators
 v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         Closeout complete 2026-12-10
         ↓
-v0.7.0  Converter Utility Expansion (Wave 1; planned)
+v0.7.0  Converter Utility Expansion (Wave 1)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1234,7 +1253,14 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint (2026-12-10): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
+Current checkpoint: v0.7.0 delivers the first converter wave (35 tools, seven
+categories, 53 sitemap URLs) under the
+[implementation plan](plans/v0.7.0-implementation-plan.md). Publication,
+deployment and post-release acceptance are recorded in
+[project status](project-status.md) as they occur. v0.8.0 remains proposed and
+unapproved and Currency remains deferred.
+
+Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
 Historical checkpoint (2026-12-05): v0.6.1 maintenance followed the
 [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1
