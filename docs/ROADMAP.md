@@ -851,7 +851,7 @@ M9 separately.
 
 ## Version 0.7.0 — Converter Utility Expansion (Wave 1)
 
-**Status: v0.7.0 scope implemented. Publication and deployment are recorded separately.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
+**Status: released 2026-12-12.** See [project status](project-status.md). The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
 
 ### Goal and scope
 
@@ -893,9 +893,12 @@ and [Reporting authentication](../reporting/README.md).
 
 ## Planned operational maintenance — development storage lifecycle
 
-**Status: proposed preventive improvements; current v0.6.1 cleanup complete.**
-The accepted compaction report reduced the whole project from 25.80 GB to
-4.97 GB logical (5.26 GB allocated). Do not reopen v0.6.1 for another cleanup.
+**Status: proposed preventive improvements; v0.6.1 and v0.7.0 closeouts complete.**
+The accepted v0.6.1 compaction report reduced the whole project from 25.80 GB
+to 4.97 GB logical (5.26 GB allocated). Do not reopen that completed cleanup
+campaign. The 2026-12-12 v0.7.0 closeout reduced allocation from 8.21 GB to
+6.22 GB. Retiring the separately protected v0.6.1 verification environment
+requires an explicit change to its retention contract.
 
 Storage is managed by artifact lifecycle, not by size (policy corrected
 2026-12-11). The earlier planning thresholds (5 GB target, 6 GB warning, 8 GB
@@ -1253,12 +1256,13 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint: v0.7.0 delivers the first converter wave (35 tools, seven
-categories, 53 sitemap URLs) under the
-[implementation plan](plans/v0.7.0-implementation-plan.md). Publication,
-deployment and post-release acceptance are recorded in
-[project status](project-status.md) as they occur. v0.8.0 remains proposed and
-unapproved and Currency remains deferred.
+Current checkpoint (2026-12-12): v0.7.0 is published, deployed and its
+resource closeout is complete. The first converter wave delivers 35 tools,
+seven categories and 53 sitemap URLs under the
+[implementation plan](plans/v0.7.0-implementation-plan.md). See
+[project status](project-status.md) for actual acceptance, retained verification
+capabilities and residual obligations. v0.8.0 remains proposed and unapproved
+and Currency remains deferred.
 
 Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 

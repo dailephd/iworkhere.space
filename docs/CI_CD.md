@@ -417,3 +417,12 @@ responsibility): one earlier local AdSense lane run failed a `compress-pdf` One
 Dark 390 px test by a 5 s timeout that did not reproduce. It stays open;
 investigate recurrence instead of retrying or weakening the assertion. See the
 [plan](plans/v0.7.0-implementation-plan.md#b6-implementation-completeness-and-documentation-record-2026-12-11).
+
+Release outcome (2026-12-12): release head
+`a7a2f70aa793e1e35f04e446ea7a06a371304a78` (PR #79) and merged master
+`754cc7b9957576e667c340e48499947a81d1bf02` each passed 18 of 18
+application jobs and CodeQL at the first attempt (CodeQL runs
+[48971942511](https://github.com/dailephd/iworkhere.space/actions/runs/48971942511)
+and [48979184288](https://github.com/dailephd/iworkhere.space/actions/runs/48979184288)).
+The `compress-pdf` watch did not recur; it stays open. Historical alerts
+#13 to #21 remain open and were not dismissed.

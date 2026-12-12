@@ -604,3 +604,16 @@ builds do not move that tag or imply a new application release. This records
 an observed deployment checkpoint, not perpetual alias identity. Step 8
 closeout and compaction were accepted complete; no additional production
 acceptance or deployment action is required for those cleanup tasks.
+
+## v0.7.0 production record (2026-12-12)
+
+Source `754cc7b9957576e667c340e48499947a81d1bf02`: Public
+`dpl_GNgdrCTJMF1eq2yX7jTt8rLusNgk`, Dashboard
+`dpl_F3W7A1uQoVjqkf6o61sqGE7eGKqG`, Reporting
+`dpl_EEgh2VJScbiLwNZrGn5jMapydYdx`, each Ready on its production domain
+by automatic assignment at the release checkpoint. The release-branch push
+produced Preview deployments only. GP-07 passed before merge. Authenticated
+Preview is still unprovisioned and both advertising providers remain disabled.
+See [project status](project-status.md) for the Production acceptance scope and
+limitations. This records the release deployment identities, not a permanent
+claim that later documentation-only deployments cannot supersede them.

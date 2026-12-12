@@ -7,10 +7,58 @@ Public application package `0.7.0`; Dashboard and Reporting retain independent
 Converters: 35 tools, seven converter tools, seven categories, four workflows
 and 53 canonical sitemap URLs.
 
-This section describes the release source. Release-head CI and CodeQL, the
-merge, merged-master CI, the tag and numbered GitHub Release, Vercel Production
-deployment and post-release acceptance are separate records; each is recorded
-after it occurs.
+v0.7.0 was published on 2026-12-12. Release head
+`a7a2f70aa793e1e35f04e446ea7a06a371304a78` passed all 18 required application
+jobs and CodeQL (JavaScript/TypeScript and Actions, no new alerts) on
+[PR #79](https://github.com/dailephd/iworkhere.space/pull/79).
+GP-07 passed immediately before merge: the three support endpoint overrides
+were absent, AdSense was disabled and no TinyAdz mode was set. PR #79 merged
+at 13:21:12 UTC as `754cc7b9957576e667c340e48499947a81d1bf02`, with the same
+tree as the release head; merged master passed all 18 jobs and both CodeQL
+analyses, each at the first attempt. Annotated tag `v0.7.0`
+(`187bf4b6b4c1407d682ed64a2f6d0e372c2c9c53`) peels to the merge commit,
+and the [GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.7.0)
+was published at 14:35:17 UTC.
+
+| Application | Production deployment |
+| --- | --- |
+| Public | `dpl_GNgdrCTJMF1eq2yX7jTt8rLusNgk` |
+| Dashboard | `dpl_F3W7A1uQoVjqkf6o61sqGE7eGKqG` |
+| Reporting | `dpl_EEgh2VJScbiLwNZrGn5jMapydYdx` |
+
+Production acceptance passed 437 of 437 checks. The first run passed 436:
+its text scan matched the privacy page's sentence saying TinyAdz advertising
+is disabled, not an advertising element; the scan was narrowed to markup
+and the whole run repeated. Dashboard and Reporting were checked for anonymous
+access denial only. Signed-in Dashboard and Reporting behavior, OAuth sign-in,
+Production telemetry ingestion (stubbed), physical devices and non-Chromium
+browsers were not verified.
+
+Post-release closeout on 2026-12-12 was reported as CLOSEOUT_COMPLETE:
+measured project allocation fell from 8.21 GB to 6.22 GB (1.99 GB net),
+including 0.29 GB of new archives and records; 62,558 files were removed.
+Twelve historical archives were verified member-by-member against original
+hashes. The v0.6.1 verification environment, all refs and tags, the original
+dirty checkout and 123,940 protected files were preserved according to the
+operator's before/after checks. The first archive write failed without
+removing its source; removal of its partial archive and manifest was logged
+afterward rather than before, a recorded intent-first deviation. No tests,
+builds or deployments were executed during cleanup.
+
+Local closeout records, including the archive catalog, retirement ledger
+and final verification closure, are under
+`.my-dev-kit-workflow/closeout/v0.7.0/`. The hosted CI and CodeQL records
+remain available independently of local installations. The root dependencies,
+public Playwright browsers, current implementation index and retrieval tools
+remain live. The Step 7 Production acceptance script is retained, but it is
+not a sealed independent verifier. No sealed v0.7.0 manifest binds installed
+local bytes. Dashboard and Reporting require lockfile-based `npm ci` before
+local verification; the public build requires rebuilding, and Observer
+captures require reinstalling its compatible browsers. Reconstruction is
+not a claim of byte-identical historical replay. The protected v0.6.1
+verifier, my-centcom registration inputs, main checkout Dashboard build
+and unclassified `.switchyard-dev` remain retained; their future retirement
+is a separate decision.
 
 - Implementation candidate `639b5a663706ea5556dec758a4d08cdacd1a7313` (master
   base `cf58e4857c0dd14b020502e8633f563f593ae7f3`) passed pre-release readiness
