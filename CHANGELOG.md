@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.7.0 — Converter Utility Expansion
+## v0.7.0 — Converter Utility Expansion — 2026-12-12
 
 Public application package `0.7.0`; Dashboard and Reporting remain `0.1.0`.
 The numbered GitHub Release and Vercel Production deployment are separate
