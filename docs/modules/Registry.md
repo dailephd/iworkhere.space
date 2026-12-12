@@ -2,8 +2,8 @@
 
 ## v0.5.0 utility contracts
 
-`src/module/tool/registry.ts` owns the tool identities (30 in published v0.6.1;
-35 in the unreleased v0.7.0 candidate), display names,
+`src/module/tool/registry.ts` owns the tool identities (35 in v0.7.0;
+30 in v0.6.1), display names,
 categories and metadata. Since v0.6.1 M3 it holds no component registrations: the
 implementations are bound to these ids by `componentRegistry.client.tsx`. The nine v0.5.0 additions occupy
 seven Developer entries and two Text entries. Text / HTML Converter expands an

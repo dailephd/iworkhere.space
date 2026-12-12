@@ -392,7 +392,9 @@ The B6 audit re-executed ten inventory and contract suites (406 tests, RUN_ID
 `2026-12-11T22-18-18-189Z-56020646`) and reused the B5 verification; it ran no
 browser lane. The final AdSense lane run did not pass cleanly (see the
 [plan](plans/v0.7.0-implementation-plan.md) watch list), so complete provider-lane
-qualification belongs to the pre-release readiness workflow.
+qualification belonged to the pre-release readiness workflow, which passed the
+provider lanes on candidate `639b5a66` (see [CI/CD](CI_CD.md#v070-release-gates)).
+The DEF-21 watch item stays open.
 
 ## v0.7.0 B1 Temperature Converter coverage
 

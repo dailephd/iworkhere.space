@@ -1,11 +1,10 @@
 # Changelog
 
-## Unreleased — v0.7.0 Converter Utility Expansion (local candidate, not published)
+## v0.7.0 — Converter Utility Expansion
 
-Implemented on the local branch `feature/v0.7.0-converter-expansion`. This
-section is not a release: the published and deployed product is v0.6.1, the root
-package version stays `0.6.1`, no date is assigned, and pre-release readiness
-has not started. See [project status](docs/project-status.md) and the
+Public application package `0.7.0`; Dashboard and Reporting remain `0.1.0`.
+The numbered GitHub Release and Vercel Production deployment are separate
+records. See [project status](docs/project-status.md) and the
 [v0.7.0 plan](docs/plans/v0.7.0-implementation-plan.md).
 
 ### Added
@@ -18,9 +17,11 @@ has not started. See [project status](docs/project-status.md) and the
 
 ### Changed
 
-- Converters holds seven tools. The candidate catalog is 35 tools, 53 canonical sitemap URLs, 47 page-title entries, 47 Guide finder nodes (39 recommendations, seven converter choices) and 17 advertising-ineligible tools.
+- Converters holds seven tools. The catalog is 35 tools, 53 canonical sitemap URLs, 47 page-title entries, 47 Guide finder nodes (39 recommendations, seven converter choices) and 17 advertising-ineligible tools.
 - Search, related links, usage guides, catalog icons and the generated reporting identity include the five tools. The Length guide points to the separate Area and Volume tools, and the privacy page states that converters and calculators process input in the browser.
 - All five tools are client-only and offline-capable, persist nothing, share no query state and are excluded from advertising.
+- Each converter's implementation loads only on its own route and is not precached; a converter page works offline after it has been loaded once.
+- The existing tools, including Length, Weight and QR Code Generator, keep their identities and behavior.
 
 ### Architecture
 
@@ -28,7 +29,13 @@ has not started. See [project status](docs/project-status.md) and the
 
 ### Testing
 
-- Independent numerical oracles over all 422 ordered unit pairs, recorded mutation controls, shared result-bound tests, component, browser, telemetry, privacy, route-loading and warmed-offline coverage. Local verification: 5843 unit tests and 283 dashboard tests. Hosted CI, CodeQL, the complete provider lanes and container validation are outstanding; the final AdSense lane run had one unreproduced theme-acceptance failure (DEF-21 watch list in the plan).
+- Independent numerical oracles over all 422 ordered unit pairs, recorded mutation controls, shared result-bound tests, component, browser, telemetry, privacy, route-loading and warmed-offline coverage. The implementation candidate `639b5a66` passed 5843 public, 283 dashboard and 164 Reporting tests, the 18 hosted application jobs including the provider lanes and container validation, and CodeQL. The release commit is qualified separately.
+
+### Limitations
+
+- Results are mathematically exact conversions of the entered value (rounded to 18 significant digits when they do not terminate); they do not establish measurement accuracy.
+- Authenticated Preview acceptance and physical-device acceptance are not claimed.
+- One earlier, unreproduced theme-acceptance timeout remains on the DEF-21 watch list.
 
 ## v0.6.1 — Correctness, Security and Architecture Maintenance — 2026-12-09
 

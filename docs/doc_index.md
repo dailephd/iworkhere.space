@@ -177,7 +177,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The current public application source is v0.6.1. GitHub Release and deployment
+The current application source is v0.7.0. GitHub Release and deployment
 records are verified separately. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
 published on 2026-12-05 and v0.5.0 on 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
@@ -186,12 +186,12 @@ preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4
 records the preceding site-quality milestone. The v0.5.0 source includes the
 Developer and Text catalog. The v0.6.0 source adds Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
-Unreleased v0.7.0 source (batch B1) adds Temperature Converter, giving 31 tools,
+The v0.7.0 source adds, in batch order: (B1) Temperature Converter, giving 31 tools,
 three converters and 49 sitemap URLs. Batch B2 adds Volume and Area Converters,
 giving 33 tools, five converters and 51 sitemap URLs. Batch B3 adds Speed
 Converter, giving 34 tools, six converters and 52 sitemap URLs. Batch B4 adds
 Data Storage Converter, giving 35 tools, seven converters and 53 sitemap URLs;
-the v0.7.0 feature inventory is then complete (not yet released).
+which completes the v0.7.0 feature inventory.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit
@@ -203,7 +203,7 @@ and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
 30 URLs after About and Contact, up from 28 in v0.4.1. The v0.4.1 release
 introduced homepage category sections, Calculator keyboard equals, the earlier
 appearance system and the converter category migration. The current Home is a
-searchable catalog of 30 published tools (35 in the unreleased v0.7.0 candidate) and the current appearance system offers seven
+searchable catalog of 35 tools and the current appearance system offers seven
 palettes (six with Light/Dark/System plus fixed-dark One Dark). See `CHANGELOG.md`, `project-status.md` and
 `ROADMAP.md`. Current category ownership is described in `modules/Category.md`;
 homepage membership in `components/HomeClient.md`; and appearance behavior in
@@ -302,7 +302,7 @@ authority, not evidence that a batch or version was implemented.
 
 ### plans/v0.7.0-implementation-plan.md
 
-**Summary:** Frozen first-wave converter scope, P0 evidence admission, exact rational arithmetic, quantity-specific units, UI and privacy contracts, integration inventories, batch responsibilities and workspace/acceptance policy, plus dated B1 to B6 implementation records and the Step 5 readiness handoff. The converter wave is implemented locally and unreleased; no release or publication is claimed.
+**Summary:** Frozen first-wave converter scope, P0 evidence admission, exact rational arithmetic, quantity-specific units, UI and privacy contracts, integration inventories, batch responsibilities and workspace/acceptance policy, plus dated B1 to B6 implementation records and the Step 5 readiness handoff. The converter wave is the v0.7.0 source; publication and deployment are recorded in project-status.md.
 **When to read:** Before beginning any v0.7.0 batch.
 **Relations:** [Plan](plans/v0.7.0-implementation-plan.md), [original proposal](plans/converter-catalog-expansion.md), ROADMAP.md, architecture.md, DESIGN.md and TESTING.md.
 

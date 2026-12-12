@@ -4,9 +4,9 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current public application is `0.6.1` — Correctness, Security and
-Architecture Maintenance, deployed on 2026-12-09. Numbered GitHub Release
-publication is tracked separately: v0.6.1 was published on 2026-12-09,
+The current application version is `0.7.0` — Converter Utility Expansion
+(Wave 1). Deployment and numbered GitHub Release publication are tracked
+separately: v0.6.1 was published and deployed on 2026-12-09,
 v0.6.0 on 2026-12-05 and
 v0.5.0 on 2026-12-03. Dashboard and Reporting remain at `0.1.0`.
 Historically, version `v0.4.2` was the preceding numbered GitHub
@@ -851,7 +851,7 @@ M9 separately.
 
 ## Version 0.7.0 — Converter Utility Expansion (Wave 1)
 
-**Status: planner scope and implementation specification frozen; local implementation complete (batches B1 to B6, 2026-12-11) and unreleased. Pre-release readiness has not started; v0.6.1 remains the published product.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
+**Status: v0.7.0 scope implemented. Publication and deployment are recorded separately.** The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
 
 ### Goal and scope
 
@@ -866,7 +866,7 @@ Prove exact defining ratios and domain bounds with independent numerical tests, 
 **Status: proposed, not provisioned.** Prioritize this before requiring another
 authenticated Preview runtime acceptance gate. Version assignment and external
 resource creation require separate planning/owner authorization; do not expand
-the deployed v0.6.1 scope.
+the released application scope.
 
 - Establish a dedicated Neon staging database or isolated branch seeded with
   synthetic observability data. Use the existing schema and least-privilege
@@ -1172,7 +1172,7 @@ v0.6.0  Time & Everyday Calculators
 v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         Closeout complete 2026-12-10
         ↓
-v0.7.0  Converter Utility Expansion (Wave 1; implemented locally, unreleased)
+v0.7.0  Converter Utility Expansion (Wave 1)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1253,7 +1253,12 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint (2026-12-11): the v0.7.0 converter wave is implemented on the local branch `feature/v0.7.0-converter-expansion` (35 tools, 53 sitemap URLs) and the B6 completeness audit found it internally consistent. It is not published, deployed or release-qualified; the separate pre-release readiness workflow owns the outstanding gates listed in the [plan](plans/v0.7.0-implementation-plan.md). v0.8.0 remains proposed and unapproved and Currency remains deferred.
+Current checkpoint: v0.7.0 delivers the first converter wave (35 tools, seven
+categories, 53 sitemap URLs) under the
+[implementation plan](plans/v0.7.0-implementation-plan.md). Publication,
+deployment and post-release acceptance are recorded in
+[project status](project-status.md) as they occur. v0.8.0 remains proposed and
+unapproved and Currency remains deferred.
 
 Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
