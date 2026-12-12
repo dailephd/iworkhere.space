@@ -11,6 +11,11 @@ import { JwtDecoderTool } from "./developer/JwtDecoderTool";
 import { PasswordGeneratorTool } from "./developer/PasswordGeneratorTool";
 import { UrlCodecTool } from "./developer/UrlCodecTool";
 import { UuidGeneratorTool } from "./developer/UuidGeneratorTool";
+import { TemperatureConverterTool } from "./converter/TemperatureConverterTool";
+import { VolumeConverterTool } from "./converter/VolumeConverterTool";
+import { AreaConverterTool } from "./converter/AreaConverterTool";
+import { SpeedConverterTool } from "./converter/SpeedConverterTool";
+import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -201,6 +206,71 @@ const CONSUMER: readonly Consumer[] = [
             mode: () => choose("#percentage-mode", "part-of-whole"),
             replace: () => pressId("percentage-calculate"),
             reset: () => pressId("percentage-reset"),
+        },
+    },
+    {
+        name: "TemperatureConverterTool", component: TemperatureConverterTool, toolId: "temperature-converter", slug: "temperature-converter",
+        boundary: "TemperatureConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#temperature-value", "-12.5"); await pressId("temperature-convert"); },
+        targets: single("result", () => pressId("temperature-copy"), () => "9.5 °F", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#temperature-value", "-12.6"),
+            mode: () => choose("#temperature-to", "k"),
+            swap: () => pressId("temperature-swap"),
+            replace: () => pressId("temperature-convert"),
+            reset: () => pressId("temperature-reset"),
+        },
+    },
+    {
+        name: "VolumeConverterTool", component: VolumeConverterTool, toolId: "volume-converter", slug: "volume-converter",
+        boundary: "VolumeConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#volume-value", "3.785411784"); await pressId("volume-convert"); },
+        targets: single("result", () => pressId("volume-copy"), () => "1 US liquid gal", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#volume-value", "3.785411785"),
+            mode: () => choose("#volume-to", "imp-gal"),
+            swap: () => pressId("volume-swap"),
+            replace: () => pressId("volume-convert"),
+            reset: () => pressId("volume-reset"),
+        },
+    },
+    {
+        name: "AreaConverterTool", component: AreaConverterTool, toolId: "area-converter", slug: "area-converter",
+        boundary: "AreaConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#area-value", "0.09290304"); await pressId("area-convert"); },
+        targets: single("result", () => pressId("area-copy"), () => "1 ft²", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#area-value", "0.09290305"),
+            mode: () => choose("#area-to", "acre"),
+            swap: () => pressId("area-swap"),
+            replace: () => pressId("area-convert"),
+            reset: () => pressId("area-reset"),
+        },
+    },
+    {
+        name: "SpeedConverterTool", component: SpeedConverterTool, toolId: "speed-converter", slug: "speed-converter",
+        boundary: "SpeedConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#speed-value", "96.56064"); await pressId("speed-convert"); },
+        targets: single("result", () => pressId("speed-copy"), () => "60 mph", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#speed-value", "96.56065"),
+            mode: () => choose("#speed-to", "knot"),
+            swap: () => pressId("speed-swap"),
+            replace: () => pressId("speed-convert"),
+            reset: () => pressId("speed-reset"),
+        },
+    },
+    {
+        name: "DataStorageConverterTool", component: DataStorageConverterTool, toolId: "data-storage-converter", slug: "data-storage-converter",
+        boundary: "DataStorageConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#data-storage-value", "1024"); await pressId("data-storage-convert"); },
+        targets: single("result", () => pressId("data-storage-copy"), () => "953.67431640625 GiB", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#data-storage-value", "1025"),
+            mode: () => choose("#data-storage-to", "MiB"),
+            swap: () => pressId("data-storage-swap"),
+            replace: () => pressId("data-storage-convert"),
+            reset: () => pressId("data-storage-reset"),
         },
     },
     {
@@ -423,8 +493,8 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
 
 it("covers every production clipboard consumer exactly once", () => {
     expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual([
-        "AgeCalculatorTool", "Base64Tool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
-        "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "TimestampDateConverterTool", "UrlCodecTool",
-        "UuidGeneratorTool",
+        "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
+        "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "SpeedConverterTool", "TemperatureConverterTool", "TimestampDateConverterTool",
+        "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
     ]);
 });

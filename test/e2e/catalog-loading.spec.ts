@@ -15,6 +15,11 @@ const WITNESS: Record<string, string> = {
     "json-formatter": "Paste strict JSON here...",
     "timestamp-date-converter": "The resulting UTC date must be between 0001-01-01 and 9999-12-31.",
     "password-generator": "Choose a whole-number password length from 8 to 128.",
+    "temperature-converter": "That is below absolute zero. Enter a higher temperature.",
+    "volume-converter": "A volume cannot be negative. Enter zero or a positive amount.",
+    "area-converter": "An area cannot be negative. Enter zero or a positive amount.",
+    "speed-converter": "A speed cannot be negative. Enter zero or a positive amount.",
+    "data-storage-converter": "A data storage amount cannot be negative. Enter zero or a positive amount.",
 };
 
 async function loadedScriptText(page: Page, route: string): Promise<string> {
@@ -33,7 +38,7 @@ function witnessIn(text: string): string[] {
     return Object.entries(WITNESS).filter(([, value]) => text.includes(value) || text.includes(JSON.stringify(value).slice(1, -1))).map(([id]) => id);
 }
 
-for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/category/document", "/no-such-page"]) {
+for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/category/document", "/category/converter", "/no-such-page"]) {
     test(`${route} receives no tool implementation`, async ({ page }) => {
         const text = await loadedScriptText(page, route);
         expect(text.length).toBeGreaterThan(0);
@@ -41,7 +46,7 @@ for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/c
     });
 }
 
-for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter"]) {
+for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter"]) {
     test(`/tool/${toolId} receives only its own implementation and renders it`, async ({ page }) => {
         const text = await loadedScriptText(page, `/tool/${toolId}`);
         expect(witnessIn(text)).toEqual([toolId]);
@@ -62,3 +67,30 @@ test("client navigation from a catalog page loads the selected tool and no other
     const added = witnessIn((await Promise.all(pending)).join("\n"));
     expect(added.filter(id => id !== "age-calculator")).toEqual([]);
 });
+
+// B5: the converter family shares one arithmetic chunk and one presentation chunk. Each has a witness literal that exists
+// in exactly one source file. They may load on the five converter routes, and nowhere else.
+const FAMILY_WITNESS: Record<string, string> = {
+    "converter arithmetic": "Rational exceeds the supported size",
+    "converter presentation": "Exact mathematical conversion of the entered value does not establish measurement accuracy.",
+};
+
+function familyWitnessIn(text: string): string[] {
+    return Object.entries(FAMILY_WITNESS).filter(([, value]) => text.includes(value)).map(([name]) => name);
+}
+
+for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/category/document", "/category/converter", "/no-such-page",
+    "/tool/length-converter", "/tool/weight-converter", "/tool/percentage-calculator", "/tool/qr-code-generator", "/tool/age-calculator", "/tool/merge-pdf"]) {
+    test(`${route} receives neither the converter arithmetic nor the converter presentation`, async ({ page }) => {
+        const text = await loadedScriptText(page, route);
+        expect(text.length).toBeGreaterThan(0);
+        expect(familyWitnessIn(text)).toEqual([]);
+    });
+}
+
+for (const toolId of ["temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter"]) {
+    test(`/tool/${toolId} receives the shared converter arithmetic and presentation`, async ({ page }) => {
+        const text = await loadedScriptText(page, `/tool/${toolId}`);
+        expect(familyWitnessIn(text)).toEqual(["converter arithmetic", "converter presentation"]);
+    });
+}

@@ -83,6 +83,11 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     question("converter-task", "What do you want to convert?", [
         choice("length", "Length or distance", "recommend-tool-length-converter"),
         choice("weight", "Weight or mass", "recommend-tool-weight-converter"),
+        choice("temperature", "Temperature", "recommend-tool-temperature-converter"),
+        choice("volume", "Volume or liquid capacity", "recommend-tool-volume-converter"),
+        choice("area", "Area", "recommend-tool-area-converter"),
+        choice("speed", "Speed", "recommend-tool-speed-converter"),
+        choice("data-storage", "Data storage", "recommend-tool-data-storage-converter"),
     ]),
     question("developer-task", "Which developer task?", [
         choice("json", "Format or validate JSON", "recommend-tool-json-formatter"),
@@ -122,6 +127,11 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     toolRecommendation("word-character-counter", "Counts words, characters and lines in your text without interpreting the document."),
     toolRecommendation("length-converter", "Converts between the supported length units only."),
     toolRecommendation("weight-converter", "Converts between the supported weight units only."),
+    toolRecommendation("temperature-converter", "Converts temperature readings between Celsius, Fahrenheit and Kelvin, not temperature differences."),
+    toolRecommendation("volume-converter", "Converts metric volumes and US liquid or Imperial measures, which differ in size, using exact defining factors; dry and cup measures are not included."),
+    toolRecommendation("area-converter", "Converts metric and customary areas, including hectares and international acres, using exact defining factors; US survey units are not included."),
+    toolRecommendation("speed-converter", "Converts speeds between metres per second, kilometres per hour, miles per hour, feet per second and knots using exact defining factors; Mach numbers, pace and fuel economy are not included."),
+    toolRecommendation("data-storage-converter", "Converts bits, bytes and decimal (kB, MB, GB) or binary (KiB, MiB, GiB) storage units exactly, keeping 1000-based and 1024-based prefixes distinct; transfer rates and times are not included."),
     toolRecommendation("json-formatter", "Formats, minifies and validates strict JSON and never executes any of it."),
     toolRecommendation("qr-code-generator", "Encodes the text or URL you enter as a QR code and does not verify where it leads."),
     toolRecommendation("calculator", "Does basic arithmetic on ordinary JavaScript numbers."),

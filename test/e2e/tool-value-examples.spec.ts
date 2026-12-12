@@ -89,7 +89,7 @@ test.describe("v0.4.3 and v0.4.4 tool-page worked examples", () => {
         await page.goto("/", { waitUntil: "networkidle" });
         await expect(page.locator("[data-featured-task]")).toHaveCount(0);
         for (const slug of FEATURED) await expect(page.locator(`[data-featured-task="${slug}"]`), slug).toHaveCount(0);
-        await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(30);
+        await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(35);
         await expect(page.locator('a[href^="/examples/"], img[src^="/examples/"]')).toHaveCount(0);
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await page.waitForTimeout(300);

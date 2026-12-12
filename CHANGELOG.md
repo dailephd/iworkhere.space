@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.7.0 — Converter Utility Expansion — 2026-12-12
+
+Public application package `0.7.0`; Dashboard and Reporting remain `0.1.0`.
+The numbered GitHub Release and Vercel Production deployment are separate
+records. See [project status](docs/project-status.md) and the
+[v0.7.0 plan](docs/plans/v0.7.0-implementation-plan.md).
+
+### Added
+
+- Temperature Converter: Celsius, Fahrenheit and kelvin absolute temperatures with exact absolute-zero validation (no temperature intervals or Rankine).
+- Volume Converter: mL, L, m³ and cm³ plus distinct US liquid and Imperial fluid ounces, pints, quarts and gallons (no dry measures or cups).
+- Area Converter: mm², cm², m², km², hectares, in², ft², yd², international acres and mi² (no survey-foot variants).
+- Speed Converter: m/s, km/h, mph, ft/s and knots as a nonnegative scalar (no direction or Mach number).
+- Data Storage Converter: case-sensitive bit, byte, decimal kB to PB and binary KiB to PiB, with exact terminating decimal output.
+
+### Changed
+
+- Converters holds seven tools. The catalog is 35 tools, 53 canonical sitemap URLs, 47 page-title entries, 47 Guide finder nodes (39 recommendations, seven converter choices) and 17 advertising-ineligible tools.
+- Search, related links, usage guides, catalog icons and the generated reporting identity include the five tools. The Length guide points to the separate Area and Volume tools, and the privacy page states that converters and calculators process input in the browser.
+- All five tools are client-only and offline-capable, persist nothing, share no query state and are excluded from advertising.
+- Each converter's implementation loads only on its own route and is not precached; a converter page works offline after it has been loaded once.
+- The existing tools, including Length, Weight and QR Code Generator, keep their identities and behavior.
+
+### Architecture
+
+- One private exact-rational arithmetic owner (64-character input cap, up to 30 integer and 24 fractional digits, 18-significant-digit rounding only for nonterminating results), five quantity-specific domain modules and one presentation-only `ConverterForm`, all under the new `src/module/tool/converter/` directory and `src/component/tool/`. No new runtime dependency, persistence, API or service-worker change.
+
+### Testing
+
+- Independent numerical oracles over all 422 ordered unit pairs, recorded mutation controls, shared result-bound tests, component, browser, telemetry, privacy, route-loading and warmed-offline coverage. The implementation candidate `639b5a66` passed 5843 public, 283 dashboard and 164 Reporting tests, the 18 hosted application jobs including the provider lanes and container validation, and CodeQL. The release commit is qualified separately.
+
+### Limitations
+
+- Results are mathematically exact conversions of the entered value (rounded to 18 significant digits when they do not terminate); they do not establish measurement accuracy.
+- Authenticated Preview acceptance and physical-device acceptance are not claimed.
+- One earlier, unreproduced theme-acceptance timeout remains on the DEF-21 watch list.
+
 ## v0.6.1 — Correctness, Security and Architecture Maintenance — 2026-12-09
 
 Public application package `0.6.1`. Dashboard and Reporting retain independent

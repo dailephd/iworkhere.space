@@ -109,7 +109,7 @@ hosted run shows that it passed.
   StrictMode, out-of-order attempts for one target and across targets, and
   telemetry exceptions. Telemetry, captured errors and storage are inspected
   for content.
-- `src/module/tool/clipboardConsumer.test.tsx`: every one of the 12 consumers
+- `src/module/tool/clipboardConsumer.test.tsx`: every one of the 13 consumers
   through its real component. Each target's exact payload is checked against an
   independent expectation. The test covers the tool's own success and failure
   feedback, the fixed failure report, and stale success and failure after each
@@ -235,8 +235,8 @@ other external provider. Every Playwright test runs inside two boundaries:
   that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
   attempts, an unisolated manual context, pages, popups and navigations, a
   conflicting broad `continue()` route, per-lane loader tables, lane resolution,
-  and a served-identity mismatch. It also checks that all 30 tools render the
-  AdSense double exactly where eligible and that the 12 ineligible tools never
+  and a served-identity mismatch. It also checks that all 35 tools render the
+  AdSense double exactly where eligible and that the 17 ineligible tools never
   observe the loader across history, reload and fresh documents.
 - **Not covered.** Requests a service worker makes itself may bypass Playwright
   context routes; they still go through the network boundary. Docker-dependent lanes
@@ -371,6 +371,115 @@ populated, error and long-output states are verified by Playwright.
   passed 10/10 three times. It uses a stub; real ad delivery is not verified.
 - Merge PDF 10-file limit: one timing failure under 4 workers; three canonical
   runs passed 8/8. The precise cause was not established.
+
+## v0.7.0 B5 integrated validation and B6 audit coverage
+
+`src/module/tool/converter/converterBound.test.ts` (11 tests, test-only, imports
+the five domain modules and no production arithmetic) converts every ordered
+pair (9, 144, 100, 25 and 144 = 422) at the largest and smallest accepted input
+and asserts success, at most 48 integer and 100 fractional digits and no zero
+shown for a nonzero input; its limits are frozen specification values, not
+production constants. `v070-catalog-privacy.spec.ts` adds the cross-tool
+journey (the five converters in one context, then Length), with a lane-aware
+document assertion: one document without advertising, a fresh document per
+cross-path navigation in the AdSense lane. `test/telemetry/tool-open.spec.ts`
+adds the matching identity-only journey. `catalog-loading.spec.ts` witnesses that
+the shared arithmetic and ConverterForm are absent from catalog and unrelated
+routes and present on the five converter routes, and `m3-measure.spec.ts`
+records converter route weights (no matched baseline, so no regression claim).
+
+The B6 audit re-executed ten inventory and contract suites (406 tests, RUN_ID
+`2026-12-11T22-18-18-189Z-56020646`) and reused the B5 verification; it ran no
+browser lane. The final AdSense lane run did not pass cleanly (see the
+[plan](plans/v0.7.0-implementation-plan.md) watch list), so complete provider-lane
+qualification belonged to the pre-release readiness workflow, which passed the
+provider lanes on candidate `639b5a66` (see [CI/CD](CI_CD.md#v070-release-gates)).
+The DEF-21 watch item stays open.
+
+## v0.7.0 B1 Temperature Converter coverage
+
+`converterArithmetic.test.ts` and `temperatureConverter.test.ts` own the
+grammar, bounds, exact and rounded display, all nine unit pairs, absolute-zero
+boundaries, missing `BigInt` and an independent fraction oracle. Local mutation
+controls (reversed ratio, wrong Celsius or Fahrenheit offset, removed
+absolute-zero check, early rounding) each made the domain tests fail.
+`TemperatureConverterTool.test.tsx` uses the real domain module.
+`toolLoadingBoundary.test.ts` additionally rejects any metadata import that
+reaches into a tool implementation directory, including pure domain modules.
+
+Browser acceptance: `v070-temperature-converter.spec.ts` (journey, validation,
+keyboard, exact copy, four viewports, theme change, search and Guide),
+`v070-catalog-privacy.spec.ts` (catalog, privacy, advertising isolation; also in
+the provider lanes) and `v070-offline.spec.ts` (warmed offline use only). Later
+v0.7.0 converters extend the last two. `catalog-loading.spec.ts` witnesses that
+the implementation is delivered only on its own route.
+
+## v0.7.0 B4 Data Storage Converter coverage
+
+`dataStorageConverter.test.ts` (384) owns the required reference vectors
+(bit/byte, every decimal and binary prefix, 1 PiB = 9007199254740992 bit,
+9007199254740993 bit = 1125899906842624.125 B, 1 GB = 0.931322574615478515625
+GiB, fractional bits and bytes), adjacent integers beyond
+`Number.MAX_SAFE_INTEGER`, every ordered pair for zero, signed zero, negative and
+identity input, the largest and smallest inputs with an output-bound proof (at
+most 46 integer and 77 fractional digits over all 144 pairs, within the 48/100
+bounds), grammar, unknown and incorrectly cased units, missing `BigInt`, and an
+independent oracle on literal bit counts with its own exact decimal writer:
+exact text and `rounded: false` for all 144 pairs, and exact inverses, through
+the input grammar where the shown result fits it. Local mutation controls were
+each detected: a wrong bit-to-byte factor, decimal prefixes as powers of 1024,
+binary prefixes as powers of 1000, a reversed ratio, exact integers through
+`Number`, an omitted negative check, premature rounding to whole bits,
+fractional precision lost through `Number`, long exact results marked rounded,
+and case-insensitive unit folding. `DataStorageConverterTool.test.tsx` (42) runs
+through `ConverterForm` with the real domain module.
+
+Browser acceptance: `v070-data-storage-converter.spec.ts` (journey, exact
+decimal/binary/fractional/large values, validation, keyboard, exact copy, four
+viewports with a beyond-safe-integer, a 46-digit integer and a 77-place binary
+result, theme change, search, Guide and related tools), with Data Storage
+scenarios added to `v070-catalog-privacy.spec.ts`, `v070-offline.spec.ts`,
+`catalog-loading.spec.ts`, `sitewide-tool-theme.spec.ts` and
+`test/telemetry/tool-open.spec.ts`. The privacy spec now also asserts that
+Currency and the proposed v0.8.0 converters are not advertised.
+
+## v0.7.0 B3 Speed Converter coverage
+
+`speedConverter.test.ts` (129) owns the defining reference vectors and their
+inverses, every ordered pair for zero, signed zero, negative and identity input,
+the smallest and largest inputs, grammar, unknown units, missing `BigInt`, and
+an independent oracle on a km/h decimal-literal base with round trips and exact
+inverses over all 25 pairs. Local mutation controls were each detected: a
+reversed ratio, a wrong hour-to-second factor, a wrong international mile, a
+wrong nautical mile, an omitted negative check and premature intermediate
+rounding. `SpeedConverterTool.test.tsx` (31) runs through `ConverterForm` with
+the real domain module.
+
+Browser acceptance: `v070-speed-converter.spec.ts` (journey, validation,
+keyboard, exact copy, four viewports, theme change, search, Guide and related
+tools), with Speed scenarios added to `v070-catalog-privacy.spec.ts`,
+`v070-offline.spec.ts`, `catalog-loading.spec.ts`,
+`sitewide-tool-theme.spec.ts` and `test/telemetry/tool-open.spec.ts`.
+
+## v0.7.0 B2 Volume and Area Converter coverage
+
+`volumeConverter.test.ts` (351) and `areaConverter.test.ts` (256) own the
+reference vectors, every ordered pair for zero, negative and identity input,
+extrema, grammar, unknown units, missing `BigInt`, and independent literal
+oracles with round trips. Local mutation controls were each detected: for
+Volume a reversed ratio, wrong US gallon, US/Imperial gallon confusion, wrong US
+and Imperial fluid-ounce subdivisions and an omitted negative check; for Area
+linear instead of squared factors, a reversed ratio, wrong acre, wrong hectare
+and an omitted negative check. `ConverterForm.test.tsx` covers the shared
+controlled presentation; the three tool component tests run through it with
+the real domain modules.
+
+Browser acceptance: `v070-volume-converter.spec.ts` and
+`v070-area-converter.spec.ts` (journey, validation, keyboard, exact copy, four
+viewports, theme change, search and Guide), with Volume and Area scenarios added
+to `v070-catalog-privacy.spec.ts`, `v070-offline.spec.ts`,
+`catalog-loading.spec.ts`, `sitewide-tool-theme.spec.ts` and
+`test/telemetry/tool-open.spec.ts`.
 
 ## v0.6.0 B3 Percentage Calculator coverage
 
@@ -1167,10 +1276,10 @@ Container gate: `script/publicRouteInventory.ts` listed 30 public URLs while the
 
 Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. Windows loopback runs apply the mitigation described in the M6 section above by default. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
 
-## v0.6.0 current-inventory expectations
+## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 30
-tools and 48 sitemap URLs. When the catalog changes, update every such guard,
+Browser release guards state the inventory independently of the registry: 35
+tools and 53 sitemap URLs (v0.7.0 B4; B3 had 34 and 52; B2 had 33 and 51; B1 had 31 and 49; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.

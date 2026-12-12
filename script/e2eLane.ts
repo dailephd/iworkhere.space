@@ -24,6 +24,7 @@ export interface E2eLane {
 const PROVIDER_SPEC = [
     "ads-eligibility", "browser-launch", "production-integration", "provider-isolation", "security-headers",
     "site-title-navigation", "theme", "tinyadz", "v050-discovery-privacy", "v060-catalog-privacy",
+    "v070-catalog-privacy",
 ];
 const SUPPORT_SITE_KEY = "e2e-site-key";
 const ADSENSE = { NEXT_PUBLIC_ADSENSE_ENABLED: "true" };

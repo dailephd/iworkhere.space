@@ -56,21 +56,26 @@ Forbidden:
 
 ## Development workspace retention
 
-Apply the project-specific [storage lifecycle](docs/ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle)
-when planning future validation workspaces. The normal logical project target
-is 5 GB, warning threshold 6 GB and mandatory storage review threshold 8 GB.
-Estimate incremental storage before large campaigns. Record allocated storage
-and volume free space separately from logical bytes.
+Apply the project-specific [storage lifecycle](docs/ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle).
+There is no fixed project-size ceiling, and size alone never blocks work.
+Measure logical bytes, allocated storage and volume free space to manage
+resources. Cleanup is mandatory regardless of free disk space: perform
+targeted cleanup at the end of each completed batch and a comprehensive
+resource closeout after each version.
 
 Preserve user-owned state, immutable final-verifier dependencies, unique
 source/evidence and rollback material. Retire qualified disposable workspaces
 and reproducible historical bulk under the authorized closeout contract;
 do not retain complete historical executable environments by default. Preserve
 original historical manifests and explicit retirement records. Never delete
-active resources to meet a numeric target, rerun a verifier merely for
-cleanup, or treat Git-ignored files as automatically disposable. These are
+active resources, rerun a verifier merely for cleanup, treat Git-ignored files
+as automatically disposable, or purge a shared cache broadly (including
+through side effects such as npm `--logs-max=0`). These are
 planning/retention instructions, not implemented automation or permission for
-unbounded deletion. Shared workflow changes require separate authorization.
+unbounded deletion. Before every destructive step, verify path containment,
+ownership and the absence of active consumers, write the retirement intent to
+the receipt and confirm it persisted; verify a lossless archive independently
+before removing its original files. Shared workflow changes require separate authorization.
 
 ## Design Philosophy
 
@@ -149,7 +154,7 @@ Adding a new tool:
 3. Complete category guidance, usage guide, finder, icon, generated reporting identity and independent acceptance inventories. The existing /tool/[slug] route and listings derive from the registry.
 4. Follow the frozen version plan for complete tests and runtime acceptance.
 
-Planned v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
+v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
 
 Tool component interface:
 
