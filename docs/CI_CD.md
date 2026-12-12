@@ -405,13 +405,15 @@ each campaign. The lifecycle is a planning control; automated retention
 enforcement has not yet been implemented. Existing branch protection, CI jobs, artifact retention and
 validation requirements are unchanged by this documentation record.
 
-### v0.7.0 candidate gates (unreleased, 2026-12-11)
+### v0.7.0 release gates
 
-No hosted CI or CodeQL run has been executed for the v0.7.0 candidate. Step 5
-owns the 18 required application jobs, CodeQL, the complete provider lanes, the
-transition, Container and database gates. Candidate-specific watch item (DEF-21
-responsibility): the last complete AdSense lane run failed one `compress-pdf`
-One Dark 390 px test by a 5 s timeout that did not reproduce. Preserve the failed
-run, execute the complete lane on the exact candidate, require a clean result and
+The implementation candidate `639b5a663706ea5556dec758a4d08cdacd1a7313` passed
+all 18 required application jobs on `validation/v0.7.0-readiness-639b5a66` and
+on validation-only PR #78 (closed without merge), each at the first attempt,
+with CodeQL JavaScript/TypeScript and Actions analyses on the same commit. That
+evidence does not qualify a later commit: the release head requires its own 18
+jobs and CodeQL, and merged master requires its own campaign. Watch item (DEF-21
+responsibility): one earlier local AdSense lane run failed a `compress-pdf` One
+Dark 390 px test by a 5 s timeout that did not reproduce. It stays open;
 investigate recurrence instead of retrying or weakening the assertion. See the
 [plan](plans/v0.7.0-implementation-plan.md#b6-implementation-completeness-and-documentation-record-2026-12-11).

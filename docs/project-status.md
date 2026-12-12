@@ -1,6 +1,37 @@
 # PROJECT STATUS
 
-## Current release — v0.6.1 (2026-12-10 reconciliation)
+## Current release — v0.7.0 Converter Utility Expansion
+
+Public application package `0.7.0`; Dashboard and Reporting retain independent
+`0.1.0` versions. v0.7.0 adds Temperature, Volume, Area, Speed and Data Storage
+Converters: 35 tools, seven converter tools, seven categories, four workflows
+and 53 canonical sitemap URLs.
+
+This section describes the release source. Release-head CI and CodeQL, the
+merge, merged-master CI, the tag and numbered GitHub Release, Vercel Production
+deployment and post-release acceptance are separate records; each is recorded
+after it occurs.
+
+- Implementation candidate `639b5a663706ea5556dec758a4d08cdacd1a7313` (master
+  base `cf58e4857c0dd14b020502e8633f563f593ae7f3`) passed pre-release readiness
+  on 2026-12-12: clean installs; 5843 public, 283 dashboard and 164 Reporting
+  tests; Windows-local browser acceptance (225 passed, 35 skipped by lane);
+  no reported dependency vulnerabilities; all 18 application jobs on the
+  validation ref and again on validation-only PR #78 (closed without merge); and
+  CodeQL for JavaScript/TypeScript and Actions. That evidence qualifies that
+  commit only.
+- Limitations: authenticated Preview acceptance is not claimed (persistent
+  isolated staging is not provisioned) and physical-device acceptance is not
+  claimed. No matched bundle baseline exists.
+- Residual obligations: DEF-02, DEF-12, DEF-14, DEF-15, DEF-16, DEF-21 and
+  DEF-24 are carried forward. The DEF-21 theme-test watch stays open although
+  the lane passed on the readiness candidate. Nine historical master CodeQL
+  alerts (#13 to #21) remain open.
+- The Volume mobile Observer lane remains natively REVIEW_REQUIRED with the
+  separate planner disposition ACCEPTED_AUTHORIZED_DEPENDENT_LAYOUT_CHANGE.
+- Live advertising remains disabled.
+
+## v0.6.1 release record (2026-12-10 reconciliation)
 
 Public application package `0.6.1`; Dashboard and Reporting retain independent
 `0.1.0` versions. The maintenance source is integrated and deployed. GitHub
@@ -107,7 +138,10 @@ Release publication and final deployed acceptance are distinct records.
   should address the [storage lifecycle](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle)
   and staging prerequisites before another large readiness campaign.
 
-## v0.7.0 local implementation candidate (unreleased) — B6 audit, 2026-12-11
+## Historical v0.7.0 implementation audit — B6, 2026-12-11
+
+State recorded on 2026-12-11, before readiness and release preparation. The
+current release section above supersedes its status statements.
 
 Version-state distinction: the **published and deployed product is v0.6.1**
 (30 tools, 48 sitemap URLs); the **locally implemented feature candidate is
@@ -395,10 +429,10 @@ Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long
 
 ## Application inventory
 
-The public application package is `0.6.1` (published) and uses Next.js 16.4.6.
-The unreleased v0.7.0 candidate keeps package `0.6.1`; its 35-tool inventory is
-recorded in the v0.7.0 section above, and the counts in this section describe
-the published and earlier catalogs.
+The public application package is `0.7.0` and uses Next.js 16.4.6. Its catalog
+has 35 tools (seven converters) in seven categories, 53 sitemap URLs, 47 registry
+titles, 47 Guide finder nodes (39 recommendations) and 17 advertising-ineligible
+tools. The paragraphs below describe earlier catalogs.
 Dashboard and Reporting are independent applications at `0.1.0`.
 
 The released v0.5.0 catalog contains 27 tools, including nine Developer and five

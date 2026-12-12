@@ -154,7 +154,7 @@ Adding a new tool:
 3. Complete category guidance, usage guide, finder, icon, generated reporting identity and independent acceptance inventories. The existing /tool/[slug] route and listings derive from the registry.
 4. Follow the frozen version plan for complete tests and runtime acceptance.
 
-Planned v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
+v0.7.0: the authorized converter-family arithmetic and controlled presentation boundary are specified in docs/plans/v0.7.0-implementation-plan.md. No universal unit framework or migration of everyday/ is authorized.
 
 Tool component interface:
 
