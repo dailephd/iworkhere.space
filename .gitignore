@@ -53,3 +53,8 @@ prompt/
 .my-dev-kit-workflow/
 .my-dev-kit-context/
 .my-dev-kit-orchestrator/
+
+# Internal planning documents stay private and local
+.my-dev-kit-workflow/internal/
+docs/plans/
+doc/plans/

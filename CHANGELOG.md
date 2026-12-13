@@ -4,8 +4,7 @@
 
 Public application package `0.7.0`; Dashboard and Reporting remain `0.1.0`.
 The numbered GitHub Release and Vercel Production deployment are separate
-records. See [project status](docs/project-status.md) and the
-[v0.7.0 plan](docs/plans/v0.7.0-implementation-plan.md).
+records. See [project status](docs/project-status.md).
 
 ### Added
 
@@ -61,7 +60,7 @@ See [project status](docs/project-status.md) for production acceptance.
 
 Live advertising stays disabled. TinyAdz-specific qualification is deferred to
 separate activation; ordinary and mixed-provider privacy and denial checks remain.
-The [maintenance plan](docs/plans/v0.6.1-implementation-plan.md) preserves the
+The maintenance plan preserves the
 historical failures, accepted code-rot limitation and outstanding acceptance.
 
 ## v0.6.0 — Time & Everyday Calculators — 2026-12-05

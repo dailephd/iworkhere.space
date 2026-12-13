@@ -84,7 +84,7 @@ The existing SITE_URL is the single canonical origin and is exported for root me
 
 ## v0.4.4 title recovery
 
-Status: implemented in v0.4.4 Batch 1 and deployed with the v0.4.4 source. The 2026-10-26 user instruction requires descriptive HTML titles; [the implementation plan](../plans/v0.4.4-implementation-plan.md)
+Status: implemented in v0.4.4 Batch 1 and deployed with the v0.4.4 source. The 2026-10-26 user instruction requires descriptive HTML titles; the implementation plan
 owns the exact route titles and acceptance criteria.
 
 The existing buildPageMetadata owner produces each input title plus the

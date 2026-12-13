@@ -1,5 +1,8 @@
 # PROJECT STATUS
 
+> Commit hashes recorded before 2026-12-13 belong to the history that existed then.
+> See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
+
 ## Current release — v0.7.0 Converter Utility Expansion
 
 Public application package `0.7.0`; Dashboard and Reporting retain independent
@@ -127,7 +130,7 @@ Release publication and final deployed acceptance are distinct records.
   (24h, 2026-12-09 21:45:11 UTC) returned aggregate data successfully; monitoring
   health remains `INSUFFICIENT_EVIDENCE`. This is positive runtime evidence,
   not proof of complete monitoring or every negative authorization case.
-- The [maintenance ledger](plans/v0.6.1-implementation-plan.md) owns all 29
+- The maintenance ledger owns all 29
   defect dispositions, residual risks and deferred responsibilities. Lab
   0.11.1 native code-rot INCOMPLETE (exit 2, 90 findings, 612 coverage gaps)
   remains accepted with documented exception under GP-05.
@@ -218,14 +221,14 @@ Reporting keep `0.1.0`.
   lane run had one unreproduced failure (`compress-pdf`, One Dark, 390 px),
   recorded on the DEF-21 watch list; no matched bundle baseline exists.
 - Outstanding: the Step 5 readiness gates in the
-  [plan handoff](plans/v0.7.0-implementation-plan.md#b6-implementation-completeness-and-documentation-record-2026-12-11).
+  plan handoff.
 
 ## Historical v0.6.1 implementation checkpoints (M0 to M9, 2026-12-08)
 
 - Branch `feature/v0.6.1-correctness-maintenance` from the published v0.6.0
   commit `753749145d7a637973bd90d19aa564367a1bd037`. Not released, not
   release-ready, not deployed. Package version remains `0.6.0`.
-- The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
+- The v0.6.1 implementation plan is the
   authoritative maintenance ledger (DEF-01 through DEF-29) and sequence (M0–M9).
 - M9 reconciled all 29 defects. The implementation audit is
   `PARTIAL_M9_EXTERNAL_PREREQUISITES`. Readiness has not started. The ledger
@@ -434,7 +437,7 @@ Historical record of the then-uncommitted candidate.
 ## v0.6.0 planning checkpoint — 2026-12-03
 
 Historical status at planning: feature and behavior design specified; implementation not started.
-The [implementation plan](plans/v0.6.0-implementation-plan.md) records the
+The implementation plan records the
 three-tool scope, architecture, integration and tests, and the post-catalog
 measurement contract. Bounded my-dev-kit 1.16.1 retrieval inspected the clean
 v0.5.0 release source at `a60dbddca9fba5a1d514f975bdcc5af53cfab151`.
@@ -625,7 +628,7 @@ targets commit `da1c6b48f2319ffa85f17b725d958980eabc7235`, the PR #40 merge comm
 tag, the merge and the source Vercel deployed are distinct facts: this check did not verify
 which source production serves.
 
-The immediate next scope is [v0.4.4 — Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md),
+The immediate next scope is v0.4.4 — Site Quality & Search Recovery,
 before the unchanged v0.5.0/v0.6.0 catalogs. All nine new priorities are included
 now, with browser-title restoration first. The [dated quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 records the evidence and limits; the plan specifies exact owners, paths,
@@ -724,7 +727,7 @@ REPORT_ISSUES_PRODUCTION_ACTIVATION: default-off unless `NEXT_PUBLIC_SUPPORT_ENA
 ## v0.4.2 planning record - 2026-10-14
 
 At this planning checkpoint, the immediate patch was recorded as: v0.4.2 — User Feedback & Retractable Site Chrome.
-The [patch plan](plans/v0.4.2-implementation-plan.md) and corresponding
+The patch plan and corresponding
 [roadmap scope](ROADMAP.md) specify durable anonymous issue/suggestion intake,
 private triage and notifications, a retractable out-of-view header and a
 viewport-fixed retractable footer. At the 2026-10-14 planning checkpoint, this was a planning change only; no
@@ -1003,7 +1006,7 @@ PLANNING_BASE_COMMIT: 8b72983ea0ff8f5c25a222ae1a6a767c529d078a
 
 PLANNING_BRANCH: planning/v0.4.0
 
-IMPLEMENTATION_PLAN: [docs/plans/v0.4.0-implementation-plan.md](plans/v0.4.0-implementation-plan.md)
+IMPLEMENTATION_PLAN: docs/plans/v0.4.0-implementation-plan.md
 
 Frozen decisions: `developer` is a canonical `ToolCategory` with one canonical
 runtime category-definition owner; JSON Formatter / Validator → `developer`,
@@ -1031,7 +1034,7 @@ PACKAGE_VERSION: 0.2.0
 Delivery 2 documentation commit `d28bb7b8ca8f6aad1e319fdb106138f7978bbb8a`
 was integrated through PR #7 after all eight required CI workflows passed.
 Post-documentation master: `16c4e225c4a0afc4c877348741d9839e01407f06`.
-The [frozen v0.3.0 implementation plan](plans/v0.3.0-implementation-plan.md)
+The frozen v0.3.0 implementation plan
 defines five browser-local document tools, pinned PDF.js/pdf-lib/project-owned
 QPDF runtimes, product policies, resource limits and six ordered batches.
 No implementation, dependency installation, version bump or deployment is
@@ -1251,7 +1254,7 @@ header and left banners are removed and their optional slot support remains.
 The site header, primary navigation, right banner, footer banner, and footer
 remain. This is implemented banner cleanup, not the broader visual redesign.
 
-The planner has added [UI, discovery, and measured growth](plans/ui-discovery-growth-plan.md)
+The planner has added UI, discovery, and measured growth
 after current repository review and public design/search research. The next
 visual direction is a compact top-navigation and preview-first workspace pilot
 for the homepage and Image Resizer, followed by visual approval before broader
@@ -1291,7 +1294,7 @@ package. No broader image-tool rollout or release status change is implied.
 
 After this documentation reconciliation passes, return its exact candidate SHA
 to the planner for separate pre-release readiness. The
-[frozen v0.3.0 implementation plan](plans/v0.3.0-implementation-plan.md)
+frozen v0.3.0 implementation plan
 has been implemented in all six batches. Readiness and release preparation
 have not run; no version bump, PR, merge or v0.3 deployment is performed here.
 External launch follow-up remains separately tracked in the Delivery 2 launch

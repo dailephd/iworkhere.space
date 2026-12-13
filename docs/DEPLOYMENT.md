@@ -259,7 +259,7 @@ The independent protected dashboard project is not enrolled in this feature by
 default. Speed Insights, custom Vercel events and Web Analytics API ingestion are
 separate future decisions.
 
-See the frozen [Vercel Web Analytics integration plan](plans/v0.3.1-implementation-plan.md),
+See the frozen Vercel Web Analytics integration plan,
 the [implementation evidence](reports/V0_3_1_VERCEL_WEB_ANALYTICS_IMPLEMENTATION_REPORT.md),
 the [documentation reconciliation audit](reports/V0_3_1_DOCUMENTATION_RECONCILIATION_REPORT.md),
 and [Production observability](OBSERVABILITY.md).
@@ -584,7 +584,7 @@ authenticated response header/cache-policy inspection remains unobserved;
 existing qualified security evidence is accepted for closeout. Live
 multi-generation transitions cannot be inferred from one
 served generation; the existing hosted transition evidence is accepted.
-See the [maintenance ledger](plans/v0.6.1-implementation-plan.md) for limits
+See the maintenance ledger for limits
 and dispositions. No extra production deployment is required.
 
 ### Documentation-only deployment checkpoint (2026-12-10)

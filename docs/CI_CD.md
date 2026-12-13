@@ -416,7 +416,7 @@ jobs and CodeQL, and merged master requires its own campaign. Watch item (DEF-21
 responsibility): one earlier local AdSense lane run failed a `compress-pdf` One
 Dark 390 px test by a 5 s timeout that did not reproduce. It stays open;
 investigate recurrence instead of retrying or weakening the assertion. See the
-[plan](plans/v0.7.0-implementation-plan.md#b6-implementation-completeness-and-documentation-record-2026-12-11).
+plan.
 
 Release outcome (2026-12-12): release head
 `a7a2f70aa793e1e35f04e446ea7a06a371304a78` (PR #79) and merged master

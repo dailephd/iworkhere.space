@@ -12,7 +12,7 @@ Implementation candidate SHA: `3b357d7bd10612512e640f7e0b0777e624380cc0`
 
 Package version: `0.3.1` (unchanged). No dependency added; no `package.json` /
 `package-lock.json` change. Execution mode: `DIRECT_IMPLEMENTATION`. Plan:
-[v0.4.0 implementation plan](../plans/v0.4.0-implementation-plan.md). Batch 3 not
+v0.4.0 implementation plan. Batch 3 not
 started.
 
 ## Retrieval

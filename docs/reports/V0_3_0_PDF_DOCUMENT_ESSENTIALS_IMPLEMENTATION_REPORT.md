@@ -30,7 +30,7 @@ VERSION_BUMP / PR / MERGE / DEPLOYMENT / PUBLICATION: NOT_DONE
 The current implementation contains 15 registry tools, five document tools,
 six populated categories and 23 registry-derived sitemap URLs. These are
 feature-branch values, not the deployed Delivery 2 production inventory.
-The [frozen plan](../plans/v0.3.0-implementation-plan.md) retains its original
+The frozen plan retains its original
 architecture, six-batch structure, exclusions and QPDF correction history.
 
 ## Final scope and contracts

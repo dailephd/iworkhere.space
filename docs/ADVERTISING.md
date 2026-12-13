@@ -61,7 +61,7 @@ disclosures where needed, and confirm creatives fit the existing 176 px rail.
 
 Planned on 2026-10-26 and deployed with the v0.4.4 source. The [quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 does not establish AdSense approval, runtime consent configuration or live
-serving. The [immediate implementation plan](plans/v0.4.4-implementation-plan.md)
+serving. The immediate implementation plan
 preserves default-off advertising and all existing informational/error-page
 exclusions.
 
@@ -192,7 +192,7 @@ does not supply executable acceptance for this page.
 - `CONTROLLED_PROVIDER_ACCEPTANCE` = applicable final v0.6.1 PR and master
   lanes passed with isolated doubles; the dedicated TinyAdz Demo lane was
   excluded from publication by the Step 7D owner decision. R9 and later
-  native failures remain in the [maintenance ledger](plans/v0.6.1-implementation-plan.md#def-21--unexplained-intermittent-browser-failures).
+  native failures remain in the maintenance ledger.
   TinyAdz-specific verification remains outstanding for separate activation.
   GP-07 verified production AdSense false and TinyAdz default-off before merge.
 - `LIVE_PROVIDER_ACCEPTANCE` = blocked on the owner-side prerequisites below.
