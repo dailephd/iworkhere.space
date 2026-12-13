@@ -2,12 +2,13 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 
 /**
- * v0.8.0: a warmed, service-worker-controlled Pressure or Energy Converter keeps working offline without navigation.
+ * v0.8.0: a warmed, service-worker-controlled Pressure, Energy or Power Converter keeps working offline without navigation.
  * Nothing here claims that a tool this browser has never loaded works offline, and the worker must not precache a tool.
  */
 
 const PATH = "/tool/pressure-converter";
 const ENERGY_PATH = "/tool/energy-converter";
+const POWER_PATH = "/tool/power-converter";
 
 async function settle(page: Page) {
     await page.waitForLoadState("networkidle");
@@ -217,6 +218,109 @@ test("the installed worker does not precache the Energy Converter, and an unvisi
         await expect(page.getByRole("heading", { level: 1, name: "Energy Converter" })).toHaveCount(0);
         await context.setOffline(false);
         expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === ENERGY_PATH)).toEqual([]);
+    } finally {
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("warmed controlled Power Converter converts signed values, copies, swaps and resets offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(POWER_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === POWER_PATH)).toBe(true);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { powerDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        // 1 mechanical horsepower is exactly 745.69987158227022 W (550 ft·lbf/s).
+        await page.locator("#power-value").fill("-1");
+        await page.locator("#power-convert").click();
+        await expect(page.locator("#power-result-value")).toHaveText("-0.74569987158227022 kW");
+        await expect(page.locator("#power-rounded-notice")).toHaveCount(0);
+        await page.locator("#power-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("-0.74569987158227022 kW");
+        await page.locator("#power-swap").click();
+        await expect(page.locator("#power-from")).toHaveValue("kw");
+        await expect(page.locator("#power-to")).toHaveValue("hp-mech");
+        await expect(page.locator("#power-value")).toHaveValue("-1");
+        await expect(page.locator("#power-result-value")).toHaveCount(0);
+        await page.locator("#power-from").selectOption("hp-metric");
+        await page.locator("#power-value").fill("1");
+        await page.locator("#power-value").press("Enter");
+        await expect(page.locator("#power-result-value")).toHaveText("0.986320070619531052 hp (mechanical)");
+        await expect(page.locator("#power-rounded-notice")).toHaveText("Rounded to 18 significant digits");
+        await page.locator("#power-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("0.986320070619531052 hp (mechanical)");
+        await page.locator("#power-value").fill("1e3");
+        await page.locator("#power-convert").click();
+        await expect(page.locator("#power-value-error")).toHaveText("Enter a plain decimal number, such as -2, 0.5 or 1250.");
+        await expect(page.locator("#power-result-value")).toHaveCount(0);
+        await page.locator("#power-reset").click();
+        await expect(page.locator("#power-value")).toBeFocused();
+        await expect(page.locator("#power-value")).toHaveValue("");
+        await expect(page.locator("#power-from")).toHaveValue("hp-mech");
+        await expect(page.locator("#power-to")).toHaveValue("kw");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#power-value").fill("1");
+        await page.locator("#power-convert").click();
+        await expect(page.locator("#power-result-value")).toHaveText("0.74569987158227022 kW");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "powerDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === POWER_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+            for (const value of ["0.745699", "0.986320", "hp-mech", "hp-metric"]) expect(url).not.toContain(value);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("power-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("the installed worker does not precache the Power Converter, and an unvisited Power Converter is not claimed offline", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const page = await context.newPage();
+    try {
+        await page.goto("/");
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        const keyList = await cacheKeyList(page);
+        expect(keyList.length).toBeGreaterThan(0);
+        expect(keyList.filter(url => new URL(url).pathname === POWER_PATH)).toEqual([]);
+        expect(keyList.filter(url => /power/i.test(url))).toEqual([]);
+
+        // Offline, the never-visited route is not served from a precache: the worker answers with its fixed message.
+        await context.setOffline(true);
+        const response = await page.goto(POWER_PATH);
+        expect(response?.status()).toBe(503);
+        await expect(page.locator("body")).toContainText("This page is not available offline. Reconnect and try again.");
+        await expect(page.getByRole("heading", { level: 1, name: "Power Converter" })).toHaveCount(0);
+        await context.setOffline(false);
+        expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === POWER_PATH)).toEqual([]);
     } finally {
         await context.setOffline(false);
         await context.close();

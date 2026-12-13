@@ -8,9 +8,10 @@ Approximate Angle results are marked visibly and for screen readers, and Angle
 replaces the closing disclaimer sentence with one that says radian conversions
 may be approximate. Narrow layouts keep no horizontal overflow and wrap long
 results. Implementation status: Pressure renders the unchanged v0.7.0 interface
-with id prefix `pressure` and a gauge icon in the Home catalog, and Energy with id
-prefix `energy` and a lightning icon; neither adds a token, style or layout. The
-other three are not implemented.
+with id prefix `pressure` and a gauge icon in the Home catalog, Energy with id
+prefix `energy` and a lightning icon, and Power with id prefix `power` and an
+electrical-plug icon; none adds a token, style or layout. The other two are not
+implemented.
 
 ## v0.7.0 converter interface (planned 2026-12-10; implemented in v0.7.0)
 

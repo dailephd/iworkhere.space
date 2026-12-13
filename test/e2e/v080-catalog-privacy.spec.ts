@@ -4,7 +4,7 @@ import { waitForHydration } from "./support/hydration";
 import { resolveProviderLane } from "./support/providerLane";
 
 /**
- * v0.8.0 catalog, privacy and advertising-isolation acceptance for the Pressure and Energy Converters. The advertising
+ * v0.8.0 catalog, privacy and advertising-isolation acceptance for the Pressure, Energy and Power Converters. The advertising
  * scenarios need the controlled AdSense build; its script is always fulfilled by a local stub and no live advertising is requested.
  */
 
@@ -14,13 +14,13 @@ const NAME = "Pressure Converter";
 const DESCRIPTION = "Convert between metric and customary pressure units.";
 const lane = resolveProviderLane();
 
-// Independently counted for v0.8.0 after Pressure and Energy: 37 tools and 55 sitemap URLs.
-const TOOL_COUNT = 37;
-const SITEMAP_COUNT = 55;
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter"];
+// Independently counted for v0.8.0 after Pressure, Energy and Power: 38 tools and 56 sitemap URLs.
+const TOOL_COUNT = 38;
+const SITEMAP_COUNT = 56;
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter"];
 // Converters that are not shipped and must not be advertised as available anywhere.
-const UNSHIPPED_CONVERTER = /Currency Converter|Power Converter|Angle Converter|Fuel Economy Converter/;
-const UNSHIPPED_PATH = ["/tool/currency-converter", "/tool/power-converter", "/tool/angle-converter", "/tool/fuel-economy-converter"];
+const UNSHIPPED_CONVERTER = /Currency Converter|Angle Converter|Fuel Economy Converter/;
+const UNSHIPPED_PATH = ["/tool/currency-converter", "/tool/angle-converter", "/tool/fuel-economy-converter"];
 
 // A value that appears nowhere else on the site, and every output derived from it by an independent fraction calculation.
 const SENTINEL = "1234.5678";
@@ -36,6 +36,17 @@ const ENERGY_SENTINEL = "-2468.1357";
 // -2468.1357 kWh is exactly -8885.28852 MJ and about -8421628.57817937612 BTU (IT).
 const ENERGY_SENTINEL_OUTPUT = ["-8885.28852", "-8421628.57817937612"];
 const ENERGY_REJECTED_SENTINEL = "1357.2468e1";
+
+// Power also accepts signed values. -2468.1357 mechanical horsepower is exactly -1840.488474537616617028854 kW and
+// exactly -2502.3679163800300368 metric horsepower (550 ft·lbf/s and 75 kgf·m/s with the international foot and pound
+// under standard gravity).
+const POWER_SLUG = "power-converter";
+const POWER_PATH = `/tool/${POWER_SLUG}`;
+const POWER_NAME = "Power Converter";
+const POWER_DESCRIPTION = "Convert between watts, kilowatts, megawatts and distinct horsepower units.";
+const POWER_SENTINEL = "-2468.1357";
+const POWER_SENTINEL_OUTPUT = ["-1840.488474537616617028854", "-2502.3679163800300368"];
+const POWER_REJECTED_SENTINEL = "1357.2468e1";
 
 async function readyDocumentId(page: Page): Promise<string | null> {
     await expect(page.locator("html")).toHaveAttribute("data-test-document", /.+/);
@@ -71,6 +82,20 @@ async function exerciseEnergySentinel(page: Page): Promise<void> {
     await expect(page.locator("#energy-value-error")).toBeVisible();
 }
 
+async function exercisePowerSentinel(page: Page): Promise<void> {
+    await page.locator("#power-value").fill(POWER_SENTINEL);
+    await page.locator("#power-convert").click();
+    await expect(page.locator("#power-result-value")).toHaveText(`${POWER_SENTINEL_OUTPUT[0]} kW`);
+    await page.locator("#power-copy").click();
+    await page.locator("#power-to").selectOption("hp-metric");
+    await page.locator("#power-value").press("Enter");
+    await expect(page.locator("#power-result-value")).toHaveText(`${POWER_SENTINEL_OUTPUT[1]} hp (metric)`);
+    await page.locator("#power-swap").click();
+    await page.locator("#power-value").fill(POWER_REJECTED_SENTINEL);
+    await page.locator("#power-convert").click();
+    await expect(page.locator("#power-value-error")).toBeVisible();
+}
+
 test("the Pressure Converter appears once on Home, Discover, the Converters category and the sitemap", async ({ page, request }) => {
     await page.goto("/");
     const main = page.getByRole("main");
@@ -89,7 +114,7 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.getByRole("main").locator(`svg[data-tool-icon="${SLUG}"]`)).toHaveCount(1);
     const link = page.getByRole("main").locator('a[href^="/tool/"]');
     expect(await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(CONVERTER_PATH);
-    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage, pressure and energy between units.");
+    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy and power between units.");
     await expect(page.getByRole("main")).toContainText("You have an absolute pressure in Pa, kPa, MPa, bar, mbar, standard atmospheres, psi or Torr.");
 
     const xml = await (await request.get("/sitemap.xml")).text();
@@ -102,7 +127,7 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
 });
 
-test("Currency, Power, Angle and Fuel Economy converters are not advertised or routed", async ({ page, request }) => {
+test("Currency, Angle and Fuel Economy converters are not advertised or routed", async ({ page, request }) => {
     for (const path of ["/", "/discover", "/category/converter", "/guide"]) {
         await page.goto(path);
         await waitForHydration(page);
@@ -362,5 +387,142 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
     expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
     expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
     for (const observed of sent.slice(start)) for (const value of [ENERGY_SENTINEL, ...ENERGY_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
+    expect(adScript).toHaveLength(scriptCount);
+});
+
+test("the Power Converter appears once on Home, Discover, the Converters category and the sitemap, after Energy", async ({ page, request }) => {
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main.locator('a.catalog-card[href^="/tool/"]')).toHaveCount(TOOL_COUNT);
+    const card = main.locator(`a.catalog-card[href="${POWER_PATH}"]`);
+    await expect(card).toHaveCount(1);
+    await expect(card.locator("h3")).toHaveText(POWER_NAME);
+    await expect(card.locator("p")).toHaveText(POWER_DESCRIPTION);
+    await expect(card).toHaveAttribute("data-category", "converter");
+
+    await page.goto("/discover");
+    await expect(page.getByRole("main").locator(`a[href="${POWER_PATH}"]`)).toHaveCount(1);
+
+    await page.goto("/category/converter");
+    // The dedicated electrical-plug icon, not the generic fallback.
+    await expect(page.getByRole("main").locator(`svg[data-tool-icon="${POWER_SLUG}"]`)).toHaveCount(1);
+    const link = page.getByRole("main").locator('a[href^="/tool/"]');
+    const order = await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))]);
+    expect(order).toEqual(CONVERTER_PATH);
+    expect(order.indexOf(POWER_PATH)).toBe(order.indexOf(ENERGY_PATH) + 1);
+    await expect(page.getByRole("main")).toContainText("You have a positive or negative power in W, kW, MW, mechanical horsepower or metric horsepower.");
+
+    const xml = await (await request.get("/sitemap.xml")).text();
+    const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    expect(location.filter(url => url === `https://iworkhere.space${POWER_PATH}`)).toHaveLength(1);
+
+    await page.goto(POWER_PATH);
+    await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
+});
+
+test("power entries, units, results and errors stay local: no address, request, storage or console disclosure", async ({ page, context, baseURL }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const sent: string[] = [];
+    const diagnostic: string[] = [];
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
+    page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
+    page.on("console", message => diagnostic.push(message.text()));
+    await page.goto(POWER_PATH);
+    await waitForHydration(page);
+    const urls: string[] = [];
+    page.on("framenavigated", frame => urls.push(frame.url()));
+    await exercisePowerSentinel(page);
+    await page.locator("#power-reset").click();
+    await page.waitForLoadState("networkidle");
+    const stored = await page.evaluate(async () => JSON.stringify([
+        Object.entries(localStorage), Object.entries(sessionStorage), document.cookie,
+        "caches" in window ? await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(request => request.url))) : [],
+    ]));
+    for (const observed of [page.url(), ...urls, ...sent, ...diagnostic, stored]) {
+        for (const value of [POWER_SENTINEL, ...POWER_SENTINEL_OUTPUT, POWER_REJECTED_SENTINEL, "hp (metric)", "hp (mechanical)", "hp-metric", "hp-mech"]) expect(observed, value).not.toContain(value);
+    }
+    expect(new URL(page.url()).search).toBe("");
+    expect(new URL(page.url()).hash).toBe("");
+    await page.reload();
+    await expect(page.locator("#power-value")).toHaveValue("");
+    await expect(page.locator("#power-result-value")).toHaveCount(0);
+});
+
+test("a query string neither fills nor is rewritten by the Power Converter", async ({ page }) => {
+    await page.goto(`${POWER_PATH}?value=-5&from=hp-metric&to=w`);
+    await waitForHydration(page);
+    await expect(page.locator("#power-value")).toHaveValue("");
+    await expect(page.locator("#power-from")).toHaveValue("hp-mech");
+    await expect(page.locator("#power-to")).toHaveValue("kw");
+    await expect(page.locator("#power-result-value")).toHaveCount(0);
+    expect(new URL(page.url()).search).toBe("?value=-5&from=hp-metric&to=w");
+});
+
+test("default-off build renders no advertising on the Power Converter", async ({ page, request }) => {
+    test.skip(lane.adsense, "This scenario runs in a lane where AdSense does not render.");
+    const html = await (await request.get(POWER_PATH)).text();
+    expect(html).not.toContain("adsbygoogle");
+    expect(html).not.toContain('id="google-adsense"');
+    expect(html).not.toContain("Advertisement");
+    expect(html).not.toContain("tinyadz");
+    await page.goto(POWER_PATH);
+    await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
+    expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
+});
+
+test("an executed stub AdSense document cannot reach or observe the ad-ineligible Power Converter", async ({ createIsolatedContext, baseURL }, testInfo) => {
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
+    test.setTimeout(90_000);
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
+    const sent: string[] = [];
+    const adScript: string[] = [];
+    await context.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => { document.documentElement.dataset.testDocument = crypto.randomUUID(); }, { once: true });
+    });
+    await context.route("**/*", route => {
+        const url = route.request().url();
+        sent.push(url + " " + (route.request().postData() ?? ""));
+        if (url.startsWith("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?")) {
+            adScript.push(url);
+            return route.fulfill({
+                contentType: "application/javascript",
+                body: `document.documentElement.dataset.testAdExecuted = "yes";
+                    document.addEventListener("input", event => { document.documentElement.dataset.testAdObserved = event.target.value; }, true);`,
+            });
+        }
+        return url.startsWith(baseURL + "/") ? route.continue() : route.fallback();
+    });
+    const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
+    const page = await context.newPage();
+
+    await page.goto(POWER_PATH);
+    await expect(page.getByRole("heading", { level: 1, name: POWER_NAME })).toBeVisible();
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(adScript).toHaveLength(0);
+
+    await page.goto("/tool/length-converter");
+    await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+    const eligibleId = await readyDocumentId(page);
+    const scriptCount = adScript.length;
+    await page.locator('nav[aria-label="Breadcrumb"] a[href="/category/converter"]').press("Enter");
+    await expect(page).toHaveURL(/\/category\/converter$/);
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await page.getByRole("main").locator(`a[href="${POWER_PATH}"]`).first().press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${POWER_PATH}$`));
+    await expect(page.getByRole("heading", { level: 1, name: POWER_NAME })).toBeVisible();
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(adScript).toHaveLength(scriptCount);
+
+    const start = sent.length;
+    await page.locator("#power-value").fill(POWER_SENTINEL);
+    await page.locator("#power-convert").click();
+    await expect(page.locator("#power-result-value")).toHaveText(`${POWER_SENTINEL_OUTPUT[0]} kW`);
+    await page.waitForLoadState("networkidle");
+    // Re-checked once the network settles: an early absence does not prove the stub cannot act later.
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
+    for (const observed of sent.slice(start)) for (const value of [POWER_SENTINEL, ...POWER_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
     expect(adScript).toHaveLength(scriptCount);
 });

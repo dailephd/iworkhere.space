@@ -23,19 +23,19 @@ test("home loads with one main landmark", async ({ page }) => {
         await expect(imageSection.locator(`a[href="/tool/${slug}"]`)).toHaveCount(1);
     }
     // The 30 registry cards appear exactly once each; Home has no other tool entry points.
-    await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(37);
+    await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(38);
     await expect(page.getByRole("main").locator('a.catalog-card').filter({ hasText: /Image Resizer/ })).toHaveAttribute("href", "/tool/image-resizer");
     await expect(page.getByRole("main").locator('[data-featured-task]')).toHaveCount(0);
-    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(37);
+    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(38);
 });
 
-test("discover exposes all 37 registered tools and reachable routes", async ({ page }) => {
+test("discover exposes all 38 registered tools and reachable routes", async ({ page }) => {
     expect((await page.goto("/discover"))?.status()).toBe(200);
     const catalog = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(catalog).toHaveCount(37);
+    await expect(catalog).toHaveCount(38);
     test.setTimeout(60_000);
     const reached = new Set<string>();
-    for (let index = 0; index < 37; index += 1) {
+    for (let index = 0; index < 38; index += 1) {
         if (index > 0) await page.goto("/discover");
         await expect(page.getByRole("button", { name: "Themes", exact: true })).toBeEnabled();
         await catalog.nth(index).click();
@@ -50,6 +50,7 @@ test("discover exposes all 37 registered tools and reachable routes", async ({ p
         "/tool/percentage-calculator", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter",
         "/tool/pressure-converter",
         "/tool/energy-converter",
+        "/tool/power-converter",
     ].sort());
 });
 

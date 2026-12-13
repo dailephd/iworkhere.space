@@ -329,16 +329,16 @@ test("is listed on the homepage and the Converters category, found through searc
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(9);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(10);
     await finder.getByRole("button", { name: "Energy", exact: true }).click();
     await expect(finder).toContainText(RATIONALE);
     await finder.locator(`a[href="${ROUTE}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${ROUTE}$`));
 });
 
-test("the related tool is the Percentage Calculator, and the guide explains signed energy, energy versus power, variants and sources", async ({ page }) => {
+test("the related tools are the Percentage Calculator and the Power Converter, and the guide explains signed energy, energy versus power, variants and sources", async ({ page }) => {
     await open(page);
-    expect(await page.locator("[data-tool-related] a").evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/percentage-calculator"]);
+    expect(await page.locator("[data-tool-related] a").evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/percentage-calculator", "/tool/power-converter"]);
     for (const heading of ["Convert an energy amount", "Positive, negative and zero amounts", "Energy, not power", "Calorie and BTU variants, defining factors and sources", "Exact arithmetic and rounding", "Input format and privacy"]) {
         await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }
@@ -349,7 +349,7 @@ test("the related tool is the Percentage Calculator, and the guide explains sign
     await expect(main).toContainText("BTU (IT), is exactly 1055.05585262 J");
     await expect(main).toContainText("offers no unqualified calorie or BTU");
     await expect(main).toContainText("it does not convert watts or horsepower");
-    // The Power Converter is not available yet, so it is neither linked nor named.
-    await expect(page.locator('a[href="/tool/power-converter"]')).toHaveCount(0);
-    await expect(main).not.toContainText("Power Converter");
+    // The Power Converter is now available and linked once, as a related tool; the energy guide prose is unchanged.
+    await expect(page.locator('[data-tool-related] a[href="/tool/power-converter"]')).toHaveCount(1);
+    await expect(page.locator('[data-tool-related] a[href="/tool/power-converter"]')).toContainText("Power Converter");
 });

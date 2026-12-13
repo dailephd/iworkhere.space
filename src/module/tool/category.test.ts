@@ -148,7 +148,7 @@ describe("category guidance", () => {
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/do not get smaller/)
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/not full PDF editors/)
         expect(getToolCategoryDefinition("image").guidance.limitation).toMatch(/does not recover detail/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no currency conversion, no dry or cup measures, no US survey units, no Mach numbers, pace or fuel economy, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, and no power, electricity cost or food energy calculations/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no currency conversion, no dry or cup measures, no US survey units, no Mach numbers, pace or fuel economy, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, and no electricity cost or food energy calculations/)
         expect(getToolCategoryDefinition("developer").guidance.limitation).toMatch(/do not run, debug or compile code/)
     })
 })
@@ -178,7 +178,7 @@ describe("single category identity owner", () => {
 })
 
 it("migrates the public converter title and labels without accepting the historical id", () => {
-    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure and energy between units." });
+    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy and power between units." });
     expect(getToolCategoryLabel("converter")).toBe("Converters");
     expect(getToolCategoryLabel("developer")).toBe("Developer Tools");
     expect(isToolCategory("everyday")).toBe(false);

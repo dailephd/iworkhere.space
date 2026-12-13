@@ -171,7 +171,25 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
             { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded once to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 J is about 0.000277777777777777778 Wh and 1 kWh is about 3412.14163312794192 BTU (IT). Exact arithmetic does not make the original measurement more accurate." },
             { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + or - sign. Commas, spaces inside the number, unit names in the Value field and exponents such as 1e3 are rejected with a message under the field. A result can be longer than the input allows, so a very long result cannot always be entered again. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
         ],
-        relatedToolId: ["percentage-calculator"],
+        relatedToolId: ["percentage-calculator", "power-converter"],
+    },
+    "power-converter": {
+        instruction: [
+            "Enter a power in Value as a plain decimal number, such as -2, 0.5 or 1250; a minus sign is allowed.",
+            "Choose the unit of that power in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a power", text: "From describes the power you entered and To describes the result. For example, 1 with From Megawatts (MW) and To Kilowatts (kW) gives 1000 kW, and 1 with From Mechanical horsepower and To Kilowatts (kW) gives 0.74569987158227022 kW. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Positive, negative and zero values", text: "Positive and negative values and zero are all accepted. A signed power can describe the direction of an energy transfer under whatever sign convention you use, such as power exported to the grid written as a negative number; the sign is kept and never rejected, so -5 kW gives -5000 W. A value of -0 is shown as 0." },
+            { heading: "Mechanical and metric horsepower", text: "Horsepower is not one unit, so the tool offers two and always names the one it uses. Mechanical horsepower is 550 foot pound-force per second; with the international foot, 0.3048 m, the international pound, 0.45359237 kg, and standard gravity, 9.80665 m/s², 1 mechanical horsepower is exactly 745.69987158227022 W. Metric horsepower is 75 kilogram-force metre per second, and one kilogram-force is exactly 9.80665 N, so 1 metric horsepower is exactly 735.49875 W. The two differ by about 1.4%: 1 mechanical horsepower is exactly 1.013869665424 metric horsepower. Values such as 745.7 W or 746 W are rounded figures or a different, electrical horsepower; electrical and boiler horsepower are not offered. These definitions follow OIML D 2, the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44, and the BIPM SI Brochure. The watt is the SI unit of power; listing horsepower here is not a recommendation to use it for legal measurement." },
+            { heading: "Power, not energy", text: "Power is the rate at which energy is transferred, measured in watts; energy is an amount, measured in joules or watt-hours. Turning a power into an energy needs a duration, and this tool never assumes one: it does not convert watts to watt-hours, estimate how much energy something uses or what it costs, or calculate torque or motor efficiency. Use the Energy Converter for amounts of energy." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded once to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 W is about 0.00134102208959502793 mechanical horsepower and about 0.00135962161730390432 metric horsepower. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + or - sign. Commas, spaces inside the number, unit names in the Value field and exponents such as 1e3 are rejected with a message under the field. A result can be longer than the input allows, so a very long result cannot always be entered again. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["energy-converter", "percentage-calculator"],
     },
     "html-text-extractor": {
         instruction: [

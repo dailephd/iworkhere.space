@@ -41,6 +41,7 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "data-storage-converter": "Data Storage Converter - iworkhere",
     "pressure-converter": "Pressure Converter - iworkhere",
     "energy-converter": "Energy Converter - iworkhere",
+    "power-converter": "Power Converter - iworkhere",
 }
 
 const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
@@ -59,17 +60,17 @@ const EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE = [
 ]
 
 describe("registry browser titles", () => {
-    it("maps all 37 registered tools to their exact descriptive browser titles", () => {
-        expect(tool_definition_list).toHaveLength(37)
+    it("maps all 38 registered tools to their exact descriptive browser titles", () => {
+        expect(tool_definition_list).toHaveLength(38)
         for (const tool of tool_definition_list) {
             expect(buildToolMetadata(tool.seo).title, tool.slug).toBe(EXPECTED_TOOL_BROWSER_TITLE[tool.slug])
         }
     })
 
-    it("keeps all 49 normal public route titles unique", () => {
+    it("keeps all 50 normal public route titles unique", () => {
         const all = [...Object.values(EXPECTED_TOOL_BROWSER_TITLE), ...EXPECTED_FIXED_AND_CATEGORY_BROWSER_TITLE]
-        expect(all).toHaveLength(49)
-        expect(new Set(all).size).toBe(49)
+        expect(all).toHaveLength(50)
+        expect(new Set(all).size).toBe(50)
     })
 
     it("derives the seven category titles from the category owner", () => {
@@ -175,7 +176,7 @@ describe("registry invariants", () => {
             seo: { title: "Image Compressor", canonicalPath: "/tool/image-compressor", description: "Compress JPEG, PNG, and WebP images locally in your browser." },
             capability: ["client-only", "offline"], tag: ["image", "compress", "utility"], statePolicy: { persist: "none", shareableQuery: false } })
         expect(getToolByCategory("image").map(entry => entry.slug)).toEqual(["image-resizer", "image-compressor", "image-converter", "heic-converter"])
-        expect(tool_definition_list).toHaveLength(37)
+        expect(tool_definition_list).toHaveLength(38)
     })
 
     it("registers Converter with its exact offline contract", () => {
@@ -225,7 +226,7 @@ describe("registry invariants", () => {
             statePolicy: { persist: "none", shareableQuery: false },
         })
         expect(tool?.popularity).toBeUndefined()
-        expect(getToolByCategory("converter").map(entry => entry.id)).toEqual(["length-converter", "weight-converter", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter"])
+        expect(getToolByCategory("converter").map(entry => entry.id)).toEqual(["length-converter", "weight-converter", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter"])
         expect(getToolByCategory("developer").map(entry => entry.id)).toEqual(["json-formatter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator"])
     })
 
@@ -271,14 +272,15 @@ const AD_INELIGIBLE_ID = new Set([
     "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter",
     "pressure-converter",
     "energy-converter",
+    "power-converter",
 ])
 
 it("keeps the v0.5.0 order and appends later tools after it", () => {
-    expect(tool_definition_list.map(tool => tool.id)).toEqual([...V050_TOOL_ORDER, "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter"])
+    expect(tool_definition_list.map(tool => tool.id)).toEqual([...V050_TOOL_ORDER, "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter"])
 })
 
 it("declares advertising eligibility by explicit identity, preserving every inherited flag", () => {
-    expect(AD_INELIGIBLE_ID.size).toBe(19)
+    expect(AD_INELIGIBLE_ID.size).toBe(20)
     for (const tool of tool_definition_list) {
         expect(tool.adsEligible, tool.id).toBe(AD_INELIGIBLE_ID.has(tool.id) ? false : undefined)
     }
@@ -433,6 +435,24 @@ it("registers Energy Converter with its exact local, offline, non-shareable conv
         adsEligible: false,
     })
     expect(buildToolMetadata(tool!.seo).title).toBe("Energy Converter - iworkhere")
+})
+
+it("registers Power Converter with its exact local, offline, non-shareable converter contract", () => {
+    const tool = getToolBySlug("power-converter")
+    expect(tool).toEqual({
+        id: "power-converter", slug: "power-converter", name: "Power Converter", category: "converter",
+        description: "Convert between watts, kilowatts, megawatts and distinct horsepower units.",
+        seo: {
+            title: "Power Converter",
+            description: "Convert watts, kilowatts, megawatts, mechanical horsepower and metric horsepower locally in your browser.",
+            canonicalPath: "/tool/power-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["power", "watt", "kilowatt", "megawatt", "horsepower", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    })
+    expect(buildToolMetadata(tool!.seo).title).toBe("Power Converter - iworkhere")
 })
 
 it("registers Age Calculator with its exact local, offline, non-shareable time contract", () => {

@@ -35,7 +35,9 @@ import { convertDataStorage } from "./converter/dataStorageConverter";
 import { PressureConverterTool } from "./converter/PressureConverterTool";
 import { convertPressure } from "./converter/pressureConverter";
 import { EnergyConverterTool } from "./converter/EnergyConverterTool";
+import { PowerConverterTool } from "./converter/PowerConverterTool";
 import { convertEnergy } from "./converter/energyConverter";
+import { convertPower } from "./converter/powerConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -722,12 +724,64 @@ it("verifies the energy guide's signed, variant, scope, rounding and input claim
     expect(prose).toContain("exponents such as 1e3");
     expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44 and the BIPM SI Brochure");
     expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
-    expect(getToolGuide("energy-converter")!.relatedToolId).toEqual(["percentage-calculator"]);
+    expect(getToolGuide("energy-converter")!.relatedToolId).toEqual(["percentage-calculator", "power-converter"]);
 });
 
 it("labels the energy converter controls exactly as the guide instructions name them", async () => {
     await act(async () => root.render(createElement(EnergyConverterTool, { toolId: "energy-converter" })));
     const instruction = getToolGuide("energy-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "mw", "kw", "1000", false, "1 with From Megawatts (MW) and To Kilowatts (kW) gives 1000 kW"],
+    ["1", "hp-mech", "kw", "0.74569987158227022", false, "gives 0.74569987158227022 kW"],
+    ["-5", "kw", "w", "-5000", false, "so -5 kW gives -5000 W"],
+    ["1", "hp-mech", "w", "745.69987158227022", false, "1 mechanical horsepower is exactly 745.69987158227022 W"],
+    ["1", "hp-metric", "w", "735.49875", false, "1 metric horsepower is exactly 735.49875 W"],
+    ["1", "hp-mech", "hp-metric", "1.013869665424", false, "1 mechanical horsepower is exactly 1.013869665424 metric horsepower"],
+    ["1", "w", "hp-mech", "0.00134102208959502793", true, "1 W is about 0.00134102208959502793 mechanical horsepower"],
+    ["1", "w", "hp-metric", "0.00135962161730390432", true, "about 0.00135962161730390432 metric horsepower"],
+] as const)("verifies the power guide example %s %s to %s through convertPower", (raw, from, to, value, rounded, phrase) => {
+    expect(convertPower(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("power-converter")).toContain(phrase);
+});
+
+it("verifies the power guide's signed, horsepower, scope, rounding and input claims through convertPower", () => {
+    const prose = proseOf("power-converter");
+    expect(convertPower("-1", "kw", "kw")).toEqual({ ok: true, text: "-1", rounded: false });
+    expect(convertPower("-0", "kw", "w")).toEqual({ ok: true, text: "0", rounded: false });
+    expect(prose).toContain("the sign is kept and never rejected");
+    expect(prose).toContain("A value of -0 is shown as 0.");
+    // 550 ft·lbf/s with the international foot and pound under standard gravity, and 75 kgf·m/s.
+    expect(prose).toContain("550 foot pound-force per second");
+    expect(prose).toContain("75 kilogram-force metre per second");
+    expect(convertPower("550", "w", "hp-mech")).toMatchObject({ ok: true, rounded: true });
+    // About 1.4%: 1.013869665424 - 1 rounds to 1.4 percent.
+    expect(prose).toContain("differ by about 1.4%");
+    for (const unsupported of ["hp", "horsepower", "hp-electric", "hp-boiler", "wh", "kwh", "j"]) expect(convertPower("1", unsupported as "w", "w")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("electrical and boiler horsepower are not offered");
+    // 746 W is not one mechanical horsepower.
+    expect(convertPower("746", "w", "hp-mech")).not.toEqual({ ok: true, text: "1", rounded: false });
+    expect(prose).toContain("it does not convert watts to watt-hours");
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertPower("1".repeat(31), "kw", "w")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertPower(`-0.${"1".repeat(25)}`, "kw", "w")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it, with an optional + or - sign");
+    for (const rejected of ["1,000", "1 5", "1e3", "746 W"]) expect(convertPower(rejected, "kw", "w")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("OIML D 2, the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44, and the BIPM SI Brochure");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("power-converter")!.relatedToolId).toEqual(["energy-converter", "percentage-calculator"]);
+});
+
+it("labels the power converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(PowerConverterTool, { toolId: "power-converter" })));
+    const instruction = getToolGuide("power-converter")!.instruction.join(" ");
     const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
     expect(label).toEqual(["Value", "From", "To"]);
     const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());

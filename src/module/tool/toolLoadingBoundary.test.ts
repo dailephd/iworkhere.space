@@ -94,9 +94,10 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(37)
+        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(38)
         expect(known.has("src/module/tool/converter/PressureConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/EnergyConverterTool.tsx")).toBe(true)
+        expect(known.has("src/module/tool/converter/PowerConverterTool.tsx")).toBe(true)
     })
 
     it("reaches the Pressure Converter only through its literal lazy binding", () => {
@@ -129,6 +130,22 @@ describe("tool loading boundary", () => {
         expect(known.get(RESOLVER)!).not.toMatch(/^\s*import\s[^(]*EnergyConverter/m)
         // The pure domain module imports only the shared converter arithmetic, never another converter.
         expect(importTarget(known.get(ENERGY[1])!)).toEqual(["./converterArithmetic"])
+    })
+
+    it("reaches the Power Converter only through its literal lazy binding", () => {
+        const POWER = ["src/module/tool/converter/PowerConverterTool.tsx", "src/module/tool/converter/powerConverter.ts"]
+        const importer = [...known.entries()].flatMap(([file, source]) => importTarget(source)
+            .filter(specifier => POWER.includes(resolveTarget(file, specifier, known) ?? ""))
+            .map(specifier => `${file} -> ${specifier}`))
+        expect(importer.sort()).toEqual([
+            "src/module/tool/componentRegistry.client.tsx -> ./converter/PowerConverterTool",
+            "src/module/tool/converter/PowerConverterTool.tsx -> ./powerConverter",
+        ])
+        // The resolver's only reference is the dynamic import, never a static one.
+        expect(known.get(RESOLVER)!).toContain('dynamic(() => import("./converter/PowerConverterTool").then(module => module.PowerConverterTool))')
+        expect(known.get(RESOLVER)!).not.toMatch(/^\s*import\s[^(]*PowerConverter/m)
+        // The pure domain module imports only the shared converter arithmetic, never another converter.
+        expect(importTarget(known.get(POWER[1])!)).toEqual(["./converterArithmetic"])
     })
 
     it("keeps tool implementations and the resolver out of every metadata-only consumer", () => {

@@ -18,9 +18,12 @@ status: Pressure is implemented as `pressureConverter.ts` and
 `energyConverter.ts` and `EnergyConverterTool.tsx`
 ([Energy Converter](modules/EnergyConverter.md),
 [EnergyConverterTool](components/EnergyConverterTool.md)), the first signed
-quantity of the wave. Each is registered with a literal lazy binding and rendered
-through the unchanged `ConverterForm`; neither shared owner changed. Power, Fuel
-Economy and Angle are not implemented.
+quantity of the wave, and Power as `powerConverter.ts` and `PowerConverterTool.tsx`
+([Power Converter](modules/PowerConverter.md),
+[PowerConverterTool](components/PowerConverterTool.md)), with mechanical and metric
+horsepower as two distinct units. Each is registered with a literal lazy binding
+and rendered through the unchanged `ConverterForm`; neither shared owner changed.
+Fuel Economy and Angle are not implemented.
 
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 

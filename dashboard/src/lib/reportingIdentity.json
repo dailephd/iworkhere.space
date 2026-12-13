@@ -89,6 +89,10 @@
       "route": "/tool/percentage-calculator"
     },
     {
+      "id": "power-converter",
+      "route": "/tool/power-converter"
+    },
+    {
       "id": "pressure-converter",
       "route": "/tool/pressure-converter"
     },
@@ -185,6 +189,7 @@
     "/tool/password-generator",
     "/tool/pdf-to-image",
     "/tool/percentage-calculator",
+    "/tool/power-converter",
     "/tool/pressure-converter",
     "/tool/qr-code-generator",
     "/tool/regex-tester",

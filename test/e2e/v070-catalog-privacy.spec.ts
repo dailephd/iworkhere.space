@@ -15,13 +15,13 @@ const NAME = "Temperature Converter";
 const DESCRIPTION = "Convert temperatures between Celsius, Fahrenheit and Kelvin.";
 const lane = resolveProviderLane();
 
-// The shipped converter catalog, in registry order: the seven v0.7.0 converters followed by the v0.8.0 Pressure and
-// Energy Converters. Currency and the converters not yet shipped in v0.8.0 must not be advertised as available.
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter"];
-const CONVERTER_DESCRIPTION = "Convert length, weight, temperature, volume, area, speed, data storage, pressure and energy between units.";
-const UNSHIPPED_CONVERTER = /Currency Converter|Power Converter|Angle Converter|Fuel Economy Converter/;
-const TOOL_COUNT = 37;
-const SITEMAP_COUNT = 55;
+// The shipped converter catalog, in registry order: the seven v0.7.0 converters followed by the v0.8.0 Pressure,
+// Energy and Power Converters. Currency and the converters not yet shipped in v0.8.0 must not be advertised as available.
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter"];
+const CONVERTER_DESCRIPTION = "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy and power between units.";
+const UNSHIPPED_CONVERTER = /Currency Converter|Angle Converter|Fuel Economy Converter/;
+const TOOL_COUNT = 38;
+const SITEMAP_COUNT = 56;
 
 // A value that appears nowhere else on the site, and every output derived from it.
 const SENTINEL = "1234.5678";

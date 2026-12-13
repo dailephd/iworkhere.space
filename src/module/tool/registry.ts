@@ -569,6 +569,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "power-converter",
+        slug: "power-converter",
+        name: "Power Converter",
+        description: "Convert between watts, kilowatts, megawatts and distinct horsepower units.",
+        category: "converter",
+        seo: {
+            title: "Power Converter",
+            description: "Convert watts, kilowatts, megawatts, mechanical horsepower and metric horsepower locally in your browser.",
+            canonicalPath: "/tool/power-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["power", "watt", "kilowatt", "megawatt", "horsepower", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

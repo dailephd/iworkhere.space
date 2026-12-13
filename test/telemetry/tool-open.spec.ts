@@ -19,6 +19,7 @@ const toolCase: ToolCase[] = [
     { slug: "data-storage-converter", name: "Data Storage Converter" },
     { slug: "pressure-converter", name: "Pressure Converter" },
     { slug: "energy-converter", name: "Energy Converter" },
+    { slug: "power-converter", name: "Power Converter" },
 ];
 
 async function settle(page: Page) {
@@ -152,6 +153,15 @@ for (const tool of toolCase) {
             await page.locator("#energy-value").fill("-123456");
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#energy-result-value")).toHaveText("-421249357.459443198 BTU (IT)");
+        } else if (tool.slug === "power-converter") {
+            // Editing, changing units and Swap emit nothing; Convert of a signed power emits one identity-only execution.
+            await page.locator("#power-to").selectOption("hp-metric");
+            await page.locator("#power-swap").click();
+            await page.locator("#power-swap").click();
+            await page.locator("#power-from").selectOption("kw");
+            await page.locator("#power-value").fill("-123456");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#power-result-value")).toHaveText("-167853.446385870812 hp (metric)");
         } else {
             await page.locator("#json-input").fill('{"private":"synthetic-marker"}');
             await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -289,6 +299,21 @@ for (const tool of toolCase) {
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
             for (const value of ["-123456", "421249357", "BTU", "btu", "kWh", "kwh"]) expect(JSON.stringify(metric)).not.toContain(value);
+        }
+        if (tool.slug === "power-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#power-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            for (const value of ["-123456", "167853", "hp (metric)", "hp-metric", "mechanical", "kW", "\"kw\""]) expect(JSON.stringify(metric)).not.toContain(value);
         }
         if (tool.slug === "temperature-converter") {
             await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);

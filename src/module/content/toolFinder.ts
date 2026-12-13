@@ -90,6 +90,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
         choice("data-storage", "Data storage", "recommend-tool-data-storage-converter"),
         choice("pressure", "Pressure", "recommend-tool-pressure-converter"),
         choice("energy", "Energy", "recommend-tool-energy-converter"),
+        choice("power", "Power", "recommend-tool-power-converter"),
     ]),
     question("developer-task", "Which developer task?", [
         choice("json", "Format or validate JSON", "recommend-tool-json-formatter"),
@@ -136,6 +137,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     toolRecommendation("data-storage-converter", "Converts bits, bytes and decimal (kB, MB, GB) or binary (KiB, MiB, GiB) storage units exactly, keeping 1000-based and 1024-based prefixes distinct; transfer rates and times are not included."),
     toolRecommendation("pressure-converter", "Converts absolute pressures between pascals, kilopascals, megapascals, bar, millibar, standard atmospheres, psi and Torr using exact defining factors; gauge pressure, millimetres of mercury and altitude or weather corrections are not included."),
     toolRecommendation("energy-converter", "Converts positive or negative energy amounts between joules, kilojoules, megajoules, watt-hours, kilowatt-hours, thermochemical calories and International Table BTU using exact defining factors; power, electricity cost, duration and nutrition calculations are not included."),
+    toolRecommendation("power-converter", "Converts positive or negative power between watts, kilowatts, megawatts, mechanical horsepower and metric horsepower using exact defining factors, keeping the two horsepower units distinct; energy, duration, torque, efficiency and electricity cost calculations are not included."),
     toolRecommendation("json-formatter", "Formats, minifies and validates strict JSON and never executes any of it."),
     toolRecommendation("qr-code-generator", "Encodes the text or URL you enter as a QR code and does not verify where it leads."),
     toolRecommendation("calculator", "Does basic arithmetic on ordinary JavaScript numbers."),
