@@ -12,7 +12,7 @@ Implementation candidate SHA: `49a327c3e55aaf01f32d8ab2a15d5df8485a05d4`
 
 Package version: `0.3.1` (unchanged). No dependency added or changed; no
 `package.json` / `package-lock.json` change. Execution mode:
-`DIRECT_IMPLEMENTATION`. Plan: [v0.4.0 implementation plan](../plans/v0.4.0-implementation-plan.md).
+`DIRECT_IMPLEMENTATION`. Plan: v0.4.0 implementation plan.
 
 ## Retrieval
 

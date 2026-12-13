@@ -2,7 +2,7 @@
 
 ## v0.7.0 converter interface (planned 2026-12-10; implemented in v0.7.0)
 
-The [implementation plan](plans/v0.7.0-implementation-plan.md) defines five new browser-local converter forms: labelled Value, From and To; explicit Convert/Enter; Swap units retaining the input; Reset; Copy result; field errors and factor notes. Blank initial state, no automatic execution, stale result/copy invalidation on edits, accessible focus and result announcements. Preserve existing ToolSurface and token system, 44px actions, aligned desktop fields and stacked narrow controls with no overflow at 320/390px. Theme changes preserve input/result. Existing Length and Weight behavior remains unchanged; no redesign or component library migration is authorized. Implementation status after B2: Temperature, Volume and Area render this interface through the controlled `src/component/tool/ConverterForm.tsx` ([ConverterForm](components/ConverterForm.md)), extracted without changing the B1 markup, classes or tokens; the preserved Temperature Observer lanes show no difference after extraction.
+The implementation plan defines five new browser-local converter forms: labelled Value, From and To; explicit Convert/Enter; Swap units retaining the input; Reset; Copy result; field errors and factor notes. Blank initial state, no automatic execution, stale result/copy invalidation on edits, accessible focus and result announcements. Preserve existing ToolSurface and token system, 44px actions, aligned desktop fields and stacked narrow controls with no overflow at 320/390px. Theme changes preserve input/result. Existing Length and Weight behavior remains unchanged; no redesign or component library migration is authorized. Implementation status after B2: Temperature, Volume and Area render this interface through the controlled `src/component/tool/ConverterForm.tsx` ([ConverterForm](components/ConverterForm.md)), extracted without changing the B1 markup, classes or tokens; the preserved Temperature Observer lanes show no difference after extraction.
 
 Implemented state (B6 audit, 2026-12-11): all five converters render this interface through `ConverterForm` with existing tokens and no new styling. Observer 0.10.1 lanes for the preserved and new routes pass except `b2-volume-mobile`, whose native result remains REVIEW_REQUIRED (planner disposition ACCEPTED_AUTHORIZED_DEPENDENT_LAYOUT_CHANGE for a 54px height reduction caused by the authorized related-tools change). B5 changed no UI.
 
@@ -22,7 +22,7 @@ The isolated A3 test patch is not part of the integrated redesign.
 
 ### v0.6.0 design extension
 
-The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) defines
+The v0.6.0 implementation plan defines
 the three new tool interfaces and their visual acceptance, using the existing
 ToolSurface, semantic controls, theme roles and page shell. After B2, Time asks one follow-up question ("What time or date task do you
 need?") with three choices, Time Arithmetic, Timestamp / Date Converter and Age
@@ -185,12 +185,12 @@ Slugify uses a visible Text label explicitly associated with `slugify-input`. It
 
 This document is the canonical authority for product visual design, styling, interaction presentation, responsive behavior, and accessibility-oriented visual rules. It combines accepted design intent with current repository architecture and behavior. Architecture and code-ownership rules remain in `docs/architecture.md`, `AGENTS.md`, and `CLAUDE.md`.
 
-The UI/discovery revision is defined in [UI, discovery, and measured growth](plans/ui-discovery-growth-plan.md). The user approved Delivery 1 (homepage, compact navigation, Image Resizer, and current theme/material behavior) on 2026-10-03. Delivery 2 image-family rollout and search foundation was implemented, validated, merged, and publicly deployed on 2026-10-04. The visual/layout acceptance remains recorded in the plan and launch evidence; no new design-system scope was added.
+The UI/discovery revision is defined in UI, discovery, and measured growth. The user approved Delivery 1 (homepage, compact navigation, Image Resizer, and current theme/material behavior) on 2026-10-03. Delivery 2 image-family rollout and search foundation was implemented, validated, merged, and publicly deployed on 2026-10-04. The visual/layout acceptance remains recorded in the plan and launch evidence; no new design-system scope was added.
 
 ## Planned v0.4.4 quality and guide presentation — 2026-10-26
 
 Status: planned; no application styling or content change is claimed by this
-documentation update. The [implementation plan](plans/v0.4.4-implementation-plan.md)
+documentation update. The implementation plan
 defines exact requirements and path ownership.
 
 Restore distinct browser titles through the existing SEO owner with the
@@ -357,7 +357,7 @@ All analytics go through the existing `track()` abstraction and declared event n
 
 ## Accepted workspace-first pilot (historical rollout specification)
 
-Status: Delivery 1 is implemented and user-approved. Delivery 2 is implemented, validated, merged, and publicly deployed. The Delivery 1 approved visual baseline remains unchanged. The planner-authored [UI/discovery plan](plans/ui-discovery-growth-plan.md) owns scope, research, rollout, and search requirements.
+Status: Delivery 1 is implemented and user-approved. Delivery 2 is implemented, validated, merged, and publicly deployed. The Delivery 1 approved visual baseline remains unchanged. The planner-authored UI/discovery plan owns scope, research, rollout, and search requirements.
 
 The accepted implementation changed the working composition: compact top navigation in place of the permanent left navigation rail; a functional search entry point rather than the inactive header search field; and compact image settings beside a larger preview/result stage. Mobile uses a logical stacked workspace and compact wrapping navigation, not a new drawer or modal system. Existing route identities and AppShell ownership remain.
 
@@ -443,7 +443,7 @@ Batch 4 integration corrections (2026-10-19), which refine the collapsed label, 
 
 Reporting: provide one consistent dialog on every public route, including while footer is collapsed. Category and expected/observed fields adapt predictably; tool context is visible and user-correctable. Prevent duplicate requests, show clear pending, success receipt, field validation, retry and unavailable states. The content and contact field are voluntary and must not be automatically copied into analytics or diagnostics. Do not offer upload/screenshot controls in v0.4.2. Confirmation is granted only after durable server persistence.
 
-Layer order must preserve reachable skip-to-content, anchored top control, anchored footer and modal focus. Dialog is above fixed chrome; fixed chrome is above ordinary page content. Both chrome controls and report dialog work at keyboard-only and touch widths, within every existing theme/palette and reduced-motion settings. Never introduce large floating promotional surfaces, full-screen nav replacements, ad overlap or a new scroll-owner framework. Exact detailed contract and test responsibility: [v0.4.2 implementation plan](plans/v0.4.2-implementation-plan.md).
+Layer order must preserve reachable skip-to-content, anchored top control, anchored footer and modal focus. Dialog is above fixed chrome; fixed chrome is above ordinary page content. Both chrome controls and report dialog work at keyboard-only and touch widths, within every existing theme/palette and reduced-motion settings. Never introduce large floating promotional surfaces, full-screen nav replacements, ad overlap or a new scroll-owner framework. Exact detailed contract and test responsibility: v0.4.2 implementation plan.
 
 ### Batch 1 implementation note — reporting dialog (2026-10-19)
 
@@ -467,7 +467,7 @@ The homepage introduces practical tasks with honest, outcome-focused entry point
 
 A shared ToolExamplePanel shows original verified inputs/outputs, reproduction steps, measured relevant results, limitations and links to the functioning tool. Preserve original aspect ratios, contrast, mobile geometry, semantic captions/alt text, source-download choice and accessible keyboard order. No autoplay, surprise download, fake before/after effect, external embed, chart claiming nonexistent analytics, new file-processing runtime or copied third-party assets. The normal tool UI remains the primary interaction; the example is explanatory, not a replacement.
 
-About/Contact present operator-approved identity and support channels. Do not invent personal contact details, a tracking form or a second reporting backend. New routes must preserve title/meta, keyboard navigation and responsive layout; links and sitemap/robots behavior must be verified. No changes to existing palette tokens or independent scroll owners. Ad slots stay subject to F-02 eligibility, including privacy/error-page exclusions. Full page/content acceptance belongs to the [v0.4.3 plan](plans/v0.4.3-implementation-plan.md).
+About/Contact present operator-approved identity and support channels. Do not invent personal contact details, a tracking form or a second reporting backend. New routes must preserve title/meta, keyboard navigation and responsive layout; links and sitemap/robots behavior must be verified. No changes to existing palette tokens or independent scroll owners. Ad slots stay subject to F-02 eligibility, including privacy/error-page exclusions. Full page/content acceptance belongs to the v0.4.3 plan.
 
 v0.4.3 footer navigation (Batch 4, implemented): the existing single fixed, retractable footer keeps the exact copyright line and the separate Hide/Show footer toggle. In the expanded footer one compact group sits on the trailing side at desktop widths (stacked and safe to wrap on mobile), in **vertical DOM and visual order**: `Contact Us` (real link to `/contact`, always shown), `Report Issues` (the existing `Footer.action` slot holding the existing `SupportCoordinator` button; rendered only when `NEXT_PUBLIC_SUPPORT_ENABLED=true`) and `Privacy Policy` (link to `/privacy`). Both links use quiet link styling without a permanent underline (underline on hover only) and keep the visible focus ring. The report trigger's visible text is `Report Issues` expanded and `Report` collapsed; its accessible name is `Report Issues — report a problem or suggestion`, so the visible words are contained in the name (label-in-name). The dialog title and every other report behavior are unchanged. With support disabled the group holds Contact Us and Privacy Policy only. Collapsed: Contact Us, Privacy Policy and the copyright carry `data-footer-detail` and are hidden; the report button (when enabled) and Show footer remain, and the compact tab and the `footer-preference` key are unchanged. Without JavaScript the footer returns to normal flow and the contact/privacy anchors remain. Clearance is still the measured `--footer-clearance` (ResizeObserver); the pre-paint CSS fallbacks are enlarged to approximate the taller expanded footer. Measured heights are recorded in the Batch 4 test evidence (`docs/TESTING.md`).
 

@@ -253,10 +253,7 @@ Each Vitest run writes JSON and JUnit output under a unique
 
 ## Documentation
 
-- [v0.7.0 implementation plan](docs/plans/v0.7.0-implementation-plan.md) — frozen converter-wave specification with its dated implementation records
-- [v0.6.0 implementation plan](docs/plans/v0.6.0-implementation-plan.md) — three-tool expansion contracts, architecture and acceptance (implemented in the v0.6.0 source)
 - [v0.6.0 catalog architecture checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) — measured before/after results and follow-ups
-- `docs/plans/v0.4.3-implementation-plan.md` — frozen five-batch v0.4.3 scope and acceptance
 - `docs/ROADMAP.md` — canonical version-level goals, scope, dependencies,
   exclusions, acceptance, and deferred work
 - `docs/project-status.md` — actual current implementation and exact next action
@@ -271,9 +268,9 @@ Each Vitest run writes JSON and JUnit output under a unique
 - `dashboard/DEPLOYMENT.md` — external dashboard protection/deployment steps
 
 When an implementation version begins, its concrete batch/validation plan is
-created under `docs/plans/vX.Y.Z-implementation-plan.md` after current
-repository inspection and fresh my-dev-kit retrieval. The roadmap intentionally
-does not prewrite those batches.
+prepared privately after current repository inspection and fresh my-dev-kit
+retrieval. Implementation plans are internal records and are not published in
+this repository.
 
 ## Production telemetry and advertising
 

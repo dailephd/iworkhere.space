@@ -2,7 +2,7 @@
 
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 
-The [frozen plan](plans/v0.7.0-implementation-plan.md) authorizes a new private `src/module/tool/converter/` family with quantity-specific pure domain modules and one bounded rational arithmetic owner. Keep `everyday/` and its existing Length/Weight/QR implementations unchanged. New tools append metadata only to `registry.ts` and literal lazy bindings to `componentRegistry.client.tsx`; extend the existing loading boundary guard for the new directory before adding implementation. After two real slices prove identical presentation, extract the controlled presentation-only `src/component/tool/ConverterForm.tsx`; no module imports, domain calculations or telemetry in that component. The existing tool route, frame, service worker, clipboard hook and identity projections remain the owners. Implementation status after B2: Temperature (B1), Volume and Area (B2) are implemented; after Temperature and Volume were compared, their identical markup was extracted into [ConverterForm](components/ConverterForm.md), which all three now render, while each tool keeps its state, domain call, focus, clipboard hook and telemetry. `converterArithmetic.ts` was not changed in B2.
+The frozen plan authorizes a new private `src/module/tool/converter/` family with quantity-specific pure domain modules and one bounded rational arithmetic owner. Keep `everyday/` and its existing Length/Weight/QR implementations unchanged. New tools append metadata only to `registry.ts` and literal lazy bindings to `componentRegistry.client.tsx`; extend the existing loading boundary guard for the new directory before adding implementation. After two real slices prove identical presentation, extract the controlled presentation-only `src/component/tool/ConverterForm.tsx`; no module imports, domain calculations or telemetry in that component. The existing tool route, frame, service worker, clipboard hook and identity projections remain the owners. Implementation status after B2: Temperature (B1), Volume and Area (B2) are implemented; after Temperature and Volume were compared, their identical markup was extracted into [ConverterForm](components/ConverterForm.md), which all three now render, while each tool keeps its state, domain call, focus, clipboard hook and telemetry. `converterArithmetic.ts` was not changed in B2.
 
 Implemented state (B6 audit, 2026-12-11): all five converters exist.
 Five pure domain modules (`temperatureConverter.ts`, `volumeConverter.ts`,
@@ -59,7 +59,7 @@ See [advertising](ADVERTISING.md).
 
 ## v0.6.0 catalog architecture extension
 
-The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md) specifies
+The v0.6.0 implementation plan specifies
 three client tool components with private domain logic, a shared Gregorian
 calendar owner inside the Time module, and private bounded exact-decimal
 arithmetic inside the Percentage Calculator module. The existing registry,
@@ -181,7 +181,7 @@ regressions in `test/e2e/calculator-offline.spec.ts`.
 ## Historical v0.4.4 quality and task-guide plan
 
 Status: planned on 2026-10-26; no source implementation is claimed here.
-The [v0.4.4 implementation plan](plans/v0.4.4-implementation-plan.md) is the
+The v0.4.4 implementation plan is the
 exact behavior/path contract. The [quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 records the inspected baseline and distinguishes source from live observations.
 

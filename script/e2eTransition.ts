@@ -14,7 +14,7 @@ import { laneEnvironment } from "./e2eLane";
  * The witness is written for one build only and the source is restored byte-identically.
  */
 
-export const LEGACY_COMMIT = "753749145d7a637973bd90d19aa564367a1bd037";
+export const LEGACY_COMMIT = "2d97b30160fb8307944bcff4ad53221e65ab166f";
 export const WITNESS_FILE = "src/module/tool/math/CalculatorTool.tsx";
 const WITNESS_FROM = '<div className="space-y-4">';
 const WITNESS_TO = '<div className="space-y-4" data-transition-witness="generation-b">';

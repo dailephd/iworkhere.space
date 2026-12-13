@@ -181,8 +181,8 @@ The current application source is v0.7.0. GitHub Release and deployment
 records are verified separately. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
 published on 2026-12-05 and v0.5.0 on 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
-v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 [frozen five-batch plan](plans/v0.4.3-implementation-plan.md)
-preserves historical scope. [v0.4.4 Site Quality & Search Recovery](plans/v0.4.4-implementation-plan.md)
+v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 frozen five-batch plan
+preserves historical scope. v0.4.4 Site Quality & Search Recovery
 records the preceding site-quality milestone. The v0.5.0 source includes the
 Developer and Text catalog. The v0.6.0 source adds Timestamp / Date Converter,
 Age Calculator and Percentage Calculator, giving 30 tools and 48 sitemap URLs.
@@ -214,8 +214,6 @@ See the [current utility contracts](modules/Registry.md#v050-utility-contracts),
 
 Current v0.3.1 Vercel Web Analytics lifecycle references:
 
-- `plans/v0.3.1-implementation-plan.md`: frozen implementation authority and
-  historical design decisions.
 - `reports/V0_3_1_VERCEL_WEB_ANALYTICS_IMPLEMENTATION_REPORT.md`: durable
   implementation and test evidence at the exact implementation SHA.
 - `reports/V0_3_1_DOCUMENTATION_RECONCILIATION_REPORT.md`: documentation
@@ -288,48 +286,12 @@ Production activation and deployment state are tracked separately. Completed
 v0.4.3 source and later maintenance are on master. v0.4.4 is the implemented and validated
 site-quality release source. The v0.5.0 source includes the subsequent catalog expansion.
 
-### docs/plans/vX.Y.Z-implementation-plan.md
-**Summary:** Version-specific frozen implementation plan, created only when that
-version starts and after current repository inspection and fresh my-dev-kit
-retrieval. A version plan may define implementation architecture decisions,
-context-sharing batches, sequencing, affected owners/contracts, planner-authored
-test expectations, batch gates, validation, explicit exclusions, and the
-handoff into documentation reconciliation/readiness.
-**When to read:** During implementation of the named version. If no plan exists
-yet, do not invent batches from the roadmap; prepare the plan first.
-**Relations:** Subordinate to the roadmap's version-level scope. It is planning
-authority, not evidence that a batch or version was implemented.
+### Internal planning records
 
-### plans/v0.7.0-implementation-plan.md
-
-**Summary:** Frozen first-wave converter scope, P0 evidence admission, exact rational arithmetic, quantity-specific units, UI and privacy contracts, integration inventories, batch responsibilities and workspace/acceptance policy, plus dated B1 to B6 implementation records and the Step 5 readiness handoff. The converter wave is the v0.7.0 source; publication and deployment are recorded in project-status.md.
-**When to read:** Before beginning any v0.7.0 batch.
-**Relations:** [Plan](plans/v0.7.0-implementation-plan.md), [original proposal](plans/converter-catalog-expansion.md), ROADMAP.md, architecture.md, DESIGN.md and TESTING.md.
-
-### plans/v0.6.1-implementation-plan.md
-
-**Summary:** Sole authoritative v0.6.1 maintenance plan and defect ledger
-(DEF-01 onward) recovered from the v0.6.0 native evidence. Owns the frozen
-M0–M9 maintenance sequence, each defect's evidence, owner, correction design,
-required tests and status, and the per-batch records.
-**When to read:** Before any v0.6.1 maintenance change or any claim that a
-recorded defect is closed.
-**Relations:** [Maintenance plan](plans/v0.6.1-implementation-plan.md),
-ROADMAP.md, project-status.md, architecture.md and TESTING.md.
-
-### plans/v0.6.0-implementation-plan.md
-
-**Summary:** Planner-defined Time & Everyday Calculators specification following
-bounded v0.5.0 source retrieval. Owns the three utility contracts, calendar and
-exact-decimal ownership, UI and integration behavior, test responsibilities,
-path boundaries, measured catalog checkpoint and implementation batches.
-The three tools are implemented in the v0.6.0 source.
-The document keeps every dated planner amendment and a B5 record.
-**When to read:** Before any change to v0.6.0 behavior.
-**Relations:** [Implementation plan](plans/v0.6.0-implementation-plan.md),
-ROADMAP.md, project-status.md, architecture.md, DESIGN.md, modules/Registry.md,
-TESTING.md and ADVERTISING.md. Current-state contracts must be reconciled as
-features are implemented, not changed prematurely.
+**Summary:** Version implementation plans and other planning records are private and
+are not published in this repository. Public documents may still name them; those
+names are historical references, not repository paths.
+**Relations:** ROADMAP.md owns public version scope; project-status.md owns current state.
 
 ### reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md
 
@@ -337,20 +299,6 @@ features are implemented, not changed prematurely.
 comparing v0.5.0 with the 30-tool candidate, test-reliability findings, the
 B4-R1 build diagnostic, disposition, follow-ups and limitations.
 **When to read:** Before catalog growth, bundle-loading changes or build-time investigation.
-
-### plans/v0.4.4-implementation-plan.md
-
-**Summary:** Frozen Site Quality & Search Recovery implementation plan. Contains nine ranked
-priorities, six implementation batches, exact owner/path contracts, corrected
-arithmetic semantics, four additional file examples, four multi-tool task
-guides, advertising/cache boundaries, acceptance tests and production review
-handoff. All new additions belong to this historical release. At the original planning
-checkpoint the implementation was 0.4.3; v0.4.4 is now published, and the
-plan itself is not implementation evidence.
-**When to read:** Before implementing any new quality or search-recovery work.
-**Relations:** [Detailed plan](plans/v0.4.4-implementation-plan.md),
-ROADMAP.md, project-status.md, DESIGN.md, architecture.md and modules/Seo.md.
-The frozen v0.5.0/v0.6.0 catalog scopes are preserved.
 
 ### reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md
 
@@ -362,71 +310,6 @@ state. Includes official Google references and nine prioritized recommendations.
 **Relations:** [Audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md),
 the v0.4.4 plan and current project status. Earlier dated audits are historical.
 
-### plans/v0.4.2-implementation-plan.md
-
-**Summary:** Frozen v0.4.2 patch plan, implemented and released on 2026-10-20;
-production activation remains unverified. Defines a complete,
-privacy-preserving anonymous reporting and private triage vertical slice; dedicated
-support persistence/least-privilege grants, durable outbox, Resend notification,
-private issue tracking and abuse controls; the original-header-out-of-view top
-navigation control; and fixed retractable footer with preserved reporting access.
-Records exact intended owners, cross-layer test obligations, production activation
-gates and exclusions. The plan records scope and constraints; current behavior is documented in API.md, SCHEMA.md, architecture.md, DESIGN.md and database/support/README.md.
-**When to read:** When reviewing the v0.4.2 implementation, support provider/Neon changes,
-report-dialog implementation, or layout/header/footer modifications.
-**Relations:** [v0.4.2 implementation plan](plans/v0.4.2-implementation-plan.md),
-ROADMAP.md, DESIGN.md, OBSERVABILITY.md, architecture.md, API.md, SCHEMA.md,
-project-status.md, dashboard/README.md and independent private-dashboard grants.
-v0.5.0 and v0.6.0 catalog scopes are unchanged.
-
-### plans/v0.4.3-implementation-plan.md
-
-**Summary:** Frozen historical product-value scope, implemented and merged to master; the v0.4.3 GitHub Release was published on 2026-10-21. Historical implementation readiness passed for source SHA `73a4998c93ccb8809ea9541516f278a36c4e905e`. Defines five original, reproducible PDF/image examples; task-first homepage; distinct seven-category guidance; publisher About and independent direct-Resend Contact; safe content/asset ownership; and a real-use curation follow-up. The plan retains exact architecture owners, five implementation batches, evidence standards, test expectations, external decisions and release boundaries. It records requirements, not proof of production deployment or publication.
-**When to read:** When auditing the v0.4.3 candidate against its frozen scope or preparing a separate readiness review.
-**Relations:** [v0.4.3 implementation plan](plans/v0.4.3-implementation-plan.md),
-ROADMAP.md, project-status.md, DESIGN.md, ADVERTISING.md, existing tool
-guides, the accepted v0.4.2 reporting/chrome plan and current registry.
-The planned v0.5.0/v0.6.0 catalog scopes remain unchanged.
-
-### plans/v0.3.0-implementation-plan.md
-
-**Summary:** Frozen PDF & Document Essentials scope, browser-local architecture,
-pinned PDF.js/pdf-lib/project-owned QPDF runtimes, supply-chain and fidelity
-contracts, public limits, six ordered batches and separate release gates.
-**When to read:** When auditing the completed v0.3 implementation or its frozen
-implementation decisions.
-**Relations:** [Implementation plan](plans/v0.3.0-implementation-plan.md),
-ROADMAP.md and project-status.md. All six batches, readiness, release
-preparation, integration and public deployment are complete.
-
-### plans/v0.3.1-implementation-plan.md
-
-**Summary:** Frozen v0.3.1 Vercel Web Analytics implementation plan. Defines the
-bounded infrastructure release between v0.3.0 and v0.4.0, platform-traffic
-versus application-observability ownership, production opt-in, URL redaction,
-provider isolation, deployment activation, tests and explicit exclusions.
-**When to read:** Before implementing v0.3.1, installing
-`@vercel/analytics`, enabling Web Analytics in Vercel, changing traffic
-analytics, or proposing any Vercel custom event.
-**Relations:** ROADMAP.md, project-status.md, OBSERVABILITY.md, architecture.md
-and DEPLOYMENT.md. v0.3.1 does not replace the existing analytics facade/Neon
-observability and does not authorize Speed Insights or custom events. v0.4.0
-catalog scope remained separate and is now released.
-
-### plans/v0.4.0-implementation-plan.md
-
-**Summary:** Frozen v0.4.0 planning authority captured before implementation; its internal "implementation not started" state is historical and intentionally unchanged (v0.4 implementation, documentation reconciliation, exact-candidate readiness, and the 2026-10-08
-GitHub release are complete).
-Defines the canonical `developer` category owner, category assignments, the
-frozen JSON Formatter / Validator, Word / Character Counter and QR Code
-Generator contracts, the QR dependency decision, the three-batch structure,
-affected specification owners, test responsibilities and stop conditions.
-**When to read:** When auditing v0.4.0 implementation history or changing the
-category model in a later release.
-**Relations:** ROADMAP.md, project-status.md, architecture.md, DESIGN.md and
-reports/PRE_V0_4_INDEXING_CHECKPOINT_2026-10-07.md. v0.5.0 and v0.6.0 scope are
-unchanged.
-
 ### reports/V0_3_0_PDF_DOCUMENT_ESSENTIALS_IMPLEMENTATION_REPORT.md
 
 **Summary:** Complete five-tool v0.3 implementation, exact implementation SHA,
@@ -435,18 +318,6 @@ and inherited final validation. This is implementation evidence, not a release
 report or hosted readiness claim.
 **When to read:** Auditing v0.3 completeness or preparing its separate readiness
 workflow after documentation reconciliation.
-
-### plans/ui-discovery-growth-plan.md
-**Summary:** Planner-authored, research-backed 2026-10-01 plan for a small
-homepage/Image Resizer visual pilot, approved-pattern image-family rollout,
-basic crawlability and useful tool-page content, followed by authorized launch
-measurement. Records current source findings, current public research,
-explicitly proposed visual changes, exclusions, and unresolved evidence.
-**When to read:** Before preparing the next UI/discovery implementation prompt.
-**Relations:** [Detailed plan](plans/ui-discovery-growth-plan.md), DESIGN.md,
-ROADMAP.md and project-status.md. It is not the missing historical v0.2 version
-plan, does not reorder the A+B catalog, and does not authorize release or claim
-traffic gains. Visual approval precedes broad rollout.
 
 ### project-status.md
 **Summary:** Tracks actual current implementation, validation state, open
@@ -609,7 +480,7 @@ and `TESTING.md`.
 
 ### For UI and discovery planning
 1. `project-status.md` - Establish actual implementation and release state.
-2. `plans/ui-discovery-growth-plan.md` - Review source evidence, proposed pilot,
+2. The internal UI/discovery plan - Review source evidence, proposed pilot,
    research, delivery boundaries and measurement limits.
 3. `DESIGN.md` - Separate current layout from the pilot requiring approval.
 4. Refresh affected source/contracts through my-dev-kit before implementation;
@@ -622,7 +493,7 @@ and `TESTING.md`.
    state.
 3. Refresh repository evidence with my-dev-kit.
 4. Resolve the version's open planning decisions.
-5. Create and freeze `docs/plans/vX.Y.Z-implementation-plan.md`.
+5. Create and freeze the private version plan (never committed).
 
 ### For implementing a planned version
 1. Read `ROADMAP.md` and the current version implementation plan.

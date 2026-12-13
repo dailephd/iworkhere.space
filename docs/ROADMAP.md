@@ -78,9 +78,9 @@ It owns:
 
 It does not own implementation batches, command transcripts, changed-file lists, test counts, branch bookkeeping, or execution reports.
 
-At the start of each implementation version, after current repository inspection and fresh my-dev-kit retrieval, create a version-specific plan at:
+At the start of each implementation version, after current repository inspection and fresh my-dev-kit retrieval, create a version-specific plan at this private, untracked location:
 
-`docs/plans/vX.Y.Z-implementation-plan.md`
+`.my-dev-kit-workflow/internal/plans/vX.Y.Z-implementation-plan.md`
 
 The version plan may freeze:
 
@@ -292,7 +292,7 @@ Application package metadata is 0.3.0. PR #9 merged the release branch to
 `v0.3.0` is published. Production deployment is owner-confirmed. Exact Vercel
 deployment metadata remains an operational record and is not guessed here.
 
-Frozen implementation contract: [v0.3.0 implementation plan](plans/v0.3.0-implementation-plan.md).
+Frozen implementation contract: v0.3.0 implementation plan.
 
 ### Goal
 
@@ -350,14 +350,14 @@ v0.3.0 is complete when:
 NONE THAT BLOCK IMPLEMENTATION. The frozen plan resolves dependency/runtime
 selection, resource limits and browser-local processing for all five operations;
 SERVER_BOUNDARY: NOT_REQUIRED. Ordinary batch-local engineering details remain
-constrained by the [implementation plan](plans/v0.3.0-implementation-plan.md).
+constrained by the implementation plan.
 
 ## Version 0.3.1 — Vercel Web Analytics
 
 Status: RELEASED AND PUBLICLY DEPLOYED — 2026-10-06.
 
 Frozen implementation contract:
-[v0.3.1 implementation plan](plans/v0.3.1-implementation-plan.md).
+v0.3.1 implementation plan.
 
 The readiness-passed candidate was
 `3d0dc49a9f850f35f4b75709aa8cffa50768c49d`; release preparation produced
@@ -449,7 +449,7 @@ Release and tag are published. The frozen implementation plan remains the
 historical authority for the original scope. Later privacy and post-v0.4
 updates are not part of that release.
 
-Frozen plan: [v0.4.0 implementation plan](plans/v0.4.0-implementation-plan.md).
+Frozen plan: v0.4.0 implementation plan.
 
 ### Goal
 
@@ -513,7 +513,7 @@ v0.4.0 is complete when:
 
 The three-tool v0.4.0 scope and the exclusions above are unchanged. Detailed
 contracts, dependency decision, batch structure and test responsibilities live
-in the [frozen implementation plan](plans/v0.4.0-implementation-plan.md).
+in the frozen implementation plan.
 
 ## Version 0.4.1 — UI and Converter updates
 
@@ -578,7 +578,7 @@ Owner-selected external integrations for this patch: Resend for transactional ma
 
 No new registered utility, user account, public report status page, file uploads, screenshots, Sentry installation, automatic error-report conversion, analytics-provider replacement, second tool registry, footer-ad relocation, new independent main scrollbar, or changes to the frozen v0.5.0/v0.6.0 catalog feature lists.
 
-The [v0.4.2 implementation plan](plans/v0.4.2-implementation-plan.md) preserves the field/API/data and layout contracts, named owners/paths, execution batches, test matrix and external production gates. Current implemented behavior is described by the owning specifications; this roadmap entry does not authorize production activation.
+The v0.4.2 implementation plan preserves the field/API/data and layout contracts, named owners/paths, execution batches, test matrix and external production gates. Current implemented behavior is described by the owning specifications; this roadmap entry does not authorize production activation.
 
 ## Version 0.4.3 — Utility Value, Trust & Discoverability
 
@@ -616,7 +616,7 @@ Reuse the current registry, existing ToolGuide/ToolPageTemplate, SEO/sitemap, Ap
 
 ### Exclusions and handoff
 
-No new tools, article farm, fake user-interest metrics, new tracking provider, server content service, ad activation or review submission. Do not alter frozen v0.5.0/v0.6.0 scopes or proposed converter waves. The [detailed v0.4.3 implementation plan](plans/v0.4.3-implementation-plan.md) owns Batches 1–5, path responsibilities, original example standards, case coverage, publisher decisions and validation gates. Implementation, readiness and operational evidence are recorded in [project status](project-status.md); source integration, Production deployment and GitHub publication remain separately verifiable records.
+No new tools, article farm, fake user-interest metrics, new tracking provider, server content service, ad activation or review submission. Do not alter frozen v0.5.0/v0.6.0 scopes or proposed converter waves. The detailed v0.4.3 implementation plan owns Batches 1–5, path responsibilities, original example standards, case coverage, publisher decisions and validation gates. Implementation, readiness and operational evidence are recorded in [project status](project-status.md); source integration, Production deployment and GitHub publication remain separately verifiable records.
 
 ## Version 0.4.4 — Site Quality & Search Recovery
 
@@ -647,7 +647,7 @@ threshold is implied.
 9. Complete exact-deployment evidence, real measurement setup and the AdSense resubmission handoff.
 
 All new implementation scope is immediate; later traffic observations require
-elapsed time but are not deferred product additions. The [detailed plan](plans/v0.4.4-implementation-plan.md)
+elapsed time but are not deferred product additions. The detailed plan
 owns the precise contracts, routes, paths, batches and tests. The [dated audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 separates confirmed findings from recommendations and unverified external state.
 
@@ -832,7 +832,7 @@ before any further catalog expansion.
 
 ### Scope
 
-The [v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md) is the
+The v0.6.1 implementation plan is the
 sole authoritative maintenance plan and defect ledger (DEF-01 onward). Its
 frozen sequence is M0 evidence admission, M1 missing-resource robots metadata,
 M2 security headers and authenticated Dashboard/Reporting acceptance, M3
@@ -851,7 +851,7 @@ M9 separately.
 
 ## Version 0.7.0 — Converter Utility Expansion (Wave 1)
 
-**Status: released 2026-12-12.** See [project status](project-status.md). The [v0.7.0 implementation plan](plans/v0.7.0-implementation-plan.md) owns P0 evidence, architecture, scientific contracts, batches and acceptance.
+**Status: released 2026-12-12.** See [project status](project-status.md). The v0.7.0 implementation plan owns P0 evidence, architecture, scientific contracts, batches and acceptance.
 
 ### Goal and scope
 
@@ -968,7 +968,7 @@ The v0.6.0 [checkpoint](reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) is co
 shared client-bundle scalability (route-specific component loading and metadata ownership that keep one
 canonical registry), the workspace-associated build overhead, shared clipboard behavior, Merge PDF
 timing reliability under load, and authorized cleanup of benchmark resources.
-The [v0.6.1 ledger](plans/v0.6.1-implementation-plan.md) tracks subsequent
+The v0.6.1 ledger tracks subsequent
 maintenance and the open workspace build-overhead investigation.
 
 This checkpoint does not presume a redesign. The v0.1.1 architecture investigation found the current architecture appropriate for the next several dozen utilities and identified larger-scale catalog/search/component-loading evolution as a later evidence-driven concern.
@@ -1010,7 +1010,7 @@ verify the Vercel `www` → apex redirect because Google retains historical
 measurement, not a product-version gate unless they expose an actual canonical
 production defect.
 
-See [UI, discovery, and measured growth](plans/ui-discovery-growth-plan.md) and
+See UI, discovery, and measured growth and
 the [pre-v0.4 indexing checkpoint report](reports/PRE_V0_4_INDEXING_CHECKPOINT_2026-10-07.md)
 for the bounded operational evidence and remaining follow-up.
 
@@ -1036,7 +1036,7 @@ remains operational follow-up; measurement is future evidence collection, and
 owned-site distribution remains a separate optional task. The owner approved
 the HEIC production-license gate for v0.2.0.
 
-The [detailed plan](plans/ui-discovery-growth-plan.md) owns this enhancement's delivery boundaries. It is not a retroactive v0.2 implementation plan or a new numbered catalog version. No new utility, bulk processing, target-size compression, generic file framework, large content program, or AI-specific integration is added to the first delivery.
+The detailed plan owns this enhancement's delivery boundaries. It is not a retroactive v0.2 implementation plan or a new numbered catalog version. No new utility, bulk processing, target-size compression, generic file framework, large content program, or AI-specific integration is added to the first delivery.
 
 ## Documentation and specification debt policy
 
@@ -1076,7 +1076,7 @@ They must not be silently folded into a catalog version without an explicit plan
 
 The security-header policy was assigned to DEF-02 in v0.6.1, batch M2, and
 implemented across the public application, Dashboard and Reporting. The
-[maintenance plan](plans/v0.6.1-implementation-plan.md) retains the residual
+maintenance plan retains the residual
 direct authenticated header/cache-policy evidence limitation and future
 provider-activation qualification. Existing qualified controls were accepted
 for v0.6.1 closeout; the residual is not a new release gate. Define any future
@@ -1259,19 +1259,19 @@ Where a version has unresolved planning decisions, resolve them before its imple
 Current checkpoint (2026-12-12): v0.7.0 is published, deployed and its
 resource closeout is complete. The first converter wave delivers 35 tools,
 seven categories and 53 sitemap URLs under the
-[implementation plan](plans/v0.7.0-implementation-plan.md). See
+implementation plan. See
 [project status](project-status.md) for actual acceptance, retained verification
 capabilities and residual obligations. v0.8.0 remains proposed and unapproved
 and Currency remains deferred.
 
-Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the [frozen implementation plan](plans/v0.7.0-implementation-plan.md). The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
+Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the frozen implementation plan. The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
 Historical checkpoint (2026-12-05): v0.6.1 maintenance followed the
-[v0.6.1 implementation plan](plans/v0.6.1-implementation-plan.md). M0 and M1
+v0.6.1 implementation plan. M0 and M1
 are recorded there; M2 is next and needs its own authorization. The v0.6.0
 record below is historical.
 
-The [v0.6.0 implementation plan](plans/v0.6.0-implementation-plan.md)
+The v0.6.0 implementation plan
 records the planner-defined feature contracts, architecture, test responsibilities
 and measured catalog checkpoint following bounded repository retrieval.
 P0 and P0-R1 prepared the baseline and acceptance infrastructure. The agent
@@ -1292,14 +1292,14 @@ Version-TBD work remain outside this release. External advertising and deploymen
 follow-up remains separate from the catalog scope.
 
 
-The complete [v0.4.4 Site Quality & Search Recovery plan](plans/v0.4.4-implementation-plan.md)
+The complete v0.4.4 Site Quality & Search Recovery plan
 shipped in v0.4.4. The v0.5.0 source expands the catalog to 27 tools. The [2026-10-26 quality audit](reports/ADSENSE_QUALITY_AUDIT_2026-10-26.md)
 remains historical evidence of the original priorities. Actual publication
 and deployment identity are recorded separately in [project status](project-status.md)
 and external release records; live advertising and AdSense review are not
 implied by implementation.
 
-Historical handoff at the 2026-10-20 planning checkpoint: GitHub Release `v0.4.2` is published and its tag matches the then-current `master` commit `106cc1bfe3d1e40a9be2469fc28061c8d3e09d87`; this does not verify Vercel production activation. The next planned product version is `v0.4.3 — Utility Value, Trust & Discoverability`, governed by [its existing five-batch plan](plans/v0.4.3-implementation-plan.md). Before Batch A, verify the latest source/owners and establish original fixture provenance and measurable facts; verify truthful public publisher identity and the selected direct-Resend contact sender/inbox before Batch D, without blocking earlier example and discovery work. Preserve the current 18-tool catalog and the frozen later versions; treat support-service activation and any AdSense re-review as separate operational decisions.
+Historical handoff at the 2026-10-20 planning checkpoint: GitHub Release `v0.4.2` is published and its tag matches the then-current `master` commit `106cc1bfe3d1e40a9be2469fc28061c8d3e09d87`; this does not verify Vercel production activation. The next planned product version is `v0.4.3 — Utility Value, Trust & Discoverability`, governed by its existing five-batch plan. Before Batch A, verify the latest source/owners and establish original fixture provenance and measurable facts; verify truthful public publisher identity and the selected direct-Resend contact sender/inbox before Batch D, without blocking earlier example and discovery work. Preserve the current 18-tool catalog and the frozen later versions; treat support-service activation and any AdSense re-review as separate operational decisions.
 
 Verified planning state (2026-10-19): PR #33 reconciled the v0.4.1 release
 record, PR #34 integrated the v0.4.2 plan, and PR #35 integrated the v0.4.3
@@ -1307,11 +1307,11 @@ plan into `master`. Both patches were planned and unpublished at that point. At 
 v0.4.2 followed the existing frozen plan and preflight;
 v0.4.3 follows without moving its product-value scope into v0.4.2.
 
-Product-value planning update (2026-10-18): keep v0.4.2 reporting/chrome as its own planned release and add v0.4.3 as the bounded site-value response to the publisher-reported AdSense Low value content rejection. The new [v0.4.3 plan](plans/v0.4.3-implementation-plan.md) defines truthful original file-processing demonstrations, homepage/category differentiation, operator-confirmed About/Contact, and real follow-up evidence. Do not treat the Google rejection as a technical CI defect or promise approval. Website improvements can be designed independently of v0.4.2's support backend; any numeric release-order change requires explicit approval, not an implicit new dependency.
+Product-value planning update (2026-10-18): keep v0.4.2 reporting/chrome as its own planned release and add v0.4.3 as the bounded site-value response to the publisher-reported AdSense Low value content rejection. The new v0.4.3 plan defines truthful original file-processing demonstrations, homepage/category differentiation, operator-confirmed About/Contact, and real follow-up evidence. Do not treat the Google rejection as a technical CI defect or promise approval. Website improvements can be designed independently of v0.4.2's support backend; any numeric release-order change requires explicit approval, not an implicit new dependency.
 
 Historical planning checkpoint (2026-10-14): this note recorded the priority to
 prepare and implement v0.4.2 after v0.4.1 post-release documentation PR #33,
-using the [patch plan](plans/v0.4.2-implementation-plan.md). That work is now
+using the patch plan. That work is now
 complete; the frozen v0.5.0 catalog expansion and its nine-tool scope remain
 unchanged.
 
@@ -1319,7 +1319,7 @@ The following v0.3.1 release-preparation handoff text is historical and supersed
 
 v0.3.1 implementation, documentation reconciliation, readiness and release
 preparation are complete. The next workflow is release integration and
-production launch. The v0.3.1 [frozen plan](plans/v0.3.1-implementation-plan.md)
+production launch. The v0.3.1 frozen plan
 and [implementation report](reports/V0_3_1_VERCEL_WEB_ANALYTICS_IMPLEMENTATION_REPORT.md)
 record scope and implementation evidence.
 
@@ -1351,11 +1351,11 @@ decision is unchanged. The migration shipped in v0.4.1 (verified from tag source
 converter waves below were originally proposals. The first wave is now assigned to v0.7.0; the second remains unapproved.
 
 The original first wave (Temperature, Volume, Area, Speed and Data Storage)
-is assigned to v0.7.0 by the [implementation plan](plans/v0.7.0-implementation-plan.md).
+is assigned to v0.7.0 by the implementation plan.
 A second wave is proposed for v0.8.0: Pressure, Energy, Power, Angle and Fuel Economy.
 The second wave remains a proposal, not frozen scope or a release promise. v0.5.0 and v0.6.0 are
 unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
-interface are recorded in [the catalog proposal](plans/converter-catalog-expansion.md).
+interface are recorded in the catalog proposal.
 Currency remains deferred until its data/freshness/cache/failure/disclosure
 contract is designed and approved. No converter expansion is implemented here.
 

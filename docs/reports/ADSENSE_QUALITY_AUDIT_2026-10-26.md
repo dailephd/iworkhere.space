@@ -9,7 +9,7 @@ Application version at inspection: `0.4.3`.
 
 ## Purpose and conclusion
 
-This audit supports the immediate [v0.4.4 implementation plan](../plans/v0.4.4-implementation-plan.md).
+This audit supports the immediate v0.4.4 implementation plan.
 It evaluates the existing utility website against Google's publisher guidance and identifies concrete improvements to usefulness, discovery and reliability.
 It does not determine Google's internal reason for the reported low-value-content rejection or guarantee approval, indexing, rankings or traffic.
 
