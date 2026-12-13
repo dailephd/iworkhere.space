@@ -39,6 +39,8 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "speed-converter": <><path d="M4 17a8 8 0 1 1 16 0" /><path d="M6.3 11.3l1.1.9M12 9v1.4M17.7 11.3l-1.1.9" /><path d="M12 17l4-5" /><path d="M8 20h8" /></>,
     // pressure gauge: a round dial with a short needle, mounted on a threaded connector stem
     "pressure-converter": <><circle cx="12" cy="10" r="7" /><path d="M8.5 10h1M12 6.5v1M15.5 10h-1" /><path d="M12 10l2.5-2.5" /><path d="M12 17v4M10 19h4" /></>,
+    // lightning bolt: a single zigzag flash
+    "energy-converter": <><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></>,
     // storage device: a drive case with two bays, each with a label slot and a status light
     "data-storage-converter": <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 12h16" /><path d="M8 8h5M8 16h5" /><circle cx="16.5" cy="8" r="0.8" /><circle cx="16.5" cy="16" r="0.8" /></>,
     // clock

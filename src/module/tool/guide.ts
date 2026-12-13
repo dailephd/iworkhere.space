@@ -155,6 +155,24 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         ],
         relatedToolId: ["weight-converter", "area-converter"],
     },
+    "energy-converter": {
+        instruction: [
+            "Enter an energy amount in Value as a plain decimal number, such as -2, 0.5 or 1250; a minus sign is allowed.",
+            "Choose the unit of that amount in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert an energy amount", text: "From describes the amount you entered and To describes the result. For example, 1 with From Kilowatt-hours (kWh) and To Megajoules (MJ) gives 3.6 MJ, and 1 with From Thermochemical kilocalories (kcal (th)) and To Joules (J) gives 4184 J. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Positive, negative and zero amounts", text: "Positive and negative amounts and zero are all accepted. A signed amount can describe a change in energy or an energy transfer under whatever sign convention you use, such as energy taken out of a battery written as a negative number; the sign is kept and never rejected, so -2 kWh gives -7.2 MJ. The tool does not decide whether an amount of stored energy must be positive or negative. A value of -0 is shown as 0." },
+            { heading: "Energy, not power", text: "Energy is an amount, measured in joules; power is the rate at which energy is transferred, measured in watts. A watt-hour is the energy of one watt sustained for one hour, so 1 Wh is exactly 3600 J and 1 kWh is exactly 3600000 J. This tool converts amounts of energy only: it does not convert watts or horsepower, work out how long something takes, estimate an electricity bill, calculate food or nutrition values, or relate energy to mass or temperature." },
+            { heading: "Calorie and BTU variants, defining factors and sources", text: "The calorie and the British thermal unit each exist in several variants of slightly different size, so the tool names the variant it uses and offers no unqualified calorie or BTU. The thermochemical calorie, cal (th), is exactly 4.184 J, and the thermochemical kilocalorie, kcal (th), is 1000 of them, exactly 4184 J. The International Table British thermal unit, BTU (IT), is exactly 1055.05585262 J; that value is 4.1868 J, the International Table calorie, times 453.59237, the grams in an international pound, times 5/9, the size of a Fahrenheit degree in Celsius degrees. The International Table calorie appears only in that definition and is not offered as a unit. 1 kJ is 1000 J and 1 MJ is 1000000 J. These definitions follow the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44 and the BIPM SI Brochure." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded once to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 J is about 0.000277777777777777778 Wh and 1 kWh is about 3412.14163312794192 BTU (IT). Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + or - sign. Commas, spaces inside the number, unit names in the Value field and exponents such as 1e3 are rejected with a message under the field. A result can be longer than the input allows, so a very long result cannot always be entered again. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["percentage-calculator"],
+    },
     "html-text-extractor": {
         instruction: [
             "Choose HTML to Text or Text to HTML.",

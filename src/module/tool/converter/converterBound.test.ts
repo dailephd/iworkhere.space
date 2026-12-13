@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AREA_UNIT_LIST, convertArea } from "./areaConverter";
 import { convertDataStorage, DATA_STORAGE_UNIT_LIST } from "./dataStorageConverter";
+import { convertEnergy, ENERGY_UNIT_LIST } from "./energyConverter";
 import { convertPressure, PRESSURE_UNIT_LIST } from "./pressureConverter";
 import { convertSpeed, SPEED_UNIT_LIST } from "./speedConverter";
 import { convertTemperature, TEMPERATURE_UNIT_LIST } from "./temperatureConverter";
@@ -32,14 +33,16 @@ const DOMAIN: Domain[] = [
     { name: "speed", unit: SPEED_UNIT_LIST, convert: (raw, from, to) => convertSpeed(raw, from as never, to as never) },
     { name: "data storage", unit: DATA_STORAGE_UNIT_LIST, convert: (raw, from, to) => convertDataStorage(raw, from as never, to as never) },
     { name: "pressure", unit: PRESSURE_UNIT_LIST, convert: (raw, from, to) => convertPressure(raw, from as never, to as never) },
+    { name: "energy", unit: ENERGY_UNIT_LIST, convert: (raw, from, to) => convertEnergy(raw, from as never, to as never) },
 ];
 
 describe("converter family result bounds across every ordered unit pair", () => {
-    it("covers the 486 ordered pairs of the six converters, keeping the 422 pairs of the v0.7.0 five", () => {
+    it("covers the 550 ordered pairs of the seven converters, keeping the 422 pairs of the v0.7.0 five and the 486 of six", () => {
         const count = DOMAIN.map(domain => domain.unit.length ** 2);
-        expect(count).toEqual([9, 144, 100, 25, 144, 64]);
+        expect(count).toEqual([9, 144, 100, 25, 144, 64, 64]);
         expect(count.slice(0, 5).reduce((sum, one) => sum + one, 0)).toBe(422);
-        expect(count.reduce((sum, one) => sum + one, 0)).toBe(486);
+        expect(count.slice(0, 6).reduce((sum, one) => sum + one, 0)).toBe(486);
+        expect(count.reduce((sum, one) => sum + one, 0)).toBe(550);
     });
 
     describe.each(DOMAIN)("$name", domain => {
@@ -54,5 +57,18 @@ describe("converter family result bounds across every ordered unit pair", () => 
                 }
             }
         });
+    });
+
+    // Energy is the signed member of the new converters: its negative extrema obey the same bounds.
+    it.each([["largest negative", `-${LARGEST}`], ["smallest negative", `-${SMALLEST}`]])("converts the %s accepted energy input between every pair within the display bounds", (_name, raw) => {
+        const energy = DOMAIN.find(domain => domain.name === "energy")!;
+        for (const from of energy.unit) {
+            for (const to of energy.unit) {
+                const result = energy.convert(raw, from.id, to.id);
+                expect(result, `${from.id} -> ${to.id}`).toMatchObject({ ok: true });
+                expect(result.text, `${from.id} -> ${to.id}`).toMatch(/^-(\d{1,48})(\.\d{1,100})?$/);
+                expect(result.text, `${from.id} -> ${to.id}`).not.toMatch(/^-?0(\.0*)?$/);
+            }
+        }
     });
 });

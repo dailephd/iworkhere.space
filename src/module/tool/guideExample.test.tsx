@@ -34,6 +34,8 @@ import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
 import { convertDataStorage } from "./converter/dataStorageConverter";
 import { PressureConverterTool } from "./converter/PressureConverterTool";
 import { convertPressure } from "./converter/pressureConverter";
+import { EnergyConverterTool } from "./converter/EnergyConverterTool";
+import { convertEnergy } from "./converter/energyConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -672,6 +674,60 @@ it("verifies the pressure guide's absolute-pressure, Torr, rounding, scope and i
 it("labels the pressure converter controls exactly as the guide instructions name them", async () => {
     await act(async () => root.render(createElement(PressureConverterTool, { toolId: "pressure-converter" })));
     const instruction = getToolGuide("pressure-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "kwh", "mj", "3.6", false, "gives 3.6 MJ"],
+    ["1", "kcal-th", "j", "4184", false, "gives 4184 J"],
+    ["-2", "kwh", "mj", "-7.2", false, "so -2 kWh gives -7.2 MJ"],
+    ["1", "wh", "j", "3600", false, "1 Wh is exactly 3600 J"],
+    ["1", "kwh", "j", "3600000", false, "1 kWh is exactly 3600000 J"],
+    ["1", "cal-th", "j", "4.184", false, "cal (th), is exactly 4.184 J"],
+    ["1000", "cal-th", "kcal-th", "1", false, "is 1000 of them, exactly 4184 J"],
+    ["1", "btu-it", "j", "1055.05585262", false, "BTU (IT), is exactly 1055.05585262 J"],
+    ["1", "kj", "j", "1000", false, "1 kJ is 1000 J"],
+    ["1", "mj", "j", "1000000", false, "1 MJ is 1000000 J"],
+    ["1", "j", "wh", "0.000277777777777777778", true, "1 J is about 0.000277777777777777778 Wh"],
+    ["1", "kwh", "btu-it", "3412.14163312794192", true, "1 kWh is about 3412.14163312794192 BTU (IT)"],
+] as const)("verifies the energy guide example %s %s to %s through convertEnergy", (raw, from, to, value, rounded, phrase) => {
+    expect(convertEnergy(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("energy-converter")).toContain(phrase);
+});
+
+it("verifies the energy guide's signed, variant, scope, rounding and input claims through convertEnergy", () => {
+    const prose = proseOf("energy-converter");
+    expect(convertEnergy("-1", "kwh", "kwh")).toEqual({ ok: true, text: "-1", rounded: false });
+    expect(convertEnergy("-0", "kwh", "mj")).toEqual({ ok: true, text: "0", rounded: false });
+    expect(prose).toContain("the sign is kept and never rejected");
+    expect(prose).toContain("A value of -0 is shown as 0.");
+    // 4.1868 × 453.59237 = 1899.100534716 J is exactly 9/5 BTU (IT), so the BTU is that product times 5/9.
+    expect(convertEnergy("1899.100534716", "j", "btu-it")).toEqual({ ok: true, text: "1.8", rounded: false });
+    expect(convertEnergy("9", "btu-it", "j")).toEqual({ ok: true, text: "9495.50267358", rounded: false });
+    expect(prose).toContain("4.1868 J, the International Table calorie, times 453.59237, the grams in an international pound, times 5/9");
+    for (const unsupported of ["cal", "kcal", "Cal", "btu", "BTU", "cal-it", "w", "kw", "hp"]) expect(convertEnergy("1", unsupported as "j", "j")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("offers no unqualified calorie or BTU");
+    expect(prose).toContain("The International Table calorie appears only in that definition and is not offered as a unit.");
+    expect(prose).toContain("it does not convert watts or horsepower");
+    expect(convertEnergy("1", "kwh", "mj")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertEnergy("1".repeat(31), "kwh", "mj")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertEnergy(`-0.${"1".repeat(25)}`, "kwh", "mj")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it, with an optional + or - sign");
+    for (const rejected of ["1,000", "1 5", "1e3", "3.6 MJ"]) expect(convertEnergy(rejected, "kwh", "mj")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44 and the BIPM SI Brochure");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("energy-converter")!.relatedToolId).toEqual(["percentage-calculator"]);
+});
+
+it("labels the energy converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(EnergyConverterTool, { toolId: "energy-converter" })));
+    const instruction = getToolGuide("energy-converter")!.instruction.join(" ");
     const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
     expect(label).toEqual(["Value", "From", "To"]);
     const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());

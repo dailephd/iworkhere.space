@@ -5,7 +5,7 @@ import { test, expect } from "./support/fixture";
 import { waitForHydration } from "./support/hydration";
 
 /**
- * Prompt 4 acceptance: the 36 real tool interiors consume the shared semantic roles in all thirteen appearances.
+ * Prompt 4 acceptance: the 37 real tool interiors consume the shared semantic roles in all thirteen appearances.
  * The tool set is derived from the registry-backed sitemap (the registry graph cannot be imported by Playwright).
  * Optional evidence: P04_EVIDENCE_DIR receives tool-ui-coverage.json and appearance-role-matrix.json;
  * P04_SHOT_DIR receives <tool-id|route-id>__<appearance-id>__<viewport-id>__<state>.png and never overwrites one.
@@ -513,6 +513,18 @@ const FLOW: Record<string, Flow> = {
             await mustBeVisibleAlert(page, /Absolute pressure cannot be negative/);
         },
     },
+    "energy-converter": {
+        async succeed(page) {
+            await page.getByLabel("Value", { exact: true }).fill("-2");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(main(page).locator("#energy-result-value")).toHaveText("-7.2 MJ");
+        },
+        async fail(page) {
+            await page.getByLabel("Value", { exact: true }).fill("1e3");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await mustBeVisibleAlert(page, /Enter a plain decimal number, such as -2, 0\.5 or 1250\./);
+        },
+    },
     "time-arithmetic": {
         async succeed(page) {
             await page.getByLabel("Time A", { exact: true }).fill("01:50");
@@ -661,17 +673,17 @@ const FLOW: Record<string, Flow> = {
     },
 };
 
-test.describe("36 real tool interiors", () => {
-    test("the registry-backed sitemap lists exactly the 36 tools this spec covers", async ({ request }) => {
+test.describe("37 real tool interiors", () => {
+    test("the registry-backed sitemap lists exactly the 37 tools this spec covers", async ({ request }) => {
         const slug = await registryToolSlug(request);
-        expect(slug).toHaveLength(36);
+        expect(slug).toHaveLength(37);
         expect(slug).toEqual(Object.keys(FLOW).sort());
     });
 
-    test("canonical sitemap has 54 unique routes and the four live workflow slug routes", async ({ request }) => {
+    test("canonical sitemap has 55 unique routes and the four live workflow slug routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const loc = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(new Set(loc).size).toBe(54);
+        expect(new Set(loc).size).toBe(55);
         expect(loc.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual([
             "https://iworkhere.space/workflows/prepare-image-for-upload",
             "https://iworkhere.space/workflows/heic-photos-to-pdf",
@@ -680,7 +692,7 @@ test.describe("36 real tool interiors", () => {
         ]);
     });
 
-    // Initial-state baseline: 36 tools x 3 appearances x 2 viewports, with live role judgement. Desktop project only: viewports are set explicitly.
+    // Initial-state baseline: 37 tools x 3 appearances x 2 viewports, with live role judgement. Desktop project only: viewports are set explicitly.
     for (const viewport of ["mobile390x844", "desktop1440x900"] as ViewportId[]) {
         for (const appearanceId of SHOT_APPEARANCE) {
             test(`initial captures and live roles: ${appearanceId} at ${viewport}`, async ({ page, request }, info) => {
@@ -921,8 +933,8 @@ test.describe("Prompt 4 primary audit issues", () => {
         }
     });
 
-    test("AUD-013: the sitemap lists all 36 tools", async ({ request }) => {
-        expect((await registryToolSlug(request)).length).toBe(36);
+    test("AUD-013: the sitemap lists all 37 tools", async ({ request }) => {
+        expect((await registryToolSlug(request)).length).toBe(37);
     });
 
     const slugOfCategory = {
@@ -1044,7 +1056,7 @@ test.describe("Prompt 4 primary audit issues", () => {
 
 /* ---------- protected regressions ---------- */
 test.describe("Prompt 2 and 3 protected behavior", () => {
-    test("one-row mobile header at most 72px and 36 unique tool links on Home", async ({ page }, info) => {
+    test("one-row mobile header at most 72px and 37 unique tool links on Home", async ({ page }, info) => {
         test.skip(info.project.name !== "desktop-chromium", "Run once.");
         const appearance = appearanceOf("original-light");
         await applyAppearance(page, appearance, "mobile390x844");
@@ -1052,7 +1064,7 @@ test.describe("Prompt 2 and 3 protected behavior", () => {
         const header = (await page.locator("[data-site-header]").boundingBox())!;
         expect(header.height).toBeLessThanOrEqual(72);
         const href = await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(link => link.map(one => one.getAttribute("href")));
-        expect(new Set(href).size).toBe(36);
+        expect(new Set(href).size).toBe(37);
     });
 
     test("One Dark keeps the stored colour mode across a reload", async ({ page }, info) => {

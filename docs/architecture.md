@@ -14,9 +14,13 @@ unchanged, and `ConverterForm` gains an optional result disclaimer whose default
 is the current sentence. The form stays presentation-only. Implementation
 status: Pressure is implemented as `pressureConverter.ts` and
 `PressureConverterTool.tsx` ([Pressure Converter](modules/PressureConverter.md),
-[PressureConverterTool](components/PressureConverterTool.md)), registered with a
-literal lazy binding and rendered through the unchanged `ConverterForm`; neither
-shared owner changed. Energy, Power, Fuel Economy and Angle are not implemented.
+[PressureConverterTool](components/PressureConverterTool.md)), and Energy as
+`energyConverter.ts` and `EnergyConverterTool.tsx`
+([Energy Converter](modules/EnergyConverter.md),
+[EnergyConverterTool](components/EnergyConverterTool.md)), the first signed
+quantity of the wave. Each is registered with a literal lazy binding and rendered
+through the unchanged `ConverterForm`; neither shared owner changed. Power, Fuel
+Economy and Angle are not implemented.
 
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 

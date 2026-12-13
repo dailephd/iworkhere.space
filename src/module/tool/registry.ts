@@ -553,6 +553,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "energy-converter",
+        slug: "energy-converter",
+        name: "Energy Converter",
+        description: "Convert between joules, watt-hours, calories and British thermal units.",
+        category: "converter",
+        seo: {
+            title: "Energy Converter",
+            description: "Convert joules, kilojoules, megajoules, watt-hours, kilowatt-hours, thermochemical calories and International Table BTU locally in your browser.",
+            canonicalPath: "/tool/energy-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["energy", "joule", "kwh", "calorie", "btu", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

@@ -19,6 +19,7 @@ import { AreaConverterTool } from "./converter/AreaConverterTool";
 import { SpeedConverterTool } from "./converter/SpeedConverterTool";
 import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
 import { PressureConverterTool } from "./converter/PressureConverterTool";
+import { EnergyConverterTool } from "./converter/EnergyConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -290,6 +291,19 @@ const CONSUMER: readonly Consumer[] = [
         },
     },
     {
+        name: "EnergyConverterTool", component: EnergyConverterTool, toolId: "energy-converter", slug: "energy-converter",
+        boundary: "EnergyConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#energy-value", "1"); await pressId("energy-convert"); },
+        targets: single("result", () => pressId("energy-copy"), () => "3.6 MJ", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#energy-value", "2"),
+            mode: () => choose("#energy-to", "j"),
+            swap: () => pressId("energy-swap"),
+            replace: () => pressId("energy-convert"),
+            reset: () => pressId("energy-reset"),
+        },
+    },
+    {
         name: "AgeCalculatorTool", component: AgeCalculatorTool, toolId: "age-calculator", slug: "age-calculator",
         boundary: "AgeCalculatorTool.handleCopy", failureText: "Copying failed. Select the results above and copy them manually.",
         produce: async () => { await type("#age-birth-date", "1990-06-15"); await type("#age-reference-date", "2026-12-03"); await pressId("age-calculate"); },
@@ -508,13 +522,13 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
 });
 
 const EXPECTED_CONSUMER = [
-    "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
+    "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "EnergyConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
     "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "PressureConverterTool", "SpeedConverterTool", "TemperatureConverterTool",
     "TimestampDateConverterTool", "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
 ];
 
 it("covers every production clipboard consumer exactly once", () => {
-    expect(EXPECTED_CONSUMER).toHaveLength(18);
+    expect(EXPECTED_CONSUMER).toHaveLength(19);
     expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual(EXPECTED_CONSUMER);
 });
 

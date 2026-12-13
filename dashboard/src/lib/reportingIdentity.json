@@ -25,6 +25,10 @@
       "route": "/tool/data-storage-converter"
     },
     {
+      "id": "energy-converter",
+      "route": "/tool/energy-converter"
+    },
+    {
       "id": "hash-generator",
       "route": "/tool/hash-generator"
     },
@@ -165,6 +169,7 @@
     "/tool/calculator",
     "/tool/compress-pdf",
     "/tool/data-storage-converter",
+    "/tool/energy-converter",
     "/tool/hash-generator",
     "/tool/heic-converter",
     "/tool/html-text-extractor",

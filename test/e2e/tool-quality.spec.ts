@@ -41,6 +41,7 @@ const JOURNEY_OWNER: Record<string, string> = {
     "speed-converter": "v070-speed-converter.spec.ts",
     "data-storage-converter": "v070-data-storage-converter.spec.ts",
     "pressure-converter": "v080-pressure-converter.spec.ts",
+    "energy-converter": "v080-energy-converter.spec.ts",
 };
 
 function registeredToolId(): string[] {
@@ -50,7 +51,7 @@ function registeredToolId(): string[] {
 
 test("every registered tool has a named end-to-end journey owner", () => {
     const registered = registeredToolId();
-    expect(registered).toHaveLength(36);
+    expect(registered).toHaveLength(37);
     expect(new Set(registered).size).toBe(registered.length);
     expect(Object.keys(JOURNEY_OWNER).sort()).toEqual([...registered].sort());
     for (const id of registered) {

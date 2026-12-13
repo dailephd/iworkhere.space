@@ -237,6 +237,24 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         ],
         related: ["weight-converter", "area-converter"],
     },
+    "energy-converter": {
+        instruction: [
+            "Enter an energy amount in Value as a plain decimal number, such as -2, 0.5 or 1250; a minus sign is allowed.",
+            "Choose the unit of that amount in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert an energy amount",
+            "Positive, negative and zero amounts",
+            "Energy, not power",
+            "Calorie and BTU variants, defining factors and sources",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["percentage-calculator"],
+    },
     "percentage-calculator": {
         instruction: [
             "Choose the calculation in Calculation type; the two value labels change to match it.",

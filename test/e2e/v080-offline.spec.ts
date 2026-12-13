@@ -2,11 +2,12 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 
 /**
- * v0.8.0: a warmed, service-worker-controlled Pressure Converter keeps working offline without navigation. Nothing here
- * claims that a tool this browser has never loaded works offline, and the worker must not precache the tool.
+ * v0.8.0: a warmed, service-worker-controlled Pressure or Energy Converter keeps working offline without navigation.
+ * Nothing here claims that a tool this browser has never loaded works offline, and the worker must not precache a tool.
  */
 
 const PATH = "/tool/pressure-converter";
+const ENERGY_PATH = "/tool/energy-converter";
 
 async function settle(page: Page) {
     await page.waitForLoadState("networkidle");
@@ -116,6 +117,106 @@ test("the installed worker does not precache the Pressure Converter, and an unvi
         await expect(page.getByRole("heading", { level: 1, name: "Pressure Converter" })).toHaveCount(0);
         await context.setOffline(false);
         expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === PATH)).toEqual([]);
+    } finally {
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("warmed controlled Energy Converter converts signed values, copies, swaps and resets offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(ENERGY_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === ENERGY_PATH)).toBe(true);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { energyDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        await page.locator("#energy-value").fill("-2");
+        await page.locator("#energy-convert").click();
+        await expect(page.locator("#energy-result-value")).toHaveText("-7.2 MJ");
+        await expect(page.locator("#energy-rounded-notice")).toHaveCount(0);
+        await page.locator("#energy-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("-7.2 MJ");
+        await page.locator("#energy-swap").click();
+        await expect(page.locator("#energy-from")).toHaveValue("mj");
+        await expect(page.locator("#energy-to")).toHaveValue("kwh");
+        await expect(page.locator("#energy-value")).toHaveValue("-2");
+        await expect(page.locator("#energy-result-value")).toHaveCount(0);
+        await page.locator("#energy-from").selectOption("j");
+        await page.locator("#energy-to").selectOption("wh");
+        await page.locator("#energy-value").fill("1");
+        await page.locator("#energy-value").press("Enter");
+        await expect(page.locator("#energy-result-value")).toHaveText("0.000277777777777777778 Wh");
+        await expect(page.locator("#energy-rounded-notice")).toHaveText("Rounded to 18 significant digits");
+        await page.locator("#energy-value").fill("1e3");
+        await page.locator("#energy-convert").click();
+        await expect(page.locator("#energy-value-error")).toHaveText("Enter a plain decimal number, such as -2, 0.5 or 1250.");
+        await expect(page.locator("#energy-result-value")).toHaveCount(0);
+        await page.locator("#energy-reset").click();
+        await expect(page.locator("#energy-value")).toBeFocused();
+        await expect(page.locator("#energy-value")).toHaveValue("");
+        await expect(page.locator("#energy-from")).toHaveValue("kwh");
+        await expect(page.locator("#energy-to")).toHaveValue("mj");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#energy-value").fill("1");
+        await page.locator("#energy-convert").click();
+        await expect(page.locator("#energy-result-value")).toHaveText("3.6 MJ");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "energyDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === ENERGY_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+            for (const value of ["-7.2", "0.000277"]) expect(url).not.toContain(value);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("energy-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("the installed worker does not precache the Energy Converter, and an unvisited Energy Converter is not claimed offline", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const page = await context.newPage();
+    try {
+        await page.goto("/");
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        const keyList = await cacheKeyList(page);
+        expect(keyList.length).toBeGreaterThan(0);
+        expect(keyList.filter(url => new URL(url).pathname === ENERGY_PATH)).toEqual([]);
+        expect(keyList.filter(url => /energy/i.test(url))).toEqual([]);
+
+        // Offline, the never-visited route is not served from a precache: the worker answers with its fixed message.
+        await context.setOffline(true);
+        const response = await page.goto(ENERGY_PATH);
+        expect(response?.status()).toBe(503);
+        await expect(page.locator("body")).toContainText("This page is not available offline. Reconnect and try again.");
+        await expect(page.getByRole("heading", { level: 1, name: "Energy Converter" })).toHaveCount(0);
+        await context.setOffline(false);
+        expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === ENERGY_PATH)).toEqual([]);
     } finally {
         await context.setOffline(false);
         await context.close();

@@ -21,6 +21,7 @@ const WITNESS: Record<string, string> = {
     "speed-converter": "A speed cannot be negative. Enter zero or a positive amount.",
     "data-storage-converter": "A data storage amount cannot be negative. Enter zero or a positive amount.",
     "pressure-converter": "Absolute pressure cannot be negative. Enter zero or a positive amount.",
+    "energy-converter": "Enter a positive or negative energy value, or zero. Signed values can represent energy change or transfer; this tool does not calculate power or duration.",
 };
 
 async function loadedScriptText(page: Page, route: string): Promise<string> {
@@ -47,7 +48,7 @@ for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/c
     });
 }
 
-for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter"]) {
+for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter"]) {
     test(`/tool/${toolId} receives only its own implementation and renders it`, async ({ page }) => {
         const text = await loadedScriptText(page, `/tool/${toolId}`);
         expect(witnessIn(text)).toEqual([toolId]);
@@ -89,7 +90,7 @@ for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/c
     });
 }
 
-for (const toolId of ["temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter"]) {
+for (const toolId of ["temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter"]) {
     test(`/tool/${toolId} receives the shared converter arithmetic and presentation`, async ({ page }) => {
         const text = await loadedScriptText(page, `/tool/${toolId}`);
         expect(familyWitnessIn(text)).toEqual(["converter arithmetic", "converter presentation"]);

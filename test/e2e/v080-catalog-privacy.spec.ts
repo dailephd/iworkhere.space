@@ -4,8 +4,8 @@ import { waitForHydration } from "./support/hydration";
 import { resolveProviderLane } from "./support/providerLane";
 
 /**
- * v0.8.0 catalog, privacy and advertising-isolation acceptance for the Pressure Converter. The advertising scenario
- * needs the controlled AdSense build; its script is always fulfilled by a local stub and no live advertising is requested.
+ * v0.8.0 catalog, privacy and advertising-isolation acceptance for the Pressure and Energy Converters. The advertising
+ * scenarios need the controlled AdSense build; its script is always fulfilled by a local stub and no live advertising is requested.
  */
 
 const SLUG = "pressure-converter";
@@ -14,18 +14,28 @@ const NAME = "Pressure Converter";
 const DESCRIPTION = "Convert between metric and customary pressure units.";
 const lane = resolveProviderLane();
 
-// Independently counted for v0.8.0 after Pressure: 36 tools and 54 sitemap URLs.
-const TOOL_COUNT = 36;
-const SITEMAP_COUNT = 54;
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter"];
+// Independently counted for v0.8.0 after Pressure and Energy: 37 tools and 55 sitemap URLs.
+const TOOL_COUNT = 37;
+const SITEMAP_COUNT = 55;
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter"];
 // Converters that are not shipped and must not be advertised as available anywhere.
-const UNSHIPPED_CONVERTER = /Currency Converter|Energy Converter|Power Converter|Angle Converter|Fuel Economy Converter/;
-const UNSHIPPED_PATH = ["/tool/currency-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/angle-converter", "/tool/fuel-economy-converter"];
+const UNSHIPPED_CONVERTER = /Currency Converter|Power Converter|Angle Converter|Fuel Economy Converter/;
+const UNSHIPPED_PATH = ["/tool/currency-converter", "/tool/power-converter", "/tool/angle-converter", "/tool/fuel-economy-converter"];
 
 // A value that appears nowhere else on the site, and every output derived from it by an independent fraction calculation.
 const SENTINEL = "1234.5678";
 const SENTINEL_OUTPUT = ["8512.04534296081889", "63845.5905319538352"];
 const REJECTED_SENTINEL = "-98765.4321";
+
+// Energy accepts signed values, so its sentinel is negative and its rejected sentinel is malformed instead.
+const ENERGY_SLUG = "energy-converter";
+const ENERGY_PATH = `/tool/${ENERGY_SLUG}`;
+const ENERGY_NAME = "Energy Converter";
+const ENERGY_DESCRIPTION = "Convert between joules, watt-hours, calories and British thermal units.";
+const ENERGY_SENTINEL = "-2468.1357";
+// -2468.1357 kWh is exactly -8885.28852 MJ and about -8421628.57817937612 BTU (IT).
+const ENERGY_SENTINEL_OUTPUT = ["-8885.28852", "-8421628.57817937612"];
+const ENERGY_REJECTED_SENTINEL = "1357.2468e1";
 
 async function readyDocumentId(page: Page): Promise<string | null> {
     await expect(page.locator("html")).toHaveAttribute("data-test-document", /.+/);
@@ -47,6 +57,20 @@ async function exerciseSentinel(page: Page): Promise<void> {
     await expect(page.locator("#pressure-value-error")).toBeVisible();
 }
 
+async function exerciseEnergySentinel(page: Page): Promise<void> {
+    await page.locator("#energy-value").fill(ENERGY_SENTINEL);
+    await page.locator("#energy-convert").click();
+    await expect(page.locator("#energy-result-value")).toHaveText(`${ENERGY_SENTINEL_OUTPUT[0]} MJ`);
+    await page.locator("#energy-copy").click();
+    await page.locator("#energy-to").selectOption("btu-it");
+    await page.locator("#energy-value").press("Enter");
+    await expect(page.locator("#energy-result-value")).toHaveText(`${ENERGY_SENTINEL_OUTPUT[1]} BTU (IT)`);
+    await page.locator("#energy-swap").click();
+    await page.locator("#energy-value").fill(ENERGY_REJECTED_SENTINEL);
+    await page.locator("#energy-convert").click();
+    await expect(page.locator("#energy-value-error")).toBeVisible();
+}
+
 test("the Pressure Converter appears once on Home, Discover, the Converters category and the sitemap", async ({ page, request }) => {
     await page.goto("/");
     const main = page.getByRole("main");
@@ -65,7 +89,7 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.getByRole("main").locator(`svg[data-tool-icon="${SLUG}"]`)).toHaveCount(1);
     const link = page.getByRole("main").locator('a[href^="/tool/"]');
     expect(await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(CONVERTER_PATH);
-    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage and pressure between units.");
+    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage, pressure and energy between units.");
     await expect(page.getByRole("main")).toContainText("You have an absolute pressure in Pa, kPa, MPa, bar, mbar, standard atmospheres, psi or Torr.");
 
     const xml = await (await request.get("/sitemap.xml")).text();
@@ -78,7 +102,7 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
 });
 
-test("Currency, Energy, Power, Angle and Fuel Economy converters are not advertised or routed", async ({ page, request }) => {
+test("Currency, Power, Angle and Fuel Economy converters are not advertised or routed", async ({ page, request }) => {
     for (const path of ["/", "/discover", "/category/converter", "/guide"]) {
         await page.goto(path);
         await waitForHydration(page);
@@ -202,5 +226,141 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
     expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
     expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
     for (const observed of sent.slice(start)) for (const value of [SENTINEL, ...SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
+    expect(adScript).toHaveLength(scriptCount);
+});
+
+test("the Energy Converter appears once on Home, Discover, the Converters category and the sitemap, after Pressure", async ({ page, request }) => {
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main.locator('a.catalog-card[href^="/tool/"]')).toHaveCount(TOOL_COUNT);
+    const card = main.locator(`a.catalog-card[href="${ENERGY_PATH}"]`);
+    await expect(card).toHaveCount(1);
+    await expect(card.locator("h3")).toHaveText(ENERGY_NAME);
+    await expect(card.locator("p")).toHaveText(ENERGY_DESCRIPTION);
+    await expect(card).toHaveAttribute("data-category", "converter");
+
+    await page.goto("/discover");
+    await expect(page.getByRole("main").locator(`a[href="${ENERGY_PATH}"]`)).toHaveCount(1);
+
+    await page.goto("/category/converter");
+    // The dedicated lightning icon, not the generic fallback.
+    await expect(page.getByRole("main").locator(`svg[data-tool-icon="${ENERGY_SLUG}"]`)).toHaveCount(1);
+    const link = page.getByRole("main").locator('a[href^="/tool/"]');
+    const order = await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))]);
+    expect(order.indexOf(ENERGY_PATH)).toBe(order.indexOf(PATH) + 1);
+    await expect(page.getByRole("main")).toContainText("You have a positive or negative amount of energy in J, kJ, MJ, Wh, kWh, thermochemical calories or kilocalories, or International Table BTU.");
+
+    const xml = await (await request.get("/sitemap.xml")).text();
+    const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    expect(location.filter(url => url === `https://iworkhere.space${ENERGY_PATH}`)).toHaveLength(1);
+
+    await page.goto(ENERGY_PATH);
+    await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
+});
+
+test("energy entries, units, results and errors stay local: no address, request, storage or console disclosure", async ({ page, context, baseURL }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const sent: string[] = [];
+    const diagnostic: string[] = [];
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
+    page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
+    page.on("console", message => diagnostic.push(message.text()));
+    await page.goto(ENERGY_PATH);
+    await waitForHydration(page);
+    const urls: string[] = [];
+    page.on("framenavigated", frame => urls.push(frame.url()));
+    await exerciseEnergySentinel(page);
+    await page.locator("#energy-reset").click();
+    await page.waitForLoadState("networkidle");
+    const stored = await page.evaluate(async () => JSON.stringify([
+        Object.entries(localStorage), Object.entries(sessionStorage), document.cookie,
+        "caches" in window ? await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(request => request.url))) : [],
+    ]));
+    for (const observed of [page.url(), ...urls, ...sent, ...diagnostic, stored]) {
+        for (const value of [ENERGY_SENTINEL, ...ENERGY_SENTINEL_OUTPUT, ENERGY_REJECTED_SENTINEL, "BTU (IT)", "btu-it", "kWh"]) expect(observed, value).not.toContain(value);
+    }
+    expect(new URL(page.url()).search).toBe("");
+    expect(new URL(page.url()).hash).toBe("");
+    await page.reload();
+    await expect(page.locator("#energy-value")).toHaveValue("");
+    await expect(page.locator("#energy-result-value")).toHaveCount(0);
+});
+
+test("a query string neither fills nor is rewritten by the Energy Converter", async ({ page }) => {
+    await page.goto(`${ENERGY_PATH}?value=-5&from=btu-it&to=cal-th`);
+    await waitForHydration(page);
+    await expect(page.locator("#energy-value")).toHaveValue("");
+    await expect(page.locator("#energy-from")).toHaveValue("kwh");
+    await expect(page.locator("#energy-to")).toHaveValue("mj");
+    await expect(page.locator("#energy-result-value")).toHaveCount(0);
+    expect(new URL(page.url()).search).toBe("?value=-5&from=btu-it&to=cal-th");
+});
+
+test("default-off build renders no advertising on the Energy Converter", async ({ page, request }) => {
+    test.skip(lane.adsense, "This scenario runs in a lane where AdSense does not render.");
+    const html = await (await request.get(ENERGY_PATH)).text();
+    expect(html).not.toContain("adsbygoogle");
+    expect(html).not.toContain('id="google-adsense"');
+    expect(html).not.toContain("Advertisement");
+    expect(html).not.toContain("tinyadz");
+    await page.goto(ENERGY_PATH);
+    await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
+    expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
+});
+
+test("an executed stub AdSense document cannot reach or observe the ad-ineligible Energy Converter", async ({ createIsolatedContext, baseURL }, testInfo) => {
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
+    test.setTimeout(90_000);
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
+    const sent: string[] = [];
+    const adScript: string[] = [];
+    await context.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => { document.documentElement.dataset.testDocument = crypto.randomUUID(); }, { once: true });
+    });
+    await context.route("**/*", route => {
+        const url = route.request().url();
+        sent.push(url + " " + (route.request().postData() ?? ""));
+        if (url.startsWith("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?")) {
+            adScript.push(url);
+            return route.fulfill({
+                contentType: "application/javascript",
+                body: `document.documentElement.dataset.testAdExecuted = "yes";
+                    document.addEventListener("input", event => { document.documentElement.dataset.testAdObserved = event.target.value; }, true);`,
+            });
+        }
+        return url.startsWith(baseURL + "/") ? route.continue() : route.fallback();
+    });
+    const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
+    const page = await context.newPage();
+
+    await page.goto(ENERGY_PATH);
+    await expect(page.getByRole("heading", { level: 1, name: ENERGY_NAME })).toBeVisible();
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(adScript).toHaveLength(0);
+
+    await page.goto("/tool/length-converter");
+    await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+    const eligibleId = await readyDocumentId(page);
+    const scriptCount = adScript.length;
+    await page.locator('nav[aria-label="Breadcrumb"] a[href="/category/converter"]').press("Enter");
+    await expect(page).toHaveURL(/\/category\/converter$/);
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await page.getByRole("main").locator(`a[href="${ENERGY_PATH}"]`).first().press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${ENERGY_PATH}$`));
+    await expect(page.getByRole("heading", { level: 1, name: ENERGY_NAME })).toBeVisible();
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(adScript).toHaveLength(scriptCount);
+
+    const start = sent.length;
+    await page.locator("#energy-value").fill(ENERGY_SENTINEL);
+    await page.locator("#energy-convert").click();
+    await expect(page.locator("#energy-result-value")).toHaveText(`${ENERGY_SENTINEL_OUTPUT[0]} MJ`);
+    await page.waitForLoadState("networkidle");
+    // Re-checked once the network settles: an early absence does not prove the stub cannot act later.
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
+    for (const observed of sent.slice(start)) for (const value of [ENERGY_SENTINEL, ...ENERGY_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
     expect(adScript).toHaveLength(scriptCount);
 });
