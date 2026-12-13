@@ -83,7 +83,10 @@ Implementation plans and other internal planning records are private. Never
 commit them to this public repository, and never quote their private detail in
 tracked documentation, commit messages, issues or pull requests.
 
-- Keep them in `.my-dev-kit-workflow/internal/plans/` (ignored, local only).
+- Write every implementation plan, present and future, only under
+  `.my-dev-kit-workflow/internal/plans/` (ignored, local only).
+- Never add `.my-dev-kit-workflow/internal/` or
+  `.my-dev-kit-workflow/history-sanitization/` to Git, even with `--force`.
 - `docs/plans/` and `doc/plans/` must not exist in any tracked tree or commit.
 - `script/internalPlanGuard.ts` enforces this; never bypass or weaken it.
 - Do not merge, rebase onto or cherry-pick from history that predates the

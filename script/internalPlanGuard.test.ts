@@ -44,6 +44,27 @@ describe("internal plan guard", () => {
         expect(violation).toContain("internal planning document is tracked: docs/plans/next.md");
     });
 
+    it.each([
+        ".my-dev-kit-workflow/internal/plans/next.md",
+        ".my-dev-kit-workflow/internal/note.md",
+        ".my-dev-kit-workflow/history-sanitization/run-1/backup/all-refs.bundle",
+    ])("rejects the force-added private file %s", file => {
+        const root = repository();
+        commit(root, file, "add private file");
+
+        const violation = internalPlanViolation(inspectInternalPlan(root), true);
+
+        expect(violation).toContain(`internal planning document is tracked: ${file}`);
+        expect(violation).toHaveLength(2);
+    });
+
+    it("allows other files under the workflow folder", () => {
+        const root = repository();
+        commit(root, ".my-dev-kit-workflow/notes.md", "add note");
+
+        expect(internalPlanViolation(inspectInternalPlan(root), true)).toEqual([]);
+    });
+
     it("rejects a planning document that was committed and later deleted", () => {
         const root = repository();
         commit(root, "doc/plans/old.md", "add plan");

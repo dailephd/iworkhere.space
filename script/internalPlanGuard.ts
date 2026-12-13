@@ -2,7 +2,13 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 /** Folders that must never appear in a tracked tree or in any commit. */
-const INTERNAL_PLAN_PATH = ["docs/plans", "doc/plans"] as const;
+const INTERNAL_PLAN_PATH = [
+    "docs/plans",
+    "doc/plans",
+    ".my-dev-kit-workflow/internal",
+    // Private recovery backup of the history that was removed.
+    ".my-dev-kit-workflow/history-sanitization",
+] as const;
 
 export interface InternalPlanReport {
     trackedPath: string[];

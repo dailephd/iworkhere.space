@@ -1,5 +1,8 @@
 # PROJECT STATUS
 
+> Commit hashes recorded before 2026-12-13 belong to the history that existed then.
+> See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
+
 ## Current release — v0.7.0 Converter Utility Expansion
 
 Public application package `0.7.0`; Dashboard and Reporting retain independent

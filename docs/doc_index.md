@@ -286,6 +286,13 @@ Production activation and deployment state are tracked separately. Completed
 v0.4.3 source and later maintenance are on master. v0.4.4 is the implemented and validated
 site-quality release source. The v0.5.0 source includes the subsequent catalog expansion.
 
+### reports/HISTORY_REWRITE_2026-12-13.md
+
+**Summary:** Records the 2026-12-13 history rewrite, how to read commit hashes quoted
+in older records, and the current commit of each release tag.
+**When to read:** When a commit hash in a historical record does not match the branch or tag history.
+**Relations:** project-status.md and the release records.
+
 ### Internal planning records
 
 **Summary:** Version implementation plans and other planning records are private and
