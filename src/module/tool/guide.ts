@@ -138,6 +138,23 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         ],
         relatedToolId: ["base64-encoder-decoder", "percentage-calculator"],
     },
+    "pressure-converter": {
+        instruction: [
+            "Enter an absolute pressure in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that pressure in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Convert a pressure", text: "From describes the pressure you entered and To describes the result. For example, 1 with From Bar (bar) and To Kilopascals (kPa) gives 100 kPa, and 760 with From Torr (Torr) and To Standard atmospheres (atm) gives 1 atm. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Absolute pressure, not gauge pressure", text: "This tool converts an absolute pressure, measured from a perfect vacuum, so it cannot be negative; zero is accepted. A gauge reading, such as a tyre pressure, is measured relative to the surrounding air and is a different quantity: the tool does not add or subtract atmospheric pressure to switch between gauge and absolute readings, offers no gauge units such as psig, and applies no altitude, temperature or weather correction." },
+            { heading: "Defining factors and sources", text: "1 kPa is 1000 Pa, 1 MPa is 1000000 Pa, 1 bar is exactly 100000 Pa, so 1 bar is 100 kPa, and 1 mbar is 100 Pa. The standard atmosphere is exactly 101325 Pa, and 1 Torr is exactly 1/760 of it, so 760 Torr is 1 atm. Torr is not treated as the conventional millimetre of mercury (mmHg), which is defined differently and is not offered. 1 psi is the force of one international pound, 0.45359237 kg, under standard gravity, 9.80665 m/s², on one square inch, with the inch exactly 0.0254 m; that is about 6894.75729316836134 Pa. These definitions follow the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44 and the BIPM SI Brochure." },
+            { heading: "Exact arithmetic and rounding", text: "The entered decimal is converted with exact arithmetic. A result whose decimal expansion ends is shown in full; any other result is rounded once to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits. For example, 1 psi is about 6.89475729316836134 kPa and 1 atm is about 14.6959487755134487 psi. Exact arithmetic does not make the original measurement more accurate." },
+            { heading: "Input format and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + sign. Commas, spaces inside the number, unit names in the Value field and exponents such as 1e3 are rejected with a message under the field. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["weight-converter", "area-converter"],
+    },
     "html-text-extractor": {
         instruction: [
             "Choose HTML to Text or Text to HTML.",

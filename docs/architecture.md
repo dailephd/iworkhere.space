@@ -11,7 +11,12 @@ owners, with no new layer, registry or runtime dependency. Two shared owners are
 planned to be extended additively for Angle: the arithmetic owner gains a forced
 rounding formatter for approximate radian results, leaving existing formatting
 unchanged, and `ConverterForm` gains an optional result disclaimer whose default
-is the current sentence. The form stays presentation-only.
+is the current sentence. The form stays presentation-only. Implementation
+status: Pressure is implemented as `pressureConverter.ts` and
+`PressureConverterTool.tsx` ([Pressure Converter](modules/PressureConverter.md),
+[PressureConverterTool](components/PressureConverterTool.md)), registered with a
+literal lazy binding and rendered through the unchanged `ConverterForm`; neither
+shared owner changed. Energy, Power, Fuel Economy and Angle are not implemented.
 
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 

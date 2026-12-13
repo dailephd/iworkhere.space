@@ -1,0 +1,123 @@
+import type { Page } from "@playwright/test";
+import { test, expect } from "./support/fixture";
+
+/**
+ * v0.8.0: a warmed, service-worker-controlled Pressure Converter keeps working offline without navigation. Nothing here
+ * claims that a tool this browser has never loaded works offline, and the worker must not precache the tool.
+ */
+
+const PATH = "/tool/pressure-converter";
+
+async function settle(page: Page) {
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(500);
+}
+
+async function cacheKeyList(page: Page): Promise<string[]> {
+    return page.evaluate(async () => {
+        const keyList: string[] = [];
+        for (const name of await caches.keys()) {
+            const cache = await caches.open(name);
+            for (const request of await cache.keys()) keyList.push(request.url);
+        }
+        return keyList;
+    });
+}
+
+test("warmed controlled Pressure Converter converts, validates, copies, resets and recovers offline without navigation", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === PATH)).toBe(true);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { pressureDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        await page.locator("#pressure-value").fill("1");
+        await page.locator("#pressure-convert").click();
+        await expect(page.locator("#pressure-result-value")).toHaveText("6.89475729316836134 kPa");
+        await expect(page.locator("#pressure-rounded-notice")).toHaveText("Rounded to 18 significant digits");
+        await page.locator("#pressure-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("6.89475729316836134 kPa");
+        await page.locator("#pressure-swap").click();
+        await page.locator("#pressure-value").fill("101.325");
+        await page.locator("#pressure-value").press("Enter");
+        await expect(page.locator("#pressure-result-value")).toHaveText("14.6959487755134487 psi");
+        await page.locator("#pressure-to").selectOption("torr");
+        await page.locator("#pressure-convert").click();
+        await expect(page.locator("#pressure-result-value")).toHaveText("760 Torr");
+        await expect(page.locator("#pressure-rounded-notice")).toHaveCount(0);
+        await page.locator("#pressure-value").fill("-1");
+        await page.locator("#pressure-convert").click();
+        await expect(page.locator("#pressure-value-error")).toHaveText("Absolute pressure cannot be negative. Enter zero or a positive amount.");
+        await expect(page.locator("#pressure-result-value")).toHaveCount(0);
+        await page.locator("#pressure-reset").click();
+        await expect(page.locator("#pressure-value")).toBeFocused();
+        await expect(page.locator("#pressure-value")).toHaveValue("");
+        await expect(page.locator("#pressure-from")).toHaveValue("psi");
+        await expect(page.locator("#pressure-to")).toHaveValue("kpa");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#pressure-from").selectOption("bar");
+        await page.locator("#pressure-value").fill("1");
+        await page.locator("#pressure-convert").click();
+        await expect(page.locator("#pressure-result-value")).toHaveText("100 kPa");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "pressureDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+            for (const value of ["6.894757", "14.69594", "101.325"]) expect(url).not.toContain(value);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("pressure-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("the installed worker does not precache the Pressure Converter, and an unvisited Pressure Converter is not claimed offline", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const page = await context.newPage();
+    try {
+        await page.goto("/");
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        const keyList = await cacheKeyList(page);
+        expect(keyList.length).toBeGreaterThan(0);
+        expect(keyList.filter(url => new URL(url).pathname === PATH)).toEqual([]);
+        expect(keyList.filter(url => /pressure/i.test(url))).toEqual([]);
+
+        // Offline, the never-visited route is not served from a precache: the worker answers with its fixed message.
+        await context.setOffline(true);
+        const response = await page.goto(PATH);
+        expect(response?.status()).toBe(503);
+        await expect(page.locator("body")).toContainText("This page is not available offline. Reconnect and try again.");
+        await expect(page.getByRole("heading", { level: 1, name: "Pressure Converter" })).toHaveCount(0);
+        await context.setOffline(false);
+        expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === PATH)).toEqual([]);
+    } finally {
+        await context.setOffline(false);
+        await context.close();
+    }
+});

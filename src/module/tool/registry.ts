@@ -537,6 +537,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "pressure-converter",
+        slug: "pressure-converter",
+        name: "Pressure Converter",
+        description: "Convert between metric and customary pressure units.",
+        category: "converter",
+        seo: {
+            title: "Pressure Converter",
+            description: "Convert pascals, kilopascals, megapascals, bar, millibar, atmospheres, psi and Torr locally in your browser.",
+            canonicalPath: "/tool/pressure-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["pressure", "pascal", "psi", "bar", "atmosphere", "torr", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

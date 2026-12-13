@@ -5,14 +5,15 @@ import { getAllTool, getAvailableCategory } from "@/module/tool/metadata";
 describe("public sitemap", () => {
     it("enumerates the canonical registry and only populated categories once", () => {
         const urls = sitemap().map(entry => entry.url);
-        expect(getAllTool()).toHaveLength(35);
+        expect(getAllTool()).toHaveLength(36);
         expect(getAvailableCategory()).toHaveLength(7);
-        expect(urls).toHaveLength(53);
+        expect(urls).toHaveLength(54);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/temperature-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/volume-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/area-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/speed-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/data-storage-converter")).toHaveLength(1);
+        expect(urls.filter(url => url === "https://iworkhere.space/tool/pressure-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/timestamp-date-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/age-calculator")).toHaveLength(1);
     expect(urls.filter(url => url === "https://iworkhere.space/tool/percentage-calculator")).toHaveLength(1);

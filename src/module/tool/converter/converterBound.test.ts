@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AREA_UNIT_LIST, convertArea } from "./areaConverter";
 import { convertDataStorage, DATA_STORAGE_UNIT_LIST } from "./dataStorageConverter";
+import { convertPressure, PRESSURE_UNIT_LIST } from "./pressureConverter";
 import { convertSpeed, SPEED_UNIT_LIST } from "./speedConverter";
 import { convertTemperature, TEMPERATURE_UNIT_LIST } from "./temperatureConverter";
 import { convertVolume, VOLUME_UNIT_LIST } from "./volumeConverter";
@@ -30,13 +31,15 @@ const DOMAIN: Domain[] = [
     { name: "area", unit: AREA_UNIT_LIST, convert: (raw, from, to) => convertArea(raw, from as never, to as never) },
     { name: "speed", unit: SPEED_UNIT_LIST, convert: (raw, from, to) => convertSpeed(raw, from as never, to as never) },
     { name: "data storage", unit: DATA_STORAGE_UNIT_LIST, convert: (raw, from, to) => convertDataStorage(raw, from as never, to as never) },
+    { name: "pressure", unit: PRESSURE_UNIT_LIST, convert: (raw, from, to) => convertPressure(raw, from as never, to as never) },
 ];
 
 describe("converter family result bounds across every ordered unit pair", () => {
-    it("covers the 422 ordered pairs of the five converters", () => {
+    it("covers the 486 ordered pairs of the six converters, keeping the 422 pairs of the v0.7.0 five", () => {
         const count = DOMAIN.map(domain => domain.unit.length ** 2);
-        expect(count).toEqual([9, 144, 100, 25, 144]);
-        expect(count.reduce((sum, one) => sum + one, 0)).toBe(422);
+        expect(count).toEqual([9, 144, 100, 25, 144, 64]);
+        expect(count.slice(0, 5).reduce((sum, one) => sum + one, 0)).toBe(422);
+        expect(count.reduce((sum, one) => sum + one, 0)).toBe(486);
     });
 
     describe.each(DOMAIN)("$name", domain => {

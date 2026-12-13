@@ -94,7 +94,24 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(35)
+        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(36)
+        expect(known.has("src/module/tool/converter/PressureConverterTool.tsx")).toBe(true)
+    })
+
+    it("reaches the Pressure Converter only through its literal lazy binding", () => {
+        const PRESSURE = ["src/module/tool/converter/PressureConverterTool.tsx", "src/module/tool/converter/pressureConverter.ts"]
+        const importer = [...known.entries()].flatMap(([file, source]) => importTarget(source)
+            .filter(specifier => PRESSURE.includes(resolveTarget(file, specifier, known) ?? ""))
+            .map(specifier => `${file} -> ${specifier}`))
+        expect(importer.sort()).toEqual([
+            "src/module/tool/componentRegistry.client.tsx -> ./converter/PressureConverterTool",
+            "src/module/tool/converter/PressureConverterTool.tsx -> ./pressureConverter",
+        ])
+        // The resolver's only reference is the dynamic import, never a static one.
+        expect(known.get(RESOLVER)!).toContain('dynamic(() => import("./converter/PressureConverterTool").then(module => module.PressureConverterTool))')
+        expect(known.get(RESOLVER)!).not.toMatch(/^\s*import\s[^(]*PressureConverter/m)
+        // The pure domain module imports only the shared converter arithmetic, never another converter.
+        expect(importTarget(known.get(PRESSURE[1])!)).toEqual(["./converterArithmetic"])
     })
 
     it("keeps tool implementations and the resolver out of every metadata-only consumer", () => {

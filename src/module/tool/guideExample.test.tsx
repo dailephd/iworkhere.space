@@ -32,6 +32,8 @@ import { SpeedConverterTool } from "./converter/SpeedConverterTool";
 import { convertSpeed } from "./converter/speedConverter";
 import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
 import { convertDataStorage } from "./converter/dataStorageConverter";
+import { PressureConverterTool } from "./converter/PressureConverterTool";
+import { convertPressure } from "./converter/pressureConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -621,6 +623,55 @@ it("verifies the data storage guide's prefix, case, exactness, scope and input c
 it("labels the data storage converter controls exactly as the guide instructions name them", async () => {
     await act(async () => root.render(createElement(DataStorageConverterTool, { toolId: "data-storage-converter" })));
     const instruction = getToolGuide("data-storage-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "bar", "kpa", "100", false, "gives 100 kPa"],
+    ["760", "torr", "atm", "1", false, "gives 1 atm"],
+    ["1", "kpa", "pa", "1000", false, "1 kPa is 1000 Pa"],
+    ["1", "mpa", "pa", "1000000", false, "1 MPa is 1000000 Pa"],
+    ["1", "bar", "pa", "100000", false, "1 bar is exactly 100000 Pa"],
+    ["1", "mbar", "pa", "100", false, "1 mbar is 100 Pa"],
+    ["1", "atm", "pa", "101325", false, "exactly 101325 Pa"],
+    ["1", "psi", "pa", "6894.75729316836134", true, "about 6894.75729316836134 Pa"],
+    ["1", "psi", "kpa", "6.89475729316836134", true, "1 psi is about 6.89475729316836134 kPa"],
+    ["1", "atm", "psi", "14.6959487755134487", true, "1 atm is about 14.6959487755134487 psi"],
+] as const)("verifies the pressure guide example %s %s to %s through convertPressure", (raw, from, to, value, rounded, phrase) => {
+    expect(convertPressure(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("pressure-converter")).toContain(phrase);
+});
+
+it("verifies the pressure guide's absolute-pressure, Torr, rounding, scope and input claims through convertPressure", () => {
+    const prose = proseOf("pressure-converter");
+    expect(convertPressure("-1", "psi", "psi")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertPressure("0", "psi", "kpa")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("so it cannot be negative; zero is accepted.");
+    expect(prose).toContain("does not add or subtract atmospheric pressure to switch between gauge and absolute readings");
+    for (const unsupported of ["psig", "mmhg", "mmHg", "inhg"]) expect(convertPressure("1", unsupported as "psi", "pa")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("gauge units such as psig");
+    // 1 Torr is 101325/760 Pa, not the conventional millimetre of mercury of about 133.322387 Pa.
+    expect(convertPressure("1", "torr", "pa")).toEqual({ ok: true, text: "133.322368421052632", rounded: true });
+    expect(prose).toContain("Torr is not treated as the conventional millimetre of mercury (mmHg)");
+    expect(convertPressure("1", "bar", "kpa")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertPressure("1".repeat(31), "psi", "kpa")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertPressure(`0.${"1".repeat(25)}`, "psi", "kpa")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3", "14.7 psi"]) expect(convertPressure(rejected, "psi", "kpa")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44 and the BIPM SI Brochure");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("pressure-converter")!.relatedToolId).toEqual(["weight-converter", "area-converter"]);
+});
+
+it("labels the pressure converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(PressureConverterTool, { toolId: "pressure-converter" })));
+    const instruction = getToolGuide("pressure-converter")!.instruction.join(" ");
     const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
     expect(label).toEqual(["Value", "From", "To"]);
     const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());

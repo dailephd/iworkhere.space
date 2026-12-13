@@ -220,6 +220,23 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         ],
         related: ["base64-encoder-decoder", "percentage-calculator"],
     },
+    "pressure-converter": {
+        instruction: [
+            "Enter an absolute pressure in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that pressure in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a pressure",
+            "Absolute pressure, not gauge pressure",
+            "Defining factors and sources",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["weight-converter", "area-converter"],
+    },
     "percentage-calculator": {
         instruction: [
             "Choose the calculation in Calculation type; the two value labels change to match it.",

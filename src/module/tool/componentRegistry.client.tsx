@@ -47,6 +47,7 @@ const tool_component: Record<RegisteredToolId, ComponentType<ToolComponentProp>>
     "area-converter": dynamic(() => import("./converter/AreaConverterTool").then(module => module.AreaConverterTool)),
     "speed-converter": dynamic(() => import("./converter/SpeedConverterTool").then(module => module.SpeedConverterTool)),
     "data-storage-converter": dynamic(() => import("./converter/DataStorageConverterTool").then(module => module.DataStorageConverterTool)),
+    "pressure-converter": dynamic(() => import("./converter/PressureConverterTool").then(module => module.PressureConverterTool)),
 };
 
 /** Returns the bound implementation for a registered tool id, or undefined for any other string. */

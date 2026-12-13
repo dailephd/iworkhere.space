@@ -55,6 +55,7 @@ export const TOOL_JOURNEY: Readonly<Record<string, string>> = {
     "text-diff": "v050-developer-text-tools", "markdown-to-html": "v050-developer-text-tools", "timestamp-date-converter": "v060-timestamp-date-converter",
     "age-calculator": "v060-age-calculator", "percentage-calculator": "v060-percentage-calculator",
     "temperature-converter": "v070-temperature-converter", "volume-converter": "v070-volume-converter", "area-converter": "v070-area-converter", "speed-converter": "v070-speed-converter", "data-storage-converter": "v070-data-storage-converter",
+    "pressure-converter": "v080-pressure-converter",
 };
 
 /** Commands a hosted workflow must run. `${{ matrix.lane }}` covers the configured lanes in the provider matrix. */

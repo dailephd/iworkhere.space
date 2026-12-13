@@ -7,7 +7,9 @@ existing ToolSurface and tokens; no new styling, palette or layout is planned.
 Approximate Angle results are marked visibly and for screen readers, and Angle
 replaces the closing disclaimer sentence with one that says radian conversions
 may be approximate. Narrow layouts keep no horizontal overflow and wrap long
-results.
+results. Implementation status: Pressure renders the unchanged v0.7.0 interface
+with id prefix `pressure` and a gauge icon in the Home catalog; it adds no token,
+style or layout. The other four are not implemented.
 
 ## v0.7.0 converter interface (planned 2026-12-10; implemented in v0.7.0)
 
