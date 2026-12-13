@@ -1,5 +1,18 @@
 # ARCHITECTURE
 
+## v0.8.0 converter architecture (planned 2026-12-13; not implemented)
+
+Planned additions to the existing `src/module/tool/converter/` family: Pressure,
+Energy, Power, Fuel Economy and Angle. Each quantity owns its units, factors,
+validation, typed errors and result in its own pure module; no converter imports
+another converter's domain module. `converterArithmetic.ts`, `ConverterForm`,
+`useClipboardResult`, the registry and the literal lazy bindings remain the
+owners, with no new layer, registry or runtime dependency. Two shared owners are
+planned to be extended additively for Angle: the arithmetic owner gains a forced
+rounding formatter for approximate radian results, leaving existing formatting
+unchanged, and `ConverterForm` gains an optional result disclaimer whose default
+is the current sentence. The form stays presentation-only.
+
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 
 The frozen plan authorizes a new private `src/module/tool/converter/` family with quantity-specific pure domain modules and one bounded rational arithmetic owner. Keep `everyday/` and its existing Length/Weight/QR implementations unchanged. New tools append metadata only to `registry.ts` and literal lazy bindings to `componentRegistry.client.tsx`; extend the existing loading boundary guard for the new directory before adding implementation. After two real slices prove identical presentation, extract the controlled presentation-only `src/component/tool/ConverterForm.tsx`; no module imports, domain calculations or telemetry in that component. The existing tool route, frame, service worker, clipboard hook and identity projections remain the owners. Implementation status after B2: Temperature (B1), Volume and Area (B2) are implemented; after Temperature and Volume were compared, their identical markup was extracted into [ConverterForm](components/ConverterForm.md), which all three now render, while each tool keeps its state, domain call, focus, clipboard hook and telemetry. `converterArithmetic.ts` was not changed in B2.

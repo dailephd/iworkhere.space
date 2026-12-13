@@ -861,6 +861,29 @@ Add Temperature, Volume, Area, Speed and Data Storage Converters to the existing
 
 Prove exact defining ratios and domain bounds with independent numerical tests, complete each tool's catalog and browser integration, preserve the v0.6.1 loading/offline/privacy contracts, and validate independent inventories and required CI. No universal conversion engine, new runtime dependencies, existing converter migration, new backend or category, staging provisioning, v0.8.0 wave, currency, authentication, payments or live advertising activation. Address operational prerequisites separately before applicable readiness gates.
 
+## Version 0.8.0 — Converter Utility Expansion (Wave 2)
+
+**Status: planned on 2026-12-13; not implemented.** The application version stays
+`0.7.0` until release preparation.
+
+### Goal and scope
+
+Add Pressure, Energy, Power, Fuel Economy and Angle Converters to the existing
+Converters category, each running entirely in the browser with no persisted or
+shared input. The expected catalog is 40 tools, 12 of them in Converters, seven
+categories, four workflows and 58 canonical sitemap URLs. The existing registry,
+lazy component bindings and converter family are reused.
+
+### Acceptance and exclusions
+
+Prove the defining ratios and domain bounds with independent numerical tests,
+label approximate results, complete each tool's catalog and browser integration,
+preserve the loading, offline and privacy contracts, and pass the independent
+inventories and required CI. No new runtime dependencies, backend, API, database
+or category, no universal conversion engine, no changes to existing converter
+behavior, and no currency, authentication, payments, appearance work, staging
+provisioning or advertising activation.
+
 ## Planned operational maintenance — persistent isolated staging
 
 **Status: proposed, not provisioned.** Prioritize this before requiring another
@@ -1176,6 +1199,8 @@ v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         Closeout complete 2026-12-10
         ↓
 v0.7.0  Converter Utility Expansion (Wave 1)
+        ↓
+v0.8.0  Converter Utility Expansion (Wave 2) (planned)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1261,8 +1286,8 @@ resource closeout is complete. The first converter wave delivers 35 tools,
 seven categories and 53 sitemap URLs under the
 implementation plan. See
 [project status](project-status.md) for actual acceptance, retained verification
-capabilities and residual obligations. v0.8.0 remains proposed and unapproved
-and Currency remains deferred.
+capabilities and residual obligations. v0.8.0 is planned (2026-12-13) and not yet
+implemented, and Currency remains deferred.
 
 Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the frozen implementation plan. The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
@@ -1356,6 +1381,8 @@ A second wave is proposed for v0.8.0: Pressure, Energy, Power, Angle and Fuel Ec
 The second wave remains a proposal, not frozen scope or a release promise. v0.5.0 and v0.6.0 are
 unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
 interface are recorded in the catalog proposal.
+Update 2026-12-13: the second wave is now assigned to v0.8.0 and is not yet
+implemented. See the v0.8.0 section above.
 Currency remains deferred until its data/freshness/cache/failure/disclosure
 contract is designed and approved. No converter expansion is implemented here.
 

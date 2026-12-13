@@ -82,6 +82,13 @@ is a separate decision.
   separate planner disposition ACCEPTED_AUTHORIZED_DEPENDENT_LAYOUT_CHANGE.
 - Live advertising remains disabled.
 
+## Next version — v0.8.0 (planned, not implemented)
+
+v0.8.0 — Converter Utility Expansion (Wave 2) is planned as of 2026-12-13:
+Pressure, Energy, Power, Fuel Economy and Angle Converters. No v0.8.0 tool is
+implemented and the application version remains `0.7.0`. Scope and acceptance are
+in the [roadmap](ROADMAP.md).
+
 ## v0.6.1 release record (2026-12-10 reconciliation)
 
 Public application package `0.6.1`; Dashboard and Reporting retain independent
