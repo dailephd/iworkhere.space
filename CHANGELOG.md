@@ -1,9 +1,10 @@
 # Changelog
 
-## v0.8.0 — Converter Utility Expansion (Wave 2) — Unreleased
+## v0.8.0 — Converter Utility Expansion (Wave 2)
 
-Implemented in source; not released or deployed. The public application package
-stays `0.7.0` until release preparation; Dashboard and Reporting remain `0.1.0`.
+Public application package `0.8.0`; Dashboard and Reporting remain `0.1.0`.
+The numbered GitHub Release and Vercel Production deployment are separate
+records. See [project status](docs/project-status.md).
 
 ### Added
 
@@ -11,14 +12,14 @@ stays `0.7.0` until release preparation; Dashboard and Reporting remain `0.1.0`.
 - Energy Converter: J, kJ, MJ, Wh, kWh, thermochemical calories and kilocalories and International Table BTU, for signed values.
 - Power Converter: W, kW, MW, mechanical horsepower and metric horsepower as distinct units, for signed values.
 - Fuel Economy Converter: US mpg, Imperial mpg, km/L and L/100 km, converting fuel efficiency and consumption reciprocally for values greater than zero.
-- Angle Converter: degrees, radians, gradians, turns, arcminutes and arcseconds, signed and multi-turn. Nonzero conversions between radians and other units use a certified rational enclosure of pi and are labelled approximate.
+- Angle Converter: degrees, radians, gradians, turns, arcminutes and arcseconds, signed and multi-turn. Conversions that do not involve radians are exact rational arithmetic; nonzero conversions between radians and other units use a certified rational enclosure of pi and are labelled approximate, with a rounding notice.
 
 ### Changed
 
 - Converters holds twelve tools. The catalog is 40 tools, 58 canonical sitemap URLs, 52 page-title entries, 52 Guide finder nodes (44 recommendations, twelve converter choices) and 22 advertising-ineligible tools.
 - Search, related links, usage guides, catalog icons and the generated reporting identity include the five tools. The Speed guide and finder point to Fuel Economy.
 - The converter category guidance states which results are exact, rounded, approximate or out of the display range.
-- The five tools process values in the browser, are client-only and offline-capable, persist nothing, share no query state, are excluded from advertising and are not precached.
+- The five tools use the existing controlled converter form, process values in the browser, are client-only and offline-capable, persist nothing, share no query state and are excluded from advertising. They are not precached: a converter works offline after its page has been loaded once.
 - Existing tools keep their identities and behavior.
 
 ### Compatibility
@@ -30,7 +31,13 @@ stays `0.7.0` until release preparation; Dashboard and Reporting remain `0.1.0`.
 
 - Results are mathematical conversions of the entered value; they do not establish measurement accuracy.
 - A few valid long Fuel Economy inputs have an exact reciprocal needing more than 100 fraction digits and are reported as out of range rather than rounded.
-- Release qualification has not been performed. Authenticated Preview acceptance and physical-device acceptance are not claimed.
+- Authenticated Preview acceptance and physical-device acceptance are not claimed.
+
+### Testing
+
+- Independent numerical oracles over the 205 new ordered unit pairs, recorded mutation controls, shared result-bound tests, component, browser, telemetry, privacy, route-loading and warmed-offline coverage.
+- Browser-test reliability: the theme journeys now wait for the page to be interactive before typing.
+- The release commit is qualified separately; see [CI/CD](docs/CI_CD.md#v080-release-gates).
 
 ## v0.7.0 — Converter Utility Expansion — 2026-12-12
 

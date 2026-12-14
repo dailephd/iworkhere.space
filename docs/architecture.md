@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-## v0.8.0 converter architecture (planned 2026-12-13; implemented on the development branch)
+## v0.8.0 converter architecture (planned 2026-12-13; implemented in v0.8.0)
 
 Additions to the existing `src/module/tool/converter/` family: Pressure,
 Energy, Power, Fuel Economy and Angle. Each quantity owns its units, factors,

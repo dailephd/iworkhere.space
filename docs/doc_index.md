@@ -232,8 +232,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The published application version is v0.7.0; this source also implements the
-v0.8.0 scope, which is not released. GitHub Release and deployment
+The current application source is v0.8.0. GitHub Release and deployment
 records are verified separately. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
 published on 2026-12-05 and v0.5.0 on 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and

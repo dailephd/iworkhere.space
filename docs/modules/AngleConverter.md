@@ -1,6 +1,6 @@
 # Module: Angle Converter
 
-Status: implemented (v0.8.0), not yet released. This page states the contract
+Status: implemented in v0.8.0. This page states the contract
 that the unit, browser and mutation tests check.
 
 `src/module/tool/converter/angleConverter.ts` is the pure domain module for

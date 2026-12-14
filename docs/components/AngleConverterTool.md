@@ -1,6 +1,6 @@
 # Component: AngleConverterTool
 
-Status: implemented (v0.8.0), not yet released. This page states the contract
+Status: implemented in v0.8.0. This page states the contract
 that the unit, browser and mutation tests check.
 
 `src/module/tool/converter/AngleConverterTool.tsx` (v0.8.0) is the client UI

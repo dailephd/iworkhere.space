@@ -3,15 +3,14 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The published application version is **v0.7.0 — Converter Utility Expansion**.
-It contains 35 registered utilities across seven populated categories, including
-seven converter tools, with four browser-local workflows, a Guide finder and 53
-canonical sitemap URLs.
+The current application version is **v0.8.0 — Converter Utility Expansion
+(Wave 2)**. It contains 40 registered utilities across seven populated
+categories, including twelve converter tools, with four browser-local workflows,
+a Guide finder and 58 canonical sitemap URLs. The numbered GitHub Release and
+Production deployment are recorded separately in
+[project status](docs/project-status.md).
 
-This source also implements the next version's scope, **v0.8.0 — Converter
-Utility Expansion (Wave 2)**. It is not released or deployed, and the package
-version stays `0.7.0`. It brings the catalog to 40 tools, 12 of them
-converters, and 58 canonical sitemap URLs by adding:
+v0.8.0 adds five converters to the Converters category:
 
 - **Pressure Converter**: Pa, kPa, MPa, bar, mbar, standard atmospheres, psi and
   Torr, as nonnegative absolute pressure (no gauge conversion or mmHg).
@@ -166,8 +165,7 @@ catalog extends the same navigation:
   matching workflow; any other `/guide/<slug>` is a 404.
 - The sitemap lists 58 canonical URLs (Home, Discover, About, Contact,
   Privacy, `/guide`, `/workflows`, 4 workflow pages, 40 tools, 7 categories).
-  These are the counts of this source; the published v0.7.0 has 35 tools and 53
-  URLs.
+  These are the v0.8.0 counts; v0.7.0 had 35 tools and 53 URLs.
 - Seven palettes (Original, Mineral, Oxblood, Signal, Cobalt, Amber, One Dark)
   resolve to 13 appearances: six palettes in light and dark, plus fixed-dark
   One Dark; System follows the operating system. Themes may differ in color,

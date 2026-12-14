@@ -4,9 +4,10 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current application version is `0.7.0` — Converter Utility Expansion
-(Wave 1). Deployment and numbered GitHub Release publication are tracked
-separately: v0.6.1 was published and deployed on 2026-12-09,
+The current application version is `0.8.0` — Converter Utility Expansion
+(Wave 2). Deployment and numbered GitHub Release publication are tracked
+separately: v0.7.0 was published and deployed on 2026-12-12,
+v0.6.1 on 2026-12-09,
 v0.6.0 on 2026-12-05 and
 v0.5.0 on 2026-12-03. Dashboard and Reporting remain at `0.1.0`.
 Historically, version `v0.4.2` was the preceding numbered GitHub
@@ -863,9 +864,8 @@ Prove exact defining ratios and domain bounds with independent numerical tests, 
 
 ## Version 0.8.0 — Converter Utility Expansion (Wave 2)
 
-**Status: planned on 2026-12-13; implemented and internally validated on a
-development branch on 2026-12-14; not released or deployed.** The application
-version stays `0.7.0` until release preparation.
+**Status: v0.8.0 scope implemented. Publication and deployment are recorded
+separately** in [project status](project-status.md).
 
 ### Goal and scope
 
@@ -885,13 +885,11 @@ or category, no universal conversion engine, no changes to existing converter
 behavior, and no currency, authentication, payments, appearance work, staging
 provisioning or advertising activation.
 
-### Implementation status and next stages
+### Implementation status
 
 All five converters are implemented within this scope and these exclusions, and
-the implementation was reconciled against its public specifications. Pre-release
-readiness and release preparation are separate later stages that have not
-started. See [project status](project-status.md) and the
-[changelog](../CHANGELOG.md).
+the implementation was reconciled against its public specifications. See
+[project status](project-status.md) and the [changelog](../CHANGELOG.md).
 
 ## Planned operational maintenance — persistent isolated staging
 
@@ -1209,7 +1207,7 @@ v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         ↓
 v0.7.0  Converter Utility Expansion (Wave 1)
         ↓
-v0.8.0  Converter Utility Expansion (Wave 2) (implemented, not released)
+v0.8.0  Converter Utility Expansion (Wave 2)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1290,14 +1288,10 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint (2026-12-12): v0.7.0 is published, deployed and its
-resource closeout is complete. The first converter wave delivers 35 tools,
-seven categories and 53 sitemap URLs under the
-implementation plan. See
-[project status](project-status.md) for actual acceptance, retained verification
-capabilities and residual obligations. v0.8.0 was planned on 2026-12-13 and is
-implemented on a development branch as of 2026-12-14; it is not released. Its
-next stage is pre-release readiness, which needs separate authorization.
+Current checkpoint: v0.8.0 delivers the second converter wave (40 tools, seven
+categories, 58 sitemap URLs). Publication, deployment and post-release
+acceptance are recorded in [project status](project-status.md) as they occur.
+v0.7.0 was published, deployed and closed out on 2026-12-12.
 Currency remains deferred.
 
 Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the frozen implementation plan. The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
@@ -1392,8 +1386,8 @@ A second wave is proposed for v0.8.0: Pressure, Energy, Power, Angle and Fuel Ec
 The second wave remains a proposal, not frozen scope or a release promise. v0.5.0 and v0.6.0 are
 unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
 interface are recorded in the catalog proposal.
-Update 2026-12-14: the second wave is assigned to v0.8.0 and is implemented, not
-released. See the v0.8.0 section above.
+Update 2026-12-14: the second wave is assigned to v0.8.0 and is implemented. See
+the v0.8.0 section above.
 Currency remains deferred until its data/freshness/cache/failure/disclosure
 contract is designed and approved.
 

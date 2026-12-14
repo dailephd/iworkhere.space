@@ -3,7 +3,47 @@
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 
-## Current release — v0.7.0 Converter Utility Expansion
+## Current release — v0.8.0 Converter Utility Expansion (Wave 2)
+
+Public application package `0.8.0`; Dashboard and Reporting retain independent
+`0.1.0` versions. v0.8.0 adds Pressure, Energy, Power, Fuel Economy and Angle
+Converters: 40 tools, twelve converter tools, seven categories, four workflows,
+58 canonical sitemap URLs and 22 advertising-ineligible tools. The scope is in
+the [roadmap](ROADMAP.md) and the change list in the
+[changelog](../CHANGELOG.md).
+
+This section describes the release source. Release-head CI and CodeQL, the
+merge, merged-master CI, the tag and numbered GitHub Release, Vercel Production
+deployment and post-release acceptance are separate records; each is recorded
+after it occurs.
+
+- Implementation candidate `b51ef5962f1e432b8334528e970d397350df3317` (master
+  base `a6e05a1d6114df2502d91e95513e1fc84b26ed7b`) went through pre-release
+  readiness on 2026-12-14: clean installs; 7431 public, 283 dashboard and 164
+  Reporting tests locally; no reported dependency vulnerabilities; all 18
+  application jobs on the validation ref; and CodeQL (JavaScript/TypeScript
+  analysis diff-informed, no new alerts). On validation-only PR #82 (closed
+  without merge) 16 of 18 jobs passed: the AdSense and Preview lanes failed
+  because a theme browser test could type before the page was interactive.
+  Readiness for that commit was therefore not passed.
+- Commit `f4b9c5e9e50973b4cae145b6c629fdeef33c35d8` adds the missing wait to
+  that test and changes nothing else. Only the two failed lanes were
+  requalified, in full, in a local Linux container (AdSense 725 passed and 123
+  skipped; Preview 727 passed and 121 skipped; no failures). The other results
+  above were carried forward, not rerun. No hosted CI or CodeQL result exists
+  for this commit; the release head requires its own.
+- **Release ordering:** the matching Dashboard reporting identity must be
+  deployed before or with the public application.
+- Limitations: a few valid long Fuel Economy inputs are reported as out of the
+  display range; authenticated Preview acceptance is not claimed (persistent
+  isolated staging is not provisioned); physical-device acceptance is not
+  claimed; no matched performance baseline exists.
+- Residual obligations: DEF-02, DEF-12, DEF-14, DEF-15, DEF-16, DEF-21 and
+  DEF-24 are carried forward. Nine historical master CodeQL alerts (#13 to #21)
+  remain open.
+- Live advertising remains disabled.
+
+## v0.7.0 release record (published 2026-12-12)
 
 Public application package `0.7.0`; Dashboard and Reporting retain independent
 `0.1.0` versions. v0.7.0 adds Temperature, Volume, Area, Speed and Data Storage
@@ -81,42 +121,6 @@ is a separate decision.
 - The Volume mobile Observer lane remains natively REVIEW_REQUIRED with the
   separate planner disposition ACCEPTED_AUTHORIZED_DEPENDENT_LAYOUT_CHANGE.
 - Live advertising remains disabled.
-
-## Next version — v0.8.0 (implemented, not released)
-
-v0.8.0 — Converter Utility Expansion (Wave 2) adds Pressure, Energy, Power, Fuel
-Economy and Angle Converters. It was planned on 2026-12-13; the scope is in the
-[roadmap](ROADMAP.md) and the change list in the [changelog](../CHANGELOG.md).
-
-- **Published release:** v0.7.0, above, is still the released and deployed
-  version. Nothing in this section describes a release or deployment.
-- **Implementation:** complete on a local development branch as of 2026-12-14;
-  not pushed, merged, tagged or deployed. Package versions are unchanged.
-- **Catalog in this source:** 40 tools, twelve converter tools, seven
-  categories, four workflows, 58 sitemap URLs and 22 advertising-ineligible
-  tools. Ten converters share one arithmetic owner and one form; Length and
-  Weight keep their own implementations.
-- **Integrated implementation validation:** accepted on 2026-12-14 at feature
-  commit `8fb9bc4`: 7431 unit and component tests, independent numerical checks
-  over all 205 new ordered unit pairs, catalog inventories, warmed-offline,
-  privacy and telemetry journeys, intercepted advertising isolation and
-  preserved-page visual comparisons. This is local implementation evidence, not
-  release qualification. The later documentation reconciliation reworded the
-  converter category guidance and repeated typecheck, lint, unit tests, build and
-  the affected category browser checks.
-- **Not done:** pre-release readiness (clean install, hosted CI, CodeQL on the
-  exact candidate, full provider matrix, container gate, database and Reporting
-  qualification, dependency audit), version bump, pull request, tag, GitHub
-  Release and deployment.
-- **Release ordering:** the matching Dashboard reporting identity must be
-  deployed before or with the public application.
-- **Limitations:** a few valid long Fuel Economy inputs are reported as out of
-  the display range; no matched performance baseline exists; authenticated
-  Preview and physical-device acceptance are not claimed; live advertising stays
-  disabled.
-- **Residual obligations:** DEF-02, DEF-12, DEF-14, DEF-15, DEF-16, DEF-21 and
-  DEF-24 remain open and are carried forward; persistent isolated staging is
-  still not provisioned.
 
 ## v0.6.1 release record (2026-12-10 reconciliation)
 
@@ -516,9 +520,9 @@ Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long
 
 ## Application inventory
 
-The public application package is `0.7.0` and uses Next.js 16.4.6. The source
-also implements v0.8.0 (see "Next version" above), with 40 tools and 58 sitemap
-URLs. The published v0.7.0 catalog has 35 tools (seven converters) in seven categories, 53 sitemap URLs, 47 registry
+The public application package is `0.8.0` and uses Next.js 16.4.6, with 40 tools
+and 58 sitemap URLs (see "Current release" above). The v0.7.0 catalog had 35
+tools (seven converters) in seven categories, 53 sitemap URLs, 47 registry
 titles, 47 Guide finder nodes (39 recommendations) and 17 advertising-ineligible
 tools. The paragraphs below describe earlier catalogs.
 Dashboard and Reporting are independent applications at `0.1.0`.
