@@ -231,6 +231,11 @@ Implemented with synthetic fixtures inside the independent dashboard package:
   workflow metadata plus static app pages. Root tests enforce exact equality; never
   edit this deployment artifact independently. No React/tool implementation or root
   package imports enter the independently installable dashboard at runtime.
+- In v0.8.0 the identity recognizes 40 tools and 58 routes, while Dashboard and
+  Reporting stay at `0.1.0`. The matching Dashboard must be deployed before or
+  with the public application that serves the new routes. The five new converters
+  add no event or field: only the existing identity-only tool-open, execution and
+  clipboard events, and no value, unit or result.
 
 `reportingHealth.ts` assesses explicit evidence. Supported states:
 HEALTHY_WITH_EVIDENCE, NO_RECENT_TRAFFIC, INGESTION_STALLED, ROLLUP_STALLED,

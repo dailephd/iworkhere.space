@@ -1,5 +1,26 @@
 # Design system
 
+## v0.8.0 converter interface (planned 2026-12-13; implemented in v0.8.0)
+
+The five converters use the v0.7.0 converter interface below with the existing
+ToolSurface and tokens; no new styling, palette or layout was added.
+Approximate Angle results are marked visibly and for screen readers, and Angle
+replaces the closing disclaimer sentence with one that says radian conversions
+may be approximate. The replacement uses the optional `resultDisclaimer` text
+of `ConverterForm` in the same paragraph, element and style; every other
+converter keeps the default sentence and renders unchanged. Angle shows
+"Rounded to 18 significant digits" for rounded results between non-radian
+units and "Approximate result, rounded to 18 significant digits." for nonzero
+results involving radians, through the existing rounded-notice slot; exact
+results show neither. Narrow layouts keep no horizontal overflow and wrap long
+results. Implementation status: Pressure renders the unchanged v0.7.0 interface
+with id prefix `pressure` and a gauge icon in the Home catalog, Energy with id
+prefix `energy` and a lightning icon, Power with id prefix `power` and an
+electrical-plug icon, and Fuel Economy with id prefix `fuel-economy` and a
+fuel-pump icon, and Angle with id prefix `angle` and an icon of two rays and the
+arc between them, passing its own disclaimer through `resultDisclaimer`; none adds
+a token, style or layout.
+
 ## v0.7.0 converter interface (planned 2026-12-10; implemented in v0.7.0)
 
 The implementation plan defines five new browser-local converter forms: labelled Value, From and To; explicit Convert/Enter; Swap units retaining the input; Reset; Copy result; field errors and factor notes. Blank initial state, no automatic execution, stale result/copy invalidation on edits, accessible focus and result announcements. Preserve existing ToolSurface and token system, 44px actions, aligned desktop fields and stacked narrow controls with no overflow at 320/390px. Theme changes preserve input/result. Existing Length and Weight behavior remains unchanged; no redesign or component library migration is authorized. Implementation status after B2: Temperature, Volume and Area render this interface through the controlled `src/component/tool/ConverterForm.tsx` ([ConverterForm](components/ConverterForm.md)), extracted without changing the B1 markup, classes or tokens; the preserved Temperature Observer lanes show no difference after extraction.

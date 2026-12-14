@@ -6,7 +6,7 @@
  * This is test data, not a product catalog: src/module/tool/registry.ts remains the production identity owner.
  */
 
-/** The 53 canonical public routes, in the sitemap, each with its browser title. */
+/** The 58 canonical public routes, in the sitemap, each with its browser title. */
 export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/": "Browser Tools for PDFs, Images and Text - iworkhere",
     "/discover": "All Tools - iworkhere",
@@ -55,6 +55,11 @@ export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/tool/area-converter": "Area Converter - iworkhere",
     "/tool/speed-converter": "Speed Converter - iworkhere",
     "/tool/data-storage-converter": "Data Storage Converter - iworkhere",
+    "/tool/pressure-converter": "Pressure Converter - iworkhere",
+    "/tool/energy-converter": "Energy Converter - iworkhere",
+    "/tool/power-converter": "Power Converter - iworkhere",
+    "/tool/fuel-economy-converter": "Fuel Economy Converter - iworkhere",
+    "/tool/angle-converter": "Angle Converter - iworkhere",
     "/workflows": "Workflows - iworkhere",
     "/workflows/prepare-image-for-upload": "Prepare an Image for Upload - iworkhere",
     "/workflows/heic-photos-to-pdf": "HEIC Photos to PDF - iworkhere",
@@ -67,20 +72,25 @@ export const PUBLIC_PATH: readonly string[] = Object.keys(PUBLIC_PAGE_TITLE);
 
 const slugUnder = (prefix: string) => PUBLIC_PATH.filter(path => path.startsWith(prefix)).map(path => path.slice(prefix.length));
 
-/** Thirty-five utilities. */
+/** Forty utilities. */
 export const TOOL_SLUG: readonly string[] = slugUnder("/tool/");
 /** Seven categories. */
 export const CATEGORY_ID: readonly string[] = slugUnder("/category/");
 /** Four operational workflows. */
 export const WORKFLOW_SLUG: readonly string[] = slugUnder("/workflows/");
 
-export const EXPECTED_COUNT = { publicPath: 53, tool: 35, category: 7, workflow: 4, adIneligibleTool: 17, appearance: 13 } as const;
+export const EXPECTED_COUNT = { publicPath: 58, tool: 40, category: 7, workflow: 4, adIneligibleTool: 22, appearance: 13 } as const;
 
 /** Utilities that process sensitive input and must never render advertising. */
 export const AD_INELIGIBLE_TOOL_SLUG: readonly string[] = [
     "html-text-extractor", "password-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester",
     "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator",
     "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter",
+    "pressure-converter",
+    "energy-converter",
+    "power-converter",
+    "fuel-economy-converter",
+    "angle-converter",
 ];
 
 /** Permanent redirects that must keep working; none of their sources is listed in the sitemap. */

@@ -235,8 +235,8 @@ other external provider. Every Playwright test runs inside two boundaries:
   that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
   attempts, an unisolated manual context, pages, popups and navigations, a
   conflicting broad `continue()` route, per-lane loader tables, lane resolution,
-  and a served-identity mismatch. It also checks that all 35 tools render the
-  AdSense double exactly where eligible and that the 17 ineligible tools never
+  and a served-identity mismatch. It also checks that all 40 tools render the
+  AdSense double exactly where eligible and that the 22 ineligible tools never
   observe the loader across history, reload and fresh documents.
 - **Not covered.** Requests a service worker makes itself may bypass Playwright
   context routes; they still go through the network boundary. Docker-dependent lanes
@@ -440,8 +440,9 @@ viewports with a beyond-safe-integer, a 46-digit integer and a 77-place binary
 result, theme change, search, Guide and related tools), with Data Storage
 scenarios added to `v070-catalog-privacy.spec.ts`, `v070-offline.spec.ts`,
 `catalog-loading.spec.ts`, `sitewide-tool-theme.spec.ts` and
-`test/telemetry/tool-open.spec.ts`. The privacy spec now also asserts that
-Currency and the proposed v0.8.0 converters are not advertised.
+`test/telemetry/tool-open.spec.ts`. That privacy spec also asserts that no
+Currency Converter is advertised (at v0.7.0 it covered the then-unbuilt v0.8.0
+converters too).
 
 ## v0.7.0 B3 Speed Converter coverage
 
@@ -1276,10 +1277,26 @@ Container gate: `script/publicRouteInventory.ts` listed 30 public URLs while the
 
 Sitewide specs live in `test/e2e/sitewide-*.spec.ts` plus `home-grid-workflow-card.spec.ts`; the theme art-direction matrix is `sitewide-theme-art-direction.spec.ts`. Commands are unchanged: `npm run verify` (typecheck, lint, unit tests, build) and `npm run test:e2e` (Playwright projects `desktop-chromium` 1280x720 and `mobile-chromium` 390x844, `workers: 1`, `retries: 0`). Set `E2E_RUN_ID` to name the report directory `test-report/e2e/<E2E_RUN_ID>/`; an unset value generates a unique one. Windows loopback runs apply the mitigation described in the M6 section above by default. Some specs set their own viewports and skip on `mobile-chromium` with a stated reason, so skip counts are expected and must be explained, not hidden. Composited contrast is measured from rendered pixels across the 13 appearances and three viewports (thresholds 4.5:1 normal text, 3:1 large text and required boundaries/focus), not from palette tokens. Firefox, WebKit, container, database and dashboard gates are separate and are not part of this suite. Run IDs and totals for a given acceptance belong in its report, not in this document.
 
+## v0.8.0 converter coverage
+
+Each of the five domains has an independent BigInt oracle that reads no
+production factor table or formatter and covers every ordered unit pair (64, 64,
+25, 16 and 36), anchors, physical-domain rules, unknown units, grammar and
+bounds, missing BigInt and the input extremes; Angle also certifies its pi
+enclosure with exact series bounds. Component tests run through the real shared
+form. `converterBound.test.ts` includes the new pairs, and the existing
+converter suites protect the two additive shared extensions.
+
+Browser acceptance: one `v080-<quantity>-converter.spec.ts` per tool,
+`v080-catalog-privacy.spec.ts` (discovery, privacy and query isolation, also in
+the provider lanes) and `v080-offline.spec.ts` (warmed offline use, no precache),
+with `catalog-loading.spec.ts` for route-only loading and the telemetry specs for
+identity-only events.
+
 ## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 35
-tools and 53 sitemap URLs (v0.7.0 B4; B3 had 34 and 52; B2 had 33 and 51; B1 had 31 and 49; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
+Browser release guards state the inventory independently of the registry: 40
+tools and 58 sitemap URLs (v0.8.0; v0.7.0 had 35 and 53, after 34 and 52 at its B3, 33 and 51 at B2 and 31 and 49 at B1; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.

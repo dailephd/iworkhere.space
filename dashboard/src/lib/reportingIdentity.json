@@ -5,6 +5,10 @@
       "route": "/tool/age-calculator"
     },
     {
+      "id": "angle-converter",
+      "route": "/tool/angle-converter"
+    },
+    {
       "id": "area-converter",
       "route": "/tool/area-converter"
     },
@@ -23,6 +27,14 @@
     {
       "id": "data-storage-converter",
       "route": "/tool/data-storage-converter"
+    },
+    {
+      "id": "energy-converter",
+      "route": "/tool/energy-converter"
+    },
+    {
+      "id": "fuel-economy-converter",
+      "route": "/tool/fuel-economy-converter"
     },
     {
       "id": "hash-generator",
@@ -83,6 +95,14 @@
     {
       "id": "percentage-calculator",
       "route": "/tool/percentage-calculator"
+    },
+    {
+      "id": "power-converter",
+      "route": "/tool/power-converter"
+    },
+    {
+      "id": "pressure-converter",
+      "route": "/tool/pressure-converter"
     },
     {
       "id": "qr-code-generator",
@@ -156,11 +176,14 @@
     "/guide",
     "/privacy",
     "/tool/age-calculator",
+    "/tool/angle-converter",
     "/tool/area-converter",
     "/tool/base64-encoder-decoder",
     "/tool/calculator",
     "/tool/compress-pdf",
     "/tool/data-storage-converter",
+    "/tool/energy-converter",
+    "/tool/fuel-economy-converter",
     "/tool/hash-generator",
     "/tool/heic-converter",
     "/tool/html-text-extractor",
@@ -176,6 +199,8 @@
     "/tool/password-generator",
     "/tool/pdf-to-image",
     "/tool/percentage-calculator",
+    "/tool/power-converter",
+    "/tool/pressure-converter",
     "/tool/qr-code-generator",
     "/tool/regex-tester",
     "/tool/slugify",

@@ -4,8 +4,9 @@
 
 `src/module/tool/guide.ts` owns typed operation-specific explanatory sections,
 short instructions and related canonical ToolId lists. Coverage includes all
-registered tools (35 in v0.7.0, 30 in v0.6.1;
-whose five converter guides carry factors, limits, rounding and source names). Earlier cohorts include image and document tools, JSON
+registered tools (40 in v0.8.0, 35 in v0.7.0, 30 in v0.6.1;
+the converter guides added in v0.7.0 and v0.8.0 carry factors, limits, rounding
+and source names). Earlier cohorts include image and document tools, JSON
 Formatter / Validator, Word / Character Counter, QR Code Generator, Slugify,
 Length Converter, Weight Converter, Calculator and Time Arithmetic. The
 v0.5.0 additions cover the nine new utilities and the updated Text / HTML guide
@@ -27,9 +28,13 @@ difference) are verified through `calculatePercentage` in
 The separate Guide finder graph in `src/module/content/toolFinder.ts` has
 eight question nodes (one root and seven task questions), 30 tool
 recommendations and four operational workflow recommendations (42 nodes) in
-v0.6.1. v0.7.0 has 47 nodes (eight questions,
-39 tool recommendations, four workflow recommendations) and seven converter
-choices.
+v0.6.1. v0.7.0 had 47 nodes (eight questions,
+35 tool recommendations, four workflow recommendations) and seven converter
+choices. v0.8.0 has 52 nodes (eight questions, 40 tool recommendations, four
+workflow recommendations) and twelve converter choices. Its guides relate
+Pressure to Weight and Area; Energy to Percentage and Power; Power to Energy and
+Percentage; Fuel Economy to Speed and Volume; Angle to Area and Calculator; and
+Speed additionally to Fuel Economy.
 Time asks "What time or date task do you need?" (durations, Unix timestamps
 and dates, or "Calculate an age or birthday"); Math asks "Which calculation do
 you need?" (`arithmetic`, "Evaluate an arithmetic expression", or `percentage`,

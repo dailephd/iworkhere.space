@@ -59,7 +59,7 @@ export function getTaskGuideForTool(toolId: ToolId): TaskGuide[];
 | `src/app/page.tsx` | Compact server-rendered workflow section (title and expected outcome). |
 | `src/app/category/[category]/page.tsx` | Guide list for `document` (assemble-pdf-packet, pdf-pages-for-slides) and `image` (prepare-image-for-upload, heic-photos-to-pdf) only. |
 | `src/app/tool/[slug]/page.tsx` | `getTaskGuideForTool` resolved into `taskGuideLink` for `ToolPageTemplate`. |
-| `src/app/sitemap.ts` | `/guide` and the four `/guide/<slug>` URLs (35 canonical URLs in total). |
+| `src/app/sitemap.ts` | `/guide` and the four `/guide/<slug>` URLs. |
 
 Guide data is never passed to `HomeClient` or any other Client Component.
 

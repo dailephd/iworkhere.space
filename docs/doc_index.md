@@ -74,7 +74,7 @@ Swap units, Reset, errors and focus, Copy result, telemetry and privacy.
 ### docs/components/ConverterForm.md
 
 **Summary:** v0.7.0 B2 controlled, presentation-only converter form shared by
-Temperature, Volume and Area: props, stable ids, accessibility semantics and
+the ten converter-family tools: props, stable ids, accessibility semantics and
 its no-module boundary.
 **When to read:** Changing the shared converter form or adding a converter.
 
@@ -129,6 +129,61 @@ defaults, messages, copy payload, telemetry, privacy and offline use.
 **When to read:** Changing the data storage converter's interface or its browser
 tests.
 
+### docs/modules/PressureConverter.md
+
+**Summary:** v0.8.0 pure pressure domain: eight units, nonnegative absolute pressure, exact factors and sources.
+**When to read:** Changing Pressure Converter logic.
+
+### docs/components/PressureConverterTool.md
+
+**Summary:** v0.8.0 client UI for Pressure Converter on ConverterForm: defaults, messages,
+copy payload, telemetry, privacy and offline use.
+**When to read:** Changing the pressure converter's interface or its browser tests.
+
+### docs/modules/EnergyConverter.md
+
+**Summary:** v0.8.0 pure energy domain: eight units, signed values, thermochemical calorie and International Table BTU.
+**When to read:** Changing Energy Converter logic.
+
+### docs/components/EnergyConverterTool.md
+
+**Summary:** v0.8.0 client UI for Energy Converter on ConverterForm: defaults, messages,
+copy payload, telemetry, privacy and offline use.
+**When to read:** Changing the energy converter's interface or its browser tests.
+
+### docs/modules/PowerConverter.md
+
+**Summary:** v0.8.0 pure power domain: five units, signed values and two distinct horsepower units.
+**When to read:** Changing Power Converter logic.
+
+### docs/components/PowerConverterTool.md
+
+**Summary:** v0.8.0 client UI for Power Converter on ConverterForm: defaults, messages,
+copy payload, telemetry, privacy and offline use.
+**When to read:** Changing the power converter's interface or its browser tests.
+
+### docs/modules/FuelEconomyConverter.md
+
+**Summary:** v0.8.0 pure fuel economy domain: four units, positive values, reciprocal conversion and display bounds.
+**When to read:** Changing Fuel Economy Converter logic.
+
+### docs/components/FuelEconomyConverterTool.md
+
+**Summary:** v0.8.0 client UI for Fuel Economy Converter on ConverterForm: defaults, messages,
+copy payload, telemetry, privacy and offline use.
+**When to read:** Changing the fuel economy converter's interface or its browser tests.
+
+### docs/modules/AngleConverter.md
+
+**Summary:** v0.8.0 pure angle domain: six units, signed multi-turn values and the certified pi enclosure.
+**When to read:** Changing Angle Converter logic.
+
+### docs/components/AngleConverterTool.md
+
+**Summary:** v0.8.0 client UI for Angle Converter on ConverterForm: defaults, messages,
+copy payload, telemetry, privacy and offline use.
+**When to read:** Changing the angle converter's interface or its browser tests.
+
 ### docs/modules/CompressPdf.md
 
 **Summary:** Lossless structural QPDF compression, strict independent PDF.js
@@ -177,7 +232,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The current application source is v0.7.0. GitHub Release and deployment
+The current application source is v0.8.0. GitHub Release and deployment
 records are verified separately. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
 published on 2026-12-05 and v0.5.0 on 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
@@ -191,7 +246,9 @@ three converters and 49 sitemap URLs. Batch B2 adds Volume and Area Converters,
 giving 33 tools, five converters and 51 sitemap URLs. Batch B3 adds Speed
 Converter, giving 34 tools, six converters and 52 sitemap URLs. Batch B4 adds
 Data Storage Converter, giving 35 tools, seven converters and 53 sitemap URLs;
-which completes the v0.7.0 feature inventory.
+which completes the v0.7.0 feature inventory. v0.8.0 adds Pressure, Energy,
+Power, Fuel Economy and Angle Converters, giving 40 tools, twelve converters and
+58 sitemap URLs.
 
 The historical `v0.4.1` GitHub Release was published 2026-10-11; its annotated tag
 points to the release-time `master` commit
@@ -203,7 +260,7 @@ and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
 30 URLs after About and Contact, up from 28 in v0.4.1. The v0.4.1 release
 introduced homepage category sections, Calculator keyboard equals, the earlier
 appearance system and the converter category migration. The current Home is a
-searchable catalog of 35 tools and the current appearance system offers seven
+searchable catalog of 40 tools and the current appearance system offers seven
 palettes (six with Light/Dark/System plus fixed-dark One Dark). See `CHANGELOG.md`, `project-status.md` and
 `ROADMAP.md`. Current category ownership is described in `modules/Category.md`;
 homepage membership in `components/HomeClient.md`; and appearance behavior in

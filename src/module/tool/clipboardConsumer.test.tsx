@@ -1,5 +1,7 @@
 /** @vitest-environment jsdom */
 import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { act, createElement, type ComponentType } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,6 +18,11 @@ import { VolumeConverterTool } from "./converter/VolumeConverterTool";
 import { AreaConverterTool } from "./converter/AreaConverterTool";
 import { SpeedConverterTool } from "./converter/SpeedConverterTool";
 import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
+import { PressureConverterTool } from "./converter/PressureConverterTool";
+import { EnergyConverterTool } from "./converter/EnergyConverterTool";
+import { PowerConverterTool } from "./converter/PowerConverterTool";
+import { FuelEconomyConverterTool } from "./converter/FuelEconomyConverterTool";
+import { AngleConverterTool } from "./converter/AngleConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -274,6 +281,71 @@ const CONSUMER: readonly Consumer[] = [
         },
     },
     {
+        name: "PressureConverterTool", component: PressureConverterTool, toolId: "pressure-converter", slug: "pressure-converter",
+        boundary: "PressureConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#pressure-value", "1290320"); await pressId("pressure-convert"); },
+        targets: single("result", () => pressId("pressure-copy"), () => "8896443.230521 kPa", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#pressure-value", "1290321"),
+            mode: () => choose("#pressure-to", "bar"),
+            swap: () => pressId("pressure-swap"),
+            replace: () => pressId("pressure-convert"),
+            reset: () => pressId("pressure-reset"),
+        },
+    },
+    {
+        name: "EnergyConverterTool", component: EnergyConverterTool, toolId: "energy-converter", slug: "energy-converter",
+        boundary: "EnergyConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#energy-value", "1"); await pressId("energy-convert"); },
+        targets: single("result", () => pressId("energy-copy"), () => "3.6 MJ", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#energy-value", "2"),
+            mode: () => choose("#energy-to", "j"),
+            swap: () => pressId("energy-swap"),
+            replace: () => pressId("energy-convert"),
+            reset: () => pressId("energy-reset"),
+        },
+    },
+    {
+        name: "PowerConverterTool", component: PowerConverterTool, toolId: "power-converter", slug: "power-converter",
+        boundary: "PowerConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#power-value", "1"); await pressId("power-convert"); },
+        targets: single("result", () => pressId("power-copy"), () => "0.74569987158227022 kW", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#power-value", "2"),
+            mode: () => choose("#power-to", "hp-metric"),
+            swap: () => pressId("power-swap"),
+            replace: () => pressId("power-convert"),
+            reset: () => pressId("power-reset"),
+        },
+    },
+    {
+        name: "FuelEconomyConverterTool", component: FuelEconomyConverterTool, toolId: "fuel-economy-converter", slug: "fuel-economy-converter",
+        boundary: "FuelEconomyConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#fuel-economy-value", "20"); await choose("#fuel-economy-from", "km-l"); await pressId("fuel-economy-convert"); },
+        targets: single("result", () => pressId("fuel-economy-copy"), () => "5 L/100 km", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#fuel-economy-value", "10"),
+            mode: () => choose("#fuel-economy-to", "mpg-imp"),
+            swap: () => pressId("fuel-economy-swap"),
+            replace: () => pressId("fuel-economy-convert"),
+            reset: () => pressId("fuel-economy-reset"),
+        },
+    },
+    {
+        name: "AngleConverterTool", component: AngleConverterTool, toolId: "angle-converter", slug: "angle-converter",
+        boundary: "AngleConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#angle-value", "360"); await choose("#angle-to", "turn"); await pressId("angle-convert"); },
+        targets: single("result", () => pressId("angle-copy"), () => "1 turn", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#angle-value", "720"),
+            mode: () => choose("#angle-to", "gon"),
+            swap: () => pressId("angle-swap"),
+            replace: () => pressId("angle-convert"),
+            reset: () => pressId("angle-reset"),
+        },
+    },
+    {
         name: "AgeCalculatorTool", component: AgeCalculatorTool, toolId: "age-calculator", slug: "age-calculator",
         boundary: "AgeCalculatorTool.handleCopy", failureText: "Copying failed. Select the results above and copy them manually.",
         produce: async () => { await type("#age-birth-date", "1990-06-15"); await type("#age-reference-date", "2026-12-03"); await pressId("age-calculate"); },
@@ -491,10 +563,28 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
     });
 });
 
+const EXPECTED_CONSUMER = [
+    "AgeCalculatorTool", "AngleConverterTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "EnergyConverterTool", "FuelEconomyConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
+    "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "PowerConverterTool", "PressureConverterTool", "SpeedConverterTool", "TemperatureConverterTool",
+    "TimestampDateConverterTool", "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
+];
+
 it("covers every production clipboard consumer exactly once", () => {
-    expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual([
-        "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
-        "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "SpeedConverterTool", "TemperatureConverterTool", "TimestampDateConverterTool",
-        "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
-    ]);
+    expect(EXPECTED_CONSUMER).toHaveLength(22);
+    expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual(EXPECTED_CONSUMER);
+});
+
+it("lists exactly the production sources that use the clipboard hook", () => {
+    function sourceFile(directory: string): string[] {
+        return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+            const full = path.join(directory, entry.name);
+            if (entry.isDirectory()) return sourceFile(full);
+            return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [full] : [];
+        });
+    }
+    const user = sourceFile(path.resolve(__dirname, "..", ".."))
+        .filter(file => path.basename(file) !== "useClipboardResult.ts" && /from "@\/component\/tool\/useClipboardResult"/.test(readFileSync(file, "utf8")))
+        .map(file => path.basename(file).replace(/\.tsx?$/, ""))
+        .sort();
+    expect(user).toEqual(EXPECTED_CONSUMER);
 });

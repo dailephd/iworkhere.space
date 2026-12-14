@@ -1,5 +1,64 @@
 # ARCHITECTURE
 
+## v0.8.0 converter architecture (planned 2026-12-13; implemented in v0.8.0)
+
+Additions to the existing `src/module/tool/converter/` family: Pressure,
+Energy, Power, Fuel Economy and Angle. Each quantity owns its units, factors,
+validation, typed errors and result in its own pure module; no converter imports
+another converter's domain module. `converterArithmetic.ts`, `ConverterForm`,
+`useClipboardResult`, the registry and the literal lazy bindings remain the
+owners, with no new layer, registry or runtime dependency. Two shared owners are
+extended additively for Angle: the arithmetic owner gains a forced
+rounding formatter for approximate radian results, leaving existing formatting
+unchanged, and `ConverterForm` gains an optional result disclaimer whose default
+is the current sentence. The form stays presentation-only. Boundaries of these
+two extensions: `formatConverterRoundedResult` becomes the single owner of the
+18-significant-digit rounding and `formatConverterResult` delegates its
+nonterminating branch to it, so its results, the input and display limits and
+the shared `ConverterErrorCode` union stay unchanged; the optional
+`resultDisclaimer` prop changes only the disclaimer text, and the form gains no
+state, effect, unit inspection or module import. Angle keeps π, its interval
+conversion, its `precision-unresolved` error and the choice of rounding notice
+in `angleConverter.ts` and `AngleConverterTool.tsx`; no interval-arithmetic or
+symbolic engine is added ([Angle Converter](modules/AngleConverter.md),
+[AngleConverterTool](components/AngleConverterTool.md),
+[Converter Arithmetic](modules/ConverterArithmetic.md),
+[ConverterForm](components/ConverterForm.md)). Implementation
+status: Pressure is implemented as `pressureConverter.ts` and
+`PressureConverterTool.tsx` ([Pressure Converter](modules/PressureConverter.md),
+[PressureConverterTool](components/PressureConverterTool.md)), and Energy as
+`energyConverter.ts` and `EnergyConverterTool.tsx`
+([Energy Converter](modules/EnergyConverter.md),
+[EnergyConverterTool](components/EnergyConverterTool.md)), the first signed
+quantity of the wave, and Power as `powerConverter.ts` and `PowerConverterTool.tsx`
+([Power Converter](modules/PowerConverter.md),
+[PowerConverterTool](components/PowerConverterTool.md)), with mechanical and metric
+horsepower as two distinct units, and Fuel Economy as `fuelEconomyConverter.ts`
+and `FuelEconomyConverterTool.tsx`
+([Fuel Economy Converter](modules/FuelEconomyConverter.md),
+[FuelEconomyConverterTool](components/FuelEconomyConverterTool.md)), the first
+reciprocal conversion: efficiency units convert linearly through kilometres per
+litre and litres per 100 kilometres through 100 divided by the value, with every
+value required to be greater than zero and the positivity error kept local to the
+domain module. Each is registered with a literal lazy binding and rendered through
+the unchanged `ConverterForm`; neither shared owner changed for them. Angle is
+implemented as `angleConverter.ts` and `AngleConverterTool.tsx`: rational units
+convert exactly through turns, and nonzero conversions involving radians use a
+stored 80-place enclosure of π, show a result only when both ends round to the
+same 18 significant digits and otherwise report `precision-unresolved`. It is the
+only consumer of `formatConverterRoundedResult` and of the optional
+`resultDisclaimer`; the nine earlier converters render the default disclaimer
+unchanged.
+
+Ten quantity domains now share `converterArithmetic.ts` and `ConverterForm`: the
+five from v0.7.0 and these five. The Converters category holds twelve tools,
+those ten plus Length and Weight, which keep their separate implementations in
+`src/module/tool/everyday/`. Catalog integration reuses the existing owners
+(registry, literal lazy bindings, category guidance, usage guides, Guide finder,
+Home icons and the generated Dashboard reporting identity). The four layers,
+routes, service worker, storage, observability, API and database are unchanged,
+and there is no new runtime dependency.
+
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 
 The frozen plan authorizes a new private `src/module/tool/converter/` family with quantity-specific pure domain modules and one bounded rational arithmetic owner. Keep `everyday/` and its existing Length/Weight/QR implementations unchanged. New tools append metadata only to `registry.ts` and literal lazy bindings to `componentRegistry.client.tsx`; extend the existing loading boundary guard for the new directory before adding implementation. After two real slices prove identical presentation, extract the controlled presentation-only `src/component/tool/ConverterForm.tsx`; no module imports, domain calculations or telemetry in that component. The existing tool route, frame, service worker, clipboard hook and identity projections remain the owners. Implementation status after B2: Temperature (B1), Volume and Area (B2) are implemented; after Temperature and Volume were compared, their identical markup was extracted into [ConverterForm](components/ConverterForm.md), which all three now render, while each tool keeps its state, domain call, focus, clipboard hook and telemetry. `converterArithmetic.ts` was not changed in B2.

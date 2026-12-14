@@ -405,6 +405,14 @@ each campaign. The lifecycle is a planning control; automated retention
 enforcement has not yet been implemented. Existing branch protection, CI jobs, artifact retention and
 validation requirements are unchanged by this documentation record.
 
+### v0.8.0 release gates
+
+The release head requires its own 18 application jobs and CodeQL, and merged
+master requires its own campaign. Earlier readiness evidence belongs to earlier
+commits and does not qualify the release head; see
+[project status](project-status.md) for what it covered. The DEF-21 watch item
+below stays open.
+
 ### v0.7.0 release gates
 
 The implementation candidate `639b5a663706ea5556dec758a4d08cdacd1a7313` passed

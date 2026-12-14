@@ -41,7 +41,8 @@ describe("home page introduction", () => {
         expect(text).not.toMatch(/\d+\s+browser tools/i);
         expect(text).not.toMatch(/\d+\s*\/\s*\d+\s*tools?/i);
         expect(text).not.toMatch(/\b\d+\s+(?:tools?|categories)\b/i);
-        expect(text).not.toContain(String(getAllTool().length));
+        // Whole numbers only: the Hash Generator description names SHA-384, whose digits are not a tool total.
+        expect(text).not.toMatch(new RegExp(`\\b${getAllTool().length}\\b`));
         expect(text).not.toContain(String(getAvailableCategory().length));
         expect(host.querySelector("[data-status-panel]")).toBeNull();
     });
@@ -65,7 +66,7 @@ describe("home page catalog", () => {
         const host = render();
         const card = [...host.querySelectorAll<HTMLAnchorElement>('a.catalog-card[href^="/tool/"]')];
         const registered = getAllTool();
-        expect(registered).toHaveLength(35);
+        expect(registered).toHaveLength(40);
         expect(card).toHaveLength(registered.length);
         expect(new Set(card.map(one => one.getAttribute("href"))).size).toBe(registered.length);
         for (const tool of registered) {

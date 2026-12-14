@@ -32,6 +32,15 @@ import { SpeedConverterTool } from "./converter/SpeedConverterTool";
 import { convertSpeed } from "./converter/speedConverter";
 import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
 import { convertDataStorage } from "./converter/dataStorageConverter";
+import { PressureConverterTool } from "./converter/PressureConverterTool";
+import { convertPressure } from "./converter/pressureConverter";
+import { EnergyConverterTool } from "./converter/EnergyConverterTool";
+import { PowerConverterTool } from "./converter/PowerConverterTool";
+import { convertEnergy } from "./converter/energyConverter";
+import { convertPower } from "./converter/powerConverter";
+import { FuelEconomyConverterTool } from "./converter/FuelEconomyConverterTool";
+import { convertFuelEconomy } from "./converter/fuelEconomyConverter";
+import { convertAngle } from "./converter/angleConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -554,7 +563,10 @@ it("verifies the speed guide's negative, rounding, unsupported-quantity and inpu
     expect(prose).toContain("exponents such as 1e3");
     for (const unsupported of ["mach", "min-per-mile", "mpg", "m-s2"]) expect(convertSpeed("1", unsupported as "m-s", "m-s")).toMatchObject({ ok: false, code: "invalid-unit" });
     expect(prose).toContain("Mach numbers");
-    expect(prose).toContain("fuel economy");
+    // The Speed Converter still does not convert fuel economy itself; it points to the Fuel Economy Converter.
+    expect(prose).toContain("It does not convert fuel economy either");
+    expect(prose).toContain("use the Fuel Economy Converter");
+    expect(getToolGuide("speed-converter")!.relatedToolId).toEqual(["length-converter", "time-arithmetic", "fuel-economy-converter"]);
     expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
     expect(prose).not.toContain("Data Storage");
 });
@@ -621,6 +633,216 @@ it("verifies the data storage guide's prefix, case, exactness, scope and input c
 it("labels the data storage converter controls exactly as the guide instructions name them", async () => {
     await act(async () => root.render(createElement(DataStorageConverterTool, { toolId: "data-storage-converter" })));
     const instruction = getToolGuide("data-storage-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "bar", "kpa", "100", false, "gives 100 kPa"],
+    ["760", "torr", "atm", "1", false, "gives 1 atm"],
+    ["1", "kpa", "pa", "1000", false, "1 kPa is 1000 Pa"],
+    ["1", "mpa", "pa", "1000000", false, "1 MPa is 1000000 Pa"],
+    ["1", "bar", "pa", "100000", false, "1 bar is exactly 100000 Pa"],
+    ["1", "mbar", "pa", "100", false, "1 mbar is 100 Pa"],
+    ["1", "atm", "pa", "101325", false, "exactly 101325 Pa"],
+    ["1", "psi", "pa", "6894.75729316836134", true, "about 6894.75729316836134 Pa"],
+    ["1", "psi", "kpa", "6.89475729316836134", true, "1 psi is about 6.89475729316836134 kPa"],
+    ["1", "atm", "psi", "14.6959487755134487", true, "1 atm is about 14.6959487755134487 psi"],
+] as const)("verifies the pressure guide example %s %s to %s through convertPressure", (raw, from, to, value, rounded, phrase) => {
+    expect(convertPressure(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("pressure-converter")).toContain(phrase);
+});
+
+it("verifies the pressure guide's absolute-pressure, Torr, rounding, scope and input claims through convertPressure", () => {
+    const prose = proseOf("pressure-converter");
+    expect(convertPressure("-1", "psi", "psi")).toMatchObject({ ok: false, code: "negative-value" });
+    expect(convertPressure("0", "psi", "kpa")).toMatchObject({ ok: true, text: "0" });
+    expect(prose).toContain("so it cannot be negative; zero is accepted.");
+    expect(prose).toContain("does not add or subtract atmospheric pressure to switch between gauge and absolute readings");
+    for (const unsupported of ["psig", "mmhg", "mmHg", "inhg"]) expect(convertPressure("1", unsupported as "psi", "pa")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("gauge units such as psig");
+    // 1 Torr is 101325/760 Pa, not the conventional millimetre of mercury of about 133.322387 Pa.
+    expect(convertPressure("1", "torr", "pa")).toEqual({ ok: true, text: "133.322368421052632", rounded: true });
+    expect(prose).toContain("Torr is not treated as the conventional millimetre of mercury (mmHg)");
+    expect(convertPressure("1", "bar", "kpa")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertPressure("1".repeat(31), "psi", "kpa")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertPressure(`0.${"1".repeat(25)}`, "psi", "kpa")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    for (const rejected of ["1,000", "1 5", "1e3", "14.7 psi"]) expect(convertPressure(rejected, "psi", "kpa")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44 and the BIPM SI Brochure");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("pressure-converter")!.relatedToolId).toEqual(["weight-converter", "area-converter"]);
+});
+
+it("labels the pressure converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(PressureConverterTool, { toolId: "pressure-converter" })));
+    const instruction = getToolGuide("pressure-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "kwh", "mj", "3.6", false, "gives 3.6 MJ"],
+    ["1", "kcal-th", "j", "4184", false, "gives 4184 J"],
+    ["-2", "kwh", "mj", "-7.2", false, "so -2 kWh gives -7.2 MJ"],
+    ["1", "wh", "j", "3600", false, "1 Wh is exactly 3600 J"],
+    ["1", "kwh", "j", "3600000", false, "1 kWh is exactly 3600000 J"],
+    ["1", "cal-th", "j", "4.184", false, "cal (th), is exactly 4.184 J"],
+    ["1000", "cal-th", "kcal-th", "1", false, "is 1000 of them, exactly 4184 J"],
+    ["1", "btu-it", "j", "1055.05585262", false, "BTU (IT), is exactly 1055.05585262 J"],
+    ["1", "kj", "j", "1000", false, "1 kJ is 1000 J"],
+    ["1", "mj", "j", "1000000", false, "1 MJ is 1000000 J"],
+    ["1", "j", "wh", "0.000277777777777777778", true, "1 J is about 0.000277777777777777778 Wh"],
+    ["1", "kwh", "btu-it", "3412.14163312794192", true, "1 kWh is about 3412.14163312794192 BTU (IT)"],
+] as const)("verifies the energy guide example %s %s to %s through convertEnergy", (raw, from, to, value, rounded, phrase) => {
+    expect(convertEnergy(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("energy-converter")).toContain(phrase);
+});
+
+it("verifies the energy guide's signed, variant, scope, rounding and input claims through convertEnergy", () => {
+    const prose = proseOf("energy-converter");
+    expect(convertEnergy("-1", "kwh", "kwh")).toEqual({ ok: true, text: "-1", rounded: false });
+    expect(convertEnergy("-0", "kwh", "mj")).toEqual({ ok: true, text: "0", rounded: false });
+    expect(prose).toContain("the sign is kept and never rejected");
+    expect(prose).toContain("A value of -0 is shown as 0.");
+    // 4.1868 × 453.59237 = 1899.100534716 J is exactly 9/5 BTU (IT), so the BTU is that product times 5/9.
+    expect(convertEnergy("1899.100534716", "j", "btu-it")).toEqual({ ok: true, text: "1.8", rounded: false });
+    expect(convertEnergy("9", "btu-it", "j")).toEqual({ ok: true, text: "9495.50267358", rounded: false });
+    expect(prose).toContain("4.1868 J, the International Table calorie, times 453.59237, the grams in an international pound, times 5/9");
+    for (const unsupported of ["cal", "kcal", "Cal", "btu", "BTU", "cal-it", "w", "kw", "hp"]) expect(convertEnergy("1", unsupported as "j", "j")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("offers no unqualified calorie or BTU");
+    expect(prose).toContain("The International Table calorie appears only in that definition and is not offered as a unit.");
+    expect(prose).toContain("it does not convert watts or horsepower");
+    expect(convertEnergy("1", "kwh", "mj")).toMatchObject({ ok: true, rounded: false });
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertEnergy("1".repeat(31), "kwh", "mj")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertEnergy(`-0.${"1".repeat(25)}`, "kwh", "mj")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it, with an optional + or - sign");
+    for (const rejected of ["1,000", "1 5", "1e3", "3.6 MJ"]) expect(convertEnergy(rejected, "kwh", "mj")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44 and the BIPM SI Brochure");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("energy-converter")!.relatedToolId).toEqual(["percentage-calculator", "power-converter"]);
+});
+
+it("labels the energy converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(EnergyConverterTool, { toolId: "energy-converter" })));
+    const instruction = getToolGuide("energy-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["1", "mw", "kw", "1000", false, "1 with From Megawatts (MW) and To Kilowatts (kW) gives 1000 kW"],
+    ["1", "hp-mech", "kw", "0.74569987158227022", false, "gives 0.74569987158227022 kW"],
+    ["-5", "kw", "w", "-5000", false, "so -5 kW gives -5000 W"],
+    ["1", "hp-mech", "w", "745.69987158227022", false, "1 mechanical horsepower is exactly 745.69987158227022 W"],
+    ["1", "hp-metric", "w", "735.49875", false, "1 metric horsepower is exactly 735.49875 W"],
+    ["1", "hp-mech", "hp-metric", "1.013869665424", false, "1 mechanical horsepower is exactly 1.013869665424 metric horsepower"],
+    ["1", "w", "hp-mech", "0.00134102208959502793", true, "1 W is about 0.00134102208959502793 mechanical horsepower"],
+    ["1", "w", "hp-metric", "0.00135962161730390432", true, "about 0.00135962161730390432 metric horsepower"],
+] as const)("verifies the power guide example %s %s to %s through convertPower", (raw, from, to, value, rounded, phrase) => {
+    expect(convertPower(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("power-converter")).toContain(phrase);
+});
+
+it("verifies the power guide's signed, horsepower, scope, rounding and input claims through convertPower", () => {
+    const prose = proseOf("power-converter");
+    expect(convertPower("-1", "kw", "kw")).toEqual({ ok: true, text: "-1", rounded: false });
+    expect(convertPower("-0", "kw", "w")).toEqual({ ok: true, text: "0", rounded: false });
+    expect(prose).toContain("the sign is kept and never rejected");
+    expect(prose).toContain("A value of -0 is shown as 0.");
+    // 550 ft·lbf/s with the international foot and pound under standard gravity, and 75 kgf·m/s.
+    expect(prose).toContain("550 foot pound-force per second");
+    expect(prose).toContain("75 kilogram-force metre per second");
+    expect(convertPower("550", "w", "hp-mech")).toMatchObject({ ok: true, rounded: true });
+    // About 1.4%: 1.013869665424 - 1 rounds to 1.4 percent.
+    expect(prose).toContain("differ by about 1.4%");
+    for (const unsupported of ["hp", "horsepower", "hp-electric", "hp-boiler", "wh", "kwh", "j"]) expect(convertPower("1", unsupported as "w", "w")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("electrical and boiler horsepower are not offered");
+    // 746 W is not one mechanical horsepower.
+    expect(convertPower("746", "w", "hp-mech")).not.toEqual({ ok: true, text: "1", rounded: false });
+    expect(prose).toContain("it does not convert watts to watt-hours");
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertPower("1".repeat(31), "kw", "w")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertPower(`-0.${"1".repeat(25)}`, "kw", "w")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it, with an optional + or - sign");
+    for (const rejected of ["1,000", "1 5", "1e3", "746 W"]) expect(convertPower(rejected, "kw", "w")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("OIML D 2, the National Institute of Standards and Technology (NIST) SP 811 and Handbook 44, and the BIPM SI Brochure");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("power-converter")!.relatedToolId).toEqual(["energy-converter", "percentage-calculator"]);
+});
+
+it("labels the power converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(PowerConverterTool, { toolId: "power-converter" })));
+    const instruction = getToolGuide("power-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["10", "km-l", "l-100km", "10", false, "10 with From Kilometres per litre (km/L) and To Litres per 100 kilometres (L/100 km) gives 10 L/100 km"],
+    ["30", "mpg-us", "l-100km", "7.84048611111111111", true, "gives about 7.840486 L/100 km, shown as 7.84048611111111111"],
+    ["20", "km-l", "l-100km", "5", false, "20 km/L is 5 L/100 km"],
+    ["5", "l-100km", "km-l", "20", false, "5 L/100 km is 20 km/L"],
+    ["1", "mpg-us", "mpg-imp", "1.20094992550485493", true, "1 US mpg is about 1.20094992550485493 Imperial mpg"],
+    ["1", "mpg-us", "l-100km", "235.214583333333333", true, "1 US mpg is about 235.214583333333333 L/100 km"],
+] as const)("verifies the fuel economy guide example %s %s to %s through convertFuelEconomy", (raw, from, to, value, rounded, phrase) => {
+    expect(convertFuelEconomy(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("fuel-economy-converter")).toContain(phrase);
+});
+
+it("verifies the fuel economy guide's reciprocal, gallon, positivity, rounding and input claims through convertFuelEconomy", () => {
+    const prose = proseOf("fuel-economy-converter");
+    // Doubling miles per gallon halves litres per 100 kilometres: 30 US mpg is 112903/14400 and 60 US mpg is 112903/28800.
+    expect(convertFuelEconomy("60", "mpg-us", "l-100km")).toEqual({ ok: true, text: "3.92024305555555556", rounded: true });
+    expect(prose).toContain("Doubling miles per gallon halves litres per 100 kilometres.");
+    expect(prose).toContain("L/100 km is 100 divided by km/L");
+    expect(convertFuelEconomy("10", "l-100km", "km-l")).toEqual({ ok: true, text: "10", rounded: false });
+    // 231 cubic inches of 0.0254 m is 3.785411784 L; 1 US mpg in km/L is 1.609344 / 3.785411784.
+    expect(prose).toContain("The US liquid gallon is 231 cubic inches, with the inch exactly 0.0254 m, which is exactly 3.785411784 L.");
+    expect(prose).toContain("The Imperial gallon is exactly 4.54609 L.");
+    expect(prose).toContain("The international mile is exactly 1.609344 km.");
+    expect(convertFuelEconomy("1.609344", "km-l", "mpg-us")).toEqual({ ok: true, text: "3.785411784", rounded: false });
+    expect(convertFuelEconomy("1.609344", "km-l", "mpg-imp")).toEqual({ ok: true, text: "4.54609", rounded: false });
+    expect(prose).toContain("UK Weights and Measures Act 1985");
+    for (const rejected of ["0", "-0", "-30"]) {
+        for (const unit of ["mpg-us", "km-l"] as const) expect(convertFuelEconomy(rejected, unit, unit)).toMatchObject({ ok: false, code: "non-positive-value" });
+    }
+    expect(prose).toContain("Every value must be greater than zero, even when From and To are the same unit.");
+    expect(prose).toContain("not a claim that fuel use cannot be zero");
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertFuelEconomy("830767497365572420564879412675.21536", "km-l", "l-100km")).toMatchObject({ ok: false, code: "result-out-of-range" });
+    expect(prose).toContain("more than 100 decimal places is reported as outside the supported range");
+    expect(convertFuelEconomy("1".repeat(31), "km-l", "mpg-us")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertFuelEconomy(`0.${"1".repeat(25)}`, "km-l", "mpg-us")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it, with an optional + sign");
+    for (const rejected of ["1,000", "1 5", "1e3", "30 mpg"]) expect(convertFuelEconomy(rejected, "mpg-us", "l-100km")).toMatchObject({ ok: false, code: "invalid-value" });
+    for (const unsupported of ["mpg", "l-per-km", "kwh-100km"]) expect(convertFuelEconomy("1", unsupported as "km-l", "km-l")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("fuel-economy-converter")!.relatedToolId).toEqual(["speed-converter", "volume-converter"]);
+});
+
+it("labels the fuel economy converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(FuelEconomyConverterTool, { toolId: "fuel-economy-converter" })));
+    const instruction = getToolGuide("fuel-economy-converter")!.instruction.join(" ");
     const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
     expect(label).toEqual(["Value", "From", "To"]);
     const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
@@ -721,4 +943,46 @@ it("verifies the QR Code Generator size limit, its error message and its control
     const buttons = [...host.querySelectorAll("button")].map(button => button.textContent);
     for (const label of ["Generate QR code", "Reset"]) { expect(buttons).toContain(label); expect(guide.instruction.join(" ")).toContain(label); }
     expect(guide.instruction.join(" ")).toContain("Download PNG");
+});
+
+it.each([
+    ["360", "deg", "turn", "1", false, "360 with From Degrees (°) and To Turns (turn) gives 1 turn"],
+    ["1", "deg", "arcsec", "3600", false, "1 with From Degrees (°) and To Arcseconds (arcsec) gives 3600 arcsec"],
+    ["360", "deg", "gon", "400", false, "360 degrees = 400 gon"],
+    ["1", "gon", "turn", "0.0025", false, "1 gon is 0.0025 turn"],
+    ["1", "gon", "deg", "0.9", false, "a gradian is exactly 0.9 degree"],
+    ["-720", "deg", "turn", "-2", false, "-720 degrees gives -2 turns"],
+    ["720", "deg", "turn", "2", false, "720 degrees gives 2 turns"],
+    ["450", "deg", "deg", "450", false, "450 degrees stays 450 degrees"],
+    ["1", "deg", "turn", "0.00277777777777777778", true, "1 degree is about 0.00277777777777777778 turn"],
+    ["180", "deg", "rad", "3.14159265358979324", true, "180 degrees is approximately 3.14159265358979324 rad"],
+    ["1", "rad", "deg", "57.2957795130823209", true, "1 rad is approximately 57.2957795130823209 degrees"],
+] as const)("verifies the angle guide example %s %s to %s through convertAngle", (raw, from, to, value, rounded, phrase) => {
+    expect(convertAngle(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("angle-converter")).toContain(phrase);
+});
+
+it("verifies the angle guide's exactness, approximation, notation and input claims through convertAngle", () => {
+    const prose = proseOf("angle-converter");
+    // Zero is exact for every pair and a same-unit request, radians included, returns the number unchanged.
+    for (const from of ["deg", "rad", "gon", "turn", "arcmin", "arcsec"] as const) {
+        expect(convertAngle("0", from, "rad")).toEqual({ ok: true, text: "0", rounded: false });
+        expect(convertAngle("-12.5", from, from)).toEqual({ ok: true, text: "-12.5", rounded: false });
+    }
+    expect(convertAngle("-0", "rad", "deg")).toEqual({ ok: true, text: "0", rounded: false });
+    expect(prose).toContain("Zero is exact for every pair of units");
+    expect(prose).toContain("including radians to radians, returns your number unchanged");
+    // Nonzero radian conversions are labelled approximate; the stored enclosure is not claimed to be π.
+    expect(convertAngle("90", "deg", "rad")).toMatchObject({ ok: true, rounded: true });
+    expect(prose).toContain("the stored value is not π itself");
+    expect(prose).toContain("Approximate result, rounded to 18 significant digits");
+    expect(prose).toContain("could not be determined at the supported precision instead of guessing");
+    expect(prose).toContain("Numerical precision does not make the original measurement more accurate");
+    // Unsupported notation is rejected rather than interpreted.
+    for (const rejected of ["pi", "2pi", "180°", "10°30′", "10 30", "1e3", "1,000"]) expect(convertAngle(rejected, "deg", "rad")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("does not read degrees-minutes-seconds notation");
+    expect(convertAngle("1".repeat(31), "deg", "rad")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertAngle(`-0.${"1".repeat(25)}`, "deg", "rad")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    expect(getToolGuide("angle-converter")!.relatedToolId).toEqual(["area-converter", "calculator"]);
 });

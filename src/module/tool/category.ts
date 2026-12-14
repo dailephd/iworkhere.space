@@ -72,9 +72,9 @@ export const tool_category_definition_list = [
     {
         id: "converter",
         title: "Converters",
-        description: "Convert length, weight, temperature, volume, area, speed and data storage between units.",
+        description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles between units.",
         guidance: {
-            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, a speed such as kilometres per hour to miles per hour, or a data storage amount such as gigabytes to gibibytes.",
+            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, a speed such as kilometres per hour to miles per hour, a data storage amount such as gigabytes to gibibytes, a pressure such as psi to kilopascals, an energy amount such as kilowatt-hours to megajoules, a power such as mechanical horsepower to kilowatts, a fuel economy figure such as US miles per gallon to litres per 100 kilometres, or an angle such as degrees to radians.",
             choice: [
                 { toolId: "length-converter", when: "You have a distance or size in m, km, cm, mm, inches, feet, yards or miles." },
                 { toolId: "weight-converter", when: "You have a mass in g, kg, lb or oz." },
@@ -83,8 +83,13 @@ export const tool_category_definition_list = [
                 { toolId: "area-converter", when: "You have an area in mm², cm², m², km², hectares, in², ft², yd², international acres or mi²." },
                 { toolId: "speed-converter", when: "You have a speed in m/s, km/h, mph, ft/s or knots." },
                 { toolId: "data-storage-converter", when: "You have a data storage amount in bits, bytes, decimal kB, MB, GB, TB or PB, or binary KiB, MiB, GiB, TiB or PiB." },
+                { toolId: "pressure-converter", when: "You have an absolute pressure in Pa, kPa, MPa, bar, mbar, standard atmospheres, psi or Torr." },
+                { toolId: "energy-converter", when: "You have a positive or negative amount of energy in J, kJ, MJ, Wh, kWh, thermochemical calories or kilocalories, or International Table BTU." },
+                { toolId: "power-converter", when: "You have a positive or negative power in W, kW, MW, mechanical horsepower or metric horsepower." },
+                { toolId: "fuel-economy-converter", when: "You have a positive fuel efficiency in US or Imperial miles per gallon or kilometres per litre, or a fuel consumption in litres per 100 kilometres." },
+                { toolId: "angle-converter", when: "You have a positive, negative or multi-turn angle in degrees, radians, gradians, turns, arcminutes or arcseconds." },
             ],
-            limitation: "Only length, weight, temperature, volume, area, speed and data storage are covered; there is no currency conversion, no dry or cup measures, no US survey units, no Mach numbers, pace or fuel economy, and no data transfer rates or transfer times. Length and weight results are rounded to at most six decimal places using ordinary numbers; temperature, volume, area, speed and data storage use exact arithmetic. No result establishes the accuracy of a measurement.",
+            limitation: "Only length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles are covered; there is no currency conversion, no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations; angles are not entered as degrees-minutes-seconds or pi, wrapped to one revolution or used for trigonometry. Length and weight results are rounded to at most six decimal places using ordinary numbers. Temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy conversions, and angle conversions that do not cross between radians and other units, use exact rational arithmetic: a result is shown exactly when its decimal expansion ends and is otherwise rounded to 18 significant digits; a result too long to display is reported as out of range instead. Fuel economy converts distance per volume and volume per distance reciprocally, not by one scale factor. Conversions between radians and other angle units involve pi, which is irrational, so they are approximate results rounded to 18 significant digits, although a zero angle converts to exactly zero. No result establishes the accuracy of a measurement.",
         },
     },
     {

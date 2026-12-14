@@ -3,10 +3,35 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS.
 
-The current application version is **v0.7.0 — Converter Utility Expansion**. It
-contains 35 registered utilities across seven
-populated categories, including seven converter tools, with four browser-local
-workflows, a Guide finder and 53 canonical sitemap URLs.
+The current application version is **v0.8.0 — Converter Utility Expansion
+(Wave 2)**. It contains 40 registered utilities across seven populated
+categories, including twelve converter tools, with four browser-local workflows,
+a Guide finder and 58 canonical sitemap URLs. The numbered GitHub Release and
+Production deployment are recorded separately in
+[project status](docs/project-status.md).
+
+v0.8.0 adds five converters to the Converters category:
+
+- **Pressure Converter**: Pa, kPa, MPa, bar, mbar, standard atmospheres, psi and
+  Torr, as nonnegative absolute pressure (no gauge conversion or mmHg).
+- **Energy Converter**: J, kJ, MJ, Wh, kWh, thermochemical calories and
+  kilocalories and International Table BTU; positive, negative or zero.
+- **Power Converter**: W, kW, MW, and mechanical and metric horsepower as two
+  distinct units; positive, negative or zero.
+- **Fuel Economy Converter**: US mpg, Imperial mpg, km/L and L/100 km for values
+  greater than zero; efficiency and consumption convert reciprocally.
+- **Angle Converter**: degrees, radians, gradians, turns, arcminutes and
+  arcseconds; signed and never wrapped to one revolution.
+
+The five use exact rational arithmetic. A result whose decimal expansion ends
+within the display limit is shown exactly; a result that does not end is rounded
+to 18 significant digits and marked. Nonzero angle conversions between radians
+and other units depend on pi, are computed from a certified rational enclosure of
+it and are labelled approximate. None of this is a statement about the accuracy
+of a measurement. Input is processed in the browser, is not stored, placed in the
+page address or sent to analytics, and the five tools are excluded from
+advertising. They are not precached: a converter works offline after its page
+has been loaded online under the current deployment.
 
 v0.7.0 adds five converters to the Converters category:
 
@@ -127,7 +152,7 @@ The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
 this milestone. The redesign baseline contained 18 individual tools. The current
 catalog extends the same navigation:
 
-- Home (`/`) is the searchable catalog of the 35 individual tools in seven
+- Home (`/`) is the searchable catalog of the 40 individual tools in seven
   categories; it has no task, guide or workflow cards. `/discover` is the
   single-list search page, and each category has a page under `/category/<id>`.
 - `/workflows` and four detail pages (`prepare-image-for-upload`,
@@ -138,8 +163,9 @@ catalog extends the same navigation:
   `src/module/content/toolFinder.ts`) that recommends a tool or a workflow. The
   four former `/guide/<slug>` URLs permanently redirect (HTTP 308) to the
   matching workflow; any other `/guide/<slug>` is a 404.
-- The sitemap lists 53 canonical URLs (Home, Discover, About, Contact,
-  Privacy, `/guide`, `/workflows`, 4 workflow pages, 35 tools, 7 categories).
+- The sitemap lists 58 canonical URLs (Home, Discover, About, Contact,
+  Privacy, `/guide`, `/workflows`, 4 workflow pages, 40 tools, 7 categories).
+  These are the v0.8.0 counts; v0.7.0 had 35 tools and 53 URLs.
 - Seven palettes (Original, Mineral, Oxblood, Signal, Cobalt, Amber, One Dark)
   resolve to 13 appearances: six palettes in light and dark, plus fixed-dark
   One Dark; System follows the operating system. Themes may differ in color,

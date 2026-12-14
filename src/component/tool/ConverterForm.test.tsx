@@ -233,3 +233,44 @@ it("imports nothing from the module layer and contains no conversion, telemetry,
         expect(source, forbidden).not.toContain(forbidden);
     }
 });
+
+// v0.8.0: the optional result disclaimer. The default sentence is written out here, not read from the component.
+const DEFAULT_DISCLAIMER = "Exact mathematical conversion of the entered value does not establish measurement accuracy.";
+const disclaimerOf = () => $('[aria-label="Sample result"]')!.lastElementChild!;
+
+it("renders the existing default disclaimer when resultDisclaimer is omitted, with or without a result", async () => {
+    await render();
+    expect(disclaimerOf().tagName).toBe("P");
+    expect(disclaimerOf().textContent).toBe(DEFAULT_DISCLAIMER);
+    expect(disclaimerOf().className).toBe("text-xs text-[var(--text-muted)]");
+    await render({ result: { text: "0.333333333333333333 a", rounded: true } });
+    expect(disclaimerOf().textContent).toBe(DEFAULT_DISCLAIMER);
+    expect(host.textContent!.split(DEFAULT_DISCLAIMER).length).toBe(2);
+    expect(renderToString(createElement(ConverterForm, prop()))).toContain(DEFAULT_DISCLAIMER);
+});
+
+it("renders a supplied resultDisclaimer in the same element, place and style instead of the default", async () => {
+    const custom = "A supplied sample disclaimer about approximation.";
+    await render({ resultDisclaimer: custom });
+    expect(disclaimerOf().tagName).toBe("P");
+    expect(disclaimerOf().textContent).toBe(custom);
+    expect(disclaimerOf().className).toBe("text-xs text-[var(--text-muted)]");
+    expect(disclaimerOf().hasAttribute("role")).toBe(false);
+    expect(disclaimerOf().hasAttribute("id")).toBe(false);
+    expect(host.textContent).not.toContain(DEFAULT_DISCLAIMER);
+    await render({ resultDisclaimer: custom, result: { text: "1 a", rounded: true }, roundedNotice: "A sample notice." });
+    expect(disclaimerOf().textContent).toBe(custom);
+    // The disclaimer never replaces or alters the rounding disclosure, the result or the copy action.
+    expect($("#sample-rounded-notice")!.textContent).toBe("A sample notice.");
+    expect($("#sample-result-value")!.textContent).toBe("1 a");
+    expect($("#sample-copy")).not.toBeNull();
+    expect(renderToString(createElement(ConverterForm, prop({ resultDisclaimer: custom })))).not.toContain(DEFAULT_DISCLAIMER);
+});
+
+it("keeps the same result-surface structure whether or not a disclaimer is supplied", async () => {
+    await render({ result: { text: "1 a", rounded: true } });
+    const defaultShape = [...$('[aria-label="Sample result"]')!.children].map(child => `${child.tagName}.${child.className}`);
+    await render({ result: { text: "1 a", rounded: true }, resultDisclaimer: "Other text." });
+    const suppliedShape = [...$('[aria-label="Sample result"]')!.children].map(child => `${child.tagName}.${child.className}`);
+    expect(suppliedShape).toEqual(defaultShape);
+});

@@ -268,7 +268,9 @@ checked before tests run. Each result belongs to its own mode.
 The unit contracts cover frame and slot eligibility, initialization and
 tool-error fallback. Browser contracts cover invalid routes, support
 suppression, placement, absence of reserved space, provider failure and
-navigation privacy boundaries, including all seventeen ineligible tools of v0.7.0 (thirteen at the v0.7.0 B1 checkpoint, twelve in v0.6.1).
+navigation privacy boundaries, including all twenty-two ineligible tools of v0.8.0 (seventeen in v0.7.0, thirteen at its B1 checkpoint, twelve in v0.6.1).
+The five v0.8.0 converters are `adsEligible: false`, and all 40 tool routes stay
+outside TinyAdz eligibility. Both live advertising providers remain disabled.
 The 2026-10-27 controlled layout review used three tools at 1280x720 and
 390x844 and recorded the labeled top unit, desktop rail and no horizontal
 overflow. The container gate uses disabled advertising defaults and verifies

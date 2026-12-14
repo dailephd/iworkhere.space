@@ -239,19 +239,21 @@ test("is found through search and recommended by the Guide finder", async ({ pag
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(7);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(12);
     await finder.getByRole("button", { name: "Speed", exact: true }).click();
     await expect(finder).toContainText("Converts speeds between metres per second, kilometres per hour, miles per hour, feet per second and knots using exact defining factors; Mach numbers, pace and fuel economy are not included.");
     await finder.locator(`a[href="${ROUTE}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${ROUTE}$`));
 });
 
-test("related tools are the Length Converter and Time Arithmetic, and the guide names its sources", async ({ page }) => {
+test("related tools are the Length Converter, Time Arithmetic and the Fuel Economy Converter, and the guide names its sources", async ({ page }) => {
     await open(page);
-    expect(await page.locator("[data-tool-related] a").evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/length-converter", "/tool/time-arithmetic"]);
+    expect(await page.locator("[data-tool-related] a").evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/length-converter", "/tool/time-arithmetic", "/tool/fuel-economy-converter"]);
     for (const heading of ["Convert a speed", "Defining factors and sources", "Supported speeds and limits", "Exact arithmetic and rounding", "Input format and privacy"]) {
         await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }
     await expect(page.getByRole("main")).toContainText("1 knot, one nautical mile per hour, is exactly 1.852 km/h or 463/900 m/s");
+    // The Speed Converter does not convert fuel economy; the guide points to the Fuel Economy Converter instead.
+    await expect(page.getByRole("main")).toContainText("It does not convert fuel economy either: for miles per gallon, kilometres per litre or litres per 100 kilometres, use the Fuel Economy Converter.");
     await expect(page.getByRole("main")).not.toContainText("Data Storage");
 });

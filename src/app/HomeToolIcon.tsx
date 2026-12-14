@@ -37,6 +37,16 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "area-converter": <><rect x="5" y="5" width="14" height="14" rx="1" /><path d="M5 9h4M5 13h2M9 19v-4M13 19v-2" /><path d="M13 5l6 6M9 5l10 10" /></>,
     // speed gauge: a dial with tick marks and a needle
     "speed-converter": <><path d="M4 17a8 8 0 1 1 16 0" /><path d="M6.3 11.3l1.1.9M12 9v1.4M17.7 11.3l-1.1.9" /><path d="M12 17l4-5" /><path d="M8 20h8" /></>,
+    // pressure gauge: a round dial with a short needle, mounted on a threaded connector stem
+    "pressure-converter": <><circle cx="12" cy="10" r="7" /><path d="M8.5 10h1M12 6.5v1M15.5 10h-1" /><path d="M12 10l2.5-2.5" /><path d="M12 17v4M10 19h4" /></>,
+    // lightning bolt: a single zigzag flash
+    "energy-converter": <><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></>,
+    // electrical plug: two prongs above a rounded plug body with its cable
+    "power-converter": <><path d="M9 3v5M15 3v5" /><path d="M6 8h12v3a6 6 0 0 1-12 0z" /><path d="M12 17v4" /></>,
+    // fuel pump: a pump body with its display window, a base, and a hose running to the nozzle
+    "fuel-economy-converter": <><rect x="4" y="3" width="10" height="18" rx="1" /><path d="M7 7h4v4H7z" /><path d="M3 21h12" /><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3" /></>,
+    // angle: two radial lines from a common vertex with the arc that measures the angle between them
+    "angle-converter": <><path d="M4 20h16" /><path d="M4 20L16 7" /><path d="M12 20a8 8 0 0 0-2.6-5.9" /></>,
     // storage device: a drive case with two bays, each with a label slot and a status light
     "data-storage-converter": <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 12h16" /><path d="M8 8h5M8 16h5" /><circle cx="16.5" cy="8" r="0.8" /><circle cx="16.5" cy="16" r="0.8" /></>,
     // clock

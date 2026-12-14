@@ -201,7 +201,7 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
             "Exact arithmetic and rounding",
             "Input format and privacy",
         ],
-        related: ["length-converter", "time-arithmetic"],
+        related: ["length-converter", "time-arithmetic", "fuel-economy-converter"],
     },
     "data-storage-converter": {
         instruction: [
@@ -219,6 +219,95 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
             "Input format and privacy",
         ],
         related: ["base64-encoder-decoder", "percentage-calculator"],
+    },
+    "pressure-converter": {
+        instruction: [
+            "Enter an absolute pressure in Value as a plain decimal number, such as 2, 0.5 or 1250.",
+            "Choose the unit of that pressure in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a pressure",
+            "Absolute pressure, not gauge pressure",
+            "Defining factors and sources",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["weight-converter", "area-converter"],
+    },
+    "energy-converter": {
+        instruction: [
+            "Enter an energy amount in Value as a plain decimal number, such as -2, 0.5 or 1250; a minus sign is allowed.",
+            "Choose the unit of that amount in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert an energy amount",
+            "Positive, negative and zero amounts",
+            "Energy, not power",
+            "Calorie and BTU variants, defining factors and sources",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["percentage-calculator", "power-converter"],
+    },
+    "power-converter": {
+        instruction: [
+            "Enter a power in Value as a plain decimal number, such as -2, 0.5 or 1250; a minus sign is allowed.",
+            "Choose the unit of that power in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a power",
+            "Positive, negative and zero values",
+            "Mechanical and metric horsepower",
+            "Power, not energy",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["energy-converter", "percentage-calculator"],
+    },
+    "fuel-economy-converter": {
+        instruction: [
+            "Enter a fuel economy figure in Value as a plain decimal number greater than zero, such as 2, 0.5 or 1250.",
+            "Choose the unit of that figure in From, picking US or Imperial miles per gallon to match the gallon it was measured in, and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a fuel economy figure",
+            "Efficiency and consumption",
+            "US and Imperial gallons, defining factors and sources",
+            "Values greater than zero",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["speed-converter", "volume-converter"],
+    },
+    "angle-converter": {
+        instruction: [
+            "Enter an angle in Value as a plain decimal number, such as -90, 0.5 or 360; a minus sign is allowed.",
+            "Choose the unit of that angle in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding or approximation notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Enter and convert an angle",
+            "Supported units and defining relationships",
+            "Signed and multi-turn angles",
+            "Exact rational conversion and rounding",
+            "Radian approximation and the certified pi interval",
+            "Input limits and privacy",
+        ],
+        related: ["area-converter", "calculator"],
     },
     "percentage-calculator": {
         instruction: [

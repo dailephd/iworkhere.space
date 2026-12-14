@@ -19,6 +19,11 @@ const TOOL_SLUG = [
     "word-character-counter", "qr-code-generator",
     "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html",
     "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter",
+    "pressure-converter",
+    "energy-converter",
+    "power-converter",
+    "fuel-economy-converter",
+    "angle-converter",
 ];
 const WITH_EXAMPLE = ["compress-pdf", "pdf-to-image", "images-to-pdf", "image-resizer", "image-converter", "merge-pdf", "split-pdf", "image-compressor", "heic-converter"];
 const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
@@ -189,13 +194,13 @@ test.describe("tool page content order and hierarchy (AUD-009, 017, 018, 037)", 
 });
 
 test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
-    test("all seven canonical categories and 35 plain-language descriptions are intact", async ({ page }) => {
+    test("all seven canonical categories and 40 plain-language descriptions are intact", async ({ page }) => {
         await page.goto("/discover");
         const title = await page.locator("#discover-category-title ~ ul h3").allTextContents();
         expect(title).toEqual(["PDF Tools", "Text Tools", "Math Tools", "Converters", "Time Tools", "Image Tools", "Developer Tools"]);
         await page.goto("/");
         const description = await page.locator('main a[href^="/tool/"]').evaluateAll(list => list.map(a => (a.textContent ?? "").replace(/\s+/g, " ").trim()));
-        expect(description).toHaveLength(35);
+        expect(description).toHaveLength(40);
         const localDescription = "Convert Markdown to HTML or HTML to Markdown locally in your browser.";
         const localCopy = description.filter(text => text.includes("locally in your browser"));
         expect(localCopy).toHaveLength(1);
@@ -226,7 +231,7 @@ test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
     test("a multi-tool category keeps its choice list", async ({ page }) => {
         await page.goto("/category/converter");
         await expect(page.locator("#category-guidance-title")).toHaveText("Choosing a tool");
-        await expect(page.locator("#category-guidance-title ~ ul li")).toHaveCount(7);
+        await expect(page.locator("#category-guidance-title ~ ul li")).toHaveCount(12);
     });
 });
 

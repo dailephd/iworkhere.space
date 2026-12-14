@@ -4,6 +4,7 @@ import {
     compareRational,
     divideRational,
     formatConverterResult,
+    formatConverterRoundedResult,
     multiplyRational,
     parseConverterDecimal,
     rational,
@@ -201,5 +202,108 @@ describe("formatConverterResult", () => {
         expect(format(big("1"), ten(100))).toEqual(exact(`0.${"0".repeat(99)}1`));
         expect(format(big("1"), ten(101))).toEqual(outOfRange);
         expect(format(big("1"), big("3") * ten(101))).toEqual(outOfRange);
+    });
+});
+
+// v0.8.0: the forced-rounding presentation used by approximate Angle results. Every expected text below is written out by
+// hand from the value's decimal expansion (18 significant digits, halves away from zero), not produced by the code under test.
+describe("formatConverterRoundedResult", () => {
+    const forced = (numerator: bigint, denominator: bigint) => formatConverterRoundedResult(rational(numerator, denominator));
+
+    it("forces a terminating value through the rounded presentation while the ordinary formatter keeps it exact", () => {
+        expect(forced(big("1"), big("8"))).toEqual(approximate("0.125"));
+        expect(format(big("1"), big("8"))).toEqual(exact("0.125"));
+        expect(forced(big("-1"), big("8"))).toEqual(approximate("-0.125"));
+        expect(forced(big("360"), big("1"))).toEqual(approximate("360"));
+        expect(format(big("360"), big("1"))).toEqual(exact("360"));
+        expect(forced(big("-5463"), big("20"))).toEqual(approximate("-273.15"));
+        expect(format(big("-5463"), big("20"))).toEqual(exact("-273.15"));
+    });
+
+    it("keeps zero canonical and exact, including a normalized negative zero", () => {
+        expect(forced(big("0"), big("1"))).toEqual(exact("0"));
+        expect(forced(big("0"), big("-7"))).toEqual(exact("0"));
+        expect(formatConverterRoundedResult(raw("0"))).toEqual(exact("0"));
+    });
+
+    it.each([
+        ["1", "3", "0.333333333333333333"],
+        ["-1", "3", "-0.333333333333333333"],
+        ["2", "3", "0.666666666666666667"],
+        ["-2", "3", "-0.666666666666666667"],
+        ["1", "7", "0.142857142857142857"],
+        ["10", "9", "1.11111111111111111"],
+        ["1", "360", "0.00277777777777777778"],
+    ])("rounds the nonterminating %s/%s exactly as the ordinary formatter does", (numerator, denominator, text) => {
+        expect(forced(big(numerator), big(denominator))).toEqual(approximate(text));
+        expect(format(big(numerator), big(denominator))).toEqual(approximate(text));
+    });
+
+    it("rounds a tie away from zero in both signs", () => {
+        expect(forced(big("1234567890123456785"), big("1"))).toEqual(approximate("1234567890123456790"));
+        expect(forced(big("-1234567890123456785"), big("1"))).toEqual(approximate("-1234567890123456790"));
+        // The same 19-digit integers are terminating, so the ordinary formatter keeps every digit.
+        expect(format(big("1234567890123456785"), big("1"))).toEqual(exact("1234567890123456785"));
+        expect(format(big("-1234567890123456785"), big("1"))).toEqual(exact("-1234567890123456785"));
+    });
+
+    it("rounds just below a tie down and just above a tie up", () => {
+        expect(forced(big("1234567890123456784"), big("1"))).toEqual(approximate("1234567890123456780"));
+        expect(forced(big("1234567890123456786"), big("1"))).toEqual(approximate("1234567890123456790"));
+        expect(forced(big("-1234567890123456784"), big("1"))).toEqual(approximate("-1234567890123456780"));
+        expect(forced(big("-1234567890123456786"), big("1"))).toEqual(approximate("-1234567890123456790"));
+        // 1.234567890123456785 minus or plus one part in 10^30.
+        expect(forced(big("1234567890123456784999999999999"), ten(30))).toEqual(approximate("1.23456789012345678"));
+        expect(forced(big("1234567890123456785000000000001"), ten(30))).toEqual(approximate("1.23456789012345679"));
+        expect(forced(big("1234567890123456785"), ten(18))).toEqual(approximate("1.23456789012345679"));
+        expect(forced(big("-1234567890123456785"), ten(18))).toEqual(approximate("-1.23456789012345679"));
+    });
+
+    it("carries a rounding up across an integer digit boundary", () => {
+        expect(forced(big("9999999999999999995"), ten(18))).toEqual(approximate("10"));
+        expect(forced(big("-9999999999999999995"), ten(18))).toEqual(approximate("-10"));
+        expect(forced(big("9999999999999999994"), ten(18))).toEqual(approximate("9.99999999999999999"));
+        expect(forced(big("99999999999999999995"), big("1"))).toEqual(approximate("100000000000000000000"));
+        // -0.009999999999999999995: eighteen nines followed by a half, so the magnitude carries to 0.01.
+        expect(forced(big("-999999999999999999500"), ten(23))).toEqual(approximate("-0.01"));
+    });
+
+    it("writes small values in plain decimal without an exponent", () => {
+        expect(forced(big("1"), ten(30))).toEqual(approximate(`0.${"0".repeat(29)}1`));
+        expect(forced(big("-1"), big("3") * ten(30))).toEqual(approximate(`-0.${"0".repeat(30)}333333333333333333`));
+        expect(forced(big("2"), big("3") * ten(40))).toEqual(approximate(`0.${"0".repeat(40)}666666666666666667`));
+        const text = forced(big("1"), big("7") * ten(20));
+        expect(text.ok && text.text).not.toMatch(/e|E/);
+    });
+
+    it("keeps every digit of a value that fits in 18 significant digits", () => {
+        expect(forced(big("123456789012345678"), big("1"))).toEqual(approximate("123456789012345678"));
+        expect(forced(big("-123456789012345678"), ten(17))).toEqual(approximate("-1.23456789012345678"));
+        expect(forced(big("1000000000000000000000000000000"), big("1"))).toEqual(approximate("1000000000000000000000000000000"));
+    });
+
+    it("applies the 48 integer digit bound after rounding", () => {
+        expect(forced(big("5") * ten(47), big("1"))).toEqual(approximate(`5${"0".repeat(47)}`));
+        expect(forced(-big("5") * ten(47), big("1"))).toEqual(approximate(`-5${"0".repeat(47)}`));
+        // 48 nines round up to 10^48, which has 49 integer digits; the ordinary formatter still writes the exact 48 nines.
+        expect(forced(ten(48) - big("1"), big("1"))).toEqual(outOfRange);
+        expect(format(ten(48) - big("1"), big("1"))).toEqual(exact("9".repeat(48)));
+        expect(forced(ten(48), big("1"))).toEqual(outOfRange);
+        expect(forced(-ten(49), big("3"))).toEqual(outOfRange);
+    });
+
+    it("applies the 100 fractional digit bound instead of showing zero or truncating", () => {
+        expect(forced(big("1"), big("3") * ten(82))).toEqual(approximate(`0.${"0".repeat(82)}333333333333333333`));
+        expect(forced(big("-1"), big("3") * ten(82))).toEqual(approximate(`-0.${"0".repeat(82)}333333333333333333`));
+        expect(forced(big("1"), big("3") * ten(83))).toEqual(outOfRange);
+        expect(forced(big("1"), ten(101))).toEqual(outOfRange);
+        expect(forced(big("-1"), ten(101))).toEqual(outOfRange);
+    });
+
+    it("leaves the ordinary formatter's terminating range rejection unchanged", () => {
+        // An exact expansion needing 101 places is rejected, never rounded to fit.
+        expect(format(big("1"), ten(101))).toEqual(outOfRange);
+        expect(format(big("1"), big("2535301200456458802993406410752"))).toEqual(outOfRange);
+        expect(format(big("1"), ten(100))).toEqual(exact(`0.${"0".repeat(99)}1`));
     });
 });

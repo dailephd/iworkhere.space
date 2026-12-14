@@ -20,7 +20,7 @@ const TOOL_ROUTE = [
     "/tool/timestamp-date-converter", "/tool/age-calculator", "/tool/percentage-calculator",
     "/tool/calculator", "/tool/merge-pdf", "/tool/compress-pdf", "/tool/heic-converter",
     "/tool/markdown-to-html", "/tool/regex-tester", "/tool/json-formatter",
-    "/tool/length-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter",
+    "/tool/length-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/fuel-economy-converter", "/tool/angle-converter",
 ];
 
 interface ResourceRecord {
