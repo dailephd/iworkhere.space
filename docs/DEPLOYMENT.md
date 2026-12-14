@@ -170,7 +170,10 @@ Recorded limitations, still open under DEF-02:
   connect, frame, image and form sources unrestricted. The Stytch browser SDK
   documents no CSP origins, and its sign-in journey cannot be qualified without
   live credentials.
-- Production responses can be verified only after an authorized deployment.
+- Production responses can be verified only after an authorized deployment. The
+  v0.8.0 release acceptance on 2026-12-14 confirmed the public application's
+  nonce policy and fixed headers, and the headers of anonymous Reporting
+  responses. It did not exercise enabled providers or a signed-in journey.
 
 ## Browser runtime assets
 
