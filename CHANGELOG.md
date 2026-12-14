@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.8.0 — Converter Utility Expansion (Wave 2)
+## v0.8.0 — Converter Utility Expansion (Wave 2) — 2026-12-14
 
 Public application package `0.8.0`; Dashboard and Reporting remain `0.1.0`.
 The numbered GitHub Release and Vercel Production deployment are separate
