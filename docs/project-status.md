@@ -12,10 +12,45 @@ Converters: 40 tools, twelve converter tools, seven categories, four workflows,
 the [roadmap](ROADMAP.md) and the change list in the
 [changelog](../CHANGELOG.md).
 
-This section describes the release source. Release-head CI and CodeQL, the
-merge, merged-master CI, the tag and numbered GitHub Release, Vercel Production
-deployment and post-release acceptance are separate records; each is recorded
-after it occurs.
+v0.8.0 was published on 2026-12-14. Release head
+`1048388e51899891a68d7848de04ee4a3566865e` passed all 18 required application
+jobs and CodeQL (JavaScript/TypeScript and Actions, no new alerts) on
+[PR #83](https://github.com/dailephd/iworkhere.space/pull/83). The Production
+configuration check passed before the Dashboard activation and again before the
+merge: the three support endpoint overrides were absent, AdSense was disabled
+and no TinyAdz mode was set. PR #83 merged at 19:11:18 UTC as
+`e319fc62ef6a6220d276c3181ae65ba8db2d4b93`, with the same tree as the release
+head; merged master passed all 18 jobs and both CodeQL analyses, each at the
+first attempt. Annotated tag `v0.8.0`
+(`fc4cf22ac53b27f5e8111381c577683f9e0fe829`) peels to the merge commit, and the
+[GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.8.0) was published at 20:29:56 UTC.
+
+The Dashboard reporting identity was activated from the release head before the
+merge. The release deployed these Production deployments from the merge commit;
+later commits to `master` create newer deployments of the same applications.
+
+| Application | Release Production deployment |
+| --- | --- |
+| Public | `dpl_AuzRhNzm6d3pJwSHCWi15doycZyk` |
+| Dashboard | `dpl_AVGX1Wq8ezq1MPHdZw5xEirbktEx` |
+| Reporting | `dpl_2frwp3ti6sthCDFmidk7QLcbEMn8` |
+
+Read-only, synthetic acceptance against `https://iworkhere.space` passed 669 of
+669 checks: the 58 public URLs and titles, redirects and missing routes,
+response security headers, service worker policy, the five new converters
+including refusals and warmed offline use, input privacy and the absence of
+advertising. Anonymous access to the Dashboard and to the Reporting tool
+endpoint was refused.
+
+Not established by this acceptance: physical devices; human visual review;
+signed-in Dashboard use; Production database-backed rendering; live Reporting
+OAuth; and a live service-worker upgrade across two releases (the hosted
+transition lane passed). A few valid long Fuel Economy inputs are reported as
+out of the display range, and no matched performance baseline exists. The
+earlier `compress-pdf` timing watch item stays open. Persistent isolated staging
+remains unprovisioned.
+
+### Pre-release history
 
 - Implementation candidate `b51ef5962f1e432b8334528e970d397350df3317` (master
   base `a6e05a1d6114df2502d91e95513e1fc84b26ed7b`) went through pre-release
@@ -30,14 +65,10 @@ after it occurs.
   that test and changes nothing else. Only the two failed lanes were
   requalified, in full, in a local Linux container (AdSense 725 passed and 123
   skipped; Preview 727 passed and 121 skipped; no failures). The other results
-  above were carried forward, not rerun. No hosted CI or CodeQL result exists
-  for this commit; the release head requires its own.
-- **Release ordering:** the matching Dashboard reporting identity must be
-  deployed before or with the public application.
-- Limitations: a few valid long Fuel Economy inputs are reported as out of the
-  display range; authenticated Preview acceptance is not claimed (persistent
-  isolated staging is not provisioned); physical-device acceptance is not
-  claimed; no matched performance baseline exists.
+  above were carried forward, not rerun. That commit had no hosted CI or CodeQL
+  result of its own; the release head, above, ran both.
+- The theme test's hydration race was corrected by that commit. Authenticated
+  Preview acceptance is not claimed.
 - Residual obligations: DEF-02, DEF-12, DEF-14, DEF-15, DEF-16, DEF-21 and
   DEF-24 are carried forward. Nine historical master CodeQL alerts (#13 to #21)
   remain open.

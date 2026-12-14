@@ -6,7 +6,8 @@
 
 The current application version is `0.8.0` — Converter Utility Expansion
 (Wave 2). Deployment and numbered GitHub Release publication are tracked
-separately: v0.7.0 was published and deployed on 2026-12-12,
+separately: v0.8.0 was published and deployed on 2026-12-14,
+v0.7.0 on 2026-12-12,
 v0.6.1 on 2026-12-09,
 v0.6.0 on 2026-12-05 and
 v0.5.0 on 2026-12-03. Dashboard and Reporting remain at `0.1.0`.
@@ -864,8 +865,8 @@ Prove exact defining ratios and domain bounds with independent numerical tests, 
 
 ## Version 0.8.0 — Converter Utility Expansion (Wave 2)
 
-**Status: v0.8.0 scope implemented. Publication and deployment are recorded
-separately** in [project status](project-status.md).
+**Status: v0.8.0 published and deployed on 2026-12-14** with the limits recorded
+in [project status](project-status.md).
 
 ### Goal and scope
 
@@ -1207,7 +1208,7 @@ v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         ↓
 v0.7.0  Converter Utility Expansion (Wave 1)
         ↓
-v0.8.0  Converter Utility Expansion (Wave 2)
+v0.8.0  Converter Utility Expansion (Wave 2) (released 2026-12-14)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1289,8 +1290,8 @@ Where a version has unresolved planning decisions, resolve them before its imple
 ## Next planning action
 
 Current checkpoint: v0.8.0 delivers the second converter wave (40 tools, seven
-categories, 58 sitemap URLs). Publication, deployment and post-release
-acceptance are recorded in [project status](project-status.md) as they occur.
+categories, 58 sitemap URLs). It was published, deployed and accepted in
+Production on 2026-12-14; see [project status](project-status.md).
 v0.7.0 was published, deployed and closed out on 2026-12-12.
 Currency remains deferred.
 

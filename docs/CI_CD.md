@@ -410,8 +410,10 @@ validation requirements are unchanged by this documentation record.
 The release head requires its own 18 application jobs and CodeQL, and merged
 master requires its own campaign. Earlier readiness evidence belongs to earlier
 commits and does not qualify the release head; see
-[project status](project-status.md) for what it covered. The DEF-21 watch item
-below stays open.
+[project status](project-status.md) for what it covered. For the v0.8.0 release,
+head `1048388e51899891a68d7848de04ee4a3566865e` and merged master
+`e319fc62ef6a6220d276c3181ae65ba8db2d4b93` each passed all 18 jobs and both
+CodeQL analyses at the first attempt. The DEF-21 watch item below stays open.
 
 ### v0.7.0 release gates
 

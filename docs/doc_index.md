@@ -233,7 +233,8 @@ production-license release gate. The generated positive fixture is within the fr
 ## 1. Overview
 
 The current application source is v0.8.0. GitHub Release and deployment
-records are verified separately. v0.6.1 was published on 2026-12-09 and its
+records are verified separately. v0.8.0 was published on 2026-12-14 and v0.7.0
+on 2026-12-12. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
 published on 2026-12-05 and v0.5.0 on 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and
 v0.4.3 (2026-10-21); publication and Vercel deployment remain separate records. The v0.4.3 frozen five-batch plan

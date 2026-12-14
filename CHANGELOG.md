@@ -3,8 +3,8 @@
 ## v0.8.0 — Converter Utility Expansion (Wave 2) — 2026-12-14
 
 Public application package `0.8.0`; Dashboard and Reporting remain `0.1.0`.
-The numbered GitHub Release and Vercel Production deployment are separate
-records. See [project status](docs/project-status.md).
+Published as [GitHub Release v0.8.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.8.0) and deployed to Vercel Production on
+2026-12-14. See [project status](docs/project-status.md).
 
 ### Added
 

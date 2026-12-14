@@ -6,9 +6,10 @@ Tailwind CSS.
 The current application version is **v0.8.0 — Converter Utility Expansion
 (Wave 2)**. It contains 40 registered utilities across seven populated
 categories, including twelve converter tools, with four browser-local workflows,
-a Guide finder and 58 canonical sitemap URLs. The numbered GitHub Release and
-Production deployment are recorded separately in
-[project status](docs/project-status.md).
+a Guide finder and 58 canonical sitemap URLs.
+[v0.8.0 was released](https://github.com/dailephd/iworkhere.space/releases/tag/v0.8.0) and deployed on 2026-12-14; see
+[project status](docs/project-status.md) for the publication record and its
+limits.
 
 v0.8.0 adds five converters to the Converters category:
 
