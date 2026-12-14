@@ -71,6 +71,7 @@ async function openRoute(page: Page, appearance: Appearance, route: string): Pro
     await expect(page.locator("html")).toHaveAttribute("data-palette", appearance.palette);
     await expect(page.locator("html")).toHaveAttribute("data-theme", appearance.id === "onedark" ? "onedark" : appearance.mode);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await waitForHydration(page);
 }
 async function shot(page: Page, name: string, toolOnly = false): Promise<void> {
     if (!shotDir) return;
