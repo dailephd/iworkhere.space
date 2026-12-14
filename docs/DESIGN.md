@@ -2,8 +2,8 @@
 
 ## v0.8.0 converter interface (planned 2026-12-13; implemented on the development branch)
 
-The five planned converters use the v0.7.0 converter interface below with the
-existing ToolSurface and tokens; no new styling, palette or layout is planned.
+The five converters use the v0.7.0 converter interface below with the existing
+ToolSurface and tokens; no new styling, palette or layout was added.
 Approximate Angle results are marked visibly and for screen readers, and Angle
 replaces the closing disclaimer sentence with one that says radian conversions
 may be approximate. The replacement uses the optional `resultDisclaimer` text

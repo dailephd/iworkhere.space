@@ -1,8 +1,7 @@
 # Module: Angle Converter
 
-Status: implemented and verified (v0.8.0). This page was written before the
-implementation and states the contract its unit, browser and mutation tests
-check.
+Status: implemented (v0.8.0), not yet released. This page states the contract
+that the unit, browser and mutation tests check.
 
 `src/module/tool/converter/angleConverter.ts` is the pure domain module for
 `angle-converter` (v0.8.0). It has no React or browser dependency, imports

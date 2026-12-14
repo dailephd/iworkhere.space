@@ -117,6 +117,24 @@ See [third-party notices](../../THIRD_PARTY_NOTICES.md) and the internal
 **Group:** src/module
 
 <!-- section-id: representative-file -->
+v0.8.0 appends five converters in this order, after Data Storage Converter:
+Pressure (`pressure-converter`), Energy (`energy-converter`), Power
+(`power-converter`), Fuel Economy (`fuel-economy-converter`) and Angle
+(`angle-converter`). Each is category `converter`, `client-only` + `offline`,
+`statePolicy: { persist: "none", shareableQuery: false }`, `adsEligible: false`,
+with a literal lazy binding:
+
+| Tool | Description | Tags (besides `unit-conversion`) | Specification |
+|---|---|---|---|
+| Pressure | Convert between metric and customary pressure units. | `pressure`, `pascal`, `psi`, `bar`, `atmosphere`, `torr` | [PressureConverter](PressureConverter.md) |
+| Energy | Convert between joules, watt-hours, calories and British thermal units. | `energy`, `joule`, `kwh`, `calorie`, `btu` | [EnergyConverter](EnergyConverter.md) |
+| Power | Convert between watts, kilowatts, megawatts and distinct horsepower units. | `power`, `watt`, `kilowatt`, `megawatt`, `horsepower` | [PowerConverter](PowerConverter.md) |
+| Fuel Economy | Convert vehicle fuel efficiency and consumption between US, Imperial and metric units. | `fuel-economy`, `fuel-consumption`, `mpg`, `imperial-gallon`, `km-l`, `l-100km` | [FuelEconomyConverter](FuelEconomyConverter.md) |
+| Angle | Convert between degrees, radians, gradians, turns and angular subdivisions. | `angle`, `degree`, `radian`, `gradian`, `arcminute`, `arcsecond` | [AngleConverter](AngleConverter.md) |
+
+The registry now holds 40 tools, twelve of them converters. No earlier
+registration moves.
+
 ## Representative File
 
 `src/module/tool/registry.ts`

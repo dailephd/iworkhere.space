@@ -116,7 +116,7 @@ requests take the same path:
 There is no sign check. Every spelling of zero, including `-0`, returns `0`.
 
 Input grammar and bounds are those of Converter Arithmetic: at most 64 UTF-16
-code units after the outer trim, an optional sign, at most 30 integer and 24
+code units before the outer trim, an optional sign, at most 30 integer and 24
 fractional ASCII digits, no commas, inner spaces or exponents. Results that end
 are shown in full: 1 mechanical horsepower is 0.74569987158227022 kW and 1
 metric horsepower is 0.73549875 kW. Any other result is rounded once to 18

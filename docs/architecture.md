@@ -2,7 +2,7 @@
 
 ## v0.8.0 converter architecture (planned 2026-12-13; implemented on the development branch)
 
-Planned additions to the existing `src/module/tool/converter/` family: Pressure,
+Additions to the existing `src/module/tool/converter/` family: Pressure,
 Energy, Power, Fuel Economy and Angle. Each quantity owns its units, factors,
 validation, typed errors and result in its own pure module; no converter imports
 another converter's domain module. `converterArithmetic.ts`, `ConverterForm`,
@@ -49,6 +49,15 @@ same 18 significant digits and otherwise report `precision-unresolved`. It is th
 only consumer of `formatConverterRoundedResult` and of the optional
 `resultDisclaimer`; the nine earlier converters render the default disclaimer
 unchanged.
+
+Ten quantity domains now share `converterArithmetic.ts` and `ConverterForm`: the
+five from v0.7.0 and these five. The Converters category holds twelve tools,
+those ten plus Length and Weight, which keep their separate implementations in
+`src/module/tool/everyday/`. Catalog integration reuses the existing owners
+(registry, literal lazy bindings, category guidance, usage guides, Guide finder,
+Home icons and the generated Dashboard reporting identity). The four layers,
+routes, service worker, storage, observability, API and database are unchanged,
+and there is no new runtime dependency.
 
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 

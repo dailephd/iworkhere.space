@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.8.0 — Converter Utility Expansion (Wave 2) — Unreleased
+
+Implemented in source; not released or deployed. The public application package
+stays `0.7.0` until release preparation; Dashboard and Reporting remain `0.1.0`.
+
+### Added
+
+- Pressure Converter: Pa, kPa, MPa, bar, mbar, standard atmospheres, psi and Torr, as nonnegative absolute pressure (no gauge-to-absolute conversion or mmHg).
+- Energy Converter: J, kJ, MJ, Wh, kWh, thermochemical calories and kilocalories and International Table BTU, for signed values.
+- Power Converter: W, kW, MW, mechanical horsepower and metric horsepower as distinct units, for signed values.
+- Fuel Economy Converter: US mpg, Imperial mpg, km/L and L/100 km, converting fuel efficiency and consumption reciprocally for values greater than zero.
+- Angle Converter: degrees, radians, gradians, turns, arcminutes and arcseconds, signed and multi-turn. Nonzero conversions between radians and other units use a certified rational enclosure of pi and are labelled approximate.
+
+### Changed
+
+- Converters holds twelve tools. The catalog is 40 tools, 58 canonical sitemap URLs, 52 page-title entries, 52 Guide finder nodes (44 recommendations, twelve converter choices) and 22 advertising-ineligible tools.
+- Search, related links, usage guides, catalog icons and the generated reporting identity include the five tools. The Speed guide and finder point to Fuel Economy.
+- The converter category guidance states which results are exact, rounded, approximate or out of the display range.
+- The five tools process values in the browser, are client-only and offline-capable, persist nothing, share no query state, are excluded from advertising and are not precached.
+- Existing tools keep their identities and behavior.
+
+### Compatibility
+
+- The private converter arithmetic adds a forced 18-significant-digit formatter used only by Angle, and the shared converter form adds an optional result disclaimer. Existing formatting and the other converters' presentation are unchanged. No new runtime dependency, persistence, API or service-worker change.
+- The matching Dashboard reporting identity must be deployed before or with the public application.
+
+### Limitations
+
+- Results are mathematical conversions of the entered value; they do not establish measurement accuracy.
+- A few valid long Fuel Economy inputs have an exact reciprocal needing more than 100 fraction digits and are reported as out of range rather than rounded.
+- Release qualification has not been performed. Authenticated Preview acceptance and physical-device acceptance are not claimed.
+
 ## v0.7.0 — Converter Utility Expansion — 2026-12-12
 
 Public application package `0.7.0`; Dashboard and Reporting remain `0.1.0`.

@@ -29,6 +29,25 @@ Storage, Pressure, Energy, Power, Fuel Economy and Angle. Consumer of
 | `formatConverterResult(value)` | Returns `{ ok: true, text, rounded }`, or `result-out-of-range`. |
 | `formatConverterRoundedResult(value)` | Always applies the 18-significant-digit rounding to a nonzero value, even one whose expansion terminates, and returns `rounded: true`; zero is `{ text: "0", rounded: false }`; or `result-out-of-range`. |
 
+Result and error types:
+
+```ts
+type ConverterErrorCode =
+    | "missing-value" | "invalid-value" | "input-out-of-range" | "invalid-unit"
+    | "negative-value" | "below-absolute-zero" | "result-out-of-range"
+    | "unsupported-arithmetic";
+type ConverterParseResult =
+    | { ok: true; value: Rational }
+    | { ok: false; code: ConverterErrorCode };
+type ConverterFormatResult =
+    | { ok: true; text: string; rounded: boolean }
+    | { ok: false; code: ConverterErrorCode };
+```
+
+A valid input does not guarantee a displayable result: the display bounds below
+still apply, and [Fuel Economy](FuelEconomyConverter.md#bounds-and-formatting)
+can reach them with accepted input.
+
 ## Input grammar and bounds
 
 Checked in this order:

@@ -82,13 +82,41 @@ is a separate decision.
   separate planner disposition ACCEPTED_AUTHORIZED_DEPENDENT_LAYOUT_CHANGE.
 - Live advertising remains disabled.
 
-## Next version — v0.8.0 (in development)
+## Next version — v0.8.0 (implemented, not released)
 
-v0.8.0 — Converter Utility Expansion (Wave 2) is planned as of 2026-12-13:
-Pressure, Energy, Power, Fuel Economy and Angle Converters. All five are
-implemented on the development branch; the release is not prepared, and the
-application version remains `0.7.0`. Scope and acceptance are
-in the [roadmap](ROADMAP.md).
+v0.8.0 — Converter Utility Expansion (Wave 2) adds Pressure, Energy, Power, Fuel
+Economy and Angle Converters. It was planned on 2026-12-13; the scope is in the
+[roadmap](ROADMAP.md) and the change list in the [changelog](../CHANGELOG.md).
+
+- **Published release:** v0.7.0, above, is still the released and deployed
+  version. Nothing in this section describes a release or deployment.
+- **Implementation:** complete on a local development branch as of 2026-12-14;
+  not pushed, merged, tagged or deployed. Package versions are unchanged.
+- **Catalog in this source:** 40 tools, twelve converter tools, seven
+  categories, four workflows, 58 sitemap URLs and 22 advertising-ineligible
+  tools. Ten converters share one arithmetic owner and one form; Length and
+  Weight keep their own implementations.
+- **Integrated implementation validation:** accepted on 2026-12-14 at feature
+  commit `8fb9bc4`: 7431 unit and component tests, independent numerical checks
+  over all 205 new ordered unit pairs, catalog inventories, warmed-offline,
+  privacy and telemetry journeys, intercepted advertising isolation and
+  preserved-page visual comparisons. This is local implementation evidence, not
+  release qualification. The later documentation reconciliation reworded the
+  converter category guidance and repeated typecheck, lint, unit tests, build and
+  the affected category browser checks.
+- **Not done:** pre-release readiness (clean install, hosted CI, CodeQL on the
+  exact candidate, full provider matrix, container gate, database and Reporting
+  qualification, dependency audit), version bump, pull request, tag, GitHub
+  Release and deployment.
+- **Release ordering:** the matching Dashboard reporting identity must be
+  deployed before or with the public application.
+- **Limitations:** a few valid long Fuel Economy inputs are reported as out of
+  the display range; no matched performance baseline exists; authenticated
+  Preview and physical-device acceptance are not claimed; live advertising stays
+  disabled.
+- **Residual obligations:** DEF-02, DEF-12, DEF-14, DEF-15, DEF-16, DEF-21 and
+  DEF-24 remain open and are carried forward; persistent isolated staging is
+  still not provisioned.
 
 ## v0.6.1 release record (2026-12-10 reconciliation)
 

@@ -863,14 +863,15 @@ Prove exact defining ratios and domain bounds with independent numerical tests, 
 
 ## Version 0.8.0 — Converter Utility Expansion (Wave 2)
 
-**Status: planned on 2026-12-13; not implemented.** The application version stays
-`0.7.0` until release preparation.
+**Status: planned on 2026-12-13; implemented and internally validated on a
+development branch on 2026-12-14; not released or deployed.** The application
+version stays `0.7.0` until release preparation.
 
 ### Goal and scope
 
 Add Pressure, Energy, Power, Fuel Economy and Angle Converters to the existing
 Converters category, each running entirely in the browser with no persisted or
-shared input. The expected catalog is 40 tools, 12 of them in Converters, seven
+shared input. The catalog is 40 tools, 12 of them in Converters, seven
 categories, four workflows and 58 canonical sitemap URLs. The existing registry,
 lazy component bindings and converter family are reused.
 
@@ -883,6 +884,14 @@ inventories and required CI. No new runtime dependencies, backend, API, database
 or category, no universal conversion engine, no changes to existing converter
 behavior, and no currency, authentication, payments, appearance work, staging
 provisioning or advertising activation.
+
+### Implementation status and next stages
+
+All five converters are implemented within this scope and these exclusions, and
+the implementation was reconciled against its public specifications. Pre-release
+readiness and release preparation are separate later stages that have not
+started. See [project status](project-status.md) and the
+[changelog](../CHANGELOG.md).
 
 ## Planned operational maintenance — persistent isolated staging
 
@@ -1200,7 +1209,7 @@ v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
         ↓
 v0.7.0  Converter Utility Expansion (Wave 1)
         ↓
-v0.8.0  Converter Utility Expansion (Wave 2) (planned)
+v0.8.0  Converter Utility Expansion (Wave 2) (implemented, not released)
 ```
 
 Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
@@ -1286,8 +1295,10 @@ resource closeout is complete. The first converter wave delivers 35 tools,
 seven categories and 53 sitemap URLs under the
 implementation plan. See
 [project status](project-status.md) for actual acceptance, retained verification
-capabilities and residual obligations. v0.8.0 is planned (2026-12-13) and not yet
-implemented, and Currency remains deferred.
+capabilities and residual obligations. v0.8.0 was planned on 2026-12-13 and is
+implemented on a development branch as of 2026-12-14; it is not released. Its
+next stage is pre-release readiness, which needs separate authorization.
+Currency remains deferred.
 
 Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the frozen implementation plan. The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
@@ -1381,10 +1392,10 @@ A second wave is proposed for v0.8.0: Pressure, Energy, Power, Angle and Fuel Ec
 The second wave remains a proposal, not frozen scope or a release promise. v0.5.0 and v0.6.0 are
 unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
 interface are recorded in the catalog proposal.
-Update 2026-12-13: the second wave is now assigned to v0.8.0 and is not yet
-implemented. See the v0.8.0 section above.
+Update 2026-12-14: the second wave is assigned to v0.8.0 and is implemented, not
+released. See the v0.8.0 section above.
 Currency remains deferred until its data/freshness/cache/failure/disclosure
-contract is designed and approved. No converter expansion is implemented here.
+contract is designed and approved.
 
 Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/guide` hub and their discovery links) is implemented locally on `feature/v0.4.4-site-quality`; the release, container gate and whole-site reconciliation remain Batch 6 work. Batch 6 verification (2026-10-27) found the container gate and one complete browser run still not green, so v0.4.4 is not release ready; see [project status](project-status.md) and the [implementation report](reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md).
 
