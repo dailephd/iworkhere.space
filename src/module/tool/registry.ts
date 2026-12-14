@@ -601,6 +601,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "angle-converter",
+        slug: "angle-converter",
+        name: "Angle Converter",
+        description: "Convert between degrees, radians, gradians, turns and angular subdivisions.",
+        category: "converter",
+        seo: {
+            title: "Angle Converter",
+            description: "Convert degrees, radians, gradians, turns, arcminutes and arcseconds locally in your browser, with clearly identified approximate results.",
+            canonicalPath: "/tool/angle-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["angle", "degree", "radian", "gradian", "arcminute", "arcsecond", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

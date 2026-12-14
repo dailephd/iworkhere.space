@@ -6,6 +6,17 @@ B1; used by Temperature, in B2 by Volume and Area, in B3 by Speed and in B4 by D
 calculation library: Percentage Calculator keeps its own arithmetic, and the
 Length and Weight converters are unchanged.
 
+In v0.8.0 the Pressure, Energy, Power and Fuel Economy converters use it
+without change. The Angle converter adds one export,
+`formatConverterRoundedResult`, for its approximate radian results (status:
+implemented and verified). The
+existing exports, limits, error codes and `formatConverterResult` behavior
+are unchanged.
+
+Consumers of `formatConverterResult`: Temperature, Volume, Area, Speed, Data
+Storage, Pressure, Energy, Power, Fuel Economy and Angle. Consumer of
+`formatConverterRoundedResult`: Angle only.
+
 ## API
 
 | Export | Contract |
@@ -16,6 +27,7 @@ Length and Weight converters are unchanged.
 | `compareRational(a, b)` | `-1`, `0` or `1`. |
 | `parseConverterDecimal(raw)` | Parses user text to an exact `Rational`, or returns a `ConverterErrorCode`. |
 | `formatConverterResult(value)` | Returns `{ ok: true, text, rounded }`, or `result-out-of-range`. |
+| `formatConverterRoundedResult(value)` | Always applies the 18-significant-digit rounding to a nonzero value, even one whose expansion terminates, and returns `rounded: true`; zero is `{ text: "0", rounded: false }`; or `result-out-of-range`. |
 
 ## Input grammar and bounds
 
@@ -39,7 +51,23 @@ Checked in this order:
 - Otherwise the value is rounded once to 18 significant digits, ties away from
   zero, using integer arithmetic only, with `rounded: true`.
 - Exponent notation and digit grouping are never produced. More than 48 integer
-  digits or 100 fraction digits is `result-out-of-range`.
+  digits or 100 fraction digits is `result-out-of-range`. A terminating value
+  that needs more than 100 fraction digits is also `result-out-of-range`; it
+  is never rounded instead.
+
+### Forced rounding
+
+`formatConverterRoundedResult` is the single owner of the 18-significant-digit
+rounding: `formatConverterResult` delegates its nonterminating branch to it,
+so there is one rounding algorithm. Called directly, it rounds any nonzero
+value, including a terminating one, and reports `rounded: true` to record that
+the rounded presentation was used even when no digit was discarded:
+1/8 is `0.125` with `rounded: true`, while `formatConverterResult` writes the
+same value as `0.125` with `rounded: false`. Zero stays the canonical exact
+`0`. Halves round away from zero, a carry may add an integer digit
+(9.999999999999999995 becomes `10`), and the same display bounds apply.
+Existing terminating results never pass through it. It takes no precision
+argument.
 
 ## Invariants
 
@@ -50,5 +78,10 @@ uses `BigInt(...)` calls rather than `n` literals.
 
 `converterArithmetic.test.ts` owns grammar, limits, missing `BigInt`,
 normalization, bounds, operations, comparison, rounding ties and carry, sign
-symmetry and the formatter limits. `toolLoadingBoundary.test.ts` keeps this
+symmetry and the formatter limits, and for the forced formatter: terminating
+values forced to the rounded presentation beside their unchanged ordinary
+formatting, zero, ties and near-ties in both signs, carry across an integer
+digit, small values, plain output without exponents and the range errors.
+`converterBound.test.ts` checks every ordered unit pair of every converter at
+the input extremes. `toolLoadingBoundary.test.ts` keeps this
 module out of metadata-only consumers such as the registry.

@@ -314,7 +314,7 @@ test("is listed on the homepage and the Converters category, found through searc
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(11);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(12);
     await finder.getByRole("button", { name: "Pressure", exact: true }).click();
     await expect(finder).toContainText(RATIONALE);
     await finder.locator(`a[href="${ROUTE}"]`).click();

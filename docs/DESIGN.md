@@ -1,17 +1,25 @@
 # Design system
 
-## v0.8.0 converter interface (planned 2026-12-13; not implemented)
+## v0.8.0 converter interface (planned 2026-12-13; implemented on the development branch)
 
 The five planned converters use the v0.7.0 converter interface below with the
 existing ToolSurface and tokens; no new styling, palette or layout is planned.
 Approximate Angle results are marked visibly and for screen readers, and Angle
 replaces the closing disclaimer sentence with one that says radian conversions
-may be approximate. Narrow layouts keep no horizontal overflow and wrap long
+may be approximate. The replacement uses the optional `resultDisclaimer` text
+of `ConverterForm` in the same paragraph, element and style; every other
+converter keeps the default sentence and renders unchanged. Angle shows
+"Rounded to 18 significant digits" for rounded results between non-radian
+units and "Approximate result, rounded to 18 significant digits." for nonzero
+results involving radians, through the existing rounded-notice slot; exact
+results show neither. Narrow layouts keep no horizontal overflow and wrap long
 results. Implementation status: Pressure renders the unchanged v0.7.0 interface
 with id prefix `pressure` and a gauge icon in the Home catalog, Energy with id
 prefix `energy` and a lightning icon, Power with id prefix `power` and an
 electrical-plug icon, and Fuel Economy with id prefix `fuel-economy` and a
-fuel-pump icon; none adds a token, style or layout. Angle is not implemented.
+fuel-pump icon, and Angle with id prefix `angle` and an icon of two rays and the
+arc between them, passing its own disclaimer through `resultDisclaimer`; none adds
+a token, style or layout.
 
 ## v0.7.0 converter interface (planned 2026-12-10; implemented in v0.7.0)
 

@@ -92,6 +92,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
         choice("energy", "Energy", "recommend-tool-energy-converter"),
         choice("power", "Power", "recommend-tool-power-converter"),
         choice("fuel-economy", "Fuel economy or consumption", "recommend-tool-fuel-economy-converter"),
+        choice("angle", "Angle", "recommend-tool-angle-converter"),
     ]),
     question("developer-task", "Which developer task?", [
         choice("json", "Format or validate JSON", "recommend-tool-json-formatter"),
@@ -140,6 +141,7 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
     toolRecommendation("energy-converter", "Converts positive or negative energy amounts between joules, kilojoules, megajoules, watt-hours, kilowatt-hours, thermochemical calories and International Table BTU using exact defining factors; power, electricity cost, duration and nutrition calculations are not included."),
     toolRecommendation("power-converter", "Converts positive or negative power between watts, kilowatts, megawatts, mechanical horsepower and metric horsepower using exact defining factors, keeping the two horsepower units distinct; energy, duration, torque, efficiency and electricity cost calculations are not included."),
     toolRecommendation("fuel-economy-converter", "Use Fuel Economy Converter to compare US or Imperial miles per gallon, kilometres per litre and litres per 100 kilometres."),
+    toolRecommendation("angle-converter", "Use Angle Converter to convert signed angles between degrees, radians, gradians, turns, arcminutes and arcseconds without normalizing multiple revolutions."),
     toolRecommendation("json-formatter", "Formats, minifies and validates strict JSON and never executes any of it."),
     toolRecommendation("qr-code-generator", "Encodes the text or URL you enter as a QR code and does not verify where it leads."),
     toolRecommendation("calculator", "Does basic arithmetic on ordinary JavaScript numbers."),

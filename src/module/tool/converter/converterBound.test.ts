@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ANGLE_UNIT_LIST, convertAngle } from "./angleConverter";
 import { AREA_UNIT_LIST, convertArea } from "./areaConverter";
 import { convertDataStorage, DATA_STORAGE_UNIT_LIST } from "./dataStorageConverter";
 import { convertEnergy, ENERGY_UNIT_LIST } from "./energyConverter";
@@ -38,17 +39,19 @@ const DOMAIN: Domain[] = [
     { name: "energy", unit: ENERGY_UNIT_LIST, convert: (raw, from, to) => convertEnergy(raw, from as never, to as never) },
     { name: "power", unit: POWER_UNIT_LIST, convert: (raw, from, to) => convertPower(raw, from as never, to as never) },
     { name: "fuel economy", unit: FUEL_ECONOMY_UNIT_LIST, convert: (raw, from, to) => convertFuelEconomy(raw, from as never, to as never) },
+    { name: "angle", unit: ANGLE_UNIT_LIST, convert: (raw, from, to) => convertAngle(raw, from as never, to as never) },
 ];
 
 describe("converter family result bounds across every ordered unit pair", () => {
-    it("covers the 591 ordered pairs of the nine converters, keeping the 422 pairs of the v0.7.0 five, the 486 of six, the 550 of seven and the 575 of eight", () => {
+    it("covers the 627 ordered pairs of the ten converters, keeping the 422 pairs of the v0.7.0 five, the 486 of six, the 550 of seven, the 575 of eight and the 591 of nine", () => {
         const count = DOMAIN.map(domain => domain.unit.length ** 2);
-        expect(count).toEqual([9, 144, 100, 25, 144, 64, 64, 25, 16]);
+        expect(count).toEqual([9, 144, 100, 25, 144, 64, 64, 25, 16, 36]);
         expect(count.slice(0, 5).reduce((sum, one) => sum + one, 0)).toBe(422);
         expect(count.slice(0, 6).reduce((sum, one) => sum + one, 0)).toBe(486);
         expect(count.slice(0, 7).reduce((sum, one) => sum + one, 0)).toBe(550);
         expect(count.slice(0, 8).reduce((sum, one) => sum + one, 0)).toBe(575);
-        expect(count.reduce((sum, one) => sum + one, 0)).toBe(591);
+        expect(count.slice(0, 9).reduce((sum, one) => sum + one, 0)).toBe(591);
+        expect(count.reduce((sum, one) => sum + one, 0)).toBe(627);
     });
 
     describe.each(DOMAIN)("$name", domain => {
@@ -65,8 +68,8 @@ describe("converter family result bounds across every ordered unit pair", () => 
         });
     });
 
-    // Energy and Power are the signed members of the new converters: their negative extrema obey the same bounds.
-    describe.each(["energy", "power"])("%s", name => {
+    // Energy, Power and Angle are the signed members of the new converters: their negative extrema obey the same bounds.
+    describe.each(["energy", "power", "angle"])("%s", name => {
         it.each([["largest negative", `-${LARGEST}`], ["smallest negative", `-${SMALLEST}`]])("converts the %s accepted input between every pair within the display bounds", (_name, raw) => {
             const signed = DOMAIN.find(domain => domain.name === name)!;
             for (const from of signed.unit) {
@@ -118,6 +121,27 @@ describe("converter family result bounds across every ordered unit pair", () => 
         it("reaches the range error only beyond 100 fractional digits", () => {
             expect(fuel.convert("633825300114114700748351602688", "km-l", "l-100km")).toMatchObject({ ok: true });
             expect(fuel.convert("830767497365572420564879412675.21536", "km-l", "l-100km")).toEqual({ ok: false, code: "result-out-of-range", field: "result" });
+        });
+    });
+
+    // Angle accepts zero and signed values; zero stays exact in every pair, and no accepted input reaches a range error or an
+    // unresolved radian interval. Its signed extrema are covered by the signed block above.
+    describe("angle", () => {
+        const angle = DOMAIN.find(domain => domain.name === "angle")!;
+
+        it.each([["zero", "0"], ["negative zero", "-0"]])("keeps the %s input exact in every pair", (_name, raw) => {
+            for (const from of angle.unit) {
+                for (const to of angle.unit) {
+                    expect(angle.convert(raw, from.id, to.id), `${from.id} -> ${to.id}`).toEqual({ ok: true, text: "0", rounded: false });
+                }
+            }
+        });
+
+        it("keeps the largest result, in arcseconds, within the integer bound and the smallest, in turns, within the fractional bound", () => {
+            expect(angle.convert(`-${LARGEST}`, "turn", "arcsec")).toEqual({ ok: true, text: "-1295999999999999999999999999999999999.999999999999999998704", rounded: false });
+            const smallest = angle.convert(SMALLEST, "arcsec", "turn");
+            expect(smallest).toMatchObject({ ok: true, rounded: true });
+            expect(smallest.text).toBe(`0.${"0".repeat(30)}771604938271604938`);
         });
     });
 });

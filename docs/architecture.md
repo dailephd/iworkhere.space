@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-## v0.8.0 converter architecture (planned 2026-12-13; not implemented)
+## v0.8.0 converter architecture (planned 2026-12-13; implemented on the development branch)
 
 Planned additions to the existing `src/module/tool/converter/` family: Pressure,
 Energy, Power, Fuel Economy and Angle. Each quantity owns its units, factors,
@@ -8,10 +8,22 @@ validation, typed errors and result in its own pure module; no converter imports
 another converter's domain module. `converterArithmetic.ts`, `ConverterForm`,
 `useClipboardResult`, the registry and the literal lazy bindings remain the
 owners, with no new layer, registry or runtime dependency. Two shared owners are
-planned to be extended additively for Angle: the arithmetic owner gains a forced
+extended additively for Angle: the arithmetic owner gains a forced
 rounding formatter for approximate radian results, leaving existing formatting
 unchanged, and `ConverterForm` gains an optional result disclaimer whose default
-is the current sentence. The form stays presentation-only. Implementation
+is the current sentence. The form stays presentation-only. Boundaries of these
+two extensions: `formatConverterRoundedResult` becomes the single owner of the
+18-significant-digit rounding and `formatConverterResult` delegates its
+nonterminating branch to it, so its results, the input and display limits and
+the shared `ConverterErrorCode` union stay unchanged; the optional
+`resultDisclaimer` prop changes only the disclaimer text, and the form gains no
+state, effect, unit inspection or module import. Angle keeps π, its interval
+conversion, its `precision-unresolved` error and the choice of rounding notice
+in `angleConverter.ts` and `AngleConverterTool.tsx`; no interval-arithmetic or
+symbolic engine is added ([Angle Converter](modules/AngleConverter.md),
+[AngleConverterTool](components/AngleConverterTool.md),
+[Converter Arithmetic](modules/ConverterArithmetic.md),
+[ConverterForm](components/ConverterForm.md)). Implementation
 status: Pressure is implemented as `pressureConverter.ts` and
 `PressureConverterTool.tsx` ([Pressure Converter](modules/PressureConverter.md),
 [PressureConverterTool](components/PressureConverterTool.md)), and Energy as
@@ -29,8 +41,14 @@ reciprocal conversion: efficiency units convert linearly through kilometres per
 litre and litres per 100 kilometres through 100 divided by the value, with every
 value required to be greater than zero and the positivity error kept local to the
 domain module. Each is registered with a literal lazy binding and rendered through
-the unchanged `ConverterForm`; neither shared owner changed. Angle is not
-implemented.
+the unchanged `ConverterForm`; neither shared owner changed for them. Angle is
+implemented as `angleConverter.ts` and `AngleConverterTool.tsx`: rational units
+convert exactly through turns, and nonzero conversions involving radians use a
+stored 80-place enclosure of π, show a result only when both ends round to the
+same 18 significant digits and otherwise report `precision-unresolved`. It is the
+only consumer of `formatConverterRoundedResult` and of the optional
+`resultDisclaimer`; the nine earlier converters render the default disclaimer
+unchanged.
 
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 

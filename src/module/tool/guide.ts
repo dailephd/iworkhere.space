@@ -209,6 +209,24 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         ],
         relatedToolId: ["speed-converter", "volume-converter"],
     },
+    "angle-converter": {
+        instruction: [
+            "Enter an angle in Value as a plain decimal number, such as -90, 0.5 or 360; a minus sign is allowed.",
+            "Choose the unit of that angle in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding or approximation notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        section: [
+            { heading: "Enter and convert an angle", text: "From describes the angle you entered and To describes the result. For example, 360 with From Degrees (°) and To Turns (turn) gives 1 turn, and 1 with From Degrees (°) and To Arcseconds (arcsec) gives 3600 arcsec. Swap units reverses the two units and keeps your number; select Convert again to see the new result." },
+            { heading: "Supported units and defining relationships", text: "One turn is one full revolution: 360 degrees, 400 gradians (gon) and 2π radians. A degree is 60 arcminutes and an arcminute is 60 arcseconds, so 1 degree is 3600 arcseconds; a gradian is exactly 0.9 degree, so 1 gon is 0.0025 turn. The radian is the SI unit of plane angle, and 1 degree is π/180 radian. These relationships follow the BIPM SI Brochure and the National Institute of Standards and Technology (NIST) SP 811." },
+            { heading: "Signed and multi-turn angles", text: "Positive and negative angles and zero are all accepted, and the sign is kept. An angle is never wrapped to one revolution: -720 degrees gives -2 turns, 720 degrees gives 2 turns and 450 degrees stays 450 degrees rather than becoming 90. The tool does not read degrees-minutes-seconds notation such as 10°30′, accept pi as input, compute sines or cosines, or decide a direction or reference line for you. A value of -0 is shown as 0." },
+            { heading: "Exact rational conversion and rounding", text: "Degrees, gradians, turns, arcminutes and arcseconds are exact fractions of one another, so a conversion between them uses exact arithmetic. A result whose decimal expansion ends is shown in full, such as 360 degrees = 400 gon. Any other result is rounded once to 18 significant digits, halves away from zero, and labelled Rounded to 18 significant digits: 1 degree is about 0.00277777777777777778 turn. Zero is exact for every pair of units, and converting a unit to itself, including radians to radians, returns your number unchanged." },
+            { heading: "Radian approximation and the certified pi interval", text: "A radian is 1/(2π) of a turn, and π is irrational, so a nonzero conversion between radians and any other unit has no exact decimal answer. The tool stores two fractions with 80 decimal places that are proven to lie just below and just above π; the stored value is not π itself. It converts with both, rounds each result to 18 significant digits, and shows the result only when the two agree, labelled Approximate result, rounded to 18 significant digits. For example, 180 degrees is approximately 3.14159265358979324 rad and 1 rad is approximately 57.2957795130823209 degrees. If the two ever disagreed, the tool would report that the result could not be determined at the supported precision instead of guessing." },
+            { heading: "Input limits and privacy", text: "Enter up to 30 digits before the decimal point and 24 after it, with an optional + or - sign. Commas, spaces inside the number, degree signs, unit names, pi and exponents such as 1e3 are rejected with a message under the field. A result can be longer than the input allows, so a very long result cannot always be entered again. Numerical precision does not make the original measurement more accurate. The conversion happens on this page: your value, units and result are not saved, placed in the page address or sent to site analytics or diagnostics, and reloading the page clears them." },
+        ],
+        relatedToolId: ["area-converter", "calculator"],
+    },
     "html-text-extractor": {
         instruction: [
             "Choose HTML to Text or Text to HTML.",

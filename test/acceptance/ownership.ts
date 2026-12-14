@@ -59,6 +59,7 @@ export const TOOL_JOURNEY: Readonly<Record<string, string>> = {
     "energy-converter": "v080-energy-converter",
     "power-converter": "v080-power-converter",
     "fuel-economy-converter": "v080-fuel-economy-converter",
+    "angle-converter": "v080-angle-converter",
 };
 
 /** Commands a hosted workflow must run. `${{ matrix.lane }}` covers the configured lanes in the provider matrix. */

@@ -94,11 +94,12 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(39)
+        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(40)
         expect(known.has("src/module/tool/converter/PressureConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/EnergyConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/PowerConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/FuelEconomyConverterTool.tsx")).toBe(true)
+        expect(known.has("src/module/tool/converter/AngleConverterTool.tsx")).toBe(true)
     })
 
     it("reaches the Pressure Converter only through its literal lazy binding", () => {
@@ -163,6 +164,22 @@ describe("tool loading boundary", () => {
         expect(known.get(RESOLVER)!).not.toMatch(/^\s*import\s[^(]*FuelEconomyConverter/m)
         // The pure domain module imports only the shared converter arithmetic, never the Volume or Speed converter.
         expect(importTarget(known.get(FUEL_ECONOMY[1])!)).toEqual(["./converterArithmetic"])
+    })
+
+    it("reaches the Angle Converter only through its literal lazy binding", () => {
+        const ANGLE = ["src/module/tool/converter/AngleConverterTool.tsx", "src/module/tool/converter/angleConverter.ts"]
+        const importer = [...known.entries()].flatMap(([file, source]) => importTarget(source)
+            .filter(specifier => ANGLE.includes(resolveTarget(file, specifier, known) ?? ""))
+            .map(specifier => `${file} -> ${specifier}`))
+        expect(importer.sort()).toEqual([
+            "src/module/tool/componentRegistry.client.tsx -> ./converter/AngleConverterTool",
+            "src/module/tool/converter/AngleConverterTool.tsx -> ./angleConverter",
+        ])
+        // The resolver's only reference is the dynamic import, never a static one.
+        expect(known.get(RESOLVER)!).toContain('dynamic(() => import("./converter/AngleConverterTool").then(module => module.AngleConverterTool))')
+        expect(known.get(RESOLVER)!).not.toMatch(/^\s*import\s[^(]*AngleConverter/m)
+        // The pure domain module imports only the shared converter arithmetic; its test-visible helpers reach no other module.
+        expect(importTarget(known.get(ANGLE[1])!)).toEqual(["./converterArithmetic"])
     })
 
     it("keeps tool implementations and the resolver out of every metadata-only consumer", () => {

@@ -49,6 +49,7 @@ const EXPECTED_BINDING: Record<string, [string, string]> = {
     "energy-converter": ["./converter/EnergyConverterTool", "EnergyConverterTool"],
     "power-converter": ["./converter/PowerConverterTool", "PowerConverterTool"],
     "fuel-economy-converter": ["./converter/FuelEconomyConverterTool", "FuelEconomyConverterTool"],
+    "angle-converter": ["./converter/AngleConverterTool", "AngleConverterTool"],
 }
 
 const toolDirectory = path.resolve(__dirname)

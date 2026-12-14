@@ -40,6 +40,7 @@ import { convertEnergy } from "./converter/energyConverter";
 import { convertPower } from "./converter/powerConverter";
 import { FuelEconomyConverterTool } from "./converter/FuelEconomyConverterTool";
 import { convertFuelEconomy } from "./converter/fuelEconomyConverter";
+import { convertAngle } from "./converter/angleConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -942,4 +943,46 @@ it("verifies the QR Code Generator size limit, its error message and its control
     const buttons = [...host.querySelectorAll("button")].map(button => button.textContent);
     for (const label of ["Generate QR code", "Reset"]) { expect(buttons).toContain(label); expect(guide.instruction.join(" ")).toContain(label); }
     expect(guide.instruction.join(" ")).toContain("Download PNG");
+});
+
+it.each([
+    ["360", "deg", "turn", "1", false, "360 with From Degrees (°) and To Turns (turn) gives 1 turn"],
+    ["1", "deg", "arcsec", "3600", false, "1 with From Degrees (°) and To Arcseconds (arcsec) gives 3600 arcsec"],
+    ["360", "deg", "gon", "400", false, "360 degrees = 400 gon"],
+    ["1", "gon", "turn", "0.0025", false, "1 gon is 0.0025 turn"],
+    ["1", "gon", "deg", "0.9", false, "a gradian is exactly 0.9 degree"],
+    ["-720", "deg", "turn", "-2", false, "-720 degrees gives -2 turns"],
+    ["720", "deg", "turn", "2", false, "720 degrees gives 2 turns"],
+    ["450", "deg", "deg", "450", false, "450 degrees stays 450 degrees"],
+    ["1", "deg", "turn", "0.00277777777777777778", true, "1 degree is about 0.00277777777777777778 turn"],
+    ["180", "deg", "rad", "3.14159265358979324", true, "180 degrees is approximately 3.14159265358979324 rad"],
+    ["1", "rad", "deg", "57.2957795130823209", true, "1 rad is approximately 57.2957795130823209 degrees"],
+] as const)("verifies the angle guide example %s %s to %s through convertAngle", (raw, from, to, value, rounded, phrase) => {
+    expect(convertAngle(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("angle-converter")).toContain(phrase);
+});
+
+it("verifies the angle guide's exactness, approximation, notation and input claims through convertAngle", () => {
+    const prose = proseOf("angle-converter");
+    // Zero is exact for every pair and a same-unit request, radians included, returns the number unchanged.
+    for (const from of ["deg", "rad", "gon", "turn", "arcmin", "arcsec"] as const) {
+        expect(convertAngle("0", from, "rad")).toEqual({ ok: true, text: "0", rounded: false });
+        expect(convertAngle("-12.5", from, from)).toEqual({ ok: true, text: "-12.5", rounded: false });
+    }
+    expect(convertAngle("-0", "rad", "deg")).toEqual({ ok: true, text: "0", rounded: false });
+    expect(prose).toContain("Zero is exact for every pair of units");
+    expect(prose).toContain("including radians to radians, returns your number unchanged");
+    // Nonzero radian conversions are labelled approximate; the stored enclosure is not claimed to be π.
+    expect(convertAngle("90", "deg", "rad")).toMatchObject({ ok: true, rounded: true });
+    expect(prose).toContain("the stored value is not π itself");
+    expect(prose).toContain("Approximate result, rounded to 18 significant digits");
+    expect(prose).toContain("could not be determined at the supported precision instead of guessing");
+    expect(prose).toContain("Numerical precision does not make the original measurement more accurate");
+    // Unsupported notation is rejected rather than interpreted.
+    for (const rejected of ["pi", "2pi", "180°", "10°30′", "10 30", "1e3", "1,000"]) expect(convertAngle(rejected, "deg", "rad")).toMatchObject({ ok: false, code: "invalid-value" });
+    expect(prose).toContain("does not read degrees-minutes-seconds notation");
+    expect(convertAngle("1".repeat(31), "deg", "rad")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertAngle(`-0.${"1".repeat(25)}`, "deg", "rad")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it");
+    expect(getToolGuide("angle-converter")!.relatedToolId).toEqual(["area-converter", "calculator"]);
 });

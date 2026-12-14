@@ -21,6 +21,7 @@ const toolCase: ToolCase[] = [
     { slug: "energy-converter", name: "Energy Converter" },
     { slug: "power-converter", name: "Power Converter" },
     { slug: "fuel-economy-converter", name: "Fuel Economy Converter" },
+    { slug: "angle-converter", name: "Angle Converter" },
 ];
 
 async function settle(page: Page) {
@@ -176,6 +177,19 @@ for (const tool of toolCase) {
             await page.locator("#fuel-economy-value").fill("8642.9753");
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#fuel-economy-result-value")).toHaveText("7196.78241069599044 mpg (US)");
+        } else if (tool.slug === "angle-converter") {
+            // Editing, changing units, Swap and a rejected symbolic value emit nothing; one successful Convert emits one identity-only execution.
+            await page.locator("#angle-to").selectOption("gon");
+            await page.locator("#angle-swap").click();
+            await page.locator("#angle-swap").click();
+            await page.locator("#angle-from").selectOption("deg");
+            await page.locator("#angle-to").selectOption("rad");
+            await page.locator("#angle-value").fill("pi");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#angle-value-error")).toHaveText("Enter a plain decimal number, such as -90, 0.5 or 360.");
+            await page.locator("#angle-value").fill("-5791.3579");
+            await page.getByRole("button", { name: "Convert", exact: true }).click();
+            await expect(page.locator("#angle-result-value")).toHaveText("-101.078263516384514 rad");
         } else {
             await page.locator("#json-input").fill('{"private":"synthetic-marker"}');
             await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -343,6 +357,22 @@ for (const tool of toolCase) {
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
             for (const value of ["8642.9753", "7196.78241069599044", "mpg (US)", "mpg-us", "mpg-imp", "Imperial", "km-l", "non-positive"]) expect(JSON.stringify(metric)).not.toContain(value);
+        }
+        if (tool.slug === "angle-converter") {
+            await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+            const copyStart = metric.length;
+            await page.locator("#angle-copy").click();
+            await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+            await settle(page);
+            const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
+            expect(copied).toHaveLength(1);
+            for (const item of copied) {
+                expect(item).toMatchObject({ event: "tool_result_copied" });
+                if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
+            }
+            expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
+            // Identity only: no value, result, unit, notice, approximation flag or pi bound reaches telemetry.
+            for (const value of ["5791.3579", "101.078263516384514", "\"rad\"", "\"deg\"", "\"gon\"", "Approximate", "rounded", "3.14159265358979323846", "precision-unresolved", "invalid-value", "\"pi\""]) expect(JSON.stringify(metric), value).not.toContain(value);
         }
         if (tool.slug === "temperature-converter") {
             await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);

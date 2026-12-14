@@ -46,6 +46,8 @@ export interface ConverterFormProp {
     emptyResultText: string;
     result: ConverterFormResult | null;
     roundedNotice: string;
+    /** Closing disclaimer text of the result surface; when omitted the default sentence is shown. */
+    resultDisclaimer?: string;
     copyState: ConverterCopyState;
     onValueChange: (value: string) => void;
     onFromChange: (unit: string) => void;
@@ -55,6 +57,8 @@ export interface ConverterFormProp {
     onReset: () => void;
     onCopy: () => void;
 }
+
+const DEFAULT_RESULT_DISCLAIMER = "Exact mathematical conversion of the entered value does not establish measurement accuracy.";
 
 interface UnitFieldProp {
     id: string;
@@ -211,7 +215,7 @@ export function ConverterForm(prop: ConverterFormProp): React.ReactElement {
                     ) : null}
                 </div>
                 <p className="text-xs text-[var(--text-muted)]">
-                    Exact mathematical conversion of the entered value does not establish measurement accuracy.
+                    {prop.resultDisclaimer ?? DEFAULT_RESULT_DISCLAIMER}
                 </p>
             </ToolSurface>
         </div>

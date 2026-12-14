@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 
 /**
- * v0.8.0: a warmed, service-worker-controlled Pressure, Energy, Power or Fuel Economy Converter keeps working offline without navigation.
+ * v0.8.0: a warmed, service-worker-controlled Pressure, Energy, Power, Fuel Economy or Angle Converter keeps working offline without navigation.
  * Nothing here claims that a tool this browser has never loaded works offline, and the worker must not precache a tool.
  */
 
@@ -10,6 +10,7 @@ const PATH = "/tool/pressure-converter";
 const ENERGY_PATH = "/tool/energy-converter";
 const POWER_PATH = "/tool/power-converter";
 const FUEL_ECONOMY_PATH = "/tool/fuel-economy-converter";
+const ANGLE_PATH = "/tool/angle-converter";
 
 async function settle(page: Page) {
     await page.waitForLoadState("networkidle");
@@ -430,6 +431,117 @@ test("the installed worker does not precache the Fuel Economy Converter, and an 
         await expect(page.getByRole("heading", { level: 1, name: "Fuel Economy Converter" })).toHaveCount(0);
         await context.setOffline(false);
         expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === FUEL_ECONOMY_PATH)).toEqual([]);
+    } finally {
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("warmed controlled Angle Converter converts approximately and exactly, rejects pi, copies, swaps and resets offline", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(ANGLE_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === ANGLE_PATH)).toBe(true);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { angleDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        // Radians involve pi: both ends of the certified interval round to the same 18 digits, labelled approximate.
+        await page.locator("#angle-value").fill("180");
+        await page.locator("#angle-convert").click();
+        await expect(page.locator("#angle-result-value")).toHaveText("3.14159265358979324 rad");
+        await expect(page.locator("#angle-rounded-notice")).toHaveText("Approximate result, rounded to 18 significant digits.");
+        await expect(page.locator('[aria-label="Angle result"] > p:last-child')).toHaveText("Conversions involving radians may be approximate. Mathematical precision does not establish measurement accuracy.");
+        await page.locator("#angle-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("3.14159265358979324 rad");
+        // Swap keeps the raw value and does not convert.
+        await page.locator("#angle-swap").click();
+        await expect(page.locator("#angle-from")).toHaveValue("rad");
+        await expect(page.locator("#angle-to")).toHaveValue("deg");
+        await expect(page.locator("#angle-value")).toHaveValue("180");
+        await expect(page.locator("#angle-result-value")).toHaveCount(0);
+        // A multi-turn negative angle is exact and never wrapped.
+        await page.locator("#angle-from").selectOption("deg");
+        await page.locator("#angle-to").selectOption("turn");
+        await page.locator("#angle-value").fill("-720");
+        await page.locator("#angle-value").press("Enter");
+        await expect(page.locator("#angle-result-value")).toHaveText("-2 turn");
+        await expect(page.locator("#angle-rounded-notice")).toHaveCount(0);
+        await page.locator("#angle-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("-2 turn");
+        // Symbolic pi is not accepted as input.
+        await page.locator("#angle-value").fill("pi");
+        await page.locator("#angle-convert").click();
+        await expect(page.locator("#angle-value-error")).toHaveText("Enter a plain decimal number, such as -90, 0.5 or 360.");
+        await expect(page.locator("#angle-value")).toBeFocused();
+        await expect(page.locator("#angle-result-value")).toHaveCount(0);
+        await page.locator("#angle-reset").click();
+        await expect(page.locator("#angle-value")).toBeFocused();
+        await expect(page.locator("#angle-value")).toHaveValue("");
+        await expect(page.locator("#angle-from")).toHaveValue("deg");
+        await expect(page.locator("#angle-to")).toHaveValue("rad");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#angle-value").fill("1");
+        await page.locator("#angle-from").selectOption("rad");
+        await page.locator("#angle-to").selectOption("deg");
+        await page.locator("#angle-convert").click();
+        await expect(page.locator("#angle-result-value")).toHaveText("57.2957795130823209 °");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "angleDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === ANGLE_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+            for (const value of ["3.14159", "57.29577", "arcsec", "turn"]) expect(url).not.toContain(value);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("angle-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("the installed worker does not precache the Angle Converter, and an unvisited Angle Converter is not claimed offline", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const page = await context.newPage();
+    try {
+        await page.goto("/");
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        const keyList = await cacheKeyList(page);
+        expect(keyList.length).toBeGreaterThan(0);
+        expect(keyList.filter(url => new URL(url).pathname === ANGLE_PATH)).toEqual([]);
+        expect(keyList.filter(url => /angle/i.test(url))).toEqual([]);
+
+        // Offline, the never-visited route is not served from a precache: the worker answers with its fixed message.
+        await context.setOffline(true);
+        const response = await page.goto(ANGLE_PATH);
+        expect(response?.status()).toBe(503);
+        await expect(page.locator("body")).toContainText("This page is not available offline. Reconnect and try again.");
+        await expect(page.getByRole("heading", { level: 1, name: "Angle Converter" })).toHaveCount(0);
+        await context.setOffline(false);
+        expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === ANGLE_PATH)).toEqual([]);
     } finally {
         await context.setOffline(false);
         await context.close();

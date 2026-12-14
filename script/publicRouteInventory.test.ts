@@ -11,11 +11,11 @@ const guideRoute = [
 ];
 
 describe("public sitemap route inventory", () => {
-  it("expects the 57 canonical public routes, including workflows, privacy, about and contact exactly once", () => {
+  it("expects the 58 canonical public routes, including workflows, privacy, about and contact exactly once", () => {
     const expectedUrls = getExpectedPublicSitemapUrls();
 
-    expect(expectedUrls).toHaveLength(57);
-    expect(new Set(expectedUrls).size).toBe(57);
+    expect(expectedUrls).toHaveLength(58);
+    expect(new Set(expectedUrls).size).toBe(58);
     expect(expectedUrls.filter(url => url === `${origin}/tool/temperature-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/volume-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/area-converter`)).toHaveLength(1);
@@ -25,6 +25,7 @@ describe("public sitemap route inventory", () => {
     expect(expectedUrls.filter(url => url === `${origin}/tool/energy-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/power-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/fuel-economy-converter`)).toHaveLength(1);
+    expect(expectedUrls.filter(url => url === `${origin}/tool/angle-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/timestamp-date-converter`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/age-calculator`)).toHaveLength(1);
     expect(expectedUrls.filter(url => url === `${origin}/tool/percentage-calculator`)).toHaveLength(1);

@@ -291,6 +291,24 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         ],
         related: ["speed-converter", "volume-converter"],
     },
+    "angle-converter": {
+        instruction: [
+            "Enter an angle in Value as a plain decimal number, such as -90, 0.5 or 360; a minus sign is allowed.",
+            "Choose the unit of that angle in From and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding or approximation notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Enter and convert an angle",
+            "Supported units and defining relationships",
+            "Signed and multi-turn angles",
+            "Exact rational conversion and rounding",
+            "Radian approximation and the certified pi interval",
+            "Input limits and privacy",
+        ],
+        related: ["area-converter", "calculator"],
+    },
     "percentage-calculator": {
         instruction: [
             "Choose the calculation in Calculation type; the two value labels change to match it.",

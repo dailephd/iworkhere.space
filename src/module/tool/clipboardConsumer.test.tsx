@@ -22,6 +22,7 @@ import { PressureConverterTool } from "./converter/PressureConverterTool";
 import { EnergyConverterTool } from "./converter/EnergyConverterTool";
 import { PowerConverterTool } from "./converter/PowerConverterTool";
 import { FuelEconomyConverterTool } from "./converter/FuelEconomyConverterTool";
+import { AngleConverterTool } from "./converter/AngleConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -332,6 +333,19 @@ const CONSUMER: readonly Consumer[] = [
         },
     },
     {
+        name: "AngleConverterTool", component: AngleConverterTool, toolId: "angle-converter", slug: "angle-converter",
+        boundary: "AngleConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#angle-value", "360"); await choose("#angle-to", "turn"); await pressId("angle-convert"); },
+        targets: single("result", () => pressId("angle-copy"), () => "1 turn", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#angle-value", "720"),
+            mode: () => choose("#angle-to", "gon"),
+            swap: () => pressId("angle-swap"),
+            replace: () => pressId("angle-convert"),
+            reset: () => pressId("angle-reset"),
+        },
+    },
+    {
         name: "AgeCalculatorTool", component: AgeCalculatorTool, toolId: "age-calculator", slug: "age-calculator",
         boundary: "AgeCalculatorTool.handleCopy", failureText: "Copying failed. Select the results above and copy them manually.",
         produce: async () => { await type("#age-birth-date", "1990-06-15"); await type("#age-reference-date", "2026-12-03"); await pressId("age-calculate"); },
@@ -550,13 +564,13 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
 });
 
 const EXPECTED_CONSUMER = [
-    "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "EnergyConverterTool", "FuelEconomyConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
+    "AgeCalculatorTool", "AngleConverterTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "EnergyConverterTool", "FuelEconomyConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
     "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "PowerConverterTool", "PressureConverterTool", "SpeedConverterTool", "TemperatureConverterTool",
     "TimestampDateConverterTool", "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
 ];
 
 it("covers every production clipboard consumer exactly once", () => {
-    expect(EXPECTED_CONSUMER).toHaveLength(21);
+    expect(EXPECTED_CONSUMER).toHaveLength(22);
     expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual(EXPECTED_CONSUMER);
 });
 

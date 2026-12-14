@@ -178,7 +178,7 @@ function plainDecimal(negative: boolean, coefficient: bigint, placeCount: number
 
 /**
  * A value with a terminating decimal expansion is written exactly. Any other value is rounded once to
- * 18 significant digits, ties away from zero.
+ * 18 significant digits, ties away from zero, by formatConverterRoundedResult.
  */
 export function formatConverterResult(value: Rational): ConverterFormatResult {
     const zero = BigInt(0);
@@ -196,6 +196,23 @@ export function formatConverterResult(value: Rational): ConverterFormatResult {
         }
         return plainDecimal(negative, (numerator * powerOfTen(exactPlaceCount)) / denominator, exactPlaceCount, false);
     }
+
+    return formatConverterRoundedResult(value);
+}
+
+/**
+ * The single owner of the 18-significant-digit rounding, ties away from zero. A nonzero value is always rounded and
+ * reported with rounded: true, even when its expansion terminates within 18 digits; zero stays the exact "0".
+ * Used directly only where a result is known to be approximate (Angle radian conversions).
+ */
+export function formatConverterRoundedResult(value: Rational): ConverterFormatResult {
+    const zero = BigInt(0);
+    if (value.numerator === zero) {
+        return { ok: true, text: "0", rounded: false };
+    }
+    const negative = value.numerator < zero;
+    const numerator = absolute(value.numerator);
+    const denominator = value.denominator;
 
     const placeCount = ROUNDED_SIGNIFICANT_DIGITS - 1 - decimalOrder(numerator, denominator);
     const scaledNumerator = placeCount > 0 ? numerator * powerOfTen(placeCount) : numerator;

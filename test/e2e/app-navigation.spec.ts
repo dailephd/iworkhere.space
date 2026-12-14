@@ -23,19 +23,19 @@ test("home loads with one main landmark", async ({ page }) => {
         await expect(imageSection.locator(`a[href="/tool/${slug}"]`)).toHaveCount(1);
     }
     // The 30 registry cards appear exactly once each; Home has no other tool entry points.
-    await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(39);
+    await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(40);
     await expect(page.getByRole("main").locator('a.catalog-card').filter({ hasText: /Image Resizer/ })).toHaveAttribute("href", "/tool/image-resizer");
     await expect(page.getByRole("main").locator('[data-featured-task]')).toHaveCount(0);
-    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(39);
+    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(40);
 });
 
-test("discover exposes all 39 registered tools and reachable routes", async ({ page }) => {
+test("discover exposes all 40 registered tools and reachable routes", async ({ page }) => {
     expect((await page.goto("/discover"))?.status()).toBe(200);
     const catalog = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(catalog).toHaveCount(39);
+    await expect(catalog).toHaveCount(40);
     test.setTimeout(60_000);
     const reached = new Set<string>();
-    for (let index = 0; index < 39; index += 1) {
+    for (let index = 0; index < 40; index += 1) {
         if (index > 0) await page.goto("/discover");
         await expect(page.getByRole("button", { name: "Themes", exact: true })).toBeEnabled();
         await catalog.nth(index).click();
@@ -52,6 +52,7 @@ test("discover exposes all 39 registered tools and reachable routes", async ({ p
         "/tool/energy-converter",
         "/tool/power-converter",
         "/tool/fuel-economy-converter",
+        "/tool/angle-converter",
     ].sort());
 });
 

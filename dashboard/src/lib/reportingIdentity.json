@@ -5,6 +5,10 @@
       "route": "/tool/age-calculator"
     },
     {
+      "id": "angle-converter",
+      "route": "/tool/angle-converter"
+    },
+    {
       "id": "area-converter",
       "route": "/tool/area-converter"
     },
@@ -172,6 +176,7 @@
     "/guide",
     "/privacy",
     "/tool/age-calculator",
+    "/tool/angle-converter",
     "/tool/area-converter",
     "/tool/base64-encoder-decoder",
     "/tool/calculator",

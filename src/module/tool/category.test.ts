@@ -152,6 +152,14 @@ describe("category guidance", () => {
         // Fuel economy is now covered, so the limitation no longer claims it is unsupported.
         expect(getToolCategoryDefinition("converter").guidance.limitation).not.toMatch(/no [^,;]*fuel economy/)
         expect(getToolCategoryDefinition("converter").guidance.choice.map(one => one.toolId)).toContain("fuel-economy-converter")
+        // Angle is covered; the limitation separates the precision regimes instead of claiming every result is exact.
+        expect(getToolCategoryDefinition("converter").guidance.choice.map(one => one.toolId)).toContain("angle-converter")
+        expect(getToolCategoryDefinition("converter").guidance.limitation).not.toMatch(/no [^,;]*angle/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Length and weight results are rounded to at most six decimal places using ordinary numbers/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/exact rational arithmetic: a result is shown exactly when its decimal expansion ends and is otherwise rounded to 18 significant digits/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Fuel economy converts distance per volume and volume per distance reciprocally/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Conversions between radians and other angle units involve pi, which is irrational, so they are approximate/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no currency conversion/)
         expect(getToolCategoryDefinition("developer").guidance.limitation).toMatch(/do not run, debug or compile code/)
     })
 })
@@ -181,7 +189,7 @@ describe("single category identity owner", () => {
 })
 
 it("migrates the public converter title and labels without accepting the historical id", () => {
-    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy between units." });
+    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles between units." });
     expect(getToolCategoryLabel("converter")).toBe("Converters");
     expect(getToolCategoryLabel("developer")).toBe("Developer Tools");
     expect(isToolCategory("everyday")).toBe(false);
