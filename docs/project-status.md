@@ -516,8 +516,9 @@ Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long
 
 ## Application inventory
 
-The public application package is `0.7.0` and uses Next.js 16.4.6. Its catalog
-has 35 tools (seven converters) in seven categories, 53 sitemap URLs, 47 registry
+The public application package is `0.7.0` and uses Next.js 16.4.6. The source
+also implements v0.8.0 (see "Next version" above), with 40 tools and 58 sitemap
+URLs. The published v0.7.0 catalog has 35 tools (seven converters) in seven categories, 53 sitemap URLs, 47 registry
 titles, 47 Guide finder nodes (39 recommendations) and 17 advertising-ineligible
 tools. The paragraphs below describe earlier catalogs.
 Dashboard and Reporting are independent applications at `0.1.0`.
