@@ -29,6 +29,10 @@
       "route": "/tool/energy-converter"
     },
     {
+      "id": "fuel-economy-converter",
+      "route": "/tool/fuel-economy-converter"
+    },
+    {
       "id": "hash-generator",
       "route": "/tool/hash-generator"
     },
@@ -174,6 +178,7 @@
     "/tool/compress-pdf",
     "/tool/data-storage-converter",
     "/tool/energy-converter",
+    "/tool/fuel-economy-converter",
     "/tool/hash-generator",
     "/tool/heic-converter",
     "/tool/html-text-extractor",

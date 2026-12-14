@@ -50,6 +50,7 @@ const tool_component: Record<RegisteredToolId, ComponentType<ToolComponentProp>>
     "pressure-converter": dynamic(() => import("./converter/PressureConverterTool").then(module => module.PressureConverterTool)),
     "energy-converter": dynamic(() => import("./converter/EnergyConverterTool").then(module => module.EnergyConverterTool)),
     "power-converter": dynamic(() => import("./converter/PowerConverterTool").then(module => module.PowerConverterTool)),
+    "fuel-economy-converter": dynamic(() => import("./converter/FuelEconomyConverterTool").then(module => module.FuelEconomyConverterTool)),
 };
 
 /** Returns the bound implementation for a registered tool id, or undefined for any other string. */

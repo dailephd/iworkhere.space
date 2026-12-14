@@ -21,6 +21,7 @@ import { DataStorageConverterTool } from "./converter/DataStorageConverterTool";
 import { PressureConverterTool } from "./converter/PressureConverterTool";
 import { EnergyConverterTool } from "./converter/EnergyConverterTool";
 import { PowerConverterTool } from "./converter/PowerConverterTool";
+import { FuelEconomyConverterTool } from "./converter/FuelEconomyConverterTool";
 import { PercentageCalculatorTool } from "./math/PercentageCalculatorTool";
 import { HtmlTextExtractorTool } from "./text/HtmlTextExtractorTool";
 import { MarkdownToHtmlTool } from "./text/MarkdownToHtmlTool";
@@ -318,6 +319,19 @@ const CONSUMER: readonly Consumer[] = [
         },
     },
     {
+        name: "FuelEconomyConverterTool", component: FuelEconomyConverterTool, toolId: "fuel-economy-converter", slug: "fuel-economy-converter",
+        boundary: "FuelEconomyConverterTool.handleCopy", failureText: "Copying failed. Select the result above and copy it manually.",
+        produce: async () => { await type("#fuel-economy-value", "20"); await choose("#fuel-economy-from", "km-l"); await pressId("fuel-economy-convert"); },
+        targets: single("result", () => pressId("fuel-economy-copy"), () => "5 L/100 km", statusSays("Result copied to the clipboard.")),
+        invalidator: {
+            edit: () => type("#fuel-economy-value", "10"),
+            mode: () => choose("#fuel-economy-to", "mpg-imp"),
+            swap: () => pressId("fuel-economy-swap"),
+            replace: () => pressId("fuel-economy-convert"),
+            reset: () => pressId("fuel-economy-reset"),
+        },
+    },
+    {
         name: "AgeCalculatorTool", component: AgeCalculatorTool, toolId: "age-calculator", slug: "age-calculator",
         boundary: "AgeCalculatorTool.handleCopy", failureText: "Copying failed. Select the results above and copy them manually.",
         produce: async () => { await type("#age-birth-date", "1990-06-15"); await type("#age-reference-date", "2026-12-03"); await pressId("age-calculate"); },
@@ -536,13 +550,13 @@ describe.each(CONSUMER)("$name clipboard integration", consumer => {
 });
 
 const EXPECTED_CONSUMER = [
-    "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "EnergyConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
+    "AgeCalculatorTool", "AreaConverterTool", "Base64Tool", "DataStorageConverterTool", "EnergyConverterTool", "FuelEconomyConverterTool", "HashGeneratorTool", "HtmlTextExtractorTool", "JsonFormatterTool", "JwtDecoderTool",
     "MarkdownToHtmlTool", "PasswordGeneratorTool", "PercentageCalculatorTool", "PowerConverterTool", "PressureConverterTool", "SpeedConverterTool", "TemperatureConverterTool",
     "TimestampDateConverterTool", "UrlCodecTool", "UuidGeneratorTool", "VolumeConverterTool",
 ];
 
 it("covers every production clipboard consumer exactly once", () => {
-    expect(EXPECTED_CONSUMER).toHaveLength(20);
+    expect(EXPECTED_CONSUMER).toHaveLength(21);
     expect(CONSUMER.map(consumer => consumer.name).sort()).toEqual(EXPECTED_CONSUMER);
 });
 

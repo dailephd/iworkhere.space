@@ -338,7 +338,7 @@ test("is listed on the homepage and the Converters category, found through searc
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(10);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(11);
     await finder.getByRole("button", { name: "Power", exact: true }).click();
     await expect(finder).toContainText(RATIONALE);
     await finder.locator(`a[href="${ROUTE}"]`).click();
@@ -368,10 +368,10 @@ test("relates the Energy Converter and the Percentage Calculator, and the guide 
     await expect(page.getByRole("heading", { level: 1, name: "Power Converter" })).toBeVisible();
 });
 
-test("Fuel Economy, Angle and Currency converters remain absent", async ({ page, request }) => {
-    for (const path of ["/tool/fuel-economy-converter", "/tool/angle-converter", "/tool/currency-converter"]) {
+test("Angle and Currency converters remain absent", async ({ page, request }) => {
+    for (const path of ["/tool/angle-converter", "/tool/currency-converter"]) {
         expect((await request.get(path)).status(), path).toBe(404);
     }
     await page.goto("/category/converter");
-    await expect(page.getByRole("main")).not.toContainText(/Fuel Economy Converter|Angle Converter|Currency Converter/);
+    await expect(page.getByRole("main")).not.toContainText(/Angle Converter|Currency Converter/);
 });

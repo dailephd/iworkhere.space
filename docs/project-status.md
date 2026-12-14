@@ -85,9 +85,9 @@ is a separate decision.
 ## Next version — v0.8.0 (planned, not implemented)
 
 v0.8.0 — Converter Utility Expansion (Wave 2) is planned as of 2026-12-13:
-Pressure, Energy, Power, Fuel Economy and Angle Converters. Pressure, Energy and
-Power Converters are implemented on the development branch; Fuel Economy and
-Angle are not, and the application version remains `0.7.0`. Scope and acceptance are
+Pressure, Energy, Power, Fuel Economy and Angle Converters. Pressure, Energy,
+Power and Fuel Economy Converters are implemented on the development branch;
+Angle is not, and the application version remains `0.7.0`. Scope and acceptance are
 in the [roadmap](ROADMAP.md).
 
 ## v0.6.1 release record (2026-12-10 reconciliation)

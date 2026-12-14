@@ -21,9 +21,16 @@ status: Pressure is implemented as `pressureConverter.ts` and
 quantity of the wave, and Power as `powerConverter.ts` and `PowerConverterTool.tsx`
 ([Power Converter](modules/PowerConverter.md),
 [PowerConverterTool](components/PowerConverterTool.md)), with mechanical and metric
-horsepower as two distinct units. Each is registered with a literal lazy binding
-and rendered through the unchanged `ConverterForm`; neither shared owner changed.
-Fuel Economy and Angle are not implemented.
+horsepower as two distinct units, and Fuel Economy as `fuelEconomyConverter.ts`
+and `FuelEconomyConverterTool.tsx`
+([Fuel Economy Converter](modules/FuelEconomyConverter.md),
+[FuelEconomyConverterTool](components/FuelEconomyConverterTool.md)), the first
+reciprocal conversion: efficiency units convert linearly through kilometres per
+litre and litres per 100 kilometres through 100 divided by the value, with every
+value required to be greater than zero and the positivity error kept local to the
+domain module. Each is registered with a literal lazy binding and rendered through
+the unchanged `ConverterForm`; neither shared owner changed. Angle is not
+implemented.
 
 ## v0.7.0 converter architecture (planned 2026-12-10; implemented in v0.7.0)
 

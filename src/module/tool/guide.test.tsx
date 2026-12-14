@@ -201,7 +201,7 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
             "Exact arithmetic and rounding",
             "Input format and privacy",
         ],
-        related: ["length-converter", "time-arithmetic"],
+        related: ["length-converter", "time-arithmetic", "fuel-economy-converter"],
     },
     "data-storage-converter": {
         instruction: [
@@ -272,6 +272,24 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
             "Input format and privacy",
         ],
         related: ["energy-converter", "percentage-calculator"],
+    },
+    "fuel-economy-converter": {
+        instruction: [
+            "Enter a fuel economy figure in Value as a plain decimal number greater than zero, such as 2, 0.5 or 1250.",
+            "Choose the unit of that figure in From, picking US or Imperial miles per gallon to match the gallon it was measured in, and the unit you want in To.",
+            "Select Convert or press Enter; nothing is converted while you type.",
+            "Read the result and, where shown, the rounding notice.",
+            "Select Copy result to copy the number and unit, Swap units to reverse From and To, or Reset to start again.",
+        ],
+        heading: [
+            "Convert a fuel economy figure",
+            "Efficiency and consumption",
+            "US and Imperial gallons, defining factors and sources",
+            "Values greater than zero",
+            "Exact arithmetic and rounding",
+            "Input format and privacy",
+        ],
+        related: ["speed-converter", "volume-converter"],
     },
     "percentage-calculator": {
         instruction: [

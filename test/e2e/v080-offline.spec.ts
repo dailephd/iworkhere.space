@@ -2,13 +2,14 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 
 /**
- * v0.8.0: a warmed, service-worker-controlled Pressure, Energy or Power Converter keeps working offline without navigation.
+ * v0.8.0: a warmed, service-worker-controlled Pressure, Energy, Power or Fuel Economy Converter keeps working offline without navigation.
  * Nothing here claims that a tool this browser has never loaded works offline, and the worker must not precache a tool.
  */
 
 const PATH = "/tool/pressure-converter";
 const ENERGY_PATH = "/tool/energy-converter";
 const POWER_PATH = "/tool/power-converter";
+const FUEL_ECONOMY_PATH = "/tool/fuel-economy-converter";
 
 async function settle(page: Page) {
     await page.waitForLoadState("networkidle");
@@ -321,6 +322,114 @@ test("the installed worker does not precache the Power Converter, and an unvisit
         await expect(page.getByRole("heading", { level: 1, name: "Power Converter" })).toHaveCount(0);
         await context.setOffline(false);
         expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === POWER_PATH)).toEqual([]);
+    } finally {
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("warmed controlled Fuel Economy Converter converts reciprocally and exactly, rejects nonpositive input, copies, swaps and resets offline", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const page = await context.newPage();
+    const requestList: string[] = [];
+    const failureList: string[] = [];
+    page.on("request", request => requestList.push(request.url()));
+    page.on("pageerror", error => failureList.push(error.message));
+    page.on("console", message => { if (message.type() === "error") failureList.push(message.text()); });
+    try {
+        await page.goto(FUEL_ECONOMY_PATH);
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        // The worker never claims open pages; the next navigation is controlled.
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname === FUEL_ECONOMY_PATH)).toBe(true);
+        expect((await cacheKeyList(page)).some(url => new URL(url).pathname.startsWith("/_next/static/"))).toBe(true);
+        await page.evaluate(() => { Object.assign(window, { fuelEconomyDocument: "preserved" }); });
+        const start = requestList.length;
+        await context.setOffline(true);
+
+        // Reciprocal: 30 US mpg = 112903/14400 L/100 km, which never terminates.
+        await page.locator("#fuel-economy-value").fill("30");
+        await page.locator("#fuel-economy-convert").click();
+        await expect(page.locator("#fuel-economy-result-value")).toHaveText("7.84048611111111111 L/100 km");
+        await expect(page.locator("#fuel-economy-rounded-notice")).toHaveText("Rounded to 18 significant digits");
+        await page.locator("#fuel-economy-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("7.84048611111111111 L/100 km");
+        // Swap keeps the raw value and does not convert.
+        await page.locator("#fuel-economy-swap").click();
+        await expect(page.locator("#fuel-economy-from")).toHaveValue("l-100km");
+        await expect(page.locator("#fuel-economy-to")).toHaveValue("mpg-us");
+        await expect(page.locator("#fuel-economy-value")).toHaveValue("30");
+        await expect(page.locator("#fuel-economy-result-value")).toHaveCount(0);
+        // Exact: 5 L/100 km is 20 km/L.
+        await page.locator("#fuel-economy-to").selectOption("km-l");
+        await page.locator("#fuel-economy-value").fill("5");
+        await page.locator("#fuel-economy-value").press("Enter");
+        await expect(page.locator("#fuel-economy-result-value")).toHaveText("20 km/L");
+        await expect(page.locator("#fuel-economy-rounded-notice")).toHaveCount(0);
+        await page.locator("#fuel-economy-copy").click();
+        await expect(page.getByText("Result copied to the clipboard.")).toBeVisible();
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("20 km/L");
+        // Nonpositive input is rejected before any reciprocal.
+        await page.locator("#fuel-economy-value").fill("0");
+        await page.locator("#fuel-economy-convert").click();
+        await expect(page.locator("#fuel-economy-value-error")).toHaveText("Enter a fuel economy value greater than zero.");
+        await expect(page.locator("#fuel-economy-value")).toBeFocused();
+        await expect(page.locator("#fuel-economy-result-value")).toHaveCount(0);
+        await page.locator("#fuel-economy-reset").click();
+        await expect(page.locator("#fuel-economy-value")).toBeFocused();
+        await expect(page.locator("#fuel-economy-value")).toHaveValue("");
+        await expect(page.locator("#fuel-economy-from")).toHaveValue("mpg-us");
+        await expect(page.locator("#fuel-economy-to")).toHaveValue("l-100km");
+
+        await context.setOffline(false);
+        await settle(page);
+        await page.locator("#fuel-economy-value").fill("10");
+        await page.locator("#fuel-economy-from").selectOption("km-l");
+        await page.locator("#fuel-economy-convert").click();
+        await expect(page.locator("#fuel-economy-result-value")).toHaveText("10 L/100 km");
+        await settle(page);
+        expect(await page.evaluate(() => Reflect.get(window, "fuelEconomyDocument"))).toBe("preserved");
+        expect(requestList.slice(start).filter(url => new URL(url).pathname === FUEL_ECONOMY_PATH)).toEqual([]);
+        expect(new URL(page.url()).search).toBe("");
+        for (const url of await cacheKeyList(page)) {
+            expect(new URL(url).search).toBe("");
+            expect(new URL(url).pathname).not.toMatch(/^\/(?:api\/|_next\/data\/)/);
+            for (const value of ["7.840486", "mpg-us", "l-100km", "km-l"]) expect(url).not.toContain(value);
+        }
+        expect(failureList).toEqual([]);
+    } finally {
+        await testInfo.attach("fuel-economy-offline-evidence", { body: JSON.stringify({ url: page.url(), requestList, failureList }, null, 2), contentType: "application/json" });
+        await context.setOffline(false);
+        await context.close();
+    }
+});
+
+test("the installed worker does not precache the Fuel Economy Converter, and an unvisited Fuel Economy Converter is not claimed offline", async ({ createIsolatedContext }, testInfo) => {
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL: testInfo.project.use.baseURL });
+    const page = await context.newPage();
+    try {
+        await page.goto("/");
+        await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+        await settle(page);
+        const keyList = await cacheKeyList(page);
+        expect(keyList.length).toBeGreaterThan(0);
+        expect(keyList.filter(url => new URL(url).pathname === FUEL_ECONOMY_PATH)).toEqual([]);
+        expect(keyList.filter(url => /fuel/i.test(url))).toEqual([]);
+
+        // Offline, the never-visited route is not served from a precache: the worker answers with its fixed message.
+        await context.setOffline(true);
+        const response = await page.goto(FUEL_ECONOMY_PATH);
+        expect(response?.status()).toBe(503);
+        await expect(page.locator("body")).toContainText("This page is not available offline. Reconnect and try again.");
+        await expect(page.getByRole("heading", { level: 1, name: "Fuel Economy Converter" })).toHaveCount(0);
+        await context.setOffline(false);
+        expect((await cacheKeyList(page)).filter(url => new URL(url).pathname === FUEL_ECONOMY_PATH)).toEqual([]);
     } finally {
         await context.setOffline(false);
         await context.close();

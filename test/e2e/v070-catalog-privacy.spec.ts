@@ -16,12 +16,12 @@ const DESCRIPTION = "Convert temperatures between Celsius, Fahrenheit and Kelvin
 const lane = resolveProviderLane();
 
 // The shipped converter catalog, in registry order: the seven v0.7.0 converters followed by the v0.8.0 Pressure,
-// Energy and Power Converters. Currency and the converters not yet shipped in v0.8.0 must not be advertised as available.
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter"];
-const CONVERTER_DESCRIPTION = "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy and power between units.";
-const UNSHIPPED_CONVERTER = /Currency Converter|Angle Converter|Fuel Economy Converter/;
-const TOOL_COUNT = 38;
-const SITEMAP_COUNT = 56;
+// Energy, Power and Fuel Economy Converters. Currency and the converters not yet shipped in v0.8.0 must not be advertised as available.
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/fuel-economy-converter"];
+const CONVERTER_DESCRIPTION = "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy between units.";
+const UNSHIPPED_CONVERTER = /Currency Converter|Angle Converter/;
+const TOOL_COUNT = 39;
+const SITEMAP_COUNT = 57;
 
 // A value that appears nowhere else on the site, and every output derived from it.
 const SENTINEL = "1234.5678";
@@ -553,7 +553,7 @@ test("the Speed Converter appears once on Home, Discover, the Converters categor
 
     await page.goto(SPEED_PATH);
     await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
-    expect(await page.locator("[data-tool-related] a").evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/length-converter", "/tool/time-arithmetic"]);
+    expect(await page.locator("[data-tool-related] a").evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/length-converter", "/tool/time-arithmetic", "/tool/fuel-economy-converter"]);
     for (const heading of ["Convert a speed", "Defining factors and sources", "Supported speeds and limits", "Exact arithmetic and rounding", "Input format and privacy"]) {
         await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AREA_UNIT_LIST, convertArea } from "./areaConverter";
 import { convertDataStorage, DATA_STORAGE_UNIT_LIST } from "./dataStorageConverter";
 import { convertEnergy, ENERGY_UNIT_LIST } from "./energyConverter";
+import { convertFuelEconomy, FUEL_ECONOMY_UNIT_LIST } from "./fuelEconomyConverter";
 import { convertPower, POWER_UNIT_LIST } from "./powerConverter";
 import { convertPressure, PRESSURE_UNIT_LIST } from "./pressureConverter";
 import { convertSpeed, SPEED_UNIT_LIST } from "./speedConverter";
@@ -36,16 +37,18 @@ const DOMAIN: Domain[] = [
     { name: "pressure", unit: PRESSURE_UNIT_LIST, convert: (raw, from, to) => convertPressure(raw, from as never, to as never) },
     { name: "energy", unit: ENERGY_UNIT_LIST, convert: (raw, from, to) => convertEnergy(raw, from as never, to as never) },
     { name: "power", unit: POWER_UNIT_LIST, convert: (raw, from, to) => convertPower(raw, from as never, to as never) },
+    { name: "fuel economy", unit: FUEL_ECONOMY_UNIT_LIST, convert: (raw, from, to) => convertFuelEconomy(raw, from as never, to as never) },
 ];
 
 describe("converter family result bounds across every ordered unit pair", () => {
-    it("covers the 575 ordered pairs of the eight converters, keeping the 422 pairs of the v0.7.0 five, the 486 of six and the 550 of seven", () => {
+    it("covers the 591 ordered pairs of the nine converters, keeping the 422 pairs of the v0.7.0 five, the 486 of six, the 550 of seven and the 575 of eight", () => {
         const count = DOMAIN.map(domain => domain.unit.length ** 2);
-        expect(count).toEqual([9, 144, 100, 25, 144, 64, 64, 25]);
+        expect(count).toEqual([9, 144, 100, 25, 144, 64, 64, 25, 16]);
         expect(count.slice(0, 5).reduce((sum, one) => sum + one, 0)).toBe(422);
         expect(count.slice(0, 6).reduce((sum, one) => sum + one, 0)).toBe(486);
         expect(count.slice(0, 7).reduce((sum, one) => sum + one, 0)).toBe(550);
-        expect(count.reduce((sum, one) => sum + one, 0)).toBe(575);
+        expect(count.slice(0, 8).reduce((sum, one) => sum + one, 0)).toBe(575);
+        expect(count.reduce((sum, one) => sum + one, 0)).toBe(591);
     });
 
     describe.each(DOMAIN)("$name", domain => {
@@ -74,6 +77,47 @@ describe("converter family result bounds across every ordered unit pair", () => 
                     expect(result.text, `${from.id} -> ${to.id}`).not.toMatch(/^-?0(\.0*)?$/);
                 }
             }
+        });
+    });
+
+    // Fuel economy accepts only positive values and is reciprocal between efficiency and consumption.
+    describe("fuel economy", () => {
+        const fuel = DOMAIN.find(domain => domain.name === "fuel economy")!;
+        const reciprocal = (from: string, to: string) => (from === "l-100km") !== (to === "l-100km");
+
+        it.each([["largest negative", `-${LARGEST}`], ["smallest negative", `-${SMALLEST}`], ["zero", "0"], ["negative zero", "-0"]])("rejects the %s input in every pair, including identities", (_name, raw) => {
+            for (const from of fuel.unit) {
+                for (const to of fuel.unit) {
+                    expect(fuel.convert(raw, from.id, to.id), `${from.id} -> ${to.id}`).toEqual({ ok: false, code: "non-positive-value", field: "value" });
+                }
+            }
+        });
+
+        // A reciprocal of a long power of two over a power of ten ends, but may need more than 100 fractional digits. The
+        // integer part and rounded results stay inside the bounds; an over-long exact fraction is a typed error, never cut.
+        it.each([
+            ["2^99", "633825300114114700748351602688"],
+            ["2^116 / 10^5", "830767497365572420564879412675.21536"],
+            ["2^179 / 10^24", "766247770432944429179173513575.154591809369561091801088"],
+            ["5^42", "227373675443232059478759765625"],
+        ])("keeps the worst-case input %s within the display bounds or reports a typed range error on a reciprocal pair", (_name, raw) => {
+            for (const from of fuel.unit) {
+                for (const to of fuel.unit) {
+                    const result = fuel.convert(raw, from.id, to.id);
+                    if (result.ok) {
+                        expect(result.text, `${from.id} -> ${to.id}`).toMatch(DISPLAY);
+                        expect(result.text, `${from.id} -> ${to.id}`).not.toMatch(/^-?0(\.0*)?$/);
+                    } else {
+                        expect(result, `${from.id} -> ${to.id}`).toEqual({ ok: false, code: "result-out-of-range", field: "result" });
+                        expect(reciprocal(from.id, to.id), `${from.id} -> ${to.id}`).toBe(true);
+                    }
+                }
+            }
+        });
+
+        it("reaches the range error only beyond 100 fractional digits", () => {
+            expect(fuel.convert("633825300114114700748351602688", "km-l", "l-100km")).toMatchObject({ ok: true });
+            expect(fuel.convert("830767497365572420564879412675.21536", "km-l", "l-100km")).toEqual({ ok: false, code: "result-out-of-range", field: "result" });
         });
     });
 });

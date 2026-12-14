@@ -23,6 +23,7 @@ const WITNESS: Record<string, string> = {
     "pressure-converter": "Absolute pressure cannot be negative. Enter zero or a positive amount.",
     "energy-converter": "Enter a positive or negative energy value, or zero. Signed values can represent energy change or transfer; this tool does not calculate power or duration.",
     "power-converter": "Enter a positive or negative power value, or zero. Mechanical and metric horsepower are different units. This tool does not calculate energy or duration.",
+    "fuel-economy-converter": "Enter a value greater than zero. US and Imperial mpg use different gallons. Higher distance-per-volume efficiency means lower fuel consumption in litres per 100 kilometres.",
 };
 
 async function loadedScriptText(page: Page, route: string): Promise<string> {
@@ -49,7 +50,7 @@ for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/c
     });
 }
 
-for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter"]) {
+for (const toolId of ["age-calculator", "merge-pdf", "regex-tester", "json-formatter", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter", "fuel-economy-converter"]) {
     test(`/tool/${toolId} receives only its own implementation and renders it`, async ({ page }) => {
         const text = await loadedScriptText(page, `/tool/${toolId}`);
         expect(witnessIn(text)).toEqual([toolId]);
@@ -91,7 +92,7 @@ for (const route of ["/", "/discover", "/guide", "/about", "/category/math", "/c
     });
 }
 
-for (const toolId of ["temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter"]) {
+for (const toolId of ["temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter", "fuel-economy-converter"]) {
     test(`/tool/${toolId} receives the shared converter arithmetic and presentation`, async ({ page }) => {
         const text = await loadedScriptText(page, `/tool/${toolId}`);
         expect(familyWitnessIn(text)).toEqual(["converter arithmetic", "converter presentation"]);

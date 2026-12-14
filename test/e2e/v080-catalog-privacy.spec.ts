@@ -4,7 +4,7 @@ import { waitForHydration } from "./support/hydration";
 import { resolveProviderLane } from "./support/providerLane";
 
 /**
- * v0.8.0 catalog, privacy and advertising-isolation acceptance for the Pressure, Energy and Power Converters. The advertising
+ * v0.8.0 catalog, privacy and advertising-isolation acceptance for the Pressure, Energy, Power and Fuel Economy Converters. The advertising
  * scenarios need the controlled AdSense build; its script is always fulfilled by a local stub and no live advertising is requested.
  */
 
@@ -14,13 +14,13 @@ const NAME = "Pressure Converter";
 const DESCRIPTION = "Convert between metric and customary pressure units.";
 const lane = resolveProviderLane();
 
-// Independently counted for v0.8.0 after Pressure, Energy and Power: 38 tools and 56 sitemap URLs.
-const TOOL_COUNT = 38;
-const SITEMAP_COUNT = 56;
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter"];
+// Independently counted for v0.8.0 after Pressure, Energy, Power and Fuel Economy: 39 tools and 57 sitemap URLs.
+const TOOL_COUNT = 39;
+const SITEMAP_COUNT = 57;
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/fuel-economy-converter"];
 // Converters that are not shipped and must not be advertised as available anywhere.
-const UNSHIPPED_CONVERTER = /Currency Converter|Angle Converter|Fuel Economy Converter/;
-const UNSHIPPED_PATH = ["/tool/currency-converter", "/tool/angle-converter", "/tool/fuel-economy-converter"];
+const UNSHIPPED_CONVERTER = /Currency Converter|Angle Converter/;
+const UNSHIPPED_PATH = ["/tool/currency-converter", "/tool/angle-converter"];
 
 // A value that appears nowhere else on the site, and every output derived from it by an independent fraction calculation.
 const SENTINEL = "1234.5678";
@@ -47,6 +47,16 @@ const POWER_DESCRIPTION = "Convert between watts, kilowatts, megawatts and disti
 const POWER_SENTINEL = "-2468.1357";
 const POWER_SENTINEL_OUTPUT = ["-1840.488474537616617028854", "-2502.3679163800300368"];
 const POWER_REJECTED_SENTINEL = "1357.2468e1";
+
+// Fuel Economy accepts only positive values. 2468.1357 Imperial mpg is 4.54609 L per (2468.1357 × 1.609344 km), about
+// 0.114451136674463304 L/100 km and 873.735315398683264 km/L; the negative sentinel is rejected before any reciprocal.
+const FUEL_ECONOMY_SLUG = "fuel-economy-converter";
+const FUEL_ECONOMY_PATH = `/tool/${FUEL_ECONOMY_SLUG}`;
+const FUEL_ECONOMY_NAME = "Fuel Economy Converter";
+const FUEL_ECONOMY_DESCRIPTION = "Convert vehicle fuel efficiency and consumption between US, Imperial and metric units.";
+const FUEL_ECONOMY_SENTINEL = "2468.1357";
+const FUEL_ECONOMY_SENTINEL_OUTPUT = ["0.114451136674463304", "873.735315398683264"];
+const FUEL_ECONOMY_REJECTED_SENTINEL = "-1357.2468";
 
 async function readyDocumentId(page: Page): Promise<string | null> {
     await expect(page.locator("html")).toHaveAttribute("data-test-document", /.+/);
@@ -96,6 +106,21 @@ async function exercisePowerSentinel(page: Page): Promise<void> {
     await expect(page.locator("#power-value-error")).toBeVisible();
 }
 
+async function exerciseFuelEconomySentinel(page: Page): Promise<void> {
+    await page.locator("#fuel-economy-from").selectOption("mpg-imp");
+    await page.locator("#fuel-economy-value").fill(FUEL_ECONOMY_SENTINEL);
+    await page.locator("#fuel-economy-convert").click();
+    await expect(page.locator("#fuel-economy-result-value")).toHaveText(`${FUEL_ECONOMY_SENTINEL_OUTPUT[0]} L/100 km`);
+    await page.locator("#fuel-economy-copy").click();
+    await page.locator("#fuel-economy-to").selectOption("km-l");
+    await page.locator("#fuel-economy-value").press("Enter");
+    await expect(page.locator("#fuel-economy-result-value")).toHaveText(`${FUEL_ECONOMY_SENTINEL_OUTPUT[1]} km/L`);
+    await page.locator("#fuel-economy-swap").click();
+    await page.locator("#fuel-economy-value").fill(FUEL_ECONOMY_REJECTED_SENTINEL);
+    await page.locator("#fuel-economy-convert").click();
+    await expect(page.locator("#fuel-economy-value-error")).toHaveText("Enter a fuel economy value greater than zero.");
+}
+
 test("the Pressure Converter appears once on Home, Discover, the Converters category and the sitemap", async ({ page, request }) => {
     await page.goto("/");
     const main = page.getByRole("main");
@@ -114,7 +139,7 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.getByRole("main").locator(`svg[data-tool-icon="${SLUG}"]`)).toHaveCount(1);
     const link = page.getByRole("main").locator('a[href^="/tool/"]');
     expect(await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(CONVERTER_PATH);
-    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy and power between units.");
+    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy between units.");
     await expect(page.getByRole("main")).toContainText("You have an absolute pressure in Pa, kPa, MPa, bar, mbar, standard atmospheres, psi or Torr.");
 
     const xml = await (await request.get("/sitemap.xml")).text();
@@ -127,7 +152,7 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
 });
 
-test("Currency, Angle and Fuel Economy converters are not advertised or routed", async ({ page, request }) => {
+test("Currency and Angle converters are not advertised or routed", async ({ page, request }) => {
     for (const path of ["/", "/discover", "/category/converter", "/guide"]) {
         await page.goto(path);
         await waitForHydration(page);
@@ -524,5 +549,146 @@ test("an executed stub AdSense document cannot reach or observe the ad-ineligibl
     expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
     expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
     for (const observed of sent.slice(start)) for (const value of [POWER_SENTINEL, ...POWER_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
+    expect(adScript).toHaveLength(scriptCount);
+});
+
+test("the Fuel Economy Converter appears once on Home, Discover, the Converters category and the sitemap, after Power", async ({ page, request }) => {
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main.locator('a.catalog-card[href^="/tool/"]')).toHaveCount(TOOL_COUNT);
+    const card = main.locator(`a.catalog-card[href="${FUEL_ECONOMY_PATH}"]`);
+    await expect(card).toHaveCount(1);
+    await expect(card.locator("h3")).toHaveText(FUEL_ECONOMY_NAME);
+    await expect(card.locator("p")).toHaveText(FUEL_ECONOMY_DESCRIPTION);
+    await expect(card).toHaveAttribute("data-category", "converter");
+
+    await page.goto("/discover");
+    await expect(page.getByRole("main").locator(`a[href="${FUEL_ECONOMY_PATH}"]`)).toHaveCount(1);
+
+    await page.goto("/category/converter");
+    // The dedicated fuel-pump icon, not the generic fallback.
+    await expect(page.getByRole("main").locator(`svg[data-tool-icon="${FUEL_ECONOMY_SLUG}"]`)).toHaveCount(1);
+    const link = page.getByRole("main").locator('a[href^="/tool/"]');
+    const order = await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))]);
+    expect(order).toEqual(CONVERTER_PATH);
+    expect(order.indexOf(FUEL_ECONOMY_PATH)).toBe(order.indexOf(POWER_PATH) + 1);
+    await expect(page.getByRole("main")).toContainText("You have a positive fuel efficiency in US or Imperial miles per gallon or kilometres per litre, or a fuel consumption in litres per 100 kilometres.");
+    // The category no longer claims that fuel economy is unsupported.
+    await expect(page.getByRole("main")).not.toContainText("pace or fuel economy");
+
+    const xml = await (await request.get("/sitemap.xml")).text();
+    const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    expect(location).toHaveLength(SITEMAP_COUNT);
+    expect(location.filter(url => url === `https://iworkhere.space${FUEL_ECONOMY_PATH}`)).toHaveLength(1);
+
+    await page.goto(FUEL_ECONOMY_PATH);
+    await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
+});
+
+test("fuel economy entries, units, results and errors stay local: no address, request, storage or console disclosure", async ({ page, context, baseURL }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const sent: string[] = [];
+    const diagnostic: string[] = [];
+    await page.route("**/*", route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.fallback());
+    page.on("request", request => sent.push(request.url() + " " + (request.postData() ?? "")));
+    page.on("console", message => diagnostic.push(message.text()));
+    await page.goto(FUEL_ECONOMY_PATH);
+    await waitForHydration(page);
+    const urls: string[] = [];
+    page.on("framenavigated", frame => urls.push(frame.url()));
+    await exerciseFuelEconomySentinel(page);
+    await page.locator("#fuel-economy-reset").click();
+    await page.waitForLoadState("networkidle");
+    const stored = await page.evaluate(async () => JSON.stringify([
+        Object.entries(localStorage), Object.entries(sessionStorage), document.cookie,
+        "caches" in window ? await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(request => request.url))) : [],
+    ]));
+    for (const observed of [page.url(), ...urls, ...sent, ...diagnostic, stored]) {
+        for (const value of [FUEL_ECONOMY_SENTINEL, ...FUEL_ECONOMY_SENTINEL_OUTPUT, FUEL_ECONOMY_REJECTED_SENTINEL, "mpg (Imperial)", "mpg (US)", "mpg-imp", "mpg-us", "l-100km", "km-l", "non-positive"]) expect(observed, value).not.toContain(value);
+    }
+    expect(new URL(page.url()).search).toBe("");
+    expect(new URL(page.url()).hash).toBe("");
+    await page.reload();
+    await expect(page.locator("#fuel-economy-value")).toHaveValue("");
+    await expect(page.locator("#fuel-economy-result-value")).toHaveCount(0);
+});
+
+test("a query string neither fills nor is rewritten by the Fuel Economy Converter", async ({ page }) => {
+    await page.goto(`${FUEL_ECONOMY_PATH}?value=30&from=km-l&to=mpg-imp`);
+    await waitForHydration(page);
+    await expect(page.locator("#fuel-economy-value")).toHaveValue("");
+    await expect(page.locator("#fuel-economy-from")).toHaveValue("mpg-us");
+    await expect(page.locator("#fuel-economy-to")).toHaveValue("l-100km");
+    await expect(page.locator("#fuel-economy-result-value")).toHaveCount(0);
+    expect(new URL(page.url()).search).toBe("?value=30&from=km-l&to=mpg-imp");
+});
+
+test("default-off build renders no advertising on the Fuel Economy Converter", async ({ page, request }) => {
+    test.skip(lane.adsense, "This scenario runs in a lane where AdSense does not render.");
+    const html = await (await request.get(FUEL_ECONOMY_PATH)).text();
+    expect(html).not.toContain("adsbygoogle");
+    expect(html).not.toContain('id="google-adsense"');
+    expect(html).not.toContain("Advertisement");
+    expect(html).not.toContain("tinyadz");
+    await page.goto(FUEL_ECONOMY_PATH);
+    await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
+    expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
+});
+
+test("an executed stub AdSense document cannot reach or observe the ad-ineligible Fuel Economy Converter", async ({ createIsolatedContext, baseURL }, testInfo) => {
+    test.skip(lane.id !== "adsense", "This scenario runs with the controlled AdSense-only production build.");
+    test.setTimeout(90_000);
+    const context = await createIsolatedContext({ viewport: testInfo.project.use.viewport, baseURL, serviceWorkers: "block" });
+    const sent: string[] = [];
+    const adScript: string[] = [];
+    await context.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => { document.documentElement.dataset.testDocument = crypto.randomUUID(); }, { once: true });
+    });
+    await context.route("**/*", route => {
+        const url = route.request().url();
+        sent.push(url + " " + (route.request().postData() ?? ""));
+        if (url.startsWith("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?")) {
+            adScript.push(url);
+            return route.fulfill({
+                contentType: "application/javascript",
+                body: `document.documentElement.dataset.testAdExecuted = "yes";
+                    document.addEventListener("input", event => { document.documentElement.dataset.testAdObserved = event.target.value; }, true);`,
+            });
+        }
+        return url.startsWith(baseURL + "/") ? route.continue() : route.fallback();
+    });
+    const adMarkup = "#google-adsense, ins.adsbygoogle, [aria-label='Right advertising area']";
+    const page = await context.newPage();
+
+    await page.goto(FUEL_ECONOMY_PATH);
+    await expect(page.getByRole("heading", { level: 1, name: FUEL_ECONOMY_NAME })).toBeVisible();
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(adScript).toHaveLength(0);
+
+    await page.goto("/tool/length-converter");
+    await expect(page.locator("html")).toHaveAttribute("data-test-ad-executed", "yes");
+    const eligibleId = await readyDocumentId(page);
+    const scriptCount = adScript.length;
+    await page.locator('nav[aria-label="Breadcrumb"] a[href="/category/converter"]').press("Enter");
+    await expect(page).toHaveURL(/\/category\/converter$/);
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await page.getByRole("main").locator(`a[href="${FUEL_ECONOMY_PATH}"]`).first().press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${FUEL_ECONOMY_PATH}$`));
+    await expect(page.getByRole("heading", { level: 1, name: FUEL_ECONOMY_NAME })).toBeVisible();
+    expect(await readyDocumentId(page)).not.toBe(eligibleId);
+    await expect(page.locator(adMarkup)).toHaveCount(0);
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(adScript).toHaveLength(scriptCount);
+
+    const start = sent.length;
+    await page.locator("#fuel-economy-from").selectOption("mpg-imp");
+    await page.locator("#fuel-economy-value").fill(FUEL_ECONOMY_SENTINEL);
+    await page.locator("#fuel-economy-convert").click();
+    await expect(page.locator("#fuel-economy-result-value")).toHaveText(`${FUEL_ECONOMY_SENTINEL_OUTPUT[0]} L/100 km`);
+    await page.waitForLoadState("networkidle");
+    // Re-checked once the network settles: an early absence does not prove the stub cannot act later.
+    expect(await page.locator("html").getAttribute("data-test-ad-executed")).toBeNull();
+    expect(await page.locator("html").getAttribute("data-test-ad-observed")).toBeNull();
+    for (const observed of sent.slice(start)) for (const value of [FUEL_ECONOMY_SENTINEL, ...FUEL_ECONOMY_SENTINEL_OUTPUT]) expect(observed).not.toContain(value);
     expect(adScript).toHaveLength(scriptCount);
 });

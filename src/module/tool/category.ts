@@ -72,9 +72,9 @@ export const tool_category_definition_list = [
     {
         id: "converter",
         title: "Converters",
-        description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy and power between units.",
+        description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy between units.",
         guidance: {
-            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, a speed such as kilometres per hour to miles per hour, a data storage amount such as gigabytes to gibibytes, a pressure such as psi to kilopascals, an energy amount such as kilowatt-hours to megajoules, or a power such as mechanical horsepower to kilowatts.",
+            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, a speed such as kilometres per hour to miles per hour, a data storage amount such as gigabytes to gibibytes, a pressure such as psi to kilopascals, an energy amount such as kilowatt-hours to megajoules, a power such as mechanical horsepower to kilowatts, or a fuel economy figure such as US miles per gallon to litres per 100 kilometres.",
             choice: [
                 { toolId: "length-converter", when: "You have a distance or size in m, km, cm, mm, inches, feet, yards or miles." },
                 { toolId: "weight-converter", when: "You have a mass in g, kg, lb or oz." },
@@ -86,8 +86,9 @@ export const tool_category_definition_list = [
                 { toolId: "pressure-converter", when: "You have an absolute pressure in Pa, kPa, MPa, bar, mbar, standard atmospheres, psi or Torr." },
                 { toolId: "energy-converter", when: "You have a positive or negative amount of energy in J, kJ, MJ, Wh, kWh, thermochemical calories or kilocalories, or International Table BTU." },
                 { toolId: "power-converter", when: "You have a positive or negative power in W, kW, MW, mechanical horsepower or metric horsepower." },
+                { toolId: "fuel-economy-converter", when: "You have a positive fuel efficiency in US or Imperial miles per gallon or kilometres per litre, or a fuel consumption in litres per 100 kilometres." },
             ],
-            limitation: "Only length, weight, temperature, volume, area, speed, data storage, pressure, energy and power are covered; there is no currency conversion, no dry or cup measures, no US survey units, no Mach numbers, pace or fuel economy, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, and no electricity cost or food energy calculations. Length and weight results are rounded to at most six decimal places using ordinary numbers; temperature, volume, area, speed, data storage, pressure, energy and power use exact arithmetic. No result establishes the accuracy of a measurement.",
+            limitation: "Only length, weight, temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy are covered; there is no currency conversion, no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations. Length and weight results are rounded to at most six decimal places using ordinary numbers; temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy use exact arithmetic. No result establishes the accuracy of a measurement.",
         },
     },
     {

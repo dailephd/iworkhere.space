@@ -38,6 +38,8 @@ import { EnergyConverterTool } from "./converter/EnergyConverterTool";
 import { PowerConverterTool } from "./converter/PowerConverterTool";
 import { convertEnergy } from "./converter/energyConverter";
 import { convertPower } from "./converter/powerConverter";
+import { FuelEconomyConverterTool } from "./converter/FuelEconomyConverterTool";
+import { convertFuelEconomy } from "./converter/fuelEconomyConverter";
 
 vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 let host: HTMLDivElement, root: Root;
@@ -560,7 +562,10 @@ it("verifies the speed guide's negative, rounding, unsupported-quantity and inpu
     expect(prose).toContain("exponents such as 1e3");
     for (const unsupported of ["mach", "min-per-mile", "mpg", "m-s2"]) expect(convertSpeed("1", unsupported as "m-s", "m-s")).toMatchObject({ ok: false, code: "invalid-unit" });
     expect(prose).toContain("Mach numbers");
-    expect(prose).toContain("fuel economy");
+    // The Speed Converter still does not convert fuel economy itself; it points to the Fuel Economy Converter.
+    expect(prose).toContain("It does not convert fuel economy either");
+    expect(prose).toContain("use the Fuel Economy Converter");
+    expect(getToolGuide("speed-converter")!.relatedToolId).toEqual(["length-converter", "time-arithmetic", "fuel-economy-converter"]);
     expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
     expect(prose).not.toContain("Data Storage");
 });
@@ -782,6 +787,61 @@ it("verifies the power guide's signed, horsepower, scope, rounding and input cla
 it("labels the power converter controls exactly as the guide instructions name them", async () => {
     await act(async () => root.render(createElement(PowerConverterTool, { toolId: "power-converter" })));
     const instruction = getToolGuide("power-converter")!.instruction.join(" ");
+    const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
+    expect(label).toEqual(["Value", "From", "To"]);
+    const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());
+    expect(button).toEqual(["Convert", "Swap units", "Reset"]);
+    for (const name of [...label, ...button, "Copy result"]) expect(instruction).toContain(name);
+});
+
+it.each([
+    ["10", "km-l", "l-100km", "10", false, "10 with From Kilometres per litre (km/L) and To Litres per 100 kilometres (L/100 km) gives 10 L/100 km"],
+    ["30", "mpg-us", "l-100km", "7.84048611111111111", true, "gives about 7.840486 L/100 km, shown as 7.84048611111111111"],
+    ["20", "km-l", "l-100km", "5", false, "20 km/L is 5 L/100 km"],
+    ["5", "l-100km", "km-l", "20", false, "5 L/100 km is 20 km/L"],
+    ["1", "mpg-us", "mpg-imp", "1.20094992550485493", true, "1 US mpg is about 1.20094992550485493 Imperial mpg"],
+    ["1", "mpg-us", "l-100km", "235.214583333333333", true, "1 US mpg is about 235.214583333333333 L/100 km"],
+] as const)("verifies the fuel economy guide example %s %s to %s through convertFuelEconomy", (raw, from, to, value, rounded, phrase) => {
+    expect(convertFuelEconomy(raw, from, to)).toEqual({ ok: true, text: value, rounded });
+    expect(proseOf("fuel-economy-converter")).toContain(phrase);
+});
+
+it("verifies the fuel economy guide's reciprocal, gallon, positivity, rounding and input claims through convertFuelEconomy", () => {
+    const prose = proseOf("fuel-economy-converter");
+    // Doubling miles per gallon halves litres per 100 kilometres: 30 US mpg is 112903/14400 and 60 US mpg is 112903/28800.
+    expect(convertFuelEconomy("60", "mpg-us", "l-100km")).toEqual({ ok: true, text: "3.92024305555555556", rounded: true });
+    expect(prose).toContain("Doubling miles per gallon halves litres per 100 kilometres.");
+    expect(prose).toContain("L/100 km is 100 divided by km/L");
+    expect(convertFuelEconomy("10", "l-100km", "km-l")).toEqual({ ok: true, text: "10", rounded: false });
+    // 231 cubic inches of 0.0254 m is 3.785411784 L; 1 US mpg in km/L is 1.609344 / 3.785411784.
+    expect(prose).toContain("The US liquid gallon is 231 cubic inches, with the inch exactly 0.0254 m, which is exactly 3.785411784 L.");
+    expect(prose).toContain("The Imperial gallon is exactly 4.54609 L.");
+    expect(prose).toContain("The international mile is exactly 1.609344 km.");
+    expect(convertFuelEconomy("1.609344", "km-l", "mpg-us")).toEqual({ ok: true, text: "3.785411784", rounded: false });
+    expect(convertFuelEconomy("1.609344", "km-l", "mpg-imp")).toEqual({ ok: true, text: "4.54609", rounded: false });
+    expect(prose).toContain("UK Weights and Measures Act 1985");
+    for (const rejected of ["0", "-0", "-30"]) {
+        for (const unit of ["mpg-us", "km-l"] as const) expect(convertFuelEconomy(rejected, unit, unit)).toMatchObject({ ok: false, code: "non-positive-value" });
+    }
+    expect(prose).toContain("Every value must be greater than zero, even when From and To are the same unit.");
+    expect(prose).toContain("not a claim that fuel use cannot be zero");
+    expect(prose).toContain("Rounded to 18 significant digits");
+    expect(convertFuelEconomy("830767497365572420564879412675.21536", "km-l", "l-100km")).toMatchObject({ ok: false, code: "result-out-of-range" });
+    expect(prose).toContain("more than 100 decimal places is reported as outside the supported range");
+    expect(convertFuelEconomy("1".repeat(31), "km-l", "mpg-us")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(convertFuelEconomy(`0.${"1".repeat(25)}`, "km-l", "mpg-us")).toMatchObject({ ok: false, code: "input-out-of-range" });
+    expect(prose).toContain("up to 30 digits before the decimal point and 24 after it, with an optional + sign");
+    for (const rejected of ["1,000", "1 5", "1e3", "30 mpg"]) expect(convertFuelEconomy(rejected, "mpg-us", "l-100km")).toMatchObject({ ok: false, code: "invalid-value" });
+    for (const unsupported of ["mpg", "l-per-km", "kwh-100km"]) expect(convertFuelEconomy("1", unsupported as "km-l", "km-l")).toMatchObject({ ok: false, code: "invalid-unit" });
+    expect(prose).toContain("exponents such as 1e3");
+    expect(prose).toContain("National Institute of Standards and Technology (NIST) SP 811 and Handbook 44");
+    expect(prose).toContain("not saved, placed in the page address or sent to site analytics or diagnostics");
+    expect(getToolGuide("fuel-economy-converter")!.relatedToolId).toEqual(["speed-converter", "volume-converter"]);
+});
+
+it("labels the fuel economy converter controls exactly as the guide instructions name them", async () => {
+    await act(async () => root.render(createElement(FuelEconomyConverterTool, { toolId: "fuel-economy-converter" })));
+    const instruction = getToolGuide("fuel-economy-converter")!.instruction.join(" ");
     const label = [...host.querySelectorAll("label")].map(one => one.textContent!.trim());
     expect(label).toEqual(["Value", "From", "To"]);
     const button = [...host.querySelectorAll("button")].map(one => one.textContent!.trim());

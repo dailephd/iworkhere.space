@@ -6,7 +6,7 @@
  * This is test data, not a product catalog: src/module/tool/registry.ts remains the production identity owner.
  */
 
-/** The 56 canonical public routes, in the sitemap, each with its browser title. */
+/** The 57 canonical public routes, in the sitemap, each with its browser title. */
 export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/": "Browser Tools for PDFs, Images and Text - iworkhere",
     "/discover": "All Tools - iworkhere",
@@ -58,6 +58,7 @@ export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/tool/pressure-converter": "Pressure Converter - iworkhere",
     "/tool/energy-converter": "Energy Converter - iworkhere",
     "/tool/power-converter": "Power Converter - iworkhere",
+    "/tool/fuel-economy-converter": "Fuel Economy Converter - iworkhere",
     "/workflows": "Workflows - iworkhere",
     "/workflows/prepare-image-for-upload": "Prepare an Image for Upload - iworkhere",
     "/workflows/heic-photos-to-pdf": "HEIC Photos to PDF - iworkhere",
@@ -70,14 +71,14 @@ export const PUBLIC_PATH: readonly string[] = Object.keys(PUBLIC_PAGE_TITLE);
 
 const slugUnder = (prefix: string) => PUBLIC_PATH.filter(path => path.startsWith(prefix)).map(path => path.slice(prefix.length));
 
-/** Thirty-eight utilities. */
+/** Thirty-nine utilities. */
 export const TOOL_SLUG: readonly string[] = slugUnder("/tool/");
 /** Seven categories. */
 export const CATEGORY_ID: readonly string[] = slugUnder("/category/");
 /** Four operational workflows. */
 export const WORKFLOW_SLUG: readonly string[] = slugUnder("/workflows/");
 
-export const EXPECTED_COUNT = { publicPath: 56, tool: 38, category: 7, workflow: 4, adIneligibleTool: 20, appearance: 13 } as const;
+export const EXPECTED_COUNT = { publicPath: 57, tool: 39, category: 7, workflow: 4, adIneligibleTool: 21, appearance: 13 } as const;
 
 /** Utilities that process sensitive input and must never render advertising. */
 export const AD_INELIGIBLE_TOOL_SLUG: readonly string[] = [
@@ -87,6 +88,7 @@ export const AD_INELIGIBLE_TOOL_SLUG: readonly string[] = [
     "pressure-converter",
     "energy-converter",
     "power-converter",
+    "fuel-economy-converter",
 ];
 
 /** Permanent redirects that must keep working; none of their sources is listed in the sitemap. */

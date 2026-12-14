@@ -585,6 +585,22 @@ const registered_tool = defineTool([
         statePolicy: { persist: "none", shareableQuery: false },
         adsEligible: false,
     },
+    {
+        id: "fuel-economy-converter",
+        slug: "fuel-economy-converter",
+        name: "Fuel Economy Converter",
+        description: "Convert vehicle fuel efficiency and consumption between US, Imperial and metric units.",
+        category: "converter",
+        seo: {
+            title: "Fuel Economy Converter",
+            description: "Convert US mpg, Imperial mpg, kilometres per litre and litres per 100 kilometres locally in your browser.",
+            canonicalPath: "/tool/fuel-economy-converter",
+        },
+        capability: ["client-only", "offline"],
+        tag: ["fuel-economy", "fuel-consumption", "mpg", "imperial-gallon", "km-l", "l-100km", "unit-conversion"],
+        statePolicy: { persist: "none", shareableQuery: false },
+        adsEligible: false,
+    },
 ]);
 
 /** The ids declared above; the only closed identity type for registered tools. */

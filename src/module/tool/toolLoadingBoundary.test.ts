@@ -94,10 +94,11 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(38)
+        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(39)
         expect(known.has("src/module/tool/converter/PressureConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/EnergyConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/PowerConverterTool.tsx")).toBe(true)
+        expect(known.has("src/module/tool/converter/FuelEconomyConverterTool.tsx")).toBe(true)
     })
 
     it("reaches the Pressure Converter only through its literal lazy binding", () => {
@@ -146,6 +147,22 @@ describe("tool loading boundary", () => {
         expect(known.get(RESOLVER)!).not.toMatch(/^\s*import\s[^(]*PowerConverter/m)
         // The pure domain module imports only the shared converter arithmetic, never another converter.
         expect(importTarget(known.get(POWER[1])!)).toEqual(["./converterArithmetic"])
+    })
+
+    it("reaches the Fuel Economy Converter only through its literal lazy binding", () => {
+        const FUEL_ECONOMY = ["src/module/tool/converter/FuelEconomyConverterTool.tsx", "src/module/tool/converter/fuelEconomyConverter.ts"]
+        const importer = [...known.entries()].flatMap(([file, source]) => importTarget(source)
+            .filter(specifier => FUEL_ECONOMY.includes(resolveTarget(file, specifier, known) ?? ""))
+            .map(specifier => `${file} -> ${specifier}`))
+        expect(importer.sort()).toEqual([
+            "src/module/tool/componentRegistry.client.tsx -> ./converter/FuelEconomyConverterTool",
+            "src/module/tool/converter/FuelEconomyConverterTool.tsx -> ./fuelEconomyConverter",
+        ])
+        // The resolver's only reference is the dynamic import, never a static one.
+        expect(known.get(RESOLVER)!).toContain('dynamic(() => import("./converter/FuelEconomyConverterTool").then(module => module.FuelEconomyConverterTool))')
+        expect(known.get(RESOLVER)!).not.toMatch(/^\s*import\s[^(]*FuelEconomyConverter/m)
+        // The pure domain module imports only the shared converter arithmetic, never the Volume or Speed converter.
+        expect(importTarget(known.get(FUEL_ECONOMY[1])!)).toEqual(["./converterArithmetic"])
     })
 
     it("keeps tool implementations and the resolver out of every metadata-only consumer", () => {
