@@ -40,7 +40,7 @@ export default defineConfig({
     // Provider isolation (DEF-28): the deny-by-default network boundary and the lane identity check.
     globalSetup: "./test/e2e/support/networkBoundary.setup.ts",
     fullyParallel: false,
-    workers: 1,
+    workers: process.env.GITHUB_ACTIONS === "true" ? 2 : 1,
     retries: 0,
     outputDir: path.join(reportDir, "artifacts"),
     reporter: [

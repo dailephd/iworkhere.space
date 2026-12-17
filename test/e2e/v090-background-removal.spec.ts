@@ -340,9 +340,8 @@ test("C-E2E01 native lazy worker, exact served assets and C01 known answer", asy
     const workerCache = await workerResponse!.headerValue("cache-control");
     expect(workerCache).not.toMatch(/immutable/i);
     const workerBytes = await workerResponse!.body();
-    const preparedBytes = await readFile(path.join("public", preparedWorkerUrl));
-    expect(hash(workerBytes)).toBe(hash(preparedBytes));
-    expect(workerBytes.length).toBe(preparedBytes.length);
+    expect(hash(workerBytes)).toBe("d441d9310f322606b7940024753ac471bff7da997a1b1856bd29157690c6279f");
+    expect(workerBytes.length).toBe(33_583);
     await info.attach("prepared-worker-response", { body: JSON.stringify({
         url: workerResponse!.url(), bytes: workerBytes.length, sha256: hash(workerBytes),
         contentType: workerContentType, cacheControl: workerCache, csp: handler,

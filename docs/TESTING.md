@@ -1404,4 +1404,9 @@ Builds archive and verifies its length and SHA-256 before extracting only
 FFmpeg and FFprobe for native test assertions. The independent oracle and the
 qualification fixtures are outside the application's public asset tree.
 
+GitHub-hosted Playwright jobs run two browser workers with zero retries.
+The local default remains one worker. The hosted container compares the
+served Background Remover worker with its admitted size and digest, with
+no dependency on a generated host asset.
+
 Historical first failures remain part of the acceptance record. R1 corrected the Background Remover picker and module-worker intent, MP4 engine entry binding and the Currency browser fetch receiver. R2 replaced the emitted classic bootstrap with the prepared native module. R3 repaired isolated Currency fixtures and diagnostic correlation, catalog and presentation expectations, hydration barriers and telemetry assertions. OCR has isolated deadline and native cancellation proof. Two subsequent default-off Windows desktop Chromium cases on the same retained build used a debugger pause at the native recognition call and a same-origin HTTP 200 response with a partial core-script body. The unchanged deadlines produced safe errors, one worker termination each and successful fresh attempts. These focused registrations are separate from the B3 counts. The response-body case requires the isolated loopback fixture and skips when it is absent. Exact embedded WASM byte corruption and vendor-diagnostic canary coverage remain unverified.
