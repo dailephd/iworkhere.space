@@ -3,13 +3,13 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS. For local setup and validation commands, see [Getting Started](#getting-started).
 
-The current application version is **v0.8.0 — Converter Utility Expansion
-(Wave 2)**. It contains 40 registered utilities across seven populated
-categories, including twelve converter tools, with four browser-local workflows,
-a Guide finder and 58 canonical sitemap URLs.
-[v0.8.0 was released](https://github.com/dailephd/iworkhere.space/releases/tag/v0.8.0) and deployed on 2026-12-14; see
-[project status](docs/project-status.md) for the publication record and its
-limits.
+The application source version is **v0.9.0 — Advanced Utilities**. It adds
+EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and
+Currency Converter. The catalog has 45 tools across eight categories, including
+13 converters, with 64 canonical sitemap URLs and 27 advertising-ineligible
+tools. The HEIC Converter uses the rebuilt decoder with its corresponding
+source and recipient materials. See [project status](docs/project-status.md)
+and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 v0.8.0 adds five converters to the Converters category:
 
@@ -78,10 +78,6 @@ v0.6.0 also keeps long Time Arithmetic results inside the result panel.
 
 GitHub Release and deployment records are verified separately from the source
 version.
-
-## Unpublished v0.9.0 candidate
-
-The v0.9.0 release adds EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and Currency Converter. Its inventory includes 45 tools, 8 categories, 13 converters, 64 canonical sitemap URLs and 27 explicitly advertising-ineligible tools. See the [roadmap](docs/ROADMAP.md#version-090--advanced-utilities), [deployment documentation](docs/DEPLOYMENT.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Published v0.6.1 release
 

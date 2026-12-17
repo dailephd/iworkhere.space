@@ -1380,7 +1380,7 @@ of every negative credential case and all 30 tool activity rows is not claimed.
 Do not manufacture activity, redeploy, revoke credentials or restart CI to
 obtain these observations.
 
-## Unpublished v0.9.0 private acceptance
+## v0.9.0 private acceptance
 
 The final B3-R3 reconciliation records 8,506 root unit passes in 245 files and 3,357 distinct current R3 browser registrations, with 2,907 passes, 450 authored configuration skips and zero unresolved registration keys. The browser totals exclude historical reused evidence, list-only runs and superseded attempts. They measure registration outcomes across configurations. The enabled operation telemetry campaign separately passed 10/10. Dashboard and Reporting each passed independent locked-package verification.
 

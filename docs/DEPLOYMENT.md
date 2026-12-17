@@ -627,7 +627,7 @@ claim that later documentation-only deployments cannot supersede them.
 
 For local development with the separately admitted private runtime inputs present, run `npm exec --offline -- tsx script/prepareBackgroundRemovalWorker.ts` from the project root before `npm run dev`. This is a manual preparation step. The generated asset is ignored. An automatic development launcher was unverified.
 
-The private v0.9.0 candidate includes the exact U2NETP model and ONNX Runtime,
+The v0.9.0 release includes the exact U2NETP model and ONNX Runtime,
 the reduced FFmpeg/LAME engine and its source and relinking materials, and
 heic-to 1.5.2-rebuild.1 with matching source and recipient materials. The HEIC
 package is a lockfile-pinned local archive copied into the container dependency

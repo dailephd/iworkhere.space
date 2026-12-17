@@ -276,6 +276,6 @@ The 2026-10-27 controlled layout review used three tools at 1280x720 and
 overflow. The container gate uses disabled advertising defaults and verifies
 the exact `/ads.txt` body and content type along with `/api/health`.
 
-## Unpublished v0.9.0 candidate
+## v0.9.0 utility eligibility
 
-The private candidate has 27 explicitly advertising-ineligible tools. EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and Currency Converter are all ineligible. Eligibility remains registry-owned and the existing provider defaults still apply. Controlled enabled-lane verification requires matching compile-time public flags. See [testing](TESTING.md#unpublished-v090-private-acceptance).
+The v0.9.0 catalog has 27 explicitly advertising-ineligible tools. EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and Currency Converter are all ineligible. Eligibility remains registry-owned and the existing provider defaults still apply. Controlled enabled-lane verification requires matching compile-time public flags. See [testing](TESTING.md#v090-private-acceptance).

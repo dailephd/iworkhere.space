@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-## Unpublished v0.9.0 advanced utility boundaries
+## v0.9.0 advanced utility boundaries
 
 Five tool components use the existing `ToolComponentProp` contract, explicit lazy client bindings, and the generic tool route. EXIF, OCR and Background Remover belong to Image. Media follows Image and precedes Developer, with MP4-to-MP3 as its first tool. Currency belongs to Converters. All five are explicitly advertising-ineligible. Each utility owns its operation state,
 validation, errors and resource cleanup. User content stays out of
@@ -30,7 +30,7 @@ before permitting another operation.
 MP4-to-MP3 verifies the first AAC stream and its local sample coverage before
 starting a dedicated worker with the reduced FFmpeg/LAME engine. The tool checks
 the finished MP3 frames and selected-stream duration before offering a download.
-Public engine and model distribution remain subject to owner review. Integration
+The public build verifies the admitted engine and model delivery materials. Integration
 verified production worker policy, asset packaging and browser behavior. The existing offline generation remains the document cache owner. Currency API responses and operation data stay outside service-worker caches. Utility telemetry uses the existing content-free facade. See [utility contracts](modules/AdvancedUtilities.md) and [worker packaging](DEPLOYMENT.md#v090-worker-preparation-and-distribution).
 
 ## v0.8.0 converter architecture (planned 2026-12-13; implemented in v0.8.0)
