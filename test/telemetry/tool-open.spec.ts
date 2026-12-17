@@ -1,6 +1,8 @@
+import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../e2e/support/fixture";
-import type { MetricRequest } from "../../src/module/observability/metric";
+import { waitForHydration } from "../e2e/support/hydration";
+import { isMetricRequest, type MetricRequest } from "../../src/module/observability/metric";
 
 interface ToolCase { slug: string; name: string }
 
@@ -448,4 +450,148 @@ test("the five new converters emit exactly one open, one execution and one copy 
     for (const privateValue of ["123.456", "396.606", "3.785411784", "0.09290304", "1.852", "0.931322574615478515625", "not a number"]) {
         expect(serialized, privateValue).not.toContain(privateValue);
     }
+});
+
+async function observeUtilityMetrics(page: Page, slug: string) {
+    const pathname = `/tool/${slug}`;
+    const metric: MetricRequest[] = [];
+    const log: unknown[] = [];
+    await page.route("**/api/metric", async route => {
+        metric.push(route.request().postDataJSON() as MetricRequest);
+        await route.fulfill({ status: 204 });
+    });
+    await page.route("**/api/log", async route => {
+        log.push(route.request().postDataJSON());
+        await route.fulfill({ status: 204 });
+    });
+    function expected(event: "tool_opened" | "tool_executed") {
+        return { event, pathname, prop: { toolId: slug, slug } };
+    }
+    function actual() {
+        return metric.flatMap(item => item.type === "analytic-event" ? [
+            { event: item.event, pathname: item.pathname, prop: item.prop },
+        ] : []);
+    }
+    await page.goto(pathname);
+    await waitForHydration(page);
+    await expect.poll(actual).toEqual([expected("tool_opened")]);
+    return {
+        async expectOpenOnly() {
+            await settle(page);
+            expect(actual()).toEqual([expected("tool_opened")]);
+        },
+        async expectExecution(privateValue: string[]) {
+            await expect.poll(actual).toEqual([expected("tool_opened"), expected("tool_executed")]);
+            await settle(page);
+            expect(actual()).toEqual([expected("tool_opened"), expected("tool_executed")]);
+            expect(metric.every(isMetricRequest), "Only fields in the admitted telemetry contract are sent").toBe(true);
+            expect(log).toEqual([{
+                level: "info",
+                message: "Tool opened",
+                meta: { toolId: slug },
+                pathname,
+                timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
+            }]);
+            const serialized = JSON.stringify({ metric, log });
+            for (const value of privateValue) expect(serialized, value).not.toContain(value);
+        },
+    };
+}
+
+async function uploadFixture(page: Page, label: string, filename: string, mimeType: string, fixture: string) {
+    const buffer = await readFile(`test/fixtures/${fixture}`);
+    await page.getByLabel(label, { exact: true }).setInputFiles({ name: filename, mimeType, buffer });
+    return buffer.subarray(0, 24).toString("base64");
+}
+
+test("enabled operation telemetry: EXIF removal sends only its identity", async ({ page }) => {
+    test.setTimeout(75_000);
+    const telemetry = await observeUtilityMetrics(page, "exif-viewer-remover");
+    await uploadFixture(page, "Choose JPEG image", "private-invalid-exif.jpg", "image/jpeg", "exif-metadata/A10h-png-exif-chunk.png");
+    await expect(page.getByRole("alert").filter({ hasText: "does not have a JPEG signature" })).toBeVisible();
+    await telemetry.expectOpenOnly();
+
+    const filename = "private-exif-geo-canary.jpg";
+    const bytes = await uploadFixture(page, "Choose JPEG image", filename, "image/jpeg", "exif-metadata/A03-gps.jpg");
+    const summary = page.getByRole("region", { name: "Original JPEG metadata" });
+    await expect(summary.getByText("CANARY-MODEL-X1")).toBeVisible();
+    await expect(summary.getByRole("region", { name: "GPS (EXIF)" })).toBeVisible();
+    await telemetry.expectOpenOnly();
+
+    await page.getByRole("button", { name: "Remove metadata" }).click();
+    await expect(page.getByRole("link", { name: "Download JPEG" })).toBeVisible({ timeout: 32_000 });
+    await telemetry.expectExecution([filename, bytes, "private-invalid-exif", "CANARY-MODEL-X1", "CANARY-MAKE", "12.582438", "-98.118472"]);
+});
+
+test("enabled operation telemetry: OCR sends only its identity", async ({ page }) => {
+    test.setTimeout(155_000);
+    const telemetry = await observeUtilityMetrics(page, "image-to-text");
+    await uploadFixture(page, "Choose image", "private-invalid-ocr.svg", "image/svg+xml", "image-ocr/B07c.svg");
+    await expect(page.getByRole("alert").filter({
+        hasText: /Choose a (?:JPEG, PNG or WebP the browser can open|nonempty image up to 25 MiB)\./,
+    })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Recognize text" })).toBeDisabled();
+    await telemetry.expectOpenOnly();
+
+    const filename = "private-ocr-invoice-canary.png";
+    const bytes = await uploadFixture(page, "Choose image", filename, "image/png", "image-ocr/B01.png");
+    await page.getByRole("button", { name: "Recognize text" }).click();
+    const recognized = page.locator("[data-tool-ui] pre");
+    await expect(recognized).toContainText("The quick brown fox", { timeout: 130_000 });
+    await expect(page.getByRole("link", { name: "Download TXT" })).toBeVisible();
+    await telemetry.expectExecution([filename, bytes, "private-invalid-ocr", "The quick brown fox", "Invoice 2026-12-15", "1,284.50 USD"]);
+});
+
+test("enabled operation telemetry: Background Remover sends only its identity", async ({ page }) => {
+    test.setTimeout(155_000);
+    const telemetry = await observeUtilityMetrics(page, "background-remover");
+    await uploadFixture(page, "Choose image", "private-invalid-background.png", "image/png", "background-removal/c08-empty.png");
+    await expect(page.getByRole("alert").filter({ hasText: "Choose a non-empty JPEG, PNG or WebP" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove background" })).toBeDisabled();
+    await telemetry.expectOpenOnly();
+
+    const filename = "private-foreground-canary.png";
+    const bytes = await uploadFixture(page, "Choose image", filename, "image/png", "background-removal/c01-isolated.png");
+    await expect(page.getByRole("img", { name: "Source image preview" })).toBeVisible();
+    await page.getByRole("button", { name: "Remove background" }).click();
+    const download = page.getByRole("link", { name: "Download PNG" });
+    await expect(download).toBeVisible({ timeout: 125_000 });
+    await expect(download).toHaveAttribute("download", "private-foreground-canary-background-removed.png");
+    await telemetry.expectExecution([filename, bytes, "private-invalid-background", "private-foreground-canary-background-removed", "data:image/png;base64"]);
+});
+
+test("enabled operation telemetry: MP4 to MP3 sends only its identity", async ({ page }) => {
+    test.setTimeout(155_000);
+    const telemetry = await observeUtilityMetrics(page, "mp4-to-mp3");
+    await uploadFixture(page, "Choose MP4 file", "private-silent-video-canary.mp4", "video/mp4", "mp4-to-mp3/D02-no-audio.mp4");
+    const convert = page.getByRole("button", { name: "Convert", exact: true });
+    await convert.click();
+    await expect(page.getByRole("alert").filter({ hasText: /no audio stream/i })).toBeVisible();
+    await telemetry.expectOpenOnly();
+
+    const filename = "private-audio-video-canary.mp4";
+    const bytes = await uploadFixture(page, "Choose MP4 file", filename, "video/mp4", "mp4-to-mp3/D01-aac-short.mp4");
+    await convert.click();
+    const download = page.getByRole("link", { name: "Download MP3" });
+    await expect(download).toBeVisible({ timeout: 120_000 });
+    await expect(download).toHaveAttribute("download", "converted.mp3");
+    await telemetry.expectExecution([filename, bytes, "private-silent-video-canary", "converted.mp3", "ffmpeg version", "Lavf"]);
+});
+
+test("enabled operation telemetry: Currency Converter sends only its identity", async ({ page }) => {
+    const telemetry = await observeUtilityMetrics(page, "currency-converter");
+    await expect(page.getByText("Latest expected reference rates.", { exact: true })).toBeVisible();
+    await page.locator("#currency-from").selectOption("EUR");
+    await page.locator("#currency-to").selectOption("GBP");
+    const amount = page.locator("#currency-value");
+    const convert = page.locator("#currency-convert");
+    await amount.fill("private-invalid-amount");
+    await convert.click();
+    await expect(page.locator("#currency-value-error")).toBeVisible();
+    await telemetry.expectOpenOnly();
+
+    await amount.fill("137.46925");
+    await convert.click();
+    await expect(page.locator("#currency-result-value")).toHaveText("109.9754 GBP");
+    await telemetry.expectExecution(["private-invalid-amount", "137.46925", "109.9754", "\"EUR\"", "\"GBP\""]);
 });

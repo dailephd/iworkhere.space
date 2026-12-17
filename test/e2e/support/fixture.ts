@@ -1,7 +1,7 @@
-import { test as base, expect, type BrowserContext, type BrowserContextOptions } from "@playwright/test";
+import { test as base, expect, type BrowserContext, type BrowserContextOptions, type Page, type Request, type Response } from "@playwright/test";
 import { getConsoleFailure } from "./browserDiagnostic";
 import { BOUNDARY_HEADER, CANARY_HOST, readBoundaryAttempts, requireNetworkBoundary } from "./networkBoundary";
-import { createProviderIsolation, installProviderIsolation, unexpectedProviderRequests, type ProviderIsolation } from "./providerIsolation";
+import { CURRENCY_RATES_PATH, createProviderIsolation, installProviderIsolation, unexpectedProviderRequests, type ProviderIsolation } from "./providerIsolation";
 import { resolveProviderLane } from "./providerLane";
 
 /*
@@ -80,15 +80,70 @@ export const isolatedTest = base.extend<IsolationTestFixture, IsolationWorkerFix
     },
 });
 
-export const test = isolatedTest.extend({
-    page: async ({ page }, providePage, testInfo) => {
-        const failures: string[] = [];
-        page.on("pageerror", error => failures.push(`pageerror: ${error.message}`));
-        page.on("console", message => {
-            const failure = getConsoleFailure({ type: message.type(), text: message.text() });
-            if (failure) failures.push(failure);
+export const CURRENCY_UNAVAILABLE_HEADER = "x-e2e-currency-unavailable";
+export const CURRENCY_UNAVAILABLE_DIAGNOSTIC = "Failed to load resource: the server responded with a status of 503 (Service Unavailable)";
+
+interface BrowserFailure {
+    detail: string;
+    currencyDiagnostic: boolean;
+}
+
+export async function watchBrowserFailures(page: Page, currencyUnavailableURL?: string): Promise<() => string[]> {
+    const failures: BrowserFailure[] = [];
+    const sameURLFailures: Response[] = [];
+    let syntheticRequest: Request | undefined;
+
+    page.on("pageerror", error => failures.push({ detail: `pageerror: ${error.message}`, currencyDiagnostic: false }));
+    page.on("console", message => {
+        const detail = getConsoleFailure({ type: message.type(), text: message.text() });
+        if (!detail) return;
+        const currencyDiagnostic = message.type() === "error" && message.text() === CURRENCY_UNAVAILABLE_DIAGNOSTIC &&
+            message.location().url === currencyUnavailableURL && message.args().length === 0;
+        failures.push({ detail, currencyDiagnostic });
+    });
+
+    if (currencyUnavailableURL) {
+        page.on("response", response => {
+            if (response.url() === currencyUnavailableURL && response.status() === 503) sameURLFailures.push(response);
         });
+        await page.route(url => url.href === currencyUnavailableURL, async route => {
+            const request = route.request();
+            if (syntheticRequest || request.method() !== "GET" || request.resourceType() !== "fetch" ||
+                request.frame() !== page.mainFrame() || new URL(request.frame().url()).pathname !== "/tool/currency-converter") {
+                await route.fallback();
+                return;
+            }
+            syntheticRequest = request;
+            await route.fulfill({
+                status: 503,
+                headers: { "cache-control": "no-store", [CURRENCY_UNAVAILABLE_HEADER]: "1" },
+                json: { ok: false, code: "rates-unavailable" },
+            });
+        });
+    }
+
+    return () => {
+        const [response] = sameURLFailures;
+        const [diagnostic, duplicate] = failures.filter(entry => entry.currencyDiagnostic);
+        // Chromium reports the URL on its resource diagnostic. Match its single occurrence to
+        // the single observed 503 and the actual request fulfilled by this page's one-shot route.
+        const expected = !duplicate && sameURLFailures.length === 1 && response.request() === syntheticRequest &&
+            response.headers()[CURRENCY_UNAVAILABLE_HEADER] === "1" ? diagnostic : undefined;
+        return failures.filter(entry => entry !== expected).map(entry => entry.detail);
+    };
+}
+
+interface BrowserDiagnosticOptions {
+    currencyRatesUnavailable: boolean;
+}
+
+export const test = isolatedTest.extend<BrowserDiagnosticOptions>({
+    currencyRatesUnavailable: [false, { option: true }],
+    page: async ({ page, baseURL, currencyRatesUnavailable }, providePage, testInfo) => {
+        const failureURL = currencyRatesUnavailable ? new URL(CURRENCY_RATES_PATH, baseURL).href : undefined;
+        const readFailures = await watchBrowserFailures(page, failureURL);
         await providePage(page);
+        const failures = readFailures();
         if (failures.length) {
             await testInfo.attach("browser-diagnostics", {
                 body: JSON.stringify(failures, null, 2),

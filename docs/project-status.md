@@ -3,7 +3,19 @@
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 
-## Current release — v0.8.0 Converter Utility Expansion (Wave 2)
+## v0.9.0 Advanced Utilities
+
+The public application source package is `0.9.0`. It contains 45 tools, eight
+categories, 13 converters, 64 canonical sitemap URLs and 27 advertising-ineligible
+tools. The [changelog](../CHANGELOG.md) lists the five new utilities and the
+corrective HEIC replacement. The [testing record](TESTING.md#v090-private-acceptance)
+describes the qualified configurations and evidence limits. The [deployment policy](DEPLOYMENT.md#v090-worker-preparation-and-distribution)
+defines exact distribution verification and the separate historical obligation.
+The [GitHub Releases page](https://github.com/dailephd/iworkhere.space/releases)
+records publication. The [production site](https://iworkhere.space) has its
+own deployment record under the Vercel project.
+
+## v0.8.0 Converter Utility Expansion (Wave 2)
 
 Public application package `0.8.0`; Dashboard and Reporting retain independent
 `0.1.0` versions. v0.8.0 adds Pressure, Energy, Power, Fuel Economy and Angle

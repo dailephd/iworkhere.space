@@ -1,15 +1,15 @@
 # iworkhere.space
 
 Documentation-first utility tools built with Next.js, React, TypeScript, and
-Tailwind CSS.
+Tailwind CSS. For local setup and validation commands, see [Getting Started](#getting-started).
 
-The current application version is **v0.8.0 — Converter Utility Expansion
-(Wave 2)**. It contains 40 registered utilities across seven populated
-categories, including twelve converter tools, with four browser-local workflows,
-a Guide finder and 58 canonical sitemap URLs.
-[v0.8.0 was released](https://github.com/dailephd/iworkhere.space/releases/tag/v0.8.0) and deployed on 2026-12-14; see
-[project status](docs/project-status.md) for the publication record and its
-limits.
+The application source version is **v0.9.0 — Advanced Utilities**. It adds
+EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and
+Currency Converter. The catalog has 45 tools across eight categories, including
+13 converters, with 64 canonical sitemap URLs and 27 advertising-ineligible
+tools. The HEIC Converter uses the rebuilt decoder with its corresponding
+source and recipient materials. See [project status](docs/project-status.md)
+and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 v0.8.0 adds five converters to the Converters category:
 

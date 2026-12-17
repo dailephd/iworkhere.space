@@ -550,3 +550,8 @@ Status: SPECIFIED before implementation; reconciled below after verification.
 ## Theme variation rule (8V closeout, 2026-10-31)
 
 Theme ownership stays with `src/style/theme.css` (palette tokens and art-direction variables) and `src/app/global.css` (shared presentation). Themes may vary color, typography, spacing, shape, materials, decorative graphics and nonessential motion through those owners and the existing shared components. They must preserve content and control order, route and processing contracts, theme persistence, responsive usability and all required accessibility checks. Theme changes must not steal focus, clear input/results or obscure controls. Identical geometry across different artistic themes is not required. This supersedes the earlier "theme switch changes color only" rule. At 390x844 the first catalog card on Home must lie fully inside the first viewport in all 13 appearances (asserted in `test/e2e/sitewide-theme-art-direction.spec.ts`).
+# Local v0.9.0 candidate category
+
+Media follows Image and precedes Developer in the catalog and category navigation.
+It uses the existing Image accent and soft surface roles in every appearance.
+The Media label and the MP4 to MP3 audio icon identify the category and its tool.

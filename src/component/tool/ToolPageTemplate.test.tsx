@@ -214,6 +214,7 @@ const GUIDE_LINK_TOOL: Record<string, string[]> = {
     "split-pdf": ["assemble-pdf-packet"], "merge-pdf": ["assemble-pdf-packet"], "compress-pdf": ["assemble-pdf-packet"],
     "images-to-pdf": ["assemble-pdf-packet", "heic-photos-to-pdf"], "image-converter": ["prepare-image-for-upload"],
     "image-resizer": ["prepare-image-for-upload", "pdf-pages-for-slides"], "image-compressor": ["prepare-image-for-upload"],
+    "exif-viewer-remover": ["prepare-image-for-upload"], "background-remover": ["prepare-image-for-upload"],
     "heic-converter": ["heic-photos-to-pdf"], "pdf-to-image": ["pdf-pages-for-slides"],
 };
 
@@ -246,7 +247,7 @@ it("renders task-guide links in their own labelled section after the tool guidan
 });
 
 it("shows the canonical category cue for every registered tool, from the registry category only (AUD-013)", async () => {
-    expect(tool_definition_list).toHaveLength(40);
+    expect(tool_definition_list).toHaveLength(45);
     for (const tool of tool_definition_list) {
         await act(async () => root.render(<ToolPageTemplate tool={tool} breadcrumb={[]} relatedTool={[]}
             toolUi={<ToolClientFrame toolId={tool.id} ToolComponent={RecoverableTool} />} />));

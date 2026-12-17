@@ -50,6 +50,11 @@ const EXPECTED_BINDING: Record<string, [string, string]> = {
     "power-converter": ["./converter/PowerConverterTool", "PowerConverterTool"],
     "fuel-economy-converter": ["./converter/FuelEconomyConverterTool", "FuelEconomyConverterTool"],
     "angle-converter": ["./converter/AngleConverterTool", "AngleConverterTool"],
+    "exif-viewer-remover": ["./image/ExifMetadataTool", "ExifMetadataTool"],
+    "image-to-text": ["./image/ImageOcrTool", "ImageOcrTool"],
+    "background-remover": ["./image/BackgroundRemovalTool", "BackgroundRemovalTool"],
+    "mp4-to-mp3": ["./media/Mp4ToMp3Tool", "Mp4ToMp3Tool"],
+    "currency-converter": ["./converter/CurrencyConverterTool", "CurrencyConverterTool"],
 }
 
 const toolDirectory = path.resolve(__dirname)

@@ -417,6 +417,19 @@ describe("server guide and breadcrumb composition", () => {
                 for (const item of related) expect(html).toContain(`href="${item.seo.canonicalPath}"`);
                 return;
             }
+            const advancedGuide: Record<string, readonly string[]> = {
+                "exif-viewer-remover": ["minimal non-default orientation", "validated ICC color profile", "exifr 7.1.3"],
+                "image-to-text": ["printed English", "2,500 pixels", "Handwriting, PDF input and translation"],
+                "background-remover": ["source alpha", "Thin strands", "transparent preview"],
+                "mp4-to-mp3": ["first audio track", "44.1 kHz, 192 kb/s MP3"],
+                "currency-converter": ["European Central Bank", "information only", "reference date and acquisition time"],
+            };
+            if (advancedGuide[tool.id]) {
+                expect(guide).toBeDefined();
+                expect(html).toContain("How to use");
+                for (const text of advancedGuide[tool.id]) expect(html).toContain(text);
+                return;
+            }
             if (tool.category !== "image") {
                 expect(guide).toBeUndefined();
                 expect(html).not.toContain("Supported images and limits");
@@ -508,9 +521,14 @@ describe("related-tools heading truthfulness", () => {
         expect(guided.length).toBeGreaterThanOrEqual(12);
         for (const tool of guided) {
             const { html, related, heading } = renderGuided(tool.id);
-            expect(related.length, tool.id).toBeGreaterThan(0);
-            expect(heading, tool.id).toBe("Related tools");
-            expect(html, tool.id).not.toMatch(/Related (text|developer|image|document|converter|math|time) tools/);
+            if (tool.id === "mp4-to-mp3") {
+                expect(related).toEqual([]);
+                expect(heading).toBeUndefined();
+            } else {
+                expect(related.length, tool.id).toBeGreaterThan(0);
+                expect(heading, tool.id).toBe("Related tools");
+            }
+            expect(html, tool.id).not.toMatch(/Related (text|developer|image|document|converter|math|time|media) tools/);
         }
     });
 

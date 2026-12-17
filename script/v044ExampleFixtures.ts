@@ -4,6 +4,7 @@ import path from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { inspectCompressedArtifact } from "../test/compressPdfVerification";
+import { waitForHydration } from "../test/e2e/support/hydration";
 import { Raster } from "./v043ExampleFixtures";
 
 /**
@@ -170,6 +171,7 @@ export const EXAMPLE_OPERATION: ExampleOperation[] = [
 /** Executes one recorded operation against the real tool page and returns every file the tool actually downloaded, in step order. */
 export async function runExampleOperation(page: Page, baseUrl: string, operation: ExampleOperation, repositoryRoot = process.cwd()): Promise<ExampleDownload[]> {
     await page.goto(`${baseUrl}/tool/${operation.toolId}`);
+    await waitForHydration(page);
     const saved: ExampleDownload[] = [];
     for (const step of operation.step) {
         if (step.kind === "choose-files") await page.getByLabel(step.control, { exact: true }).setInputFiles(step.asset.map(file => path.resolve(repositoryRoot, file)));

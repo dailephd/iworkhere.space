@@ -383,7 +383,7 @@ test("is listed on the homepage and the Converters category, found through searc
 
     await page.goto("/category/converter");
     await waitForHydration(page);
-    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles between units.");
+    await expect(page.getByRole("main")).toContainText("Convert units of measure and estimate currency conversions using ECB reference rates.");
     await expect(page.getByRole("main")).toContainText("You have a positive, negative or multi-turn angle in degrees, radians, gradians, turns, arcminutes or arcseconds.");
     await expect(page.getByRole("main").locator(`a[href="${ROUTE}"]`).first()).toBeVisible();
 
@@ -403,7 +403,7 @@ test("is listed on the homepage and the Converters category, found through searc
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(12);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(13);
     await finder.getByRole("button", { name: "Angle", exact: true }).click();
     await expect(finder).toContainText(RATIONALE);
     await finder.locator(`a[href="${ROUTE}"]`).click();
@@ -430,9 +430,9 @@ test("relates the Area Converter and Calculator, and the guide explains units, s
     await expect(page.getByRole("heading", { level: 1, name: "Area Converter" })).toBeVisible();
 });
 
-test("the Currency converter remains absent", async ({ page, request }) => {
+test("the current catalog includes Currency Converter", async ({ page, request }) => {
     expect((await request.get(ROUTE)).status()).toBe(200);
-    expect((await request.get("/tool/currency-converter")).status()).toBe(404);
+    expect((await request.get("/tool/currency-converter")).status()).toBe(200);
     await page.goto("/category/converter");
-    await expect(page.getByRole("main")).not.toContainText(/Currency Converter/);
+    await expect(page.getByRole("main").locator('a[href="/tool/currency-converter"]')).toHaveCount(1);
 });

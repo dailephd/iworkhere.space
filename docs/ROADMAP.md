@@ -892,6 +892,28 @@ All five converters are implemented within this scope and these exclusions, and
 the implementation was reconciled against its public specifications. See
 [project status](project-status.md) and the [changelog](../CHANGELOG.md).
 
+## Version 0.9.0 — Advanced Utilities
+
+**Status: implemented and accepted within the desktop scope.** The v0.9.0 release scope includes 45 tools, eight categories, thirteen converters, 64 canonical sitemap URLs and 27 explicitly advertising-ineligible tools. The [third-party notices](../THIRD_PARTY_NOTICES.md) record the distribution materials and terms.
+
+- **EXIF Viewer / Remover** inspects supported metadata in baseline JPEGs and
+  verifies the rewritten bytes before offering a download. It preserves image
+  encoding, required orientation and validated color-profile bytes.
+- **Image-to-Text / OCR** recognizes printed English in JPEG, PNG and WebP
+  locally using an exact same-origin worker, engine and language dataset.
+- **Currency Converter** uses ECB reference rates, exact local arithmetic and
+  disclosures for the rate date, acquisition time and freshness.
+- **Background Remover** uses the privately qualified
+  U2NETP candidate. Public redistribution, conversion provenance
+  and model attribution remain subject to owner review.
+- **MP4-to-MP3** uses the privately qualified
+  reduced FFmpeg/LAME candidate. Private recipient reconstruction is complete. Public distribution, terms and source delivery remain subject to owner review.
+
+Earlier Priority A+B planning deferred the four file utilities because of their
+heavier processing and runtime requirements. They were later assigned to v0.9.0.
+
+Independent utility, integration and private runtime evidence is recorded in [TESTING.md](TESTING.md). The [deployment documentation](DEPLOYMENT.md) tracks distribution prerequisites and the manual development preparation.
+
 ## Planned operational maintenance — persistent isolated staging
 
 **Status: proposed, not provisioned.** Prioritize this before requiring another
@@ -1160,17 +1182,6 @@ Authentication is not required for the Priority A+B catalog. It requires separat
 
 Payments remain future/unresolved and require independent provider, business, authentication, API, and security decisions before version assignment.
 
-## Future catalog candidates outside Priority A+B
-
-The following previously researched candidates are intentionally outside this concrete sequence:
-
-- EXIF Viewer / Remover
-- Image → Text / OCR
-- Background Remover
-- MP4 → MP3
-
-These are not canceled. They remain future candidates for a later catalog planning cycle, especially because several introduce heavier processing/runtime/service concerns.
-
 ## Version sequence
 
 The current concrete product sequence is:
@@ -1209,9 +1220,11 @@ v0.6.1  Correctness, Security and Architecture Maintenance (released 2026-12-09)
 v0.7.0  Converter Utility Expansion (Wave 1)
         ↓
 v0.8.0  Converter Utility Expansion (Wave 2) (released 2026-12-14)
+        ↓
+v0.9.0  Advanced Utilities (private candidate, distribution blocked)
 ```
 
-Items under **Planned work — Version TBD** and **Future catalog candidates outside Priority A+B** remain outside this sequence until explicitly assigned.
+Items under **Planned work — Version TBD** remain outside this sequence until explicitly assigned.
 
 ## Cross-version dependencies
 
@@ -1293,7 +1306,8 @@ Current checkpoint: v0.8.0 delivers the second converter wave (40 tools, seven
 categories, 58 sitemap URLs). It was published, deployed and accepted in
 Production on 2026-12-14; see [project status](project-status.md).
 v0.7.0 was published, deployed and closed out on 2026-12-12.
-Currency remains deferred.
+The [unpublished v0.9.0 candidate](#version-090--advanced-utilities) implements
+Currency Converter, which was assigned to the first independent implementation wave.
 
 Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the frozen implementation plan. The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
@@ -1389,8 +1403,8 @@ unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
 interface are recorded in the catalog proposal.
 Update 2026-12-14: the second wave is assigned to v0.8.0 and is implemented. See
 the v0.8.0 section above.
-Currency remains deferred until its data/freshness/cache/failure/disclosure
-contract is designed and approved.
+Before v0.9.0, Currency was deferred until its data/freshness/cache/failure/disclosure
+contract could be designed and approved.
 
 Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/guide` hub and their discovery links) is implemented locally on `feature/v0.4.4-site-quality`; the release, container gate and whole-site reconciliation remain Batch 6 work. Batch 6 verification (2026-10-27) found the container gate and one complete browser run still not green, so v0.4.4 is not release ready; see [project status](project-status.md) and the [implementation report](reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md).
 

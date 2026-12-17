@@ -53,8 +53,8 @@ test("all new canonical routes appear on Home, Discover, their categories and th
     }
     const xml = await (await request.get("/sitemap.xml")).text();
     const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-    expect(location).toHaveLength(58);
-    expect(new Set(location).size).toBe(58);
+    expect(location).toHaveLength(64);
+    expect(new Set(location).size).toBe(64);
     for (const [slug] of newTool) expect(location).toContain("https://iworkhere.space/tool/" + slug);
 });
 
@@ -507,6 +507,7 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
             const offset = posts.length;
             const start = diagnostics.length;
             await page.goto(origin + "/tool/" + slug);
+            await waitForHydration(page);
             if (slug === "regex-tester") await page.getByLabel("Regular expression").fill("R1-PRIVATE");
             let source = sentinel;
             if (slug === "password-generator") source = "19";

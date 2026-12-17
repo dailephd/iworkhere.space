@@ -1,0 +1,87 @@
+{
+  "comment": "P1-B independently authored reference transcripts. Written before any recognition run. Each fixture image is rendered from exactly these lines by gen.js; the transcript is never derived from OCR output. Paragraph breaks are empty strings.",
+  "fixture": {
+    "B01": {
+      "purpose": "clean high-resolution printed English (sans-serif)",
+      "width": 1700, "height": 420, "font": "44px Arial", "fg": "#000000", "bg": "#ffffff", "rotateDeg": 0,
+      "clean": true,
+      "line": [
+        "The quick brown fox jumps over the lazy dog.",
+        "Pack my box with five dozen liquor jugs.",
+        "Invoice 2026-12-15: total 1,284.50 USD, due in 30 days.",
+        "Sphinx of black quartz, judge my vow!"
+      ]
+    },
+    "B02": {
+      "purpose": "multiple paragraphs, clean (serif)",
+      "width": 1900, "height": 900, "font": "36px Times New Roman", "fg": "#000000", "bg": "#ffffff", "rotateDeg": 0,
+      "clean": true,
+      "line": [
+        "Local processing keeps the original image on this device.",
+        "The recognition engine runs in a dedicated worker and",
+        "returns plain text when the operation completes.",
+        "",
+        "Each request has a deadline. If the deadline passes, the",
+        "worker is terminated and the result is discarded.",
+        "",
+        "Results from an earlier request are never shown after a",
+        "newer request has started. Reset clears every result."
+      ]
+    },
+    "B03": {
+      "purpose": "small printed text (11 px glyph em at 1x)",
+      "width": 520, "height": 90, "font": "11px Arial", "fg": "#000000", "bg": "#ffffff", "rotateDeg": 0,
+      "clean": false,
+      "line": [
+        "Small print: Terms apply to orders placed before March 31, 2027.",
+        "Contact the office at extension 4417 for account questions.",
+        "Keep this receipt for your records. Reference number 58-0193."
+      ]
+    },
+    "B04": {
+      "purpose": "moderate rotation (6 degrees clockwise about the canvas center)",
+      "width": 1800, "height": 700, "font": "40px Arial", "fg": "#000000", "bg": "#ffffff", "rotateDeg": 6,
+      "clean": false,
+      "line": [
+        "Rotated scans are common when paper is fed at an angle.",
+        "This sample is turned by six degrees around its center.",
+        "Recognition should still return each line in order."
+      ]
+    },
+    "B05": {
+      "purpose": "low contrast (#8c8c8c text on #b4b4b4 background)",
+      "width": 1500, "height": 360, "font": "40px Arial", "fg": "#8c8c8c", "bg": "#b4b4b4", "rotateDeg": 0,
+      "clean": false,
+      "line": [
+        "Faded print has little contrast against the page.",
+        "Gray letters on a gray background are harder to read.",
+        "The reference text is known before recognition runs."
+      ]
+    },
+    "B06": {
+      "purpose": "blank white image; expected transcript is empty",
+      "width": 1200, "height": 800, "font": "40px Arial", "fg": "#000000", "bg": "#ffffff", "rotateDeg": 0,
+      "clean": false,
+      "line": []
+    },
+    "B08": {
+      "purpose": "large 6000x4500 (27 MP) page requiring bounded preprocessing (downscale to longest side 2500 px)",
+      "width": 6000, "height": 4500, "font": "96px Arial", "fg": "#000000", "bg": "#ffffff", "rotateDeg": 0,
+      "clean": false,
+      "line": [
+        "A large photograph of a printed page can exceed the size that",
+        "recognition needs. The harness reduces the longest side before",
+        "the image is sent to the engine, which bounds memory and time.",
+        "Measured values are reported for the original and reduced image.",
+        "Line five confirms that the bottom of the page is still read."
+      ]
+    }
+  },
+  "corrupt": {
+    "B07a": "truncated PNG: first 40 percent of the B01 PNG bytes",
+    "B07b": "PNG 8-byte signature followed by 4096 deterministic pseudo-random bytes",
+    "B07c": "unsupported format: an SVG document containing the text Hello",
+    "B07d": "empty file (0 bytes)"
+  },
+  "metric": "Comparison normalization (fixed before recognition): replace every run of whitespace (spaces, tabs, line breaks, empty paragraph lines) with one space and trim both ends. Case, punctuation and digits are compared exactly. CER = Levenshtein(reference, hypothesis) over Unicode code points / reference code-point count. WER = Levenshtein over whitespace-separated tokens / reference token count. For B06 (empty reference) the number of hypothesis characters is reported instead."
+}

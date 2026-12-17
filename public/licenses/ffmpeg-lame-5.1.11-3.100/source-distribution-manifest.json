@@ -1,0 +1,236 @@
+{
+  "archive": {
+    "path": "compliance/corresponding-source.tar.gz",
+    "bytes": 45129512,
+    "sha256": "a094019f52f50e8ccc52cfcd3844454fd6d0e6c1eed6bb00a9f37221f60dbed2"
+  },
+  "member": [
+    {
+      "path": "sources/ffmpeg-5.1.11.tar.xz",
+      "bytes": 10094596,
+      "sha256": "e64f1d22416723f672da97db6f962d04e778f1826e46992d7ae10314d09ec999"
+    },
+    {
+      "path": "sources/ffmpeg-5.1.11.tar.xz.asc",
+      "bytes": 520,
+      "sha256": "52a4556d1120983cff6dfdd98e87c2c9601499247678428548ec6627899e6b4f"
+    },
+    {
+      "path": "sources/ffmpeg-devel.asc",
+      "bytes": 1709,
+      "sha256": "397b3becedcd5a98769967ff1ff8501ddc89f8368b8f766e4701377d7dbaabe5"
+    },
+    {
+      "path": "sources/lame-3.100.tar.gz",
+      "bytes": 1524133,
+      "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"
+    },
+    {
+      "path": "sources/ffmpegwasm-71aa99d.tar.gz",
+      "bytes": 1329368,
+      "sha256": "53c5842f160cece0e39345876f9483b56aa84b966637ff6f624353a0fa884219"
+    },
+    {
+      "path": "sources/emscripten-3.1.40-5c27e79.tar.gz",
+      "bytes": 28785427,
+      "sha256": "3eb9ea2d69052a491296eb466dbcda5fbc1c0fed4e475c58545a83558fb47d10"
+    },
+    {
+      "path": "build/build.sh",
+      "bytes": 4066,
+      "sha256": "3440e73b2f2e8722ea8177a904538e8437357fcd1db009a460a046d2e4a95cc0"
+    },
+    {
+      "path": "build/relink-encoder-only.sh",
+      "bytes": 2584,
+      "sha256": "c0064b103bead63bfa2b079001063a731a35e1dcfb78ba2d664e1a310b406511"
+    },
+    {
+      "path": "build/source-pins.sha256",
+      "bytes": 187,
+      "sha256": "4315f9bcff6ccd674da1bfc18b698dc8127cce333a5485b6f35d9e567c78931f"
+    },
+    {
+      "path": "build/primary-relink-pin.sha256",
+      "bytes": 94,
+      "sha256": "dfef0be6b136f10647d7629a00e4cc6c4a9d64f9874d863f1884ef5c3709dbfc"
+    },
+    {
+      "path": "build/binding.js",
+      "bytes": 2153,
+      "sha256": "cdb08193623ccc4aac803ea973c0673f2b6a92717b13a52979f26de90ae2fe9e"
+    },
+    {
+      "path": "build/probe.c",
+      "bytes": 1600,
+      "sha256": "d6a145ed9a68d7ee63b56ce97bda5c1ae912c5d213c3692507914a539a56c5ad"
+    },
+    {
+      "path": "experiment/worker.mjs",
+      "bytes": 4103,
+      "sha256": "b5bae74adf43c2da0336ac5c28d5bf13784b2fc48dd843fbb6b271831418b154"
+    },
+    {
+      "path": "experiment/verify.mjs",
+      "bytes": 14485,
+      "sha256": "0522369ed627ed1cbc86a9bd8f37fa67422f646ab75b7df79dce21c6bc30e4a2"
+    },
+    {
+      "path": "artifacts/relink-inputs.tar.gz",
+      "bytes": 2459833,
+      "sha256": "fad6054f0ca7099ead76f6de45d57006aef4b70029b2b9fdc2587ba71b1e49d4"
+    },
+    {
+      "path": "artifacts/artifact-manifest.json",
+      "bytes": 5069,
+      "sha256": "eb7b0bc1102810fc7a440dc53cc4c0a14e60efa5e7e809944b1674cd8b054949"
+    },
+    {
+      "path": "artifacts/ffmpeg-LICENSE.md",
+      "bytes": 4376,
+      "sha256": "cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2"
+    },
+    {
+      "path": "artifacts/ffmpeg-COPYING.LGPLv2.1",
+      "bytes": 26517,
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "path": "artifacts/lame-LICENSE",
+      "bytes": 487,
+      "sha256": "7a40cbd8818c57e5285e83c772a459a996d1662c824a879836b97b473c07cae4"
+    },
+    {
+      "path": "artifacts/lame-COPYING",
+      "bytes": 25284,
+      "sha256": "bfe4a52dc4645385f356a8e83cc54216a293e3b6f1cb4f79f5fc0277abf937fd"
+    },
+    {
+      "path": "artifacts/emscripten-LICENSE",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "evidence/build-attempt-1-artifacts/relink-inputs.tar.gz",
+      "bytes": 1083818,
+      "sha256": "d3a40de912b6f8273ce19720810f7e026cd7f4173ba8c1faf7038db36ca0e79c"
+    },
+    {
+      "path": "evidence/ffmpeg-configure-argv.txt",
+      "bytes": 882,
+      "sha256": "d59a0dbf7307e9ff584ac83623336fc1063ea213266c9adc1f23b9b4e2ce60b7"
+    },
+    {
+      "path": "evidence/ffmpeg-link-argv.txt",
+      "bytes": 772,
+      "sha256": "bd41ae8ca7b39620203dafd499e64654e447b75c0ef6c3001f36b4455776afbf"
+    },
+    {
+      "path": "evidence/retry2-lame-configure-argv.txt",
+      "bytes": 184,
+      "sha256": "6328b5f1beac94fb325afad90a19c0c70652d5ade85b116c961ddbc66ab56aaf"
+    },
+    {
+      "path": "evidence/retry2-ffmpeg-link-argv.txt",
+      "bytes": 779,
+      "sha256": "60f7b79462bb05e833f615b9b1b92c92760684e6b52a4370dc70bf7b5f74100a"
+    },
+    {
+      "path": "evidence/config.h",
+      "bytes": 21723,
+      "sha256": "b874b5954aeaf4486e393a14ce0262abf258dd9c995742d68e72894f6468d341"
+    },
+    {
+      "path": "evidence/config_components.h",
+      "bytes": 68687,
+      "sha256": "7b576d064aa76ef5c2561e8e5cb24e86e4683bf3fa8f541e378a37ca09ca41a9"
+    },
+    {
+      "path": "evidence/config.mak",
+      "bytes": 80018,
+      "sha256": "84695741e5ade8563e0406a6e5d2da8e90c560e74dc8d60df81b2404ab4e6099"
+    },
+    {
+      "path": "evidence/retry2-lame-config.h",
+      "bytes": 9611,
+      "sha256": "65aa8bb5b2fb52fe5199ada49080dddc0e2722d8b493ad0428f577f314d7b7a6"
+    },
+    {
+      "path": "evidence/retry2-core-link-map.txt",
+      "bytes": 425419,
+      "sha256": "72b903603dd58a8f85f68fd72da70d61873852afb309b06d89a1be6bdc211a66"
+    },
+    {
+      "path": "evidence/retry2-lame-static-sha256.txt",
+      "bytes": 97,
+      "sha256": "8b488a30d4da7122f58f526a18473a6fdad8b1e6fc0a64bdae90cdde2f69d40c"
+    },
+    {
+      "path": "toolchain/acquisition-admission.json",
+      "bytes": 653,
+      "sha256": "e0d4cbc88dc9bf9bd3851af353316893dcbd247543665ec6a4e8d2be24b73493"
+    },
+    {
+      "path": "toolchain/tool-identity.log",
+      "bytes": 1466,
+      "sha256": "898e526fd2b1982f91c4eec0f535cd3c6583eaaa6c2635658de24bae0c8c661a"
+    },
+    {
+      "path": "toolchain/manifest-inspect.json",
+      "bytes": 3473,
+      "sha256": "c22b0a0afcf3fa69370057d426a23a08212e705c90440aa282b19d2abc86ad0b"
+    },
+    {
+      "path": "compliance/component-license-inventory.txt",
+      "bytes": 2323,
+      "sha256": "2a67626dfca987fcf91f23862954e2be9a87f590fbdbcf8f73a81055f93a95ff"
+    },
+    {
+      "path": "compliance/source-distribution-plan.txt",
+      "bytes": 4053,
+      "sha256": "0edf8577db7d3036506025b79a8b7c0837f2cc6822f68336556613a16f8da4ef"
+    }
+  ],
+  "membership": "exact member path, byte size and SHA256 readback verified",
+  "associatedBinary": [
+    {
+      "path": "artifacts/ffmpeg-core.js",
+      "bytes": 80262,
+      "sha256": "96d84279c31375bcc5fcce1270c19a644755ef80283a612679715d580dd65a1b",
+      "gzip9Bytes": 21851,
+      "brotli11Bytes": 19343
+    },
+    {
+      "path": "artifacts/ffmpeg-core.wasm",
+      "bytes": 1334764,
+      "sha256": "4f88e6199feabd70b4e96f4f06b1f8db56568d326cfed3b355ad560c7585c8b6",
+      "gzip9Bytes": 638570,
+      "brotli11Bytes": 529620
+    }
+  ],
+  "relinkMembers": [
+    "obj/",
+    "obj/cmdutils.o",
+    "obj/opt_common.o",
+    "obj/ffmpeg.o",
+    "obj/ffmpeg_opt.o",
+    "obj/ffmpeg_filter.o",
+    "obj/ffmpeg_hw.o",
+    "obj/ffmpeg_mux.o",
+    "obj/probe.o",
+    "libavformat/libavformat.a",
+    "libavfilter/libavfilter.a",
+    "libavcodec/libavcodec.a",
+    "libswresample/libswresample.a",
+    "libavutil/libavutil.a",
+    "lib/libmp3lame.a",
+    "libc.a",
+    "libcompiler_rt.a",
+    "libdlmalloc.a",
+    "libstubs.a",
+    "libnoexit.a"
+  ],
+  "originalFfMpegSourceUnmodified": true,
+  "bitReproducibility": "not independently established",
+  "publicAvailability": "owner review required; corresponding source retained privately"
+}

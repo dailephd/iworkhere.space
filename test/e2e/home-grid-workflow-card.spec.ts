@@ -3,14 +3,14 @@ import { expect, isolatedTest as test } from "./support/fixture";
 const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
-    test(`the seven home category boards stack in one column at ${viewport.width}px`, async ({ page }) => {
+    test(`the eight home category boards stack in one column at ${viewport.width}px`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.goto("/");
         const boardList = await page.locator("[data-home-board]").evaluateAll(node => node.map(el => {
             const rect = el.getBoundingClientRect();
             return { top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY, left: rect.left, width: rect.width };
         }));
-        expect(boardList).toHaveLength(7);
+        expect(boardList).toHaveLength(8);
         for (let index = 1; index < boardList.length; index += 1) {
             expect(boardList[index].top, `board ${index} below board ${index - 1}`).toBeGreaterThan(boardList[index - 1].bottom);
             expect(Math.abs(boardList[index].left - boardList[0].left)).toBeLessThanOrEqual(1);

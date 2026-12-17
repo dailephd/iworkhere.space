@@ -48,7 +48,7 @@ for (const context of contexts) {
             }
             if (route === "/") {
                 const islands = page.locator('[data-surface="section-island"]');
-                await expect(islands).toHaveCount(7);
+                await expect(islands).toHaveCount(8);
                 // Each Home board is named with its canonical category definition title.
                 for (const definition of tool_category_definition_list) {
                     await expect(page.getByRole("region", { name: definition.title, exact: true })).toBeVisible();

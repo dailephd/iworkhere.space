@@ -1,5 +1,6 @@
 import { test, expect } from "./support/fixture";
 import { resolveProviderLane } from "./support/providerLane";
+import { waitForHydration } from "./support/hydration";
 import type { Page } from "@playwright/test";
 
 const lane = resolveProviderLane();
@@ -122,6 +123,7 @@ test("Calculator shares online with direct load and App Router back/forward sync
     const direct = await context.newPage();
     await context.unroute("**/tool/calculator?**");
     await direct.goto(sharedUrl);
+    await waitForHydration(direct);
     await expect(direct.getByLabel("Expression", { exact: true })).toHaveValue("(7+8)*2");
     await direct.getByLabel("Expression", { exact: true }).press("Enter");
     await expect(direct.locator("output")).toHaveText("30");

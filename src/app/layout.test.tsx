@@ -63,11 +63,11 @@ it("orders the four primary destinations as Home, All tools, Workflows, Guides w
 });
 
 it("derives the separate category destinations from the registry with canonical titles", async () => {
-    availableCategory.mockReturnValueOnce(["document", "converter", "developer"]);
+    availableCategory.mockReturnValueOnce(["document", "converter", "image", "media", "developer"]);
     await renderLayout();
     const categoryNavItem = (appShell.mock.calls[0][0] as AppShellProps).categoryNavItem!;
-    expect(categoryNavItem.map(item => item.href)).toEqual(["/category/document", "/category/converter", "/category/developer"]);
-    expect(categoryNavItem.map(item => item.label)).toEqual(["PDF Tools", "Converters", "Developer Tools"]);
+    expect(categoryNavItem.map(item => item.href)).toEqual(["/category/document", "/category/converter", "/category/image", "/category/media", "/category/developer"]);
+    expect(categoryNavItem.map(item => item.label)).toEqual(["PDF Tools", "Converters", "Image Tools", "Media", "Developer Tools"]);
 });
 
 // The root owns only site-wide metadata. Page identity (title, description, canonical, social, robots)

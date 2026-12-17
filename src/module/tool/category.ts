@@ -72,9 +72,9 @@ export const tool_category_definition_list = [
     {
         id: "converter",
         title: "Converters",
-        description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles between units.",
+        description: "Convert units of measure and estimate currency conversions using ECB reference rates.",
         guidance: {
-            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, a speed such as kilometres per hour to miles per hour, a data storage amount such as gigabytes to gibibytes, a pressure such as psi to kilopascals, an energy amount such as kilowatt-hours to megajoules, a power such as mechanical horsepower to kilowatts, a fuel economy figure such as US miles per gallon to litres per 100 kilometres, or an angle such as degrees to radians.",
+            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, a speed such as kilometres per hour to miles per hour, a data storage amount such as gigabytes to gibibytes, a pressure such as psi to kilopascals, an energy amount such as kilowatt-hours to megajoules, a power such as mechanical horsepower to kilowatts, a fuel economy figure such as US miles per gallon to litres per 100 kilometres, or an angle such as degrees to radians. Use the Currency Converter for informational estimates from ECB reference rates.",
             choice: [
                 { toolId: "length-converter", when: "You have a distance or size in m, km, cm, mm, inches, feet, yards or miles." },
                 { toolId: "weight-converter", when: "You have a mass in g, kg, lb or oz." },
@@ -88,8 +88,9 @@ export const tool_category_definition_list = [
                 { toolId: "power-converter", when: "You have a positive or negative power in W, kW, MW, mechanical horsepower or metric horsepower." },
                 { toolId: "fuel-economy-converter", when: "You have a positive fuel efficiency in US or Imperial miles per gallon or kilometres per litre, or a fuel consumption in litres per 100 kilometres." },
                 { toolId: "angle-converter", when: "You have a positive, negative or multi-turn angle in degrees, radians, gradians, turns, arcminutes or arcseconds." },
+                { toolId: "currency-converter", when: "You need an informational estimate using available ECB reference rates." },
             ],
-            limitation: "Only length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles are covered; there is no currency conversion, no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations; angles are not entered as degrees-minutes-seconds or pi, wrapped to one revolution or used for trigonometry. Length and weight results are rounded to at most six decimal places using ordinary numbers. Temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy conversions, and angle conversions that do not cross between radians and other units, use exact rational arithmetic: a result is shown exactly when its decimal expansion ends and is otherwise rounded to 18 significant digits; a result too long to display is reported as out of range instead. Fuel economy converts distance per volume and volume per distance reciprocally, not by one scale factor. Conversions between radians and other angle units involve pi, which is irrational, so they are approximate results rounded to 18 significant digits, although a zero angle converts to exactly zero. No result establishes the accuracy of a measurement.",
+            limitation: "Only length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles are covered alongside ECB reference-rate estimates. Currency estimates are for information only. There are no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations; angles are not entered as degrees-minutes-seconds or pi, wrapped to one revolution or used for trigonometry. Length and weight results are rounded to at most six decimal places using ordinary numbers. Temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy conversions, and angle conversions that do not cross between radians and other units, use exact rational arithmetic: a result is shown exactly when its decimal expansion ends and is otherwise rounded to 18 significant digits; a result too long to display is reported as out of range instead. Fuel economy converts distance per volume and volume per distance reciprocally, not by one scale factor. Conversions between radians and other angle units involve pi, which is irrational, so they are approximate results rounded to 18 significant digits, although a zero angle converts to exactly zero. No result establishes the accuracy of a measurement.",
         },
     },
     {
@@ -109,16 +110,31 @@ export const tool_category_definition_list = [
     {
         id: "image",
         title: "Image Tools",
-        description: "Resize, compress and convert images in your browser.",
+        description: "Resize, compress and convert images, inspect JPEG metadata, recognize text or remove a background in your browser.",
         guidance: {
-            task: "Prepare a picture for sharing or upload: set its pixel dimensions, reduce its file size, switch its format, or turn a HEIC photo into a more widely supported format.",
+            task: "Prepare a picture for sharing or upload: set its pixel dimensions, reduce its file size, switch its format, or turn a HEIC photo into a more widely supported format. Inspect JPEG metadata, recognize printed English with OCR or separate a foreground from its background.",
             choice: [
                 { toolId: "image-resizer", when: "You need specific pixel dimensions; the file format stays the same." },
                 { toolId: "image-compressor", when: "You want a smaller JPEG, PNG or WebP file." },
                 { toolId: "image-converter", when: "You need to switch between JPEG, PNG and WebP." },
                 { toolId: "heic-converter", when: "You have a HEIC or HEIF photo and need a JPEG or PNG." },
+                { toolId: "exif-viewer-remover", when: "You want to inspect supported JPEG metadata or remove it before sharing." },
+                { toolId: "image-to-text", when: "You want editable printed English text from a JPEG, PNG or WebP image." },
+                { toolId: "background-remover", when: "You want to isolate a foreground subject and save it as a transparent PNG." },
             ],
-            limitation: "Enlarging an image does not recover detail the source never contained, and neither compression nor conversion always produces a smaller file. JPEG cannot keep transparency and lossy formats can shift colors. Each image is limited to 25 MiB and 30 megapixels, and HEIC is converted one image at a time.",
+            limitation: "Enlarging an image does not recover detail the source never contained, and neither compression nor conversion always produces a smaller file. JPEG cannot keep transparency and lossy formats can shift colors. Resize, Compress, Convert and HEIC tools accept up to 25 MiB and 30 megapixels per image, and HEIC is converted one image at a time. Text recognition is for printed English in images and does not handle handwriting, PDFs or translation. Background separation can miss thin strands or low-contrast edges.",
+        },
+    },
+    {
+        id: "media",
+        title: "Media",
+        description: "Extract audio from a supported MP4 and save it as an MP3.",
+        guidance: {
+            task: "Create an MP3 from the first audio track of an MP4 containing supported AAC audio.",
+            choice: [
+                { toolId: "mp4-to-mp3", when: "You want the first AAC audio track as a standalone MP3." },
+            ],
+            limitation: "The converter handles one supported MP4 at a time and uses the first audio track. The output is 44.1 kHz MP3 at 192 kb/s.",
         },
     },
     {

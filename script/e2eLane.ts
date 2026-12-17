@@ -19,6 +19,7 @@ export interface E2eLane {
     /** Variables only the tests read. */
     test: Record<string, string>;
     spec: readonly string[];
+    grep?: string;
 }
 
 const PROVIDER_SPEC = [
@@ -38,8 +39,15 @@ export const E2E_LANE: readonly E2eLane[] = [
     // Preview denies advertising and indexing; it is the only execution of the preview robots boundary.
     { name: "preview", providerLane: "preview", build: { ...ADSENSE, VERCEL_ENV: "preview" }, test: {}, spec: [...PROVIDER_SPEC, "sitewide-tool-theme"] },
     { name: "support-providers", providerLane: "support", build: { ...ADSENSE, ...SUPPORT, TINYADZ_MODE: "demo" }, test: { E2E_TINYADZ_MODE: "support" }, spec: [...PROVIDER_SPEC, "v0.4.3-contact-footer"] },
-    // Enabled advertising and telemetry transport together: the two discovery-privacy journeys that need both.
-    { name: "discovery-enabled", providerLane: "adsense", build: { ...ADSENSE, NEXT_PUBLIC_OBSERVABILITY_ENABLED: "true" }, test: { E2E_ADS_ENABLED: "true", V050_ADS_BASE_URL: "http://127.0.0.1:3100" }, spec: ["browser-launch", "v050-discovery-privacy"] },
+    // Isolated enabled-transport tests. The OCR canary needs this build without repeating the ordinary OCR suite.
+    {
+        name: "discovery-enabled",
+        providerLane: "adsense",
+        build: { ...ADSENSE, NEXT_PUBLIC_OBSERVABILITY_ENABLED: "true" },
+        test: { E2E_ADS_ENABLED: "true", V050_ADS_BASE_URL: "http://127.0.0.1:3100", OCR_R3_ENABLED_TRANSPORT: "true" },
+        spec: ["browser-launch", "v050-discovery-privacy", "v090-image-ocr"],
+        grep: /browser-launch\.spec\.ts|v050-discovery-privacy\.spec\.ts|B-E2E05 native vendor diagnostic canaries stay out of application surfaces/.source,
+    },
 ];
 
 /** Safe defaults every lane starts from: no vendor analytics, no telemetry transport, no persistence, no ads. */
@@ -81,7 +89,8 @@ function runLane(argument: string[]): number {
     const built = npm(["run", "build"], laneEnvironment(process.env, lane.build));
     if (built !== 0) return built;
     const spec = lane.spec.map(value => `${value}.spec.ts`);
-    return npm(["run", "test:e2e", "--", ...spec, ...rest], laneEnvironment(process.env, { ...lane.build, ...lane.test, E2E_RUN_ID: runId }));
+    const grep = lane.grep ? ["--grep", process.platform === "win32" ? `"${lane.grep}"` : lane.grep] : [];
+    return npm(["run", "test:e2e", "--", ...spec, ...grep, ...rest], laneEnvironment(process.env, { ...lane.build, ...lane.test, E2E_RUN_ID: runId }));
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("script/e2eLane.ts")) {

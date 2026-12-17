@@ -19,13 +19,14 @@ const GUIDE: GuideCase[] = [
     { slug: "heic-photos-to-pdf", title: "Turn HEIC Photos into a PDF", tool: ["heic-converter", "images-to-pdf"], category: "image" },
     { slug: "pdf-pages-for-slides", title: "Prepare PDF Pages for Slides", tool: ["pdf-to-image", "image-resizer"], category: "document" },
 ];
-const TOOL = ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor", "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter", "fuel-economy-converter", "angle-converter"];
-const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"];
+const TOOL = ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor", "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter", "fuel-economy-converter", "angle-converter", "exif-viewer-remover", "image-to-text", "background-remover", "mp4-to-mp3", "currency-converter"];
+const CATEGORY = ["document", "text", "math", "converter", "time", "image", "media", "developer"];
 const FIXED = ["/", "/discover", "/privacy", "/about", "/contact"];
 const GUIDE_FOR_TOOL: Record<string, string[]> = {
     "split-pdf": ["assemble-pdf-packet"], "merge-pdf": ["assemble-pdf-packet"], "compress-pdf": ["assemble-pdf-packet"],
     "images-to-pdf": ["assemble-pdf-packet", "heic-photos-to-pdf"], "image-converter": ["prepare-image-for-upload"],
     "image-resizer": ["prepare-image-for-upload", "pdf-pages-for-slides"], "image-compressor": ["prepare-image-for-upload"],
+    "exif-viewer-remover": ["prepare-image-for-upload"], "background-remover": ["prepare-image-for-upload"],
     "heic-converter": ["heic-photos-to-pdf"], "pdf-to-image": ["pdf-pages-for-slides"],
 };
 const SITE_TITLE_SUFFIX = " - iworkhere";
@@ -75,7 +76,7 @@ test.describe("guide routes, metadata and discovery", () => {
         expect(sitemap).not.toContain("unknown-guide");
     });
 
-    test("the sitemap lists exactly 58 unique canonical URLs: including the guide hub, Workflows hub and four live workflows, with no redirecting guide page", async ({ request }) => {
+    test("the sitemap lists exactly 64 unique canonical URLs: including the guide hub, Workflows hub and four live workflows, with no redirecting guide page", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
         const expected = [
@@ -83,13 +84,13 @@ test.describe("guide routes, metadata and discovery", () => {
             "/workflows/prepare-image-for-upload", "/workflows/heic-photos-to-pdf", "/workflows/assemble-pdf-packet", "/workflows/pdf-pages-for-slides",
             "/guide",
         ].map(value => `https://iworkhere.space${value}`);
-        expect(location).toHaveLength(58);
-        expect(new Set(location).size).toBe(58);
+        expect(location).toHaveLength(64);
+        expect(new Set(location).size).toBe(64);
         expect([...location].sort()).toEqual([...expected].sort());
         for (const value of location) expect(value).not.toMatch(/[?#]|dashboard|api\/|examples/);
     });
 
-    test("primary navigation is Home, All tools, Workflows, Guides, and the seven categories are a separate list in order", async ({ page }) => {
+    test("primary navigation is Home, All tools, Workflows, Guides, and the eight categories are a separate list in order", async ({ page }) => {
         await page.goto("/");
         await revealNavigation(page);
         const primary = page.locator('nav[aria-label="Primary navigation"] [data-primary-nav-list] > li > a');
@@ -115,9 +116,9 @@ test.describe("guide routes, metadata and discovery", () => {
         await expect(page.locator("[data-guide-finder] h2")).toHaveText("What do you need to do?");
         await expect(page.getByRole("main").locator('a[href^="/guide/"]')).toHaveCount(0);
     });
-    test("the home page is the 40-tool catalog only: no featured tasks or workflow cards, and the guide hub recommends the four workflows instead of listing manual guides", async ({ page }) => {
+    test("the home page is the 45-tool catalog only: no featured tasks or workflow cards, and the guide hub recommends the four workflows instead of listing manual guides", async ({ page }) => {
         await page.goto("/");
-        await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(40);
+        await expect(page.getByRole("main").locator('a.catalog-card[href^="/tool/"]')).toHaveCount(45);
         await expect(page.locator("[data-featured-task]")).toHaveCount(0);
         await expect(page.locator("[data-workflow-section]")).toHaveCount(0);
         await expect(page.getByRole("main").locator('a[href^="/guide"]')).toHaveCount(0);
@@ -136,9 +137,9 @@ test.describe("guide routes, metadata and discovery", () => {
         await expect(page).toHaveURL(/\/workflows\/assemble-pdf-packet$/);
     });
 
-    test("each of the 40 tool pages links exactly its participating workflows directly, after the guidance, and thirty-one have none", async ({ page }) => {
+    test("each of the 45 tool pages links exactly its participating workflows directly, after the guidance, and unrelated tools have none", async ({ page }) => {
         for (const slug of TOOL) {
-            await page.goto(`/tool/${slug}`);
+            await page.goto(`/tool/${slug}`, { waitUntil: "domcontentloaded" });
             await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
             const section = page.locator("section[data-task-guide-link]");
             const expected = (GUIDE_FOR_TOOL[slug] ?? []).map(value => `/workflows/${value}`);
@@ -300,6 +301,7 @@ test.describe("reproduced guide workflows", () => {
         expect([mediaType(source), source.length]).toEqual(["image/jpeg", 141_841]);
 
         await page.goto("/tool/image-resizer");
+        await waitForHydration(page);
         await page.getByLabel("Choose image", { exact: true }).setInputFiles(sample("v0.4.4/image-compressor/source.jpg"));
         await page.getByLabel("Width", { exact: true }).fill("800");
         await expect(page.getByLabel("Height", { exact: true })).toHaveValue("533");
@@ -310,6 +312,7 @@ test.describe("reproduced guide workflows", () => {
         expect([resizedFact.type, resizedFact.width, resizedFact.height]).toEqual(["image/jpeg", 800, 533]);
 
         await page.goto("/tool/image-compressor");
+        await waitForHydration(page);
         await page.getByLabel("Choose image", { exact: true }).setInputFiles(resized.file);
         await page.getByLabel("Quality", { exact: true }).fill("40");
         await page.getByRole("button", { name: "Compress image", exact: true }).click();
@@ -350,6 +353,7 @@ test.describe("reproduced guide workflows", () => {
         const photo: Saved[] = [];
         for (const [index, format] of (["jpeg", "png"] as const).entries()) {
             await page.goto("/tool/heic-converter");
+            await waitForHydration(page);
             await page.getByLabel("Choose HEIC image", { exact: true }).setInputFiles(heic);
             await page.getByLabel("Output format", { exact: true }).selectOption(format);
             await page.getByRole("button", { name: "Convert image", exact: true }).click();
@@ -363,6 +367,7 @@ test.describe("reproduced guide workflows", () => {
 
         // Images to PDF accepts only JPEG and PNG: the HEIC file itself is refused there.
         await page.goto("/tool/images-to-pdf");
+        await waitForHydration(page);
         const input = page.getByLabel("Choose JPEG or PNG images", { exact: true });
         await input.setInputFiles(photo.map(item => item.file));
         const order = page.getByRole("list", { name: "Image page order" }).getByRole("listitem");

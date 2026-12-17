@@ -5,9 +5,9 @@ import { getAllTool, getAvailableCategory } from "@/module/tool/metadata";
 describe("public sitemap", () => {
     it("enumerates the canonical registry and only populated categories once", () => {
         const urls = sitemap().map(entry => entry.url);
-        expect(getAllTool()).toHaveLength(40);
-        expect(getAvailableCategory()).toHaveLength(7);
-        expect(urls).toHaveLength(58);
+        expect(getAllTool()).toHaveLength(45);
+        expect(getAvailableCategory()).toHaveLength(8);
+        expect(urls).toHaveLength(64);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/temperature-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/volume-converter")).toHaveLength(1);
         expect(urls.filter(url => url === "https://iworkhere.space/tool/area-converter")).toHaveLength(1);

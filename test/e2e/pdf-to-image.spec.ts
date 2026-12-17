@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 import { referencePdfRaster, type PdfRasterReference } from "../pdfToImageVerification";
 import { detectImageFileFormat } from "../../src/module/tool/image/imageFile";
 const fixture = (name: string) => path.resolve(`test/fixtures/pdf/${name}.pdf`);
@@ -46,6 +47,7 @@ function rasterDifference(actual: number[], reference: PdfRasterReference) { ret
 test("PDF to image: reordered PNG downloads, independent visible page identity, local lifecycle and service worker", async ({ page }, info) => {
     await observe(page); await page.goto("/tool/pdf-to-image"); await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined)); await page.reload();
     expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await waitForHydration(page);
     const input = page.getByLabel("Choose PDF", { exact: true }); expect((await resources(page)).workers).toEqual([]);
     await input.setInputFiles(fixture("ordering")); await expect(page.getByLabel("Pages to convert")).toHaveValue("1");
     await page.getByLabel("Pages to convert").fill("3,1"); await expect(page.getByLabel("Output format")).toHaveValue("png"); await expect(page.getByLabel("Resolution (DPI)")).toHaveValue("150");
@@ -90,5 +92,5 @@ test("PDF to image: initial SSR guide, metadata, registry discovery and sitemap"
     await expect(page.getByRole("region", { name: "Image tools", exact: true }).locator('a[href="/tool/pdf-to-image"]')).toHaveCount(0);
     await page.goto("/discover"); await page.getByLabel("Search", { exact: true }).fill("pdf to"); await expect(page.getByRole("main").locator('a[href^="/tool/"]').first()).toHaveAttribute("href", "/tool/pdf-to-image");
     await page.goto("/category/document"); const links = page.getByRole("main").locator('a[href^="/tool/"]'); await expect(links).toHaveCount(5); await expect(links).toContainText(["Merge PDF", "Split PDF", "Images to PDF", "PDF to JPG / PNG", "Compress PDF"]);
-    const xml = await (await request.get("/sitemap.xml")).text(); expect(xml.match(/<loc>/g)).toHaveLength(58); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2); expect(xml.split("<loc>https://iworkhere.space/tool/pdf-to-image</loc>")).toHaveLength(2);
+    const xml = await (await request.get("/sitemap.xml")).text(); expect(xml.match(/<loc>/g)).toHaveLength(64); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2); expect(xml.split("<loc>https://iworkhere.space/tool/pdf-to-image</loc>")).toHaveLength(2);
 });

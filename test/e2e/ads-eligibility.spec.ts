@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/fixture";
 import { getConsoleFailure } from "./support/browserDiagnostic";
+import { waitForHydration } from "./support/hydration";
 import { resolveProviderLane } from "./support/providerLane";
 
 /* Categories live in the header Categories disclosure (desktop) or the Menu panel (narrow screens), not in the always-visible primary links. */
@@ -311,6 +312,7 @@ test("tool render failures remove ads atomically and retry and navigation recove
     }, controlledFailure);
     const baseUrl = testInfo.project.use.baseURL!;
     const navigate = async (path: string) => {
+        await waitForHydration(page);
         // Next 16's installed app-router-instance exposes its real client router
         // here; use it to exercise unknown routes without inventing public links.
         await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { next?: { router?: unknown } }).next?.router))).toBe(true);

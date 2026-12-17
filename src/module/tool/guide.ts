@@ -3,6 +3,7 @@ import type { ToolId } from "./type";
 export interface ToolGuideSection {
     heading: string;
     text: string;
+    link?: { label: string; href: string };
 }
 
 export interface ToolGuide {
@@ -609,6 +610,50 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
             },
         ],
         relatedToolId: ["html-text-extractor", "text-diff"],
+    },
+    "exif-viewer-remover": {
+        instruction: ["Choose a JPEG to inspect its supported metadata fields.", "Choose Remove metadata and review what the copy retains.", "Download the verified JPEG copy."],
+        section: [
+            { heading: "What stays in the copy", text: "The tool keeps the encoded image, a minimal non-default orientation tag when needed, the validated ICC color profile and necessary color-transform markers. An ICC profile can contain text." },
+            { heading: "Supported JPEG files", text: "The remover handles qualified baseline JPEG files. It refuses unsupported JPEG structure or metadata it cannot safely remove." },
+            { heading: "Privacy", text: privacy },
+            { heading: "Third-party software", text: "The metadata viewer uses exifr 7.1.3 under the MIT License.", link: { label: "Read the exifr license", href: "/licenses/exifr-7.1.3-LICENSE.txt" } },
+        ],
+        relatedToolId: ["image-compressor", "image-converter"],
+    },
+    "image-to-text": {
+        instruction: ["Choose a JPEG, PNG or WebP with printed English text.", "Start recognition and review the detected text.", "Copy the text or download a text file when recognition finds content."],
+        section: [
+            { heading: "Recognition limits", text: "Large images are reduced to a maximum long side of 2,500 pixels for recognition. Small, curved or blurred text can be missed. Handwriting, PDF input and translation are outside the supported scope." },
+            { heading: "Privacy", text: privacy },
+            { heading: "Third-party software", text: "Text recognition uses Tesseract and English language data. This software is based in part on the work of the Independent JPEG Group.", link: { label: "Read Tesseract and bundled software notices", href: "/licenses/tesseract-6.0.1/NOTICE.md" } },
+        ],
+        relatedToolId: ["word-character-counter", "image-resizer"],
+    },
+    "background-remover": {
+        instruction: ["Choose a JPEG, PNG or WebP containing a foreground subject.", "Run background removal and review the transparent preview.", "Download the PNG when the result is ready."],
+        section: [
+            { heading: "Transparency and detail", text: "The PNG preserves image dimensions and combines the foreground mask with the source alpha. Thin strands, low contrast and complex edges can reduce separation quality." },
+            { heading: "Privacy", text: privacy },
+        ],
+        relatedToolId: ["image-converter", "image-resizer"],
+    },
+    "mp4-to-mp3": {
+        instruction: ["Choose a supported MP4 containing AAC audio in its first audio track.", "Start conversion and keep this page open while it runs.", "Download the verified MP3."],
+        section: [
+            { heading: "Audio output", text: "The converter uses the first audio track and writes 44.1 kHz, 192 kb/s MP3. The result contains audio only. MP4 files with an unsupported first audio track are refused." },
+            { heading: "Privacy", text: "The file is processed in this browser. The video, audio and filename stay on this device." },
+        ],
+        relatedToolId: [],
+    },
+    "currency-converter": {
+        instruction: ["Wait for the reference rates to load.", "Enter an amount and select the source and target currencies.", "Convert and review the reference date before using the estimate."],
+        section: [
+            { heading: "Source and use", text: "Conversions are calculated from European Central Bank (ECB) euro foreign exchange reference rates. Rates are for information only and should not be used for transactions.", link: { label: "ECB euro foreign exchange reference rates", href: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" } },
+            { heading: "Rate availability", text: "A network connection is needed to acquire rates. The tool shows the reference date and acquisition time, marks stale rates while they are usable, and disables conversion when a selected rate is unavailable." },
+            { heading: "Privacy", text: "Only a shared reference-rate snapshot is requested. The amount and currencies you choose stay in your browser." },
+        ],
+        relatedToolId: ["percentage-calculator"],
     },
 };
 

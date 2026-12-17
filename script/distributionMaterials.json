@@ -1,0 +1,242 @@
+[
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/NOTICE.txt",
+        "kind": "notice or delivery material",
+        "bytes": 2157,
+        "sha256": "565e0bbbd6d2cb236a4239746248f670fdcb547573bd8e2e8ac19ca150a7d1e8"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/REBUILD.txt",
+        "kind": "notice or delivery material",
+        "bytes": 4676,
+        "sha256": "43e11df8c2902a891a914f83ca4b07bc02833cd21af8afa0fe49a8892f5415c6"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/archive-audit.py",
+        "kind": "notice or delivery material",
+        "bytes": 5321,
+        "sha256": "7697fd0caaa6b79168fd4509282ac08fad9c6fca116600e86ed24f7efcfb4095"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/corresponding-source.tar.gz",
+        "kind": "corresponding source",
+        "bytes": 45129512,
+        "sha256": "a094019f52f50e8ccc52cfcd3844454fd6d0e6c1eed6bb00a9f37221f60dbed2"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/emscripten-LICENSE",
+        "kind": "notice or delivery material",
+        "bytes": 5093,
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/emscripten-compiler-rt-LICENSE.txt",
+        "kind": "notice or delivery material",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/emscripten-dlmalloc-NOTICE.txt",
+        "kind": "notice or delivery material",
+        "bytes": 27268,
+        "sha256": "46fdfb7382ff0119b2246609c343fafefef5521976f73d17cbcbb025432daecb"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/emscripten-musl-COPYRIGHT.txt",
+        "kind": "notice or delivery material",
+        "bytes": 6204,
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/emscripten-syscall-stubs-NOTICE.txt",
+        "kind": "notice or delivery material",
+        "bytes": 514,
+        "sha256": "20ce151dde4658d360c8bc2f81c1a359ef9743fee73a3db990062f9f9c250b0d"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/ffmpeg-COPYING.LGPLv2.1",
+        "kind": "notice or delivery material",
+        "bytes": 26517,
+        "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/ffmpeg-LICENSE.md",
+        "kind": "notice or delivery material",
+        "bytes": 4376,
+        "sha256": "cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/lame-COPYING",
+        "kind": "notice or delivery material",
+        "bytes": 25284,
+        "sha256": "bfe4a52dc4645385f356a8e83cc54216a293e3b6f1cb4f79f5fc0277abf937fd"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/licenses/lame-LICENSE",
+        "kind": "notice or delivery material",
+        "bytes": 487,
+        "sha256": "7a40cbd8818c57e5285e83c772a459a996d1662c824a879836b97b473c07cae4"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/recipient-relink.sh",
+        "kind": "notice or delivery material",
+        "bytes": 3080,
+        "sha256": "2b76d0c85f99a664dc8706b866901796b57f9a1be4469ec5c3775901f058ff49"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/relink-inputs.tar.gz",
+        "kind": "recipient materials",
+        "bytes": 2459833,
+        "sha256": "fad6054f0ca7099ead76f6de45d57006aef4b70029b2b9fdc2587ba71b1e49d4"
+    },
+    {
+        "path": "public/licenses/ffmpeg-lame-5.1.11-3.100/source-distribution-manifest.json",
+        "kind": "notice or delivery material",
+        "bytes": 7523,
+        "sha256": "745363c7539cb7d06ae11879aea9960852ff72e1cc2a76689adc31849b53d4d9"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt",
+        "kind": "notice or delivery material",
+        "bytes": 1918,
+        "sha256": "428edb608d369e5eb30eb45cfeb7ccebb8627ed75b9b529ae6a9c0aa11f92091"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/REBUILD.txt",
+        "kind": "notice or delivery material",
+        "bytes": 4743,
+        "sha256": "95711abef76929171cfa58a0a89155be0eb92e0d76a6ebbc6824a4c526ad28f9"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/corresponding-source.tar.gz",
+        "kind": "corresponding source",
+        "bytes": 41437560,
+        "sha256": "ee6639eb3df43ce70263d2e2a6bbfc63f5c2dab147cae8a699fecc5612a64267"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/binaryen-LICENSE",
+        "kind": "notice or delivery material",
+        "bytes": 11535,
+        "sha256": "64c0d02491e16eced74826440ecd2bcf7722d37fa586faf457b2494293afbffe"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/compiler-rt-LICENSE.TXT",
+        "kind": "notice or delivery material",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/dlmalloc-SOURCE-NOTICE",
+        "kind": "notice or delivery material",
+        "bytes": 27268,
+        "sha256": "46fdfb7382ff0119b2246609c343fafefef5521976f73d17cbcbb025432daecb"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/emscripten-AUTHORS",
+        "kind": "notice or delivery material",
+        "bytes": 28933,
+        "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/emscripten-LICENSE",
+        "kind": "notice or delivery material",
+        "bytes": 5093,
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/emscripten-syscall-stubs-NOTICE",
+        "kind": "notice or delivery material",
+        "bytes": 515,
+        "sha256": "23b246010e436c0f9a2bdd88279ccd4a6824d7b38a8d45ba0ae628f23d05b864"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/esbuild-LICENSE.md",
+        "kind": "notice or delivery material",
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/heic-to-LICENSE",
+        "kind": "notice or delivery material",
+        "bytes": 8177,
+        "sha256": "dbd7222d8026e5d6ca6991d1e6a205de927f300840433c2e90a60644a9980c75"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/libcxx-LICENSE.TXT",
+        "kind": "notice or delivery material",
+        "bytes": 16703,
+        "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/libcxxabi-LICENSE.TXT",
+        "kind": "notice or delivery material",
+        "bytes": 16706,
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/libde265-AUTHORS",
+        "kind": "notice or delivery material",
+        "bytes": 213,
+        "sha256": "0cc86790616c939cbf1d422790160fde068205b9771e687bd8572afe417a0c8f"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/libde265-COPYING",
+        "kind": "notice or delivery material",
+        "bytes": 44339,
+        "sha256": "02cc1585a20677992e0ba578fa692635dc193735f2691dc81de924b51c4e8020"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/libheif-COPYING",
+        "kind": "notice or delivery material",
+        "bytes": 44366,
+        "sha256": "fa81ce652315b013359d6e8e4744335f31a50c7c192907176d3632f78a3b4596"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/libunwind-LICENSE.TXT",
+        "kind": "notice or delivery material",
+        "bytes": 16706,
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/licenses/musl-COPYRIGHT",
+        "kind": "notice or delivery material",
+        "bytes": 6204,
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.1/recipient-materials.tar.gz",
+        "kind": "recipient materials",
+        "bytes": 13099,
+        "sha256": "eb4404f807b9a6572e6801a702427d8340811818e8e46894075875a23d1bec86"
+    },
+    {
+        "path": "public/licenses/u2netp/NOTICE.txt",
+        "kind": "notice or delivery material",
+        "bytes": 2100,
+        "sha256": "ad63ff4aef106cf3cd172fac8d6e522eb47dfce83170d709e1741b65bd303089"
+    },
+    {
+        "path": "public/licenses/u2netp/U-2-Net-LICENSE.txt",
+        "kind": "notice or delivery material",
+        "bytes": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+        "path": "public/licenses/u2netp/onnxruntime-v1.31.1-LICENSE",
+        "kind": "notice or delivery material",
+        "bytes": 1073,
+        "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+        "path": "public/licenses/u2netp/onnxruntime-v1.31.1-ThirdPartyNotices.txt",
+        "kind": "notice or delivery material",
+        "bytes": 338088,
+        "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    {
+        "path": "vendor/heic-to/heic-to-1.5.2-rebuild.1.tgz",
+        "kind": "decoder package",
+        "bytes": 786706,
+        "sha256": "351e249f1405d43eebd86df8eba3e193d9919d84e8c643aab4f3ffe3e30ad2df"
+    }
+]

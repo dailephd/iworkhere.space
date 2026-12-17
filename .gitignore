@@ -53,6 +53,7 @@ prompt/
 .my-dev-kit-workflow/
 .my-dev-kit-context/
 .my-dev-kit-orchestrator/
+/public/vendor/background-removal-worker/0.9.0/worker.mjs
 
 # Internal planning documents stay private and local
 .my-dev-kit-workflow/internal/

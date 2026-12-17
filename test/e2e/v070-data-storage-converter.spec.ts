@@ -265,7 +265,7 @@ test("is found through search and recommended by the Guide finder", async ({ pag
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(12);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(13);
     await finder.getByRole("button", { name: "Data storage", exact: true }).click();
     await expect(finder).toContainText("Converts bits, bytes and decimal (kB, MB, GB) or binary (KiB, MiB, GiB) storage units exactly, keeping 1000-based and 1024-based prefixes distinct; transfer rates and times are not included.");
     await finder.locator(`a[href="${ROUTE}"]`).click();

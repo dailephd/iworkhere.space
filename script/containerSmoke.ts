@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { hasExpectedPublicSitemapUrls } from "./publicRouteInventory";
+import { advancedUtilityNotice, advancedUtilityRuntimeAsset, assertRuntimeAssetBytes } from "./advancedUtilityAssets";
 
 interface CommandResult {
   code: number;
@@ -15,11 +16,13 @@ const reportDir = path.resolve("test-report", "container", runId);
 const imageName = `iworkhere-space:container-test-${runId}`;
 const containerName = `iworkhere-container-test-${runId}`;
 const nodeBaseImage = process.env.CONTAINER_NODE_IMAGE?.trim() || "node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6";
+const buildResource = (process.env.CONTAINER_TEST_BUILD_RESOURCES ?? "").split(",").map(value => value.trim()).filter(Boolean);
 const browserArg = process.argv.slice(2);
 const summary: Record<string, unknown> = {
   CONTAINER_RUN_ID: runId,
   startingSha: "unavailable",
   nodeBaseImage,
+  requestedBuildResources: buildResource,
   dockerClientVersion: null,
   dockerServerVersion: null,
   imageId: null,
@@ -120,7 +123,7 @@ try {
   summary.dockerServerVersion = versions.Server?.Version ?? null;
 
   await runChecked("docker", ["compose", "config"]);
-  const build = await command("docker", ["build", "--pull", "--build-arg", `NODE_BASE_IMAGE=${nodeBaseImage}`, "--build-arg", "NEXT_PUBLIC_ADSENSE_ENABLED=false", "--build-arg", "NEXT_PUBLIC_OBSERVABILITY_ENABLED=false", "--build-arg", "NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED=false", "--tag", imageName, "--file", "Dockerfile", "."]);
+  const build = await command("docker", ["build", "--pull", ...buildResource.flatMap(value => ["--resource", value]), "--build-arg", `NODE_BASE_IMAGE=${nodeBaseImage}`, "--build-arg", "NEXT_PUBLIC_ADSENSE_ENABLED=false", "--build-arg", "NEXT_PUBLIC_OBSERVABILITY_ENABLED=false", "--build-arg", "NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED=false", "--tag", imageName, "--file", "Dockerfile", "."]);
   await writeFile(path.join(reportDir, "docker-build.log"), `${build.stdout}\n${build.stderr}`, "utf8");
   if (build.code !== 0) throw new Error(`Docker build failed (${build.code}).`);
   imageCreated = true;
@@ -174,6 +177,26 @@ try {
       if (await response.text() !== "google.com, pub-7976885058339852, DIRECT, f08c47fec0942fa0\n" || !response.headers.get("content-type")?.includes("text/plain")) throw new Error("ads.txt body or content type mismatch.");
       summary.adsTxtResult = "PASS";
     }
+  }
+  for (const asset of advancedUtilityRuntimeAsset) {
+    const route = asset.path.slice("public".length);
+    const response = await fetch(`${baseUrl}${route}`);
+    routeResults[route] = response.status;
+    if (!response.ok) throw new Error(`HTTP runtime asset ${route} returned ${response.status}.`);
+    const mime = response.headers.get("content-type") ?? "";
+    if (route.endsWith(".wasm") && !mime.includes("application/wasm")) throw new Error(`WASM MIME mismatch: ${route}`);
+    if (/\.(?:mjs|js)$/.test(route) && !/(?:application|text)\/javascript/.test(mime)) throw new Error(`Worker JavaScript MIME mismatch: ${route}`);
+    assertRuntimeAssetBytes(asset, new Uint8Array(await response.arrayBuffer()));
+  }
+  for (const notice of advancedUtilityNotice) {
+    const route = notice.slice("public".length);
+    const response = await fetch(`${baseUrl}${route}`);
+    routeResults[route] = response.status;
+    if (!response.ok || !(await response.text()).trim()) throw new Error(`Missing runtime notice: ${route}`);
+  }
+  const ratesQuery = await fetch(`${baseUrl}/api/currency-rates?unexpected=1`);
+  if (ratesQuery.status !== 400 || ratesQuery.headers.get("cache-control") !== "no-store") {
+    throw new Error("Currency API invalid-query response does not match the no-store contract.");
   }
   summary.httpSmokeResult = routeResults;
   // v0.6.1 M4 (DEF-04): the packaged artifact serves its own generation-specific worker, revalidated on

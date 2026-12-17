@@ -235,7 +235,7 @@
   --category-color: var(--accent-secondary);
   --category-soft: var(--card-hover-bg);
 }
-[data-category="image"] { --category-color: var(--category-image); --category-soft: var(--category-image-soft); }
+:is([data-category="image"], [data-category="media"]) { --category-color: var(--category-image); --category-soft: var(--category-image-soft); }
 [data-category="text"] { --category-color: var(--category-text); --category-soft: var(--category-text-soft); }
 [data-category="math"] { --category-color: var(--category-math); --category-soft: var(--category-math-soft); }
 [data-category="time"] { --category-color: var(--category-time); --category-soft: var(--category-time-soft); }

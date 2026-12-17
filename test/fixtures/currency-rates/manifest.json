@@ -1,0 +1,293 @@
+{
+  "provenance": "Retained P1-E snapshots, fixtures, binary oracle and recorded TARGET dates",
+  "files": [
+    {
+      "name": "target-calendar-2026-2028.json",
+      "bytes": 375,
+      "sha256": "3efb2a37b801c2132227bc27b707ba11241ac9dddc34151109ac650d9a54fd1e",
+      "source": "exp/experiment.test.ts:379?390"
+    },
+    {
+      "name": "oracle-input.jsonl.gz",
+      "bytes": 88296,
+      "sha256": "a63075ed4bd00ab6475022c2a246ea0848a8f9717932d9ecd09cba3d41edc69c",
+      "source": "evidence/oracle-input.jsonl.gz"
+    },
+    {
+      "name": "oracle-output.jsonl.gz",
+      "bytes": 125024,
+      "sha256": "189c8372d80056c45cd18bc8c0c5b9a8b76d98b9c3dc9c758a1713e3d9768cbf",
+      "source": "evidence/oracle-output.jsonl.gz"
+    },
+    {
+      "name": "f01-valid-ecb-daily-2026-12-14.xml",
+      "bytes": 1546,
+      "sha256": "3e6ff835b8cbaf21821f6e04b63578d9fa5adf89ac33ed90ec48d0e42420a9b1",
+      "source": "fixture/f01-valid-ecb-daily-2026-12-14.xml"
+    },
+    {
+      "name": "f02-valid-compact-double-quoted.xml",
+      "bytes": 1409,
+      "sha256": "fb73d45b1c2121bead895edb0dfcabdb642e805b72caed5b3d25d4e4f003d102",
+      "source": "fixture/f02-valid-compact-double-quoted.xml"
+    },
+    {
+      "name": "f05-missing-usd.xml",
+      "bytes": 1506,
+      "sha256": "35b21e30a5afc31fe49f380744dab3fd499f27cefe9bb84fcaa00257d75d9eca",
+      "source": "fixture/f05-missing-usd.xml"
+    },
+    {
+      "name": "f06-negative-rate.xml",
+      "bytes": 1547,
+      "sha256": "a70ed155328c7dbb4b63723326e3fdedfe65dfe31584d1784d8a549d5c449195",
+      "source": "fixture/f06-negative-rate.xml"
+    },
+    {
+      "name": "f06-zero-rate.xml",
+      "bytes": 1546,
+      "sha256": "b050f1d974169aa4fb97d79fba208414c8dc6db8d7c72fe574fa18072d9d3620",
+      "source": "fixture/f06-zero-rate.xml"
+    },
+    {
+      "name": "f07-comma-decimal.xml",
+      "bytes": 1546,
+      "sha256": "ae890383536d38b491ff876182d974f3e034947af69b9c7b29b95d531c765d1c",
+      "source": "fixture/f07-comma-decimal.xml"
+    },
+    {
+      "name": "f07-empty.xml",
+      "bytes": 1540,
+      "sha256": "491036eeec21c121af1106ad17cfba4bca1d809ee9dcea5abda4de163c227a5b",
+      "source": "fixture/f07-empty.xml"
+    },
+    {
+      "name": "f07-exponent.xml",
+      "bytes": 1548,
+      "sha256": "63598ae381bd7cafca09fa0afd55419455f8eac9bba683ae4d287ed86f9154fe",
+      "source": "fixture/f07-exponent.xml"
+    },
+    {
+      "name": "f07-fullwidth-digit.xml",
+      "bytes": 1548,
+      "sha256": "3c3856492da84b2db37d84df73d5187bb8319945e81b539d18dfa910da60f750",
+      "source": "fixture/f07-fullwidth-digit.xml"
+    },
+    {
+      "name": "f07-leading-point.xml",
+      "bytes": 1542,
+      "sha256": "df73ce91b9a7544264124d63d0c2c9e86df008063610fef847cb4b83da4acdf4",
+      "source": "fixture/f07-leading-point.xml"
+    },
+    {
+      "name": "f07-lowercase-code.xml",
+      "bytes": 1546,
+      "sha256": "5b2285d0e517034d5b27b5d8ee8951d989baa17adafe94b746975e73713c8343",
+      "source": "fixture/f07-lowercase-code.xml"
+    },
+    {
+      "name": "f07-nan.xml",
+      "bytes": 1543,
+      "sha256": "559e307da79dd1edede7ed9bbc53f54603cf07d336c820455aeb36b7b9d4506d",
+      "source": "fixture/f07-nan.xml"
+    },
+    {
+      "name": "f07-padded.xml",
+      "bytes": 1547,
+      "sha256": "1e0bad93334c37e8253a2e7d0895c4dfcb0e28c7f69d2c5b8aaef10deacaa17c",
+      "source": "fixture/f07-padded.xml"
+    },
+    {
+      "name": "f07-too-many-digits.xml",
+      "bytes": 1555,
+      "sha256": "31b9c9e33482bb3a76a374a42eceaf0006bb164ab3a086f50bb94f6b915b614c",
+      "source": "fixture/f07-too-many-digits.xml"
+    },
+    {
+      "name": "f07-trailing-point.xml",
+      "bytes": 1542,
+      "sha256": "7da206dd973f2854503f80cc2fa33337659158a46a7514460b89dfe83182e7b0",
+      "source": "fixture/f07-trailing-point.xml"
+    },
+    {
+      "name": "f08-duplicate-usd.xml",
+      "bytes": 1586,
+      "sha256": "69cb800840c302ab5da2d83def50c27d5e513d01d5f4052acc38445fe5af419a",
+      "source": "fixture/f08-duplicate-usd.xml"
+    },
+    {
+      "name": "f08-eur-listed.xml",
+      "bytes": 1581,
+      "sha256": "cc065e3681d89442ca7338cf6a4bcc8f71d7084afc977540bc3849dd8e3357e7",
+      "source": "fixture/f08-eur-listed.xml"
+    },
+    {
+      "name": "f09-billion-laughs.xml",
+      "bytes": 1625,
+      "sha256": "dfaf340beb56ed7c5b5f92e40fe9871bad38eab82a3cca9b6748a0e064f6eaaf",
+      "source": "fixture/f09-billion-laughs.xml"
+    },
+    {
+      "name": "f09-cdata.xml",
+      "bytes": 1558,
+      "sha256": "2cdf097988e1e87788334defe0d31f098a997a1617aff97a7f1580313f39a8f1",
+      "source": "fixture/f09-cdata.xml"
+    },
+    {
+      "name": "f09-character-reference.xml",
+      "bytes": 1550,
+      "sha256": "743b948a5a7b107816aefa828ba1353a8906ae9b5800355f9726be5acdc156a6",
+      "source": "fixture/f09-character-reference.xml"
+    },
+    {
+      "name": "f09-comment.xml",
+      "bytes": 1563,
+      "sha256": "738306e4f450457c5ff845b060b1966b7dee93f7f722ec908632da53a5881591",
+      "source": "fixture/f09-comment.xml"
+    },
+    {
+      "name": "f09-deep-nesting.xml",
+      "bytes": 1605,
+      "sha256": "e4e758744962f505a342b40ee83ab84c4200a7555484a37fae736efa57ca8963",
+      "source": "fixture/f09-deep-nesting.xml"
+    },
+    {
+      "name": "f09-duplicate-attribute.xml",
+      "bytes": 1555,
+      "sha256": "3dd7dbd296a5a3d468ad1a8af3d93f524711950eb0e129c76d79f93df6689015",
+      "source": "fixture/f09-duplicate-attribute.xml"
+    },
+    {
+      "name": "f09-ecb-404-html.bin",
+      "bytes": 98234,
+      "sha256": "ca75b29a09e34ce976adee2d122c3ac158632cf9e75373e19199b0bd48148155",
+      "source": "fixture/f09-ecb-404-html.bin"
+    },
+    {
+      "name": "f09-ecb-hist-90d.xml",
+      "bytes": 69488,
+      "sha256": "16ea23e61ba844a2ba544eeb42b4024ee72b19f6edb0eeca4c43bb6b4f2905db",
+      "source": "fixture/f09-ecb-hist-90d.xml"
+    },
+    {
+      "name": "f09-empty.xml",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "fixture/f09-empty.xml"
+    },
+    {
+      "name": "f09-external-dtd.xml",
+      "bytes": 1579,
+      "sha256": "a5805b614c33c9f2a4e4ab1013d6387fe4716c0f32f5a1c8f29cdf46af5b4fb5",
+      "source": "fixture/f09-external-dtd.xml"
+    },
+    {
+      "name": "f09-external-entity.xml",
+      "bytes": 1578,
+      "sha256": "d880fbc983b6f799cf155e253729c42540b392b13612e5883019557aac9ae9f2",
+      "source": "fixture/f09-external-entity.xml"
+    },
+    {
+      "name": "f09-extra-attribute.xml",
+      "bytes": 1555,
+      "sha256": "89ce558d97de8e4d5dd724ff154d1fe979413e3254474d49365d6f930d98e2ef",
+      "source": "fixture/f09-extra-attribute.xml"
+    },
+    {
+      "name": "f09-future-date.xml",
+      "bytes": 1546,
+      "sha256": "59ed69272c763dbecd247ac30f0ba2ca5347fc990a9d9915c0e6be71c1a353be",
+      "source": "fixture/f09-future-date.xml"
+    },
+    {
+      "name": "f09-invalid-date.xml",
+      "bytes": 1546,
+      "sha256": "d1be468d1df637b52e1cefb000006683bb8fa3d740e0939a6d5e4be58b1507f8",
+      "source": "fixture/f09-invalid-date.xml"
+    },
+    {
+      "name": "f09-not-utf8.bin",
+      "bytes": 1548,
+      "sha256": "d3ca8b5637bd8e3613bb0becee9d8fb8f01f8d10e6df4518e10176628a8f31b7",
+      "source": "fixture/f09-not-utf8.bin"
+    },
+    {
+      "name": "f09-oversized-padding.xml",
+      "bytes": 17930,
+      "sha256": "2b5346ca0e1d2759515972c361443b575ff9bc45a6f98760c9b0a6e561100494",
+      "source": "fixture/f09-oversized-padding.xml"
+    },
+    {
+      "name": "f09-processing-instruction.xml",
+      "bytes": 1562,
+      "sha256": "cb20e2e1b754e9f5bc7e0dbc1c24a6c9c28da6852b26ddf025e2137fe3735e48",
+      "source": "fixture/f09-processing-instruction.xml"
+    },
+    {
+      "name": "f09-truncated.xml",
+      "bytes": 773,
+      "sha256": "4378f3435c638bcf702e5cff70221db33671c2c077ba873ba1fab6543587d97b",
+      "source": "fixture/f09-truncated.xml"
+    },
+    {
+      "name": "f09-two-dated-cubes.xml",
+      "bytes": 1623,
+      "sha256": "fe004bf12c2523daa868f8f44d72bd5e5b3afc986f3244c7220249929d2f7a21",
+      "source": "fixture/f09-two-dated-cubes.xml"
+    },
+    {
+      "name": "f09-unclosed-quote.xml",
+      "bytes": 1545,
+      "sha256": "55706ec75026bcc247f764673110e6387b5726c0c44b9c169057e5e2b679b32b",
+      "source": "fixture/f09-unclosed-quote.xml"
+    },
+    {
+      "name": "f09-utf16le.bin",
+      "bytes": 3094,
+      "sha256": "b46a24d96ff5b59fbfc8d6995fa9a923e5c52567bb2b572c402821147368277c",
+      "source": "fixture/f09-utf16le.bin"
+    },
+    {
+      "name": "f09-whitespace-redos-probe.xml",
+      "bytes": 15149,
+      "sha256": "64c4798c143d67f2858277a6ce5cc440c5dea82eddbc961c1740a230c6a98058",
+      "source": "fixture/f09-whitespace-redos-probe.xml"
+    },
+    {
+      "name": "f09-wrong-namespace.xml",
+      "bytes": 1521,
+      "sha256": "a169b152d8f3917dcdec1a30fca677437c563672edc3ba544ffa4e01750f998b",
+      "source": "fixture/f09-wrong-namespace.xml"
+    },
+    {
+      "name": "f09-wrong-root.xml",
+      "bytes": 1540,
+      "sha256": "a21a68bf0c582e6c2013aefd2e6734108a238a909147f823147e59c824b9c6ee",
+      "source": "fixture/f09-wrong-root.xml"
+    },
+    {
+      "name": "f09-wrong-sender.xml",
+      "bytes": 1538,
+      "sha256": "489d62c2dcb02b51ff3bd00036bac1cf73d30a965ddbfcbed50fb4871a4a1a79",
+      "source": "fixture/f09-wrong-sender.xml"
+    },
+    {
+      "name": "f13-older-date.xml",
+      "bytes": 1546,
+      "sha256": "0726545e339fe7bbeeaf621cd2fd2dbaf77f814e3bf2e833bea0f70a7bb50789",
+      "source": "fixture/f13-older-date.xml"
+    },
+    {
+      "name": "f13-representation-only.xml",
+      "bytes": 1544,
+      "sha256": "fa9684c5f2e7e1653baa95c446fb7f7b1c5e8660834e46ea32560165c2179825",
+      "source": "fixture/f13-representation-only.xml"
+    },
+    {
+      "name": "f13-revised-usd.xml",
+      "bytes": 1546,
+      "sha256": "39304659c19d9286ed8fee1067c11d217fc8aa011f35cb2006cdc4ba9e7481e8",
+      "source": "fixture/f13-revised-usd.xml"
+    }
+  ]
+}

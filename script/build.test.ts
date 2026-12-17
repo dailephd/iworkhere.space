@@ -1,5 +1,16 @@
-import { describe, expect, it } from "vitest";
-import { buildEnvironment, createOfflineGeneration } from "./build";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { verifyAdvancedUtilityAssets } from "./advancedUtilityAssets";
+import { buildEnvironment, createOfflineGeneration, runBuild } from "./build";
+import { prepareBackgroundRemovalWorker, type BackgroundRemovalWorkerReceipt } from "./prepareBackgroundRemovalWorker";
+
+vi.mock("node:child_process", () => ({ spawnSync: vi.fn() }));
+vi.mock("node:fs", async importOriginal => ({ ...await importOriginal<typeof import("node:fs")>(), readFileSync: vi.fn() }));
+vi.mock("./advancedUtilityAssets", () => ({ verifyAdvancedUtilityAssets: vi.fn() }));
+vi.mock("./prepareBackgroundRemovalWorker", () => ({ prepareBackgroundRemovalWorker: vi.fn() }));
 
 // v0.6.1 M4 (DEF-04): the canonical build entrypoint gives every build its own offline generation.
 describe("offline generation creation", () => {
@@ -14,5 +25,58 @@ describe("offline generation creation", () => {
         const environment = buildEnvironment(base, "fedcba9876543210fedcba9876543210");
         expect(environment).toEqual({ IWORKHERE_OFFLINE_GENERATION: "fedcba9876543210fedcba9876543210", NEXT_PUBLIC_ADSENSE_ENABLED: "false", PATH: "/bin" });
         expect(base.IWORKHERE_OFFLINE_GENERATION).toBe("0123456789abcdef0123456789abcdef");
+    });
+});
+
+describe("T05 canonical build prepares and verifies the module before Next.js", () => {
+    const projectRoot = process.cwd();
+    const output = "public/vendor/background-removal-worker/0.9.0/worker.mjs";
+    const workerBytes = Buffer.from("export {};");
+    const receipt = { output: { path: output, bytes: workerBytes.length,
+        sha256: createHash("sha256").update(workerBytes).digest("hex") } } as BackgroundRemovalWorkerReceipt;
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        vi.mocked(prepareBackgroundRemovalWorker).mockResolvedValue(receipt);
+        vi.mocked(readFileSync).mockImplementation(filename =>
+            filename === path.join(projectRoot, output) ? workerBytes : "synthetic-build-identity");
+        vi.mocked(spawnSync).mockReturnValue({ pid: 1, output: [], stdout: Buffer.alloc(0), stderr: Buffer.alloc(0),
+            status: 0, signal: null });
+    });
+
+    it("awaits preparation, reads exact bytes, preserves the generation and forwards Next.js arguments", async () => {
+        const preparation = Promise.withResolvers<BackgroundRemovalWorkerReceipt>();
+        vi.mocked(prepareBackgroundRemovalWorker).mockReturnValueOnce(preparation.promise);
+        const build = runBuild(projectRoot, ["--debug"]);
+        await Promise.resolve();
+        expect(prepareBackgroundRemovalWorker).toHaveBeenCalledExactlyOnceWith(projectRoot);
+        expect(vi.mocked(verifyAdvancedUtilityAssets).mock.invocationCallOrder[0])
+            .toBeLessThan(vi.mocked(prepareBackgroundRemovalWorker).mock.invocationCallOrder[0]);
+        expect(readFileSync).not.toHaveBeenCalled();
+        expect(spawnSync).not.toHaveBeenCalled();
+        preparation.resolve(receipt);
+        await build;
+        expect(vi.mocked(readFileSync).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(spawnSync).mock.invocationCallOrder[0]);
+        expect(spawnSync).toHaveBeenCalledExactlyOnceWith(process.execPath,
+            [path.join(projectRoot, "node_modules", "next", "dist", "bin", "next"), "build", "--debug"],
+            { stdio: "inherit", env: expect.objectContaining({ IWORKHERE_OFFLINE_GENERATION: expect.stringMatching(/^[0-9a-f]{32}$/) }) });
+        expect(readFileSync).toHaveBeenLastCalledWith(path.join(projectRoot, ".next", "BUILD_ID"), "utf8");
+    });
+
+    it("rejects preparation failure even with an older file available", async () => {
+        vi.mocked(prepareBackgroundRemovalWorker).mockRejectedValueOnce(new Error("compiler failed"));
+        await expect(runBuild(projectRoot, [])).rejects.toThrow("compiler failed");
+        expect(readFileSync).not.toHaveBeenCalled();
+        expect(spawnSync).not.toHaveBeenCalled();
+    });
+
+    it("rejects changed artifact bytes and retains the existing private asset guard", async () => {
+        vi.mocked(readFileSync).mockReturnValueOnce(Buffer.from("export { };"));
+        await expect(runBuild(projectRoot, [])).rejects.toThrow("Prepared background removal worker identity mismatch.");
+        vi.mocked(prepareBackgroundRemovalWorker).mockClear();
+        vi.mocked(verifyAdvancedUtilityAssets).mockRejectedValueOnce(new Error("restricted asset missing"));
+        await expect(runBuild(projectRoot, [])).rejects.toThrow("restricted asset missing");
+        expect(prepareBackgroundRemovalWorker).not.toHaveBeenCalled();
+        expect(spawnSync).not.toHaveBeenCalled();
     });
 });

@@ -17,11 +17,10 @@ const lane = resolveProviderLane();
 
 // The shipped converter catalog, in registry order: the seven v0.7.0 converters followed by the v0.8.0 Pressure,
 // Energy, Power, Fuel Economy and Angle Converters. Currency must not be advertised as available.
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/fuel-economy-converter", "/tool/angle-converter"];
-const CONVERTER_DESCRIPTION = "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles between units.";
-const UNSHIPPED_CONVERTER = /Currency Converter/;
-const TOOL_COUNT = 40;
-const SITEMAP_COUNT = 58;
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/fuel-economy-converter", "/tool/angle-converter", "/tool/currency-converter"];
+const CONVERTER_DESCRIPTION = "Convert units of measure and estimate currency conversions using ECB reference rates.";
+const TOOL_COUNT = 45;
+const SITEMAP_COUNT = 64;
 
 // A value that appears nowhere else on the site, and every output derived from it.
 const SENTINEL = "1234.5678";
@@ -67,7 +66,7 @@ test("the Temperature Converter appears once on Home, Discover, the Converters c
     const link = page.getByRole("main").locator('a[href^="/tool/"]');
     expect(await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(CONVERTER_PATH);
     await expect(page.getByRole("main")).toContainText(CONVERTER_DESCRIPTION);
-    await expect(page.getByRole("main")).not.toContainText(UNSHIPPED_CONVERTER);
+    await expect(page.getByRole("main").locator('a[href="/tool/currency-converter"]')).toHaveCount(1);
 
     const xml = await (await request.get("/sitemap.xml")).text();
     const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
@@ -704,7 +703,7 @@ test("the Data Storage Converter appears once on Home, Discover, the Converters 
     // The dedicated storage-device icon, not the generic fallback.
     await expect(page.getByRole("main").locator(`svg[data-tool-icon="${DATA_STORAGE_SLUG}"]`)).toHaveCount(1);
     await expect(page.getByRole("main")).toContainText("You have a data storage amount in bits, bytes, decimal kB, MB, GB, TB or PB, or binary KiB, MiB, GiB, TiB or PiB.");
-    await expect(page.getByRole("main")).not.toContainText(UNSHIPPED_CONVERTER);
+    await expect(page.getByRole("main").locator('a[href="/tool/currency-converter"]')).toHaveCount(1);
 
     const xml = await (await request.get("/sitemap.xml")).text();
     const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);

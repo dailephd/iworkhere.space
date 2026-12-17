@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.9.0 — Advanced Utilities
+
+The public application package is `0.9.0`. Dashboard and Reporting use their
+independent `0.1.0` versions. See [project status](docs/project-status.md) for
+the release and deployment records.
+
+### Added
+
+- **EXIF Viewer / Remover** inspects image metadata and removes supported metadata from baseline JPEGs while preserving compressed image data and required orientation.
+- **Image-to-Text** extracts English text from images in a browser worker.
+- **Background Remover** uses the bundled U2NETP model to create a PNG with a transparent background.
+- **MP4-to-MP3** converts the first supported AAC audio stream in an MP4 file to MP3 in the browser.
+- **Currency Converter** uses dated European Central Bank reference rates. Amounts and currency selections stay in the browser.
+
+### Changed
+
+- The catalog has 45 tools across eight categories, including 13 converters. The sitemap contains 64 canonical URLs. The five new utilities bring the advertising-ineligible total to 27.
+- HEIC Converter uses `heic-to 1.5.2-rebuild.1`. The decoder's [notices, exact source and recipient materials](THIRD_PARTY_NOTICES.md#heic-to-152-rebuild1) are available alongside it. The historical decoder has a separate source-correspondence record and [contact pathway](https://iworkhere.space/contact).
+- [Third-party notices](THIRD_PARTY_NOTICES.md) describe the U2NETP attribution and the FFmpeg/LAME corresponding source and relinking materials. The release build verifies the exact distributed files and delivery terms.
+
 ## v0.8.0 — Converter Utility Expansion (Wave 2) — 2026-12-14
 
 Public application package `0.8.0`; Dashboard and Reporting remain `0.1.0`.

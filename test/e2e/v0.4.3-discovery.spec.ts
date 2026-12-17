@@ -9,8 +9,8 @@ const FEATURED = [
     { slug: "image-resizer", name: "Image Resizer" },
     { slug: "image-converter", name: "JPG / PNG / WebP Converter" },
 ] as const;
-const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"] as const;
-const TOOL_COUNT = 40;
+const CATEGORY = ["document", "text", "math", "converter", "time", "image", "media", "developer"] as const;
+const TOOL_COUNT = 45;
 
 async function expectNoHorizontalOverflow(page: import("@playwright/test").Page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -58,7 +58,7 @@ test.describe("home page catalog entry points", () => {
         });
     }
 
-    test("keyboard order reaches search, then the seven category links, then the first tool card", async ({ page }) => {
+    test("keyboard order reaches search, then the eight category links, then the first tool card", async ({ page }) => {
         await page.goto("/");
         await expect(page.getByRole("heading", { level: 1, name: "Browser utilities for files, text and numbers", exact: true })).toBeVisible();
         await page.getByLabel("Search", { exact: true }).focus();
@@ -96,7 +96,7 @@ test.describe("home page catalog entry points", () => {
 });
 
 test.describe("discover page", () => {
-    test("explains search versus category browsing, links the seven categories and keeps all 40 tools", async ({ page, request }) => {
+    test("explains search versus category browsing, links the eight categories and keeps all 45 tools", async ({ page, request }) => {
         expect((await page.goto("/discover"))?.status()).toBe(200);
         await expect(page.getByRole("heading", { level: 1, name: "All tools", exact: true })).toBeVisible();
         const main = page.getByRole("main");
@@ -134,16 +134,19 @@ test.describe("category task guidance", () => {
         test(`${id}: identity, registered tools and guidance in reading order without overflow`, async ({ page }) => {
             expect((await page.goto(`/category/${id}`))?.status()).toBe(200);
             await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-            // Prompt 8 (AUD-024): one-tool categories show "Before you use it" instead of restating the task and a one-item list.
-            // B1/B2/B3: Time has three tools and Math two after B3, so every category uses "Choosing a tool".
-            const guidance = page.getByRole("region", { name: "Choosing a tool", exact: true });
+            const guidanceTitle = id === "media" ? "Before you use it" : "Choosing a tool";
+            const guidance = page.getByRole("region", { name: guidanceTitle, exact: true });
             await expect(guidance).toBeVisible();
             await expect(guidance).toContainText("Keep in mind:");
             await expect(guidance.getByRole("link")).toHaveCount(0);
             const tools = page.getByRole("region", { name: "Available tools", exact: true });
             await expect(tools).toBeVisible();
-            expect(await tools.locator('a[href^="/tool/"]').count()).toBeGreaterThan(0);
-            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(await tools.locator('a[href^="/tool/"]').count());
+            const toolHref = await tools.locator('a[href^="/tool/"]').evaluateAll(
+                list => list.map(link => link.getAttribute("href")),
+            );
+            expect(toolHref.length).toBeGreaterThan(0);
+            if (id === "media") expect(toolHref).toEqual(["/tool/mp4-to-mp3"]);
+            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(toolHref.length);
             const order = await page.evaluate(() => {
                 const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top;
                 return { h1: top("h1"), guidance: top("#category-guidance-title"), tools: top("#category-tool-title") };
@@ -260,7 +263,10 @@ test.describe("home page Colorfield presentation", () => {
                     boardContrast: island.map(one => contrast(one.querySelector("h2")!, one)),
                     boardDescription: island.map(one => contrast(one.querySelector(":scope > p")!, one)),
                     cardContrast: [contrast(firstCard.querySelector("h3")!, firstCard), contrast(firstCard.querySelector("p")!, firstCard)],
-                    boardColor: new Set(island.map(one => getComputedStyle(one).backgroundColor)).size,
+                    boardColor: island.map(one => ({
+                        category: one.closest("[data-home-board]")?.getAttribute("data-home-board"),
+                        color: getComputedStyle(one).backgroundColor,
+                    })),
                     boardMatchesPage: island.some(one => getComputedStyle(one).backgroundColor === getComputedStyle(document.body).backgroundColor),
                     clipped: [...document.querySelectorAll("a.catalog-card p")].filter(p => p.scrollHeight > p.clientHeight + 1 || getComputedStyle(p).webkitLineClamp !== "none").length,
                     columns: getComputedStyle(document.querySelector(".home-board ul")!).gridTemplateColumns.split(" ").length,
@@ -270,17 +276,20 @@ test.describe("home page Colorfield presentation", () => {
                 };
             });
             for (const ratio of [...catalog.heroContrast, ...catalog.boardContrast, ...catalog.boardDescription, ...catalog.cardContrast]) expect(ratio).toBeGreaterThanOrEqual(4.5);
-            expect(catalog.boardColor).toBe(CATEGORY.length);
+            expect(catalog.boardColor.map(board => board.category)).toEqual(CATEGORY);
+            const boardColor = new Map(catalog.boardColor.map(board => [board.category, board.color]));
+            expect(boardColor.get("media")).toBe(boardColor.get("image"));
+            expect(new Set(boardColor.values()).size).toBe(CATEGORY.length - 1);
             expect(catalog.boardMatchesPage).toBe(false);
             expect(catalog.clipped).toBe(0);
-            // Compact catalog: one card column on mobile and three at 1440px; the seven boards themselves always stack in one column.
+            // Compact catalog: one card column on mobile and three at 1440px. The boards stack in one column.
             expect(catalog.columns).toBe(mobile ? 1 : 3);
             expect(catalog.heroTop).toBeGreaterThanOrEqual(catalog.headerBottom - 1);
             if (!mobile) expect(catalog.heroHeight).toBeLessThanOrEqual(260);
             // Cards carry category identity through data-category and no decorative per-tool icon.
             for (const one of await card.all()) {
                 await expect(one.locator("svg")).toHaveCount(0);
-                await expect(one).toHaveAttribute("data-category", /^(document|text|math|converter|time|image|developer)$/);
+                await expect(one).toHaveAttribute("data-category", /^(document|text|math|converter|time|image|media|developer)$/);
             }
             await expectNoHorizontalOverflow(page);
             await page.screenshot({ path: info.outputPath(`home-${appearance.name.replace(/[^a-z]+/g, "-")}-top.png`) });

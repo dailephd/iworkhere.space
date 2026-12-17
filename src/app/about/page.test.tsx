@@ -8,6 +8,7 @@ const approvedParagraph = [
     "Our focus is on making common operations easy to complete without unnecessary complexity. When a tool has specific requirements or limitations, such as supported file formats, size restrictions, or output options, you can find that information alongside the tool itself.",
     "Explore the complete collection on the All tools page.",
     "The PDF, image, text, JSON, and QR code utilities process their inputs directly in your browser rather than uploading them to our servers for processing. This allows you to work with files and text on your own device.",
+    "The HEIC Converter uses third-party decoder software. See the HEIC decoder licenses.",
     "The website also uses services for hosting, analytics, and communication. Our Privacy Policy explains how these services handle information and how browser storage is used.",
     "iworkhere.space is developed and maintained by dailephd LLC. We continue to improve existing utilities and develop new ones, with an emphasis on practical functionality, clear interfaces, and accurate guidance.",
     "If you encounter a problem, have feedback, or would like to suggest a tool, please contact us.",
@@ -32,10 +33,11 @@ describe("about page", () => {
         expect(html).not.toContain("<h3");
     });
 
-    it("links All tools, Privacy Policy and contact us to their routes with the shared focus style", () => {
+    it("links to the HEIC decoder licenses and existing routes with the shared focus style", () => {
         const link = [...html.matchAll(/<a\b([^>]*)>(.*?)<\/a>/g)].map(match => ({ text: match[2], href: /href="([^"]*)"/.exec(match[1])?.[1], attribute: match[1] }));
         expect(link.map(({ text, href }) => ({ text, href }))).toEqual([
             { text: "All tools", href: "/discover" },
+            { text: "HEIC decoder licenses", href: "/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt" },
             { text: "Privacy Policy", href: "/privacy" },
             { text: "contact us", href: "/contact" },
         ]);
