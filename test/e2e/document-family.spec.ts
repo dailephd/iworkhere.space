@@ -25,7 +25,10 @@ test("document family: complete discovery, search, canonical SSR and related nav
     await expect(page).toHaveURL(/\/tool\/split-pdf$/);
     await page.goto("/category/document");
     const cards = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(cards).toHaveText(documents.map(tool => new RegExp(tool.name.replace(/\//g, "\\/"))));
+    await expect(cards).toHaveCount(documents.length);
+    for (const [index, tool] of documents.entries()) {
+        await expect(cards.nth(index)).toContainText(tool.name);
+    }
     await cards.filter({ hasText: "Images to PDF" }).click();
     await page.getByRole("region", { name: "Tool guide" }).getByRole("link", { name: "PDF to JPG / PNG", exact: true }).click();
     await expect(page).toHaveURL(/\/tool\/pdf-to-image$/);

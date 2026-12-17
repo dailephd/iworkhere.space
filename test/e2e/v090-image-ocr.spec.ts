@@ -744,8 +744,8 @@ isolatedTest("B-E2E05 native vendor diagnostic canaries stay out of application 
     const print = "b.printErr||console.warn.bind(console)";
     const altered = damagedCore(original).bytes.toString("utf8");
     expect(altered.split(print)).toHaveLength(2);
-    const warningCore = altered.replace(print, `b.printErr||((message)=>console.warn(${JSON.stringify(warning)},message))`);
-    const rejectCore = original.toString("utf8") + `\nthrow new Error(${JSON.stringify(reject)});\n`;
+    const warningCore = altered.replace(print, 'b.printErr||((message)=>console.warn("B4R3_SYNTHETIC_NATIVE_PRINTERR_708533",message))');
+    const rejectCore = original.toString("utf8") + '\nthrow new Error("B4R3_SYNTHETIC_NATIVE_REJECT_344697");\n';
     const requests: string[] = [];
     const diagnostics: Array<{text: string; url: string}> = [];
     const transport: unknown[] = [];

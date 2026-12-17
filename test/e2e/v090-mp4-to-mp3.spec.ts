@@ -451,7 +451,7 @@ test("B4-R3 D-E2E05 contains a native worker boundary fault in enabled transport
         expect(digest(original)).toBe("f0677bc943098a5ae97deef347eb4123ee650f44f6ef39f3dbd8695e2c06ef8a");
         const script = original.toString("utf8");
         expect(script.split(nativeCall)).toHaveLength(2);
-        const fault = `(()=>{const status=${nativeCall};if(status!==0)return status;const fault=new Error(${JSON.stringify(canary)});console.debug(fault.message);throw fault;})()`;
+        const fault = '(()=>{const status=s.dEncode(w.channels);if(status!==0)return status;const fault=new Error("media-r3-native-metadata-36ac587");console.debug(fault.message);throw fault;})()';
         injected++;
         await intercepted.fulfill({ response, body: script.replace(nativeCall, fault) });
     }, { times: 1 });
