@@ -1,0 +1,29 @@
+{
+  "version": "6.0.1",
+  "asset": [
+    {
+      "path": "public/vendor/npm/tesseract.js@6.0.1/dist/worker.min.js",
+      "bytes": 111162,
+      "sha256": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842",
+      "purpose": "Native classic OCR worker",
+      "upstream": "tesseract.js@6.0.1",
+      "notice": "public/licenses/tesseract-6.0.1/NOTICE.md"
+    },
+    {
+      "path": "public/vendor/npm/tesseract.js-core@6.1.2/tesseract-core-simd-lstm.wasm.js",
+      "bytes": 3954569,
+      "sha256": "9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7",
+      "purpose": "Embedded SIMD-LSTM WebAssembly core",
+      "upstream": "tesseract.js-core@6.1.2",
+      "notice": "public/licenses/tesseract-6.0.1/NOTICE.md"
+    },
+    {
+      "path": "public/vendor/assets/tessdata_fast/4.1.0/eng.traineddata",
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "purpose": "Raw English recognition data",
+      "upstream": "tessdata_fast@4.1.0",
+      "notice": "public/licenses/tesseract-6.0.1/NOTICE.md"
+    }
+  ]
+}

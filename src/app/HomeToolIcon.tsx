@@ -63,6 +63,7 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "image-converter": <><path d="M4 8h14M15 5l3 3-3 3" /><path d="M20 16H6M9 13l-3 3 3 3" /></>,
     // image file
     "heic-converter": <><path d="M5 3h9l5 5v13H5z" /><path d="M14 3v5h5" /><circle cx="10" cy="12" r="1.2" /><path d="M7 19l4-4 3 3 2-2 1 1" /></>,
+    "mp4-to-mp3": <><path d="M10 17V5l10-2v12" /><ellipse cx="7" cy="17" rx="3" ry="2" /><ellipse cx="17" cy="15" rx="3" ry="2" /></>,
     // curly braces
     "json-formatter": <><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3" /><path d="M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3" /></>,
     // QR matrix

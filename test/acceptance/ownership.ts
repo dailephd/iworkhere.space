@@ -4,7 +4,10 @@
  */
 
 /** Lanes besides the configured ones in script/e2eLane.ts. */
-export const OTHER_LANE = ["ordinary", "transition", "support-database", "diagnostic"] as const;
+export const OTHER_LANE = [
+    "ordinary", "transition", "support-database", "diagnostic",
+    "v090-desktop-resources", "v090-loopback-faults", "v090-enabled-telemetry",
+] as const;
 
 /** Specifications the ordinary suite does not run, with the lane that does. Every other specification is ordinary. */
 export const SPEC_OUTSIDE_ORDINARY: Readonly<Record<string, string>> = {
@@ -36,6 +39,11 @@ export const SKIP_OWNER: Readonly<Record<string, readonly string[]>> = {
     "The ads-enabled lane is run against its dedicated, intercepted production server.": ["discovery-enabled"],
     "The controlled production telemetry lane uses the configured test endpoint.": ["discovery-enabled"],
     "Set M3_MEASURE_DIR to record a measurement": ["diagnostic"],
+    "Requires the dedicated Windows OS sampler": ["v090-desktop-resources"],
+    "Requires the dedicated desktop process sampler": ["v090-desktop-resources"],
+    "Requires the isolated same-origin partial-body fixture": ["v090-loopback-faults"],
+    "Requires the task-owned streamed loopback fixture.": ["v090-loopback-faults"],
+    "Requires the retained enabled telemetry build": ["v090-enabled-telemetry"],
     "Requires the controlled TinyAdz demo build": ["tinyadz-demo"],
     "Only AdSense builds carry 'strict-dynamic'": ["adsense"],
     "'strict-dynamic' (AdSense builds) trusts scripts created by running script; covered by the injected-markup control and the recorded residual": ["ordinary"],
@@ -60,6 +68,11 @@ export const TOOL_JOURNEY: Readonly<Record<string, string>> = {
     "power-converter": "v080-power-converter",
     "fuel-economy-converter": "v080-fuel-economy-converter",
     "angle-converter": "v080-angle-converter",
+    "exif-viewer-remover": "v090-exif-metadata",
+    "image-to-text": "v090-image-ocr",
+    "background-remover": "v090-background-removal",
+    "mp4-to-mp3": "v090-mp4-to-mp3",
+    "currency-converter": "v090-currency-converter",
 };
 
 /** Commands a hosted workflow must run. `${{ matrix.lane }}` covers the configured lanes in the provider matrix. */

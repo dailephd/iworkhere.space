@@ -6,7 +6,7 @@
  * This is test data, not a product catalog: src/module/tool/registry.ts remains the production identity owner.
  */
 
-/** The 58 canonical public routes, in the sitemap, each with its browser title. */
+/** The 64 canonical public routes, in the sitemap, each with its browser title. */
 export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/": "Browser Tools for PDFs, Images and Text - iworkhere",
     "/discover": "All Tools - iworkhere",
@@ -19,6 +19,7 @@ export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/category/math": "Math Tools - iworkhere",
     "/category/converter": "Converters - iworkhere",
     "/category/time": "Time Tools - iworkhere",
+    "/category/media": "Media - iworkhere",
     "/category/developer": "Developer Tools - iworkhere",
     "/tool/merge-pdf": "Merge PDF Files Online - iworkhere",
     "/tool/split-pdf": "Split PDF Pages Online - iworkhere",
@@ -60,6 +61,11 @@ export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/tool/power-converter": "Power Converter - iworkhere",
     "/tool/fuel-economy-converter": "Fuel Economy Converter - iworkhere",
     "/tool/angle-converter": "Angle Converter - iworkhere",
+    "/tool/exif-viewer-remover": "EXIF Viewer / Remover - iworkhere",
+    "/tool/image-to-text": "Image to Text (OCR) - iworkhere",
+    "/tool/background-remover": "Image Background Remover - iworkhere",
+    "/tool/mp4-to-mp3": "MP4 to MP3 Converter - iworkhere",
+    "/tool/currency-converter": "Currency Converter - iworkhere",
     "/workflows": "Workflows - iworkhere",
     "/workflows/prepare-image-for-upload": "Prepare an Image for Upload - iworkhere",
     "/workflows/heic-photos-to-pdf": "HEIC Photos to PDF - iworkhere",
@@ -72,14 +78,14 @@ export const PUBLIC_PATH: readonly string[] = Object.keys(PUBLIC_PAGE_TITLE);
 
 const slugUnder = (prefix: string) => PUBLIC_PATH.filter(path => path.startsWith(prefix)).map(path => path.slice(prefix.length));
 
-/** Forty utilities. */
+/** Forty-five utilities. */
 export const TOOL_SLUG: readonly string[] = slugUnder("/tool/");
-/** Seven categories. */
+/** Eight categories. */
 export const CATEGORY_ID: readonly string[] = slugUnder("/category/");
 /** Four operational workflows. */
 export const WORKFLOW_SLUG: readonly string[] = slugUnder("/workflows/");
 
-export const EXPECTED_COUNT = { publicPath: 58, tool: 40, category: 7, workflow: 4, adIneligibleTool: 22, appearance: 13 } as const;
+export const EXPECTED_COUNT = { publicPath: 64, tool: 45, category: 8, workflow: 4, adIneligibleTool: 27, appearance: 13 } as const;
 
 /** Utilities that process sensitive input and must never render advertising. */
 export const AD_INELIGIBLE_TOOL_SLUG: readonly string[] = [
@@ -91,6 +97,7 @@ export const AD_INELIGIBLE_TOOL_SLUG: readonly string[] = [
     "power-converter",
     "fuel-economy-converter",
     "angle-converter",
+    "exif-viewer-remover", "image-to-text", "background-remover", "mp4-to-mp3", "currency-converter",
 ];
 
 /** Permanent redirects that must keep working; none of their sources is listed in the sitemap. */
@@ -105,8 +112,8 @@ export const LEGACY_REDIRECT: Readonly<Record<string, string>> = {
 /** One representative of each missing-resource family: HTTP 404 with unambiguous noindex and nofollow. */
 export const INVALID_ROUTE_FAMILY: readonly string[] = ["/no-such-page", "/tool/xyz", "/category/xyz", "/guide/xyz", "/workflows/xyz"];
 
-/** The Guide finder's first question: its seven branches, in order. */
-export const GUIDE_ROOT_CHOICE: readonly string[] = ["image", "pdf", "text", "converter", "developer", "math", "time"];
+/** The Guide finder's first question: its eight branches, in order. */
+export const GUIDE_ROOT_CHOICE: readonly string[] = ["image", "pdf", "text", "converter", "media", "developer", "math", "time"];
 
 /** Utilities that publish a reproducible file-value example. */
 export const VALUE_EXAMPLE_TOOL_SLUG: readonly string[] = [

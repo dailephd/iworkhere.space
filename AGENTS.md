@@ -374,8 +374,10 @@ Do not import heic-to root/CSP entries on the main thread. Construct one
 short-lived worker per operation only after non-empty/25 MiB source prechecks;
 terminate on terminal response, stale generation, replacement, Reset and
 unmount. Keep HEIC composition and source UI local; do not broaden the shared
-image owners. See `docs/modules/HeicConverter.md`. Decoder release approval
-remains a separate explicit human/legal gate.
+image owners. See `docs/modules/HeicConverter.md`. Public distribution
+requires documented verification of applicable license conditions and an
+explicit owner release decision. Preserve any independently binding approval
+requirement. External counsel is recommended where appropriate.
 
 Document/PDF source primitives, limits, selection and ordered-file transitions
 belong in `src/module/tool/document/`, specified by `PdfFile.md` and

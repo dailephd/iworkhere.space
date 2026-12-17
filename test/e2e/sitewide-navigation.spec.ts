@@ -61,7 +61,7 @@ test.describe("desktop navigation", () => {
         expect(await headerHeight(page)).toBeLessThanOrEqual(72);
     });
 
-    test("the Categories disclosure lists the seven canonical destinations and closes with Escape, returning focus", async ({ page }) => {
+    test("the Categories disclosure lists the eight canonical destinations and closes with Escape, returning focus", async ({ page }) => {
         await page.goto("/");
         const trigger = page.getByRole("button", { name: "Categories", exact: true });
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -117,7 +117,7 @@ test.describe("mobile navigation at 390 x 844", () => {
         await expect(page.locator("[data-primary-nav-list]")).toBeHidden();
     });
 
-    test("the open Menu shows five primary and seven category links without changing the header footprint", async ({ page }) => {
+    test("the open Menu shows five primary and eight category links without changing the header footprint", async ({ page }) => {
         await page.goto("/");
         const before = { header: await headerHeight(page), footprint: await footprintHeight(page) };
         await openMenu(page);
@@ -220,17 +220,17 @@ test.describe("Search utility", () => {
 });
 
 test.describe("Home catalog", () => {
-    test("renders exactly the 40 registered tools once each, seven canonical categories and no task or workflow cards", async ({ page, request }) => {
+    test("renders exactly the 45 registered tools once each, eight canonical categories and no task or workflow cards", async ({ page, request }) => {
         await page.goto("/");
         const slug = await registeredToolSlug(request);
-        expect(slug).toHaveLength(40);
+        expect(slug).toHaveLength(45);
         const card = page.getByRole("main").locator('a[href^="/tool/"]');
-        await expect(card).toHaveCount(40);
+        await expect(card).toHaveCount(45);
         expect((await card.evaluateAll(list => list.map(one => one.getAttribute("href")!.replace("/tool/", "")))).sort()).toEqual([...slug].sort());
         expect(await card.evaluateAll(list => list.filter(one => one.querySelector("a")).length)).toBe(0);
         const chip = page.locator("#home-categories-title ~ ul a");
         await expect(chip).toHaveText(CATEGORY.map(one => one.label));
-        await expect(page.locator("[data-home-board]")).toHaveCount(7);
+        await expect(page.locator("[data-home-board]")).toHaveCount(8);
         await expect(page.getByText("Start with a common task")).toHaveCount(0);
         await expect(page.getByText("Practical file workflows")).toHaveCount(0);
         await expect(page.getByRole("main").locator('a[href^="/guide"], a[href^="/workflows"]')).toHaveCount(0);
@@ -243,7 +243,7 @@ test.describe("Home catalog", () => {
         const page = await context.newPage();
         try {
             await page.goto(new URL("/", baseURL).toString());
-            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(40);
+            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(45);
         } finally {
             await context.close();
         }
@@ -290,11 +290,11 @@ test.describe("Workflows landing", () => {
         await expect(page).toHaveTitle("Workflows - iworkhere");
     });
 
-    test("the sitemap lists 58 unique URLs including /workflows once and the four live workflow detail routes", async ({ request }) => {
+    test("the sitemap lists 64 unique URLs including /workflows once and the four live workflow detail routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(58);
-        expect(new Set(location).size).toBe(58);
+        expect(location).toHaveLength(64);
+        expect(new Set(location).size).toBe(64);
         expect(location.filter(url => url === "https://iworkhere.space/workflows")).toHaveLength(1);
         expect(location.filter(url => url.includes("/workflows/"))).toEqual([
             "https://iworkhere.space/workflows/prepare-image-for-upload",

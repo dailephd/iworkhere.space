@@ -338,7 +338,7 @@ test("is listed on the homepage and the Converters category, found through searc
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Converters", exact: true }).click();
     await expect(finder).toContainText("What do you want to convert?");
-    await expect(finder.locator("[data-guide-choice]")).toHaveCount(12);
+    await expect(finder.locator("[data-guide-choice]")).toHaveCount(13);
     await finder.getByRole("button", { name: "Power", exact: true }).click();
     await expect(finder).toContainText(RATIONALE);
     await finder.locator(`a[href="${ROUTE}"]`).click();
@@ -368,10 +368,8 @@ test("relates the Energy Converter and the Percentage Calculator, and the guide 
     await expect(page.getByRole("heading", { level: 1, name: "Power Converter" })).toBeVisible();
 });
 
-test("the Currency converter remains absent", async ({ page, request }) => {
-    for (const path of ["/tool/currency-converter"]) {
-        expect((await request.get(path)).status(), path).toBe(404);
-    }
+test("the current catalog includes Currency Converter", async ({ page, request }) => {
+    expect((await request.get("/tool/currency-converter")).status()).toBe(200);
     await page.goto("/category/converter");
-    await expect(page.getByRole("main")).not.toContainText(/Currency Converter/);
+    await expect(page.getByRole("main").locator('a[href="/tool/currency-converter"]')).toHaveCount(1);
 });

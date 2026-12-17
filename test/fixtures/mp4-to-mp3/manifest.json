@@ -1,0 +1,65 @@
+{
+    "value":  [
+                  {
+                      "file":  "D01-aac-short.mp4",
+                      "bytes":  145185,
+                      "sha256":  "E3198687E900B05997CF30A07D68B5410D19D2E8E236439B3B191D8530AB2A8F",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D02-no-audio.mp4",
+                      "bytes":  61638,
+                      "sha256":  "5F3AFF66D83D86A0AF5C9D0AB4F8E4D11AE275AC0A6DF238202AD75AEA8E017F",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D03-two-audio.mp4",
+                      "bytes":  190421,
+                      "sha256":  "6A771E6E8D30D69DA84675A149F53F068D06BC80EFFDF556033A9FE114F9B963",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D04-mono.mp4",
+                      "bytes":  194661,
+                      "sha256":  "9E371DFE74218AD62624E9909949657DE95E5DE086625C4038D388B1A59FC20C",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D05-stereo.mp4",
+                      "bytes":  321147,
+                      "sha256":  "F537D0A2D2218D62FC23EC0F22FDEF5F152B848E36A447545B139874449A240A",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D06a-truncated-no-moov.mp4",
+                      "bytes":  87111,
+                      "sha256":  "8067822157B19F778CC4CDF2CC557BA5817104A765EA52C85E588935871F81F2",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D06b-truncated-faststart.mp4",
+                      "bytes":  87408,
+                      "sha256":  "1C96ADEEB5A5D71BE7367346F46522EB4F01F33A5E7A91AB6312F155B15BA77F",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D07-unknown-audio-codec.mp4",
+                      "bytes":  194661,
+                      "sha256":  "7BBC492947B6EEDB362E33A288DF5485E6F3AA9B29EE1A3CF203B7AA885E70B4",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "D10-surround51.mp4",
+                      "bytes":  269047,
+                      "sha256":  "B282DB7AFFEA919630E59170D3FE7446768717FE9F0DFC2F655865905F796A72",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  },
+                  {
+                      "file":  "DS1-hls-playlist-named-mp4.mp4",
+                      "bytes":  110,
+                      "sha256":  "70025547FC75F33C8F34E12E880AFB010C8E1AABBE40206E4BCE405B9281FC6B",
+                      "provenance":  "Retained P1 D synthetic fixture"
+                  }
+              ],
+    "Count":  10
+}

@@ -32,7 +32,7 @@ const VIEWPORT: Record<ViewportId, { width: number; height: number }> = {
     tablet768x1024: { width: 768, height: 1024 },
     desktop1440x900: { width: 1440, height: 900 },
 };
-const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"] as const;
+const CATEGORY = ["document", "text", "math", "converter", "time", "image", "media", "developer"] as const;
 const evidenceDir = process.env.P04_EVIDENCE_DIR;
 // Optional comma-separated tool ids that limit the capture and flow tests to those tools; unset runs all 29.
 const toolFilter = process.env.P04_TOOLS?.split(",").filter(Boolean);
@@ -710,17 +710,17 @@ const FLOW: Record<string, Flow> = {
     },
 };
 
-test.describe("40 real tool interiors", () => {
-    test("the registry-backed sitemap lists exactly the 40 tools this spec covers", async ({ request }) => {
+test.describe("current tool interiors and inherited interaction journeys", () => {
+    test("the sitemap contains the inherited journey set and the five v0.9.0 tools", async ({ request }) => {
         const slug = await registryToolSlug(request);
-        expect(slug).toHaveLength(40);
-        expect(slug).toEqual(Object.keys(FLOW).sort());
+        expect(slug).toHaveLength(45);
+        expect(slug).toEqual([...Object.keys(FLOW), "exif-viewer-remover", "image-to-text", "background-remover", "mp4-to-mp3", "currency-converter"].sort());
     });
 
-    test("canonical sitemap has 58 unique routes and the four live workflow slug routes", async ({ request }) => {
+    test("canonical sitemap has 64 unique routes and the four live workflow slug routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const loc = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(new Set(loc).size).toBe(58);
+        expect(new Set(loc).size).toBe(64);
         expect(loc.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual([
             "https://iworkhere.space/workflows/prepare-image-for-upload",
             "https://iworkhere.space/workflows/heic-photos-to-pdf",
@@ -964,14 +964,14 @@ test.describe("Prompt 4 primary audit issues", () => {
             expect(box.y, `${category} first card top`).toBeGreaterThanOrEqual(0);
             expect(box.y + Math.min(box.height, 60), `${category} first card is in the first viewport`).toBeLessThanOrEqual(844);
             expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-            // B3: Math has two tools, so every category uses the multi-tool guidance heading.
-            await expect(main(page).getByRole("heading", { name: "Choosing a tool" })).toBeVisible();
+            const guidanceTitle = category === "media" ? "Before you use it" : "Choosing a tool";
+            await expect(main(page).getByRole("heading", { name: guidanceTitle, exact: true })).toBeVisible();
             await shot(page, `category-${category}__original-light__mobile390x844__initial`);
         }
     });
 
-    test("AUD-013: the sitemap lists all 40 tools", async ({ request }) => {
-        expect((await registryToolSlug(request)).length).toBe(40);
+    test("AUD-013: the sitemap lists all 45 tools", async ({ request }) => {
+        expect((await registryToolSlug(request)).length).toBe(45);
     });
 
     const slugOfCategory = {
@@ -1093,7 +1093,7 @@ test.describe("Prompt 4 primary audit issues", () => {
 
 /* ---------- protected regressions ---------- */
 test.describe("Prompt 2 and 3 protected behavior", () => {
-    test("one-row mobile header at most 72px and 40 unique tool links on Home", async ({ page }, info) => {
+    test("one-row mobile header at most 72px and 45 unique tool links on Home", async ({ page }, info) => {
         test.skip(info.project.name !== "desktop-chromium", "Run once.");
         const appearance = appearanceOf("original-light");
         await applyAppearance(page, appearance, "mobile390x844");
@@ -1101,7 +1101,7 @@ test.describe("Prompt 2 and 3 protected behavior", () => {
         const header = (await page.locator("[data-site-header]").boundingBox())!;
         expect(header.height).toBeLessThanOrEqual(72);
         const href = await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(link => link.map(one => one.getAttribute("href")));
-        expect(new Set(href).size).toBe(40);
+        expect(new Set(href).size).toBe(45);
     });
 
     test("One Dark keeps the stored colour mode across a reload", async ({ page }, info) => {

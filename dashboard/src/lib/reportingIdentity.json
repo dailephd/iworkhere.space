@@ -13,6 +13,10 @@
       "route": "/tool/area-converter"
     },
     {
+      "id": "background-remover",
+      "route": "/tool/background-remover"
+    },
+    {
       "id": "base64-encoder-decoder",
       "route": "/tool/base64-encoder-decoder"
     },
@@ -25,12 +29,20 @@
       "route": "/tool/compress-pdf"
     },
     {
+      "id": "currency-converter",
+      "route": "/tool/currency-converter"
+    },
+    {
       "id": "data-storage-converter",
       "route": "/tool/data-storage-converter"
     },
     {
       "id": "energy-converter",
       "route": "/tool/energy-converter"
+    },
+    {
+      "id": "exif-viewer-remover",
+      "route": "/tool/exif-viewer-remover"
     },
     {
       "id": "fuel-economy-converter",
@@ -61,6 +73,10 @@
       "route": "/tool/image-resizer"
     },
     {
+      "id": "image-to-text",
+      "route": "/tool/image-to-text"
+    },
+    {
       "id": "images-to-pdf",
       "route": "/tool/images-to-pdf"
     },
@@ -83,6 +99,10 @@
     {
       "id": "merge-pdf",
       "route": "/tool/merge-pdf"
+    },
+    {
+      "id": "mp4-to-mp3",
+      "route": "/tool/mp4-to-mp3"
     },
     {
       "id": "password-generator",
@@ -169,6 +189,7 @@
     "/category/document",
     "/category/image",
     "/category/math",
+    "/category/media",
     "/category/text",
     "/category/time",
     "/contact",
@@ -178,11 +199,14 @@
     "/tool/age-calculator",
     "/tool/angle-converter",
     "/tool/area-converter",
+    "/tool/background-remover",
     "/tool/base64-encoder-decoder",
     "/tool/calculator",
     "/tool/compress-pdf",
+    "/tool/currency-converter",
     "/tool/data-storage-converter",
     "/tool/energy-converter",
+    "/tool/exif-viewer-remover",
     "/tool/fuel-economy-converter",
     "/tool/hash-generator",
     "/tool/heic-converter",
@@ -190,12 +214,14 @@
     "/tool/image-compressor",
     "/tool/image-converter",
     "/tool/image-resizer",
+    "/tool/image-to-text",
     "/tool/images-to-pdf",
     "/tool/json-formatter",
     "/tool/jwt-decoder",
     "/tool/length-converter",
     "/tool/markdown-to-html",
     "/tool/merge-pdf",
+    "/tool/mp4-to-mp3",
     "/tool/password-generator",
     "/tool/pdf-to-image",
     "/tool/percentage-calculator",

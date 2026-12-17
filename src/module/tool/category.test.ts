@@ -9,7 +9,7 @@ const categoryId = tool_category_definition_list.map((definition) => definition.
 
 describe("canonical category definitions", () => {
     it("pins the canonical order with developer last", () => {
-        expect(categoryId).toEqual(["document", "text", "math", "converter", "time", "image", "developer"])
+        expect(categoryId).toEqual(["document", "text", "math", "converter", "time", "image", "media", "developer"])
     })
 
     it("has unique ids and non-empty titles and descriptions", () => {
@@ -24,7 +24,7 @@ describe("canonical category definitions", () => {
         // B3: the final two-tool Math description names percentages only because Percentage Calculator is registered there.
         const legacy = {
             document: ["PDF Tools", "Merge, split, convert and compress PDF files in your browser."],
-            image: ["Image Tools", "Resize, compress and convert images in your browser."],
+            image: ["Image Tools", "Resize, compress and convert images, inspect JPEG metadata, recognize text or remove a background in your browser."],
             math: ["Math Tools", "Evaluate arithmetic expressions and calculate percentages."],
         } as const
         for (const [id, [title, description]] of Object.entries(legacy)) {
@@ -66,7 +66,7 @@ describe("category population stays registry-derived", () => {
     })
 
     it("returns populated categories in canonical order", () => {
-        expect(getAvailableCategory()).toEqual(["document", "text", "math", "converter", "time", "image", "developer"])
+        expect(getAvailableCategory()).toEqual(["document", "text", "math", "converter", "time", "image", "media", "developer"])
     })
 
     it("omits a canonical category that has no registered tool", () => {
@@ -74,7 +74,7 @@ describe("category population stays registry-derived", () => {
         const remaining = original.filter(tool => tool.category !== "developer")
         tool_definition_list.splice(0, tool_definition_list.length, ...remaining)
         try {
-            expect(getAvailableCategory()).toEqual(["document", "text", "math", "converter", "time", "image"])
+            expect(getAvailableCategory()).toEqual(["document", "text", "math", "converter", "time", "image", "media"])
             expect(getAvailableCategory()).not.toContain("developer")
         } finally {
             tool_definition_list.splice(0, tool_definition_list.length, ...original)
@@ -113,7 +113,9 @@ describe("category guidance", () => {
 
     it("does not advertise capabilities that no registered tool provides", () => {
         for (const one of guidance) {
-            expect(one.task, `${one.id} task`).not.toMatch(/currency|translat|time ?zone|calendar|world clock|debug|compile|\bOCR\b|\bOffice\b|\bsign(?:ing|ature)?\b/i)
+            expect(one.task, `${one.id} task`).not.toMatch(/translat|time ?zone|calendar|world clock|debug|compile|\bOffice\b|\bsign(?:ing|ature)?\b/i)
+            if (one.id !== "converter") expect(one.task).not.toMatch(/currency/i)
+            if (one.id !== "image") expect(one.task).not.toMatch(/\bOCR\b/i)
         }
     })
 
@@ -148,7 +150,7 @@ describe("category guidance", () => {
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/do not get smaller/)
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/not full PDF editors/)
         expect(getToolCategoryDefinition("image").guidance.limitation).toMatch(/does not recover detail/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no currency conversion, no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations/)
         // Fuel economy is now covered, so the limitation no longer claims it is unsupported.
         expect(getToolCategoryDefinition("converter").guidance.limitation).not.toMatch(/no [^,;]*fuel economy/)
         expect(getToolCategoryDefinition("converter").guidance.choice.map(one => one.toolId)).toContain("fuel-economy-converter")
@@ -159,7 +161,7 @@ describe("category guidance", () => {
         expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/exact rational arithmetic: a result is shown exactly when its decimal expansion ends and is otherwise rounded to 18 significant digits/)
         expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Fuel economy converts distance per volume and volume per distance reciprocally/)
         expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Conversions between radians and other angle units involve pi, which is irrational, so they are approximate/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no currency conversion/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Currency estimates are for information only/)
         expect(getToolCategoryDefinition("developer").guidance.limitation).toMatch(/do not run, debug or compile code/)
     })
 })
@@ -189,7 +191,7 @@ describe("single category identity owner", () => {
 })
 
 it("migrates the public converter title and labels without accepting the historical id", () => {
-    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles between units." });
+    expect(getToolCategoryDefinition("converter")).toMatchObject({ id: "converter", title: "Converters", description: "Convert units of measure and estimate currency conversions using ECB reference rates." });
     expect(getToolCategoryLabel("converter")).toBe("Converters");
     expect(getToolCategoryLabel("developer")).toBe("Developer Tools");
     expect(isToolCategory("everyday")).toBe(false);
@@ -197,7 +199,7 @@ it("migrates the public converter title and labels without accepting the histori
 
 it("labels every category with its canonical definition title, never a capitalized id", () => {
     expect(tool_category_definition_list.map(definition => getToolCategoryLabel(definition.id))).toEqual([
-        "PDF Tools", "Text Tools", "Math Tools", "Converters", "Time Tools", "Image Tools", "Developer Tools",
+        "PDF Tools", "Text Tools", "Math Tools", "Converters", "Time Tools", "Image Tools", "Media", "Developer Tools",
     ]);
     for (const definition of tool_category_definition_list) expect(getToolCategoryLabel(definition.id)).toBe(definition.title);
 });

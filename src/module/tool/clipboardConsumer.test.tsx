@@ -586,5 +586,6 @@ it("lists exactly the production sources that use the clipboard hook", () => {
         .filter(file => path.basename(file) !== "useClipboardResult.ts" && /from "@\/component\/tool\/useClipboardResult"/.test(readFileSync(file, "utf8")))
         .map(file => path.basename(file).replace(/\.tsx?$/, ""))
         .sort();
-    expect(user).toEqual(EXPECTED_CONSUMER);
+    // The two v0.9.0 consumers exercise their lifecycle in their colocated B1 suites.
+    expect(user).toEqual([...EXPECTED_CONSUMER, "CurrencyConverterTool", "ImageOcrTool"].sort());
 });

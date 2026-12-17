@@ -620,3 +620,24 @@ Preview is still unprovisioned and both advertising providers remain disabled.
 See [project status](project-status.md) for the Production acceptance scope and
 limitations. This records the release deployment identities, not a permanent
 claim that later documentation-only deployments cannot supersede them.
+
+## v0.9.0 worker preparation and distribution
+
+`script/build.ts` verifies advanced-utility byte identities through `script/advancedUtilityAssets.ts`, prepares the Background Remover module, and verifies the generated artifact before Next builds. `script/prepareBackgroundRemovalWorker.ts` bundles `src/module/tool/image/backgroundRemoval.worker.ts` and its admitted local dependency closure using the existing locked tsx 4.21.0 / esbuild 0.27.2 pair. It emits `public/vendor/background-removal-worker/0.9.0/worker.mjs`. The accepted R2 output was 33,583 bytes, SHA256 `d441d9310f322606b7940024753ac471bff7da997a1b1856bd29157690c6279f`. The browser constructs a native same-origin module worker from that URL. The existing worker-response CSP governs the asset and the same-origin ONNX import. Standalone runtime assembly and the container copy the public tree, with an HTTP identity and policy check in the private acceptance evidence.
+
+For local development with the separately admitted private runtime inputs present, run `npm exec --offline -- tsx script/prepareBackgroundRemovalWorker.ts` from the project root before `npm run dev`. This is a manual preparation step. The generated asset is ignored. An automatic development launcher was unverified.
+
+The private v0.9.0 candidate includes the exact U2NETP model and ONNX Runtime,
+the reduced FFmpeg/LAME engine and its source and relinking materials, and
+heic-to 1.5.2-rebuild.1 with matching source and recipient materials. The HEIC
+package is a lockfile-pinned local archive copied into the container dependency
+stage before `npm ci`. Tool help links to the staged static notices and archives.
+These files use the existing public-directory and standalone/container copy.
+The archives are downloaded on request and are outside offline shell precaching.
+
+`npm run verify:distribution` checks the release owner's authorization, the
+recorded license conditions, and the exact runtime and delivery materials.
+The production build runs this check before compiling the application.
+Verify the complete source and recipient downloads from the deployed origin
+against the admitted hashes. The previously published decoder has a separate
+historical remediation obligation. See the [third-party notices](../THIRD_PARTY_NOTICES.md).

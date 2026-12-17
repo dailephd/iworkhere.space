@@ -1379,3 +1379,20 @@ production refusal checks are accepted for this release; direct live coverage
 of every negative credential case and all 30 tool activity rows is not claimed.
 Do not manufacture activity, redeploy, revoke credentials or restart CI to
 obtain these observations.
+
+## Unpublished v0.9.0 private acceptance
+
+The final B3-R3 reconciliation records 8,506 root unit passes in 245 files and 3,357 distinct current R3 browser registrations, with 2,907 passes, 450 authored configuration skips and zero unresolved registration keys. The browser totals exclude historical reused evidence, list-only runs and superseded attempts. They measure registration outcomes across configurations. The enabled operation telemetry campaign separately passed 10/10. Dashboard and Reporting each passed independent locked-package verification.
+
+The ordinary Windows producer was `wTf6OOtIE04gLeOoByw6W` (generation `ce1bc2983f5e881acbfb8d1602ca2ea8`). The Linux container producer was `luubvpPYp6dnNRnxGlSm9` (generation `d59a46d03bb24e822704fb3d38f36c0e`). The enabled telemetry producer was `1UWc9im-0_BsNPIwaRHRi` (generation `be3c8ec7ca3745e86fc676d2d4170406`). The ordinary projects use desktop Chromium with desktop and mobile viewport configurations. Physical phones, tablets, mobile peak memory and other non-desktop device performance remain unverified. The accepted desktop scope treats those device measurements as non-blocking.
+
+Use the isolated providers in `test/e2e/support/fixture.ts`. The controlled advertising-enabled lane requires a producer compiled with the matching public flags through the existing lane runner. A runtime-only flag produced a server/browser mismatch. Authored skips follow each lane's feature and fixture predicates, including the separately authorized TinyAdz Demo activation scope. Refer to [worker preparation and packaging](DEPLOYMENT.md#v090-worker-preparation-and-distribution) before running a local production candidate.
+
+The v0.9.0 qualification lanes own five fixture-dependent registrations. The
+desktop resources lane covers Background Remover C-I04 and MP4-to-MP3 D-E2E04.
+The loopback faults lane owns the Background Remover C-E2E07 and OCR streamed
+response cases. The enabled telemetry lane owns MP4-to-MP3 D-E2E05. Ordinary
+hosted runs cover the other registrations. The release evidence retains the
+separate qualification results and their candidate identities.
+
+Historical first failures remain part of the acceptance record. R1 corrected the Background Remover picker and module-worker intent, MP4 engine entry binding and the Currency browser fetch receiver. R2 replaced the emitted classic bootstrap with the prepared native module. R3 repaired isolated Currency fixtures and diagnostic correlation, catalog and presentation expectations, hydration barriers and telemetry assertions. OCR has isolated deadline and native cancellation proof. Two subsequent default-off Windows desktop Chromium cases on the same retained build used a debugger pause at the native recognition call and a same-origin HTTP 200 response with a partial core-script body. The unchanged deadlines produced safe errors, one worker termination each and successful fresh attempts. These focused registrations are separate from the B3 counts. The response-body case requires the isolated loopback fixture and skips when it is absent. Exact embedded WASM byte corruption and vendor-diagnostic canary coverage remain unverified.

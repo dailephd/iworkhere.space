@@ -4,6 +4,7 @@ import { test, expect } from "./support/fixture";
 import { robotsMetaContent, robotsToken } from "./support/robots";
 import { inspectCompressedArtifact } from "../compressPdfVerification";
 import { getConsoleFailure } from "./support/browserDiagnostic";
+import { waitForHydration } from "./support/hydration";
 
 const documents = [
     { slug: "merge-pdf", name: "Merge PDF", form: "Merge actions", source: "Source PDFs", picker: "Choose PDFs" },
@@ -50,7 +51,7 @@ test("document family: complete discovery, search, canonical SSR and related nav
     }
     expect(titles).toEqual(["Merge PDF Files Online - iworkhere", "Split PDF Pages Online - iworkhere", "Images to PDF Converter - iworkhere", "PDF to JPG and PNG Converter - iworkhere", "Compress PDF Files Online - iworkhere"]); expect(new Set(descriptions).size).toBe(5);
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml.match(/<loc>/g)).toHaveLength(58); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
+    expect(xml.match(/<loc>/g)).toHaveLength(64); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
     for (const route of [...documents.map(tool => `/tool/${tool.slug}`), "/category/document"])
         expect(xml.split(`<loc>https://iworkhere.space${route}</loc>`)).toHaveLength(2);
     expect(xml).not.toMatch(/\/api\/|dashboard|vercel\.app|<loc>[^<]*[?#]/);
@@ -78,6 +79,7 @@ test("document family: named landmarks, keyboard Reset, wrapping and natural scr
 test("document family: PDF source failures preserve bounded accessible feedback", async ({ page }) => {
     for (const tool of documents.filter(value => value.slug !== "images-to-pdf")) {
         await page.goto(`/tool/${tool.slug}`);
+        await waitForHydration(page);
         for (const [name, message] of [["encrypted", "Encrypted or password-protected"], ["truncated", "could not be parsed safely"], ["false-signature", "supported PDF header"]]) {
             await page.getByLabel(tool.picker, { exact: true }).setInputFiles(pdf(name));
             const alert = page.getByRole("main").getByRole("alert");
@@ -104,6 +106,7 @@ for (const flow of offlineFlow) {
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
         await page.reload(); // Operations begin under an active service worker.
         const execute = async () => {
+            await waitForHydration(page);
             await page.getByLabel(flow.picker, { exact: true }).setInputFiles(flow.files);
             if (flow.slug === "split-pdf") await page.getByLabel("Pages for output group 1", { exact: true }).fill("1");
             const action = page.getByRole("button", { name: flow.action, exact: true });

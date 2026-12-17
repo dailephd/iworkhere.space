@@ -1,0 +1,207 @@
+{
+  "provenance": "Original synthetic fixtures. Scan data: native ffmpeg 8.1.2 mjpeg (bitexact, q 2, yuvj444p) from PPM written by build.mjs. Metadata bytes hand-built by build.mjs. No third-party image content.",
+  "fixture": [
+    {
+      "file": "base-encoder-output.jpg",
+      "bytes": 227,
+      "sha256": "dd9ac5d33588a529c00bd6873fdff7f95df83874e257205aa86980964c0e6b93"
+    },
+    {
+      "file": "A01-no-exif.jpg",
+      "bytes": 245,
+      "sha256": "182244f3944be1e82c498cfacaaa8e6325c6d7c398f4e69fce9c4a97bf46357a",
+      "p1Id": "A01"
+    },
+    {
+      "file": "A01b-no-app-at-all.jpg",
+      "bytes": 227,
+      "sha256": "dd9ac5d33588a529c00bd6873fdff7f95df83874e257205aa86980964c0e6b93",
+      "p1Id": "A01b"
+    },
+    {
+      "file": "A02-camera-exposure.jpg",
+      "bytes": 893,
+      "sha256": "af8d1ea1f989e03d2fc03506434fd382470b89fac7c9cf7d0f5e303feb463263",
+      "p1Id": "A02"
+    },
+    {
+      "file": "A02b-camera-exposure-bigendian.jpg",
+      "bytes": 655,
+      "sha256": "82b39fabf793cb2be3b0060915f9d754aaa55e519df552a17f9cda6b84de8246",
+      "p1Id": "A02b"
+    },
+    {
+      "file": "A03-gps.jpg",
+      "bytes": 837,
+      "sha256": "9b3c1c4b384aa78e6798c5326ba1fb2e00597e3684f3f262bb0970e9cc8962c8",
+      "p1Id": "A03"
+    },
+    {
+      "file": "A04-o1-orientation-1-explicit.jpg",
+      "bytes": 667,
+      "sha256": "fd87eea7befb4119d97bf5869100b2eb59a13f48d9d3d95c83041f4730aaa02b",
+      "p1Id": "A04-o1"
+    },
+    {
+      "file": "A04-o2-orientation-2.jpg",
+      "bytes": 849,
+      "sha256": "2e48f4a9f8b8118f165a55a346f31945079c826fce1a4f08ae3f0c81d7026b82",
+      "p1Id": "A04-o2"
+    },
+    {
+      "file": "A04-o3-orientation-3.jpg",
+      "bytes": 849,
+      "sha256": "aa5d4169f785260a6f81ee0d39ef39c45558fad5505e18b49013582296a921e2",
+      "p1Id": "A04-o3"
+    },
+    {
+      "file": "A04-o4-orientation-4.jpg",
+      "bytes": 849,
+      "sha256": "006ac45b8df61df6724da161dd047d5cd8e4184ee617b536a582799cc99a1cb9",
+      "p1Id": "A04-o4"
+    },
+    {
+      "file": "A04-o5-orientation-5.jpg",
+      "bytes": 849,
+      "sha256": "5e99fe6ceef16aa7bfa0930f400be614cc18f59a25e3cea65b05bac24a5d76e7",
+      "p1Id": "A04-o5"
+    },
+    {
+      "file": "A04-o6-orientation-6.jpg",
+      "bytes": 849,
+      "sha256": "48b740d6c0c0ce7587b858a36d537f98af63e3522af2b47ae573c02d67ed4edf",
+      "p1Id": "A04-o6"
+    },
+    {
+      "file": "A04-o7-orientation-7.jpg",
+      "bytes": 849,
+      "sha256": "a63f496d4b57f57e6bf22032a95fa3afaabdf31306e24781a0bdda96d5f3f660",
+      "p1Id": "A04-o7"
+    },
+    {
+      "file": "A04-o8-orientation-8.jpg",
+      "bytes": 849,
+      "sha256": "9322498964cb1e5fd3f0087b473802227fdcaea5db0cdf4f9f854722c40165d9",
+      "p1Id": "A04-o8"
+    },
+    {
+      "file": "A05-icc.jpg",
+      "bytes": 731,
+      "sha256": "38ea6a4aea07d6bf0226cc72faff1278f913c336a7dd95694ebc60f4919bcc36",
+      "p1Id": "A05"
+    },
+    {
+      "file": "A05b-icc-with-exif-orientation-6.jpg",
+      "bytes": 1335,
+      "sha256": "c74fbb615449afa5a6fea1f97e4cd89461bc4f54fc00f3a4a5206d3f25b0bde2",
+      "p1Id": "A05b"
+    },
+    {
+      "file": "A06-xmp-iptc.jpg",
+      "bytes": 1105,
+      "sha256": "10df90f3d848c3ddc7f6b560ae9fd6b54e54e361f3c9ee3b48ad00c1c2327293",
+      "p1Id": "A06"
+    },
+    {
+      "file": "A06b-xmp-only.jpg",
+      "bytes": 921,
+      "sha256": "e8c920f494cda7a3c4291e1ddb4dbd13efb439f43c22662649854dbf8f806373",
+      "p1Id": "A06b"
+    },
+    {
+      "file": "A06c-iptc-only.jpg",
+      "bytes": 429,
+      "sha256": "f560830486131bdac16cb04ef7aabc03f2af00d1802d422ecc8a8cf56d6a8b4e",
+      "p1Id": "A06c"
+    },
+    {
+      "file": "A07a-ifd0-count-overflow.jpg",
+      "bytes": 849,
+      "sha256": "626fd0936644d1f0bef814d6da16ccf298f1448657d36801b54b9b2e2aec5e85",
+      "p1Id": "A07a"
+    },
+    {
+      "file": "A07b-gps-pointer-out-of-range.jpg",
+      "bytes": 849,
+      "sha256": "96933be4cc4bc7bba76d73280e6d27ff049b4c0349bce2bd1250689b72e5f657",
+      "p1Id": "A07b"
+    },
+    {
+      "file": "A07c-value-offset-out-of-range.jpg",
+      "bytes": 655,
+      "sha256": "85bbd3a019bd8e3306bc0f7912532997afabfc33b9ecce56088baef56b089f5b",
+      "p1Id": "A07c"
+    },
+    {
+      "file": "A08a-truncated-in-scan.jpg",
+      "bytes": 810,
+      "sha256": "dcb8fae600739ccc5b5368fa6a71baca003ba826378a84029b1b5398e7f3f9cd",
+      "p1Id": "A08a"
+    },
+    {
+      "file": "A08c-eoi-missing-only.jpg",
+      "bytes": 835,
+      "sha256": "5531303c5ca75ed6d5ff361223e2c2f81bfdc82cb30cb9b0c96813a7372760f4",
+      "p1Id": "A08c"
+    },
+    {
+      "file": "A09-multiple-segments.jpg",
+      "bytes": 3015,
+      "sha256": "a8db62be7424c029f8de289e0344dfb8599b3a79c563de2d1d0390cc27ec8af7",
+      "p1Id": "A09"
+    },
+    {
+      "file": "A10a-mpf-with-secondary-image.jpg",
+      "bytes": 1507,
+      "sha256": "69ca18bd344247cae7660ea74df4ade2dc769c00325f2cc01c5456729a696085",
+      "p1Id": "A10a"
+    },
+    {
+      "file": "A10b-trailing-nonzero-data.jpg",
+      "bytes": 859,
+      "sha256": "83f5f192ad557e699d1a5567b7bf350054bcca34d1d23e6473979a3470fdcf05",
+      "p1Id": "A10b"
+    },
+    {
+      "file": "A10c-conflicting-orientation.jpg",
+      "bytes": 365,
+      "sha256": "6f4579be3df6265a63afcbafbc083f40ced532d0c5f5cad24657b1600af24651",
+      "p1Id": "A10c"
+    },
+    {
+      "file": "A10d-zero-padding-trailer.jpg",
+      "bytes": 901,
+      "sha256": "f602e2d3302966d2c46354059efd7bf76ff1a7c25e5f3d4a58051144c2406f78",
+      "p1Id": "A10d"
+    },
+    {
+      "file": "A10e-jumbf-app11.jpg",
+      "bytes": 285,
+      "sha256": "f2afb5b55a277f648aa67de3537fd4a9bcf51da8ecf398435fce4e1e44bacb39",
+      "p1Id": "A10e"
+    },
+    {
+      "file": "A10f-unrecognized-app4.jpg",
+      "bytes": 275,
+      "sha256": "a19fe4377036c7db2c71ad773945deddec98f6f28fd1d14b9c108ebcfad8a2f0",
+      "p1Id": "A10f"
+    },
+    {
+      "file": "A10h-png-exif-chunk.png",
+      "bytes": 700,
+      "sha256": "b39c275abc596caee3d59fd5436dccaaf01d4681d7f4d74d388e05bd2752cce9",
+      "p1Id": "A10h"
+    },
+    {
+      "file": "A10i-webp-vp8x-exif-chunk.webp",
+      "bytes": 670,
+      "sha256": "15c01a41f5472ad5d181e9a65cf4cdc4de761991f960d349764be743eb23fcfd",
+      "p1Id": "A10i"
+    },
+    {
+      "file": "icc-swapped-rg.icc",
+      "bytes": 468,
+      "sha256": "b7c5a00f2b2f8109e9142e903216933569c2f3ae51faef63218aa2cf3004b146"
+    }
+  ]
+}

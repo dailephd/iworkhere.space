@@ -1,0 +1,74 @@
+Rebuild and relink the MP4 to MP3 engine
+
+Download these five files from /licenses/ffmpeg-lame-5.1.11-3.100/ into one
+local directory. The archive verifier checks all three data-file digests,
+archive member identities and the embedded copy of the final relink archive.
+
+corresponding-source.tar.gz | 45129512 bytes
+SHA256 A094019F52F50E8CCC52CFCD3844454FD6D0E6C1EED6BB00A9F37221F60DBED2
+relink-inputs.tar.gz | 2459833 bytes
+SHA256 FAD6054F0CA7099EAD76F6DE45D57006AEF4B70029B2B9FDC2587BA71B1E49D4
+source-distribution-manifest.json | 7523 bytes
+SHA256 745363C7539CB7D06AE11879AEA9960852FF72E1CC2A76689ADC31849B53D4D9
+archive-audit.py | 5321 bytes
+SHA256 7697FD0CAAA6B79168FD4509282AC08FAD9C6FCA116600E86ED24F7EFCFB4095
+recipient-relink.sh | 3080 bytes
+SHA256 2B76D0C85F99A664DC8706B866901796B57F9A1BE4469EC5C3775901F058FF49
+
+Use Docker or an equivalent linux/amd64 container runtime. Make this pinned
+image available locally before starting:
+
+  docker pull --platform=linux/amd64 docker.io/emscripten/emsdk@sha256:c1e807a6e03ac5bd5b37bae2ace3c46c08579e2ddeb951037a3b8dac7067f2cc
+
+The image supplies Emscripten 3.1.40 (revision
+5c27e79dd0a9c4e27ef2326841698cdd4f6b5784), Clang 17 (revision
+2922e7cd9334797c24a317d41275f1258ef9ddd3), Bash, Python 3, GNU timeout, make,
+LLVM tools and Binaryen. The following shell command runs offline and assumes
+an empty writable output directory, at least three logical CPUs, up to 6 GiB
+container memory and a 2300 MiB work tmpfs. Select three online CPU IDs on
+your host if 0-2 are unavailable.
+
+  mkdir recipient-output
+  docker run --rm --pull=never --platform=linux/amd64 --network=none \
+    --cpuset-cpus=0-2 --memory=6g --memory-swap=6g --tmpfs /work:rw,exec,size=2300m \
+    --mount "type=bind,source=$PWD/corresponding-source.tar.gz,target=/archive/corresponding-source.tar.gz,readonly" \
+    --mount "type=bind,source=$PWD/relink-inputs.tar.gz,target=/archive/relink-inputs.tar.gz,readonly" \
+    --mount "type=bind,source=$PWD/source-distribution-manifest.json,target=/archive/source-distribution-manifest.json,readonly" \
+    --mount "type=bind,source=$PWD/archive-audit.py,target=/tool/archive-audit.py,readonly" \
+    --mount "type=bind,source=$PWD/recipient-relink.sh,target=/tool/recipient-relink.sh,readonly" \
+    --mount "type=bind,source=$PWD/recipient-output,target=/output" \
+    --entrypoint timeout docker.io/emscripten/emsdk@sha256:c1e807a6e03ac5bd5b37bae2ace3c46c08579e2ddeb951037a3b8dac7067f2cc \
+    -k 5s 3595s bash /tool/recipient-relink.sh
+
+To modify LAME, copy recipient-relink.sh, apply your patch to the verified
+LAME source in the script after the archive audit and before emconfigure,
+and mount your edited script at /tool/recipient-relink.sh. It compiles the
+encoder-only LAME archive using the retained configure arguments and relinks
+it with the FFmpeg libraries, CLI and probe objects. Running the unchanged
+script with --witness demonstrates a small LAME change that prints a marker
+from lame_init_params. Omit that argument when applying your own change.
+
+For FFmpeg changes, extract the pinned sources and recipes from the verified
+source archive and apply your modifications in a local FFmpeg 5.1.11 source
+tree. Use build/build.sh and evidence/ffmpeg-configure-argv.txt to build the
+FFmpeg archives and any changed fftools or probe objects with the same
+toolchain and options. The recipe expects the verified source tarballs at
+/inputs, the build files at /recipe, writable /work, /evidence and /output,
+and matching source pins. Use the final encoder-only LAME configuration
+from evidence/retry2-lame-configure-argv.txt. The initial build recipe and
+older relink archive document the earlier link. The final configuration
+and link arguments are in evidence/retry2-ffmpeg-link-argv.txt and the
+retained configure files. Place your changed compatible archives and
+objects at the same local paths used by the recipient script after the
+archive audit and before its emcc invocation. Keep build/binding.js and
+build/probe.c with the sources and preserve the binding interfaces needed
+by your local caller. The unmodified FFmpeg and LAME upstream source
+archives are preserved. The custom probe and binding, the fftools main
+symbol rename, and the two build recipes record the project-specific work.
+
+Keep ffmpeg-core.js and ffmpeg-core.wasm together as a generated pair.
+Exercise modified pairs in an isolated local runtime. The preserved
+recipient reconstruction demonstrated a LAME modification and matched the
+original D01 MP3 byte for byte. The production tool uses an integrity check
+for its approved pair. The license and attribution files are in NOTICE.txt
+and licenses/ beside these downloads.

@@ -36,7 +36,7 @@ describe("shared design roles are consumed by every route family", () => {
             expect(card.filter(one => one.classList.contains("bg-surface")), name).toHaveLength(0);
             expect(el.querySelectorAll("li.bg-surface, li.bg-card-bg"), name).toHaveLength(0);
         }
-        expect(page.discover.querySelectorAll(".ds-board .ds-section a.ds-card")).toHaveLength(7);
+        expect(page.discover.querySelectorAll(".ds-board .ds-section a.ds-card")).toHaveLength(8);
         expect(page.category.querySelectorAll(".ds-board .ds-section a.ds-card").length).toBeGreaterThan(0);
         // The finder uses the tool interior roles for its choices, distinct from catalog cards.
         expect(guide.querySelectorAll("[data-guide-finder] button.tool-action-secondary").length).toBeGreaterThan(0);

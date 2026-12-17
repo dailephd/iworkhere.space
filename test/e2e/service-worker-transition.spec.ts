@@ -1,6 +1,7 @@
 import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect, isolatedTest as test, type CreateIsolatedContext } from "./support/fixture";
 import { activateArtifact, restartArtifact, takeRouterLog, type ArtifactName, type RouterState } from "./support/transitionControl";
+import { waitForHydration } from "./support/hydration";
 
 /*
  * v0.6.1 M4 (DEF-04) deployment transitions with real production artifacts, real service workers, real Cache
@@ -146,13 +147,14 @@ test("[identity] A: first installation verifies, stores only the shell and contr
     const document = await page.goto("/");
     expect(document!.headers()["x-offline-generation"]).toBe(a.generation);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-    expect(await workerStates(context)).toContainEqual({ generation: a.generation, state: "activated" });
+    await expect.poll(() => workerStates(context)).toContainEqual({ generation: a.generation, state: "activated" });
     expect(await cacheNames(page)).toEqual([cacheNameOf(a.generation)]);
     expect(await cachePaths(page, cacheNameOf(a.generation))).toEqual(["/", "/__offline/install-record", "/discover"]);
     expect(await storedGeneration(page, cacheNameOf(a.generation), "/discover")).toBe(a.generation);
     await installAndControl(page);
     await page.goto("/tool/calculator");
     await expect.poll(() => storedGeneration(page, cacheNameOf(a.generation), "/tool/calculator")).toBe(a.generation);
+    await waitForHydration(page);
     await calculate(page, "6*7", "42");
     const log = await takeRouterLog();
     await attachEvidence(testInfo, "scenario-a", { router: a, workerScriptRequests: log.filter(entry => entry.path === "/sw.js").length, caches: await cachePaths(page, cacheNameOf(a.generation)) });
@@ -345,6 +347,7 @@ test("[rollback] H: rolling back to an older artifact stays coherent and retires
     const document = await fresh.goto("/tool/calculator");
     expect(document!.headers()["x-offline-generation"]).toBe(a.generation);
     await expect(fresh.locator("[data-transition-witness]")).toHaveCount(0);
+    await waitForHydration(fresh);
     await calculate(fresh, "4*4", "16");
     await expect.poll(() => storedGeneration(fresh, cacheA, "/tool/calculator")).toBe(a.generation);
     expect(await cacheNames(fresh), "the newer generation's cache is retired by install order, not by name").toEqual([cacheA]);

@@ -14,13 +14,11 @@ const NAME = "Pressure Converter";
 const DESCRIPTION = "Convert between metric and customary pressure units.";
 const lane = resolveProviderLane();
 
-// Independently counted for v0.8.0 after Pressure, Energy, Power, Fuel Economy and Angle: 40 tools and 58 sitemap URLs.
-const TOOL_COUNT = 40;
-const SITEMAP_COUNT = 58;
-const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/fuel-economy-converter", "/tool/angle-converter"];
-// Converters that are not shipped and must not be advertised as available anywhere.
-const UNSHIPPED_CONVERTER = /Currency Converter/;
-const UNSHIPPED_PATH = ["/tool/currency-converter"];
+// Current catalog expectations for the live pages exercised by the v0.8.0 converter scenarios.
+const TOOL_COUNT = 45;
+const SITEMAP_COUNT = 64;
+const CONVERTER_PATH = ["/tool/length-converter", "/tool/weight-converter", "/tool/temperature-converter", "/tool/volume-converter", "/tool/area-converter", "/tool/speed-converter", "/tool/data-storage-converter", "/tool/pressure-converter", "/tool/energy-converter", "/tool/power-converter", "/tool/fuel-economy-converter", "/tool/angle-converter", "/tool/currency-converter"];
+const CURRENCY_PATH = "/tool/currency-converter";
 
 // A value that appears nowhere else on the site, and every output derived from it by an independent fraction calculation.
 const SENTINEL = "1234.5678";
@@ -165,7 +163,7 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.getByRole("main").locator(`svg[data-tool-icon="${SLUG}"]`)).toHaveCount(1);
     const link = page.getByRole("main").locator('a[href^="/tool/"]');
     expect(await link.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(CONVERTER_PATH);
-    await expect(page.getByRole("main")).toContainText("Convert length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles between units.");
+    await expect(page.getByRole("main")).toContainText("Convert units of measure and estimate currency conversions using ECB reference rates.");
     await expect(page.getByRole("main")).toContainText("You have an absolute pressure in Pa, kPa, MPa, bar, mbar, standard atmospheres, psi or Torr.");
 
     const xml = await (await request.get("/sitemap.xml")).text();
@@ -178,24 +176,18 @@ test("the Pressure Converter appears once on Home, Discover, the Converters cate
     await expect(page.locator("header[data-category] [data-category-cue]")).toHaveText("Converters");
 });
 
-test("the Currency converter is not advertised or routed", async ({ page, request }) => {
-    for (const path of ["/", "/discover", "/category/converter", "/guide"]) {
+test("Currency Converter has one canonical identity in the current catalog", async ({ page, request }) => {
+    for (const path of ["/", "/discover", "/category/converter"]) {
         await page.goto(path);
-        await waitForHydration(page);
-        await expect(page.getByRole("main"), path).not.toContainText(UNSHIPPED_CONVERTER);
-        for (const unshipped of UNSHIPPED_PATH) await expect(page.locator(`a[href="${unshipped}"]`), `${path} ${unshipped}`).toHaveCount(0);
+        await expect(page.getByRole("main").locator(`a[href="${CURRENCY_PATH}"]`), path).toHaveCount(1);
     }
-    for (const query of ["energy", "power", "angle", "fuel", "currency"]) {
-        await page.goto("/discover");
-        await waitForHydration(page);
-        await page.getByLabel("Search", { exact: true }).fill(query);
-        for (const unshipped of UNSHIPPED_PATH) await expect(page.locator(`main a[href="${unshipped}"]`), query).toHaveCount(0);
-    }
+    await page.goto("/discover");
+    await waitForHydration(page);
+    await page.getByLabel("Search", { exact: true }).fill("currency");
+    await expect(page.locator(`main a[href="${CURRENCY_PATH}"]`)).toHaveCount(1);
     const xml = await (await request.get("/sitemap.xml")).text();
-    for (const unshipped of UNSHIPPED_PATH) {
-        expect(xml).not.toContain(unshipped);
-        expect((await request.get(unshipped)).status(), unshipped).toBe(404);
-    }
+    expect(xml.split(`<loc>https://iworkhere.space${CURRENCY_PATH}</loc>`)).toHaveLength(2);
+    expect((await request.get(CURRENCY_PATH)).status()).toBe(200);
 });
 
 test("pressure entries, units, results and errors stay local: no address, request, storage or console disclosure", async ({ page, context, baseURL }) => {

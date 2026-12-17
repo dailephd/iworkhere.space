@@ -134,6 +134,9 @@ export function HeicConverterTool({ toolId }: ToolComponentProp) {
     const busy = state === "processing";
     return <div className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Processed locally in your browser. Your image is not uploaded.</p>
+        <p className="text-sm text-text-muted">
+            <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt">HEIC decoder licenses</a> · <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/corresponding-source.tar.gz">Corresponding source</a> · <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/recipient-materials.tar.gz">Recipient materials</a> · <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/REBUILD.txt">Rebuild instructions</a>
+        </p>
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:items-start">
         <div className="contents order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none lg:flex lg:flex-col lg:gap-4">
         <div className="order-1 min-w-0 lg:order-none">

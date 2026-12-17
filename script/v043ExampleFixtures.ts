@@ -5,6 +5,7 @@ import { deflateSync } from "node:zlib";
 import { chromium, type Page } from "@playwright/test";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import { inspectCompressedArtifact } from "../test/compressPdfVerification";
+import { waitForHydration } from "../test/e2e/support/hydration";
 
 /**
  * Repeatable generator for the v0.4.3 demonstration assets.
@@ -195,6 +196,7 @@ export const EXAMPLE_OPERATION: ExampleOperation[] = [
 /** Executes one recorded operation against the real tool page and returns the downloaded bytes. */
 export async function runExampleOperation(page: Page, baseUrl: string, operation: ExampleOperation, repositoryRoot = process.cwd()): Promise<Uint8Array> {
     await page.goto(`${baseUrl}/tool/${operation.toolId}`);
+    await waitForHydration(page);
     for (const step of operation.step) {
         if (step.kind === "choose-files") await page.getByLabel(step.control, { exact: true }).setInputFiles(step.asset.map(file => path.resolve(repositoryRoot, file)));
         else if (step.kind === "set-text") await page.getByLabel(step.control, { exact: true }).fill(step.value);

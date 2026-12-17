@@ -3,6 +3,10 @@
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 
+## Unpublished v0.9.0 candidate
+
+Private technical acceptance covers the five advanced utilities and their shared integration. The candidate has 45 tools, 8 categories, 13 converters, 64 canonical sitemap URLs and 27 advertising-ineligible tools. The package remains at 0.8.0. The [testing record](TESTING.md) describes the accepted configurations and remaining evidence limits. The [deployment policy](DEPLOYMENT.md) records the distribution blockers. Release readiness and publication are separate stages.
+
 ## Current release — v0.8.0 Converter Utility Expansion (Wave 2)
 
 Public application package `0.8.0`; Dashboard and Reporting retain independent

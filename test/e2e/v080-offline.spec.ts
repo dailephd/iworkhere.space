@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 /**
  * v0.8.0: a warmed, service-worker-controlled Pressure, Energy, Power, Fuel Economy or Angle Converter keeps working offline without navigation.
@@ -343,6 +344,7 @@ test("warmed controlled Fuel Economy Converter converts reciprocally and exactly
         await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
         // The worker never claims open pages; the next navigation is controlled.
         await page.reload();
+        await waitForHydration(page);
         await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
         await settle(page);
         expect((await cacheKeyList(page)).some(url => new URL(url).pathname === FUEL_ECONOMY_PATH)).toBe(true);

@@ -1,0 +1,46 @@
+Background Remover third-party notices
+
+U2NETP model
+
+The Background Remover uses the U2NETP salient-object detection model by Xuebin Qin,
+Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar Zaïane and Martin Jägersand.
+
+“U2-Net: Going Deeper with Nested U-Structure for Salient Object Detection,”
+Pattern Recognition 106 (2020), article 107404.
+https://arxiv.org/abs/2005.09007
+Upstream U-2-Net repository
+https://github.com/xuebinqin/U-2-Net
+
+The original author stated that the models released in the U-2-Net repository
+follow the repository’s Apache License 2.0. The complete upstream license is at
+/licenses/u2netp/U-2-Net-LICENSE.txt.
+Author’s statement
+https://github.com/xuebinqin/U-2-Net/issues/208#issuecomment-847883906
+
+This file is the ONNX export published as u2netp.onnx in
+the rembg v0.0.0 release (asset ID 85857953). The file retains those release bytes.
+The ONNX metadata identifies PyTorch 1.9 and ONNX opset 11. The learned weights
+match the current author-linked U2NETP checkpoint bit for bit after accounting
+for the export’s convolution and batch-normalization folding. The historical
+exporter and exact export command are undocumented in the retained records.
+
+/vendor/assets/u2netp/rembg-v0.0.0/u2netp.onnx
+The file is 4,574,861 bytes. Its SHA256 is
+309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+Publisher release
+https://github.com/danielgatis/rembg/releases/tag/v0.0.0
+
+The U-2-Net author identifies DUTS as the training dataset for U2NETP.
+DUTS credits and documentation
+https://saliencydetection.net/duts/
+The model estimates prominent foreground regions. Review results on fine edges
+such as hair and thin strands, and in scenes with several subjects.
+
+ONNX Runtime Web 1.31.1
+
+Microsoft Corporation’s ONNX Runtime Web runs the model in the browser.
+The ONNX Runtime MIT license and complete upstream third-party notices
+accompany the JavaScript and WebAssembly runtime assets.
+/licenses/u2netp/onnxruntime-v1.31.1-LICENSE
+/licenses/u2netp/onnxruntime-v1.31.1-ThirdPartyNotices.txt
+https://github.com/microsoft/onnxruntime/tree/v1.31.1

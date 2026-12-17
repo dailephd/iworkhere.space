@@ -1,0 +1,53 @@
+MP4 to MP3 third-party software
+
+MP4 to MP3 uses FFmpeg 5.1.11, licensed under the GNU Lesser General Public
+License version 2.1 or later, and the LAME 3.100 MP3 encoder, whose applicable
+license is supplied in licenses/lame-COPYING. FFmpeg reads the MP4, decodes
+AAC and processes the audio. LAME encodes the MP3. The distributed engine
+incorporates LAME's encoder and excludes its optional decoder. Copyright
+belongs to the respective project contributors and other named rightsholders.
+
+FFmpeg Project https://ffmpeg.org/
+LAME Project https://lame.sourceforge.io/
+
+The worker loads a JavaScript binding and a statically linked WebAssembly
+engine from /vendor/assets/ffmpeg-reduced/5.1.11-lame3.100/.
+
+ffmpeg-core.js | 80262 bytes
+SHA256 96D84279C31375BCC5FCCE1270C19A644755EF80283A612679715D580DD65A1B
+ffmpeg-core.wasm | 1334764 bytes
+SHA256 4F88E6199FEABD70B4E96F4F06B1F8DB56568D326CFED3B355AD560C7585C8B6
+
+Get the corresponding source at
+/licenses/ffmpeg-lame-5.1.11-3.100/corresponding-source.tar.gz
+and the final relinking inputs at
+/licenses/ffmpeg-lame-5.1.11-3.100/relink-inputs.tar.gz.
+Start with /licenses/ffmpeg-lame-5.1.11-3.100/REBUILD.txt for exact archive
+identities, companion files and instructions for producing a compatible
+local modified engine.
+
+Recipients may modify the linked work for their own use and reverse-engineer
+it to debug those modifications. Distribution of the covered components is
+subject to their respective licenses.
+
+License texts and notices in this directory
+
+FFmpeg
+licenses/ffmpeg-LICENSE.md
+licenses/ffmpeg-COPYING.LGPLv2.1
+
+LAME
+licenses/lame-LICENSE
+licenses/lame-COPYING
+
+Emscripten 3.1.40 generated runtime, MEMFS and linked system routines
+licenses/emscripten-LICENSE
+licenses/emscripten-musl-COPYRIGHT.txt
+licenses/emscripten-compiler-rt-LICENSE.txt
+licenses/emscripten-dlmalloc-NOTICE.txt
+licenses/emscripten-syscall-stubs-NOTICE.txt
+
+The complete corresponding-source archive retains the source copyright
+headers, complete notices, build recipes, configure arguments and exact
+linked input inventory. The retained ffmpeg.wasm MIT reference is build
+provenance and has its own license in that archive.

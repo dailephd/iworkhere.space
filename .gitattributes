@@ -8,6 +8,8 @@ public/licenses/pdfjs-6.4.299/* -text
 public/licenses/pdf-lib-1.17.1/* -text
 public/licenses/pdf-lib-1.17.1-LICENSE.md -text
 public/licenses/qpdf-12.4.2/* -text
+vendor/heic-to/heic-to-1.5.2-rebuild.1.tgz binary
+public/licenses/heic-to-1.5.2-rebuild.1/** -text
 public/licenses/uqr-0.1.3-LICENSE.txt -text
 test/fixtures/pdf/*.pdf binary
 # v0.4.3 example assets are hashed in public/examples/v0.4.3/manifest.json; never convert their bytes.
@@ -22,3 +24,33 @@ public/examples/v0.4.4/**/*.jpg binary
 public/examples/v0.4.4/**/*.heic binary
 # Byte-sensitive public test: always check out with LF.
 public/ads.txt text eol=lf
+# v0.9.0 exact runtime bytes and fixture.
+public/vendor/npm/tesseract.js@6.0.1/dist/worker.min.js -text
+public/vendor/npm/tesseract.js-core@6.1.2/tesseract-core-simd-lstm.wasm.js -text
+public/vendor/assets/tessdata_fast/4.1.0/eng.traineddata binary
+public/vendor/assets/u2netp/rembg-v0.0.0/u2netp.onnx binary
+public/vendor/npm/onnxruntime-web@1.31.1/dist/ort*.mjs -text
+public/vendor/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm binary
+public/vendor/assets/ffmpeg-reduced/5.1.11-lame3.100/ffmpeg-core.js -text
+public/vendor/assets/ffmpeg-reduced/5.1.11-lame3.100/ffmpeg-core.wasm binary
+public/licenses/exifr-7.1.3-LICENSE.txt -text
+public/licenses/tesseract-6.0.1/upstream/* -text
+# Preserve the exact bytes of licensed distribution materials across checkouts.
+public/licenses/u2netp/** -text
+public/licenses/ffmpeg-lame-5.1.11-3.100/** -text
+test/fixtures/currency-rates/*.bin binary
+test/fixtures/currency-rates/*.xml -text
+test/fixtures/currency-rates/target-calendar-2026-2028.json -text
+test/fixtures/currency-rates/*.jsonl.gz binary
+test/fixtures/image-ocr/*.png binary
+test/fixtures/image-ocr/B07c.svg -text
+test/fixtures/image-ocr/reference.json -text
+test/fixtures/exif-metadata/*.jpg binary
+test/fixtures/exif-metadata/*.png binary
+test/fixtures/exif-metadata/*.webp binary
+test/fixtures/exif-metadata/*.icc binary
+test/fixtures/background-removal/*.png binary
+test/fixtures/background-removal/*.jpg binary
+test/fixtures/background-removal/*.webp binary
+test/fixtures/background-removal/*.bin binary
+test/fixtures/mp4-to-mp3/*.mp4 binary

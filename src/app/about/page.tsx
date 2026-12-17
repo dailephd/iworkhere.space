@@ -27,6 +27,7 @@ export default function AboutPage() {
             <section aria-labelledby="about-browser" className="space-y-3">
                 <h2 id="about-browser" className="text-xl font-semibold">Working in your browser</h2>
                 <p>The PDF, image, text, JSON, and QR code utilities process their inputs directly in your browser rather than uploading them to our servers for processing. This allows you to work with files and text on your own device.</p>
+                <p>The HEIC Converter uses third-party decoder software. See the <a className={linkStyle} href="/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt">HEIC decoder licenses</a>.</p>
                 <p>The website also uses services for hosting, analytics, and communication. Our <Link className={linkStyle} href="/privacy">Privacy Policy</Link> explains how these services handle information and how browser storage is used.</p>
             </section>
 

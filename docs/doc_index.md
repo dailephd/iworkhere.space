@@ -2,6 +2,8 @@
 
 # Documentation Index
 
+The unpublished v0.9.0 candidate uses [architecture](architecture.md#unpublished-v090-advanced-utility-boundaries) for shared boundaries, [advanced utility contracts](modules/AdvancedUtilities.md) for file operations, [OCR](modules/ImageOcr.md) and [Currency](modules/CurrencyConverter.md) for their module contracts, [testing](TESTING.md#unpublished-v090-private-acceptance) for evidence scope, and [deployment](DEPLOYMENT.md#v090-worker-preparation-and-distribution) for preparation and distribution.
+
 ### docs/modules/CalendarDate.md
 
 **Summary:** v0.6.0 B1 private Gregorian calendar primitive for Time tools:

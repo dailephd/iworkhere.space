@@ -1,6 +1,6 @@
 # HEIC → JPG / PNG Converter
 
-Batch 5 uses a verified synthetic MIT positive fixture within the frozen limits. Technical acceptance covers real worker inspection and JPEG/PNG conversion; release approval remains a separate human/legal gate.
+Batch 5 uses a verified synthetic MIT positive fixture within the frozen limits. Technical acceptance covers real worker inspection and JPEG/PNG conversion. Distribution requires verification of the applicable license conditions and explicit owner authorization.
 
 For target release v0.2.0, the registry exposes `/tool/heic-converter` as a client-only, offline, local single-image HEIC/HEIF utility. Release preparation sets root package metadata to 0.2.0. No server processing, persistence, shareable query, metadata migration, sequence extraction, resize, or HEIC output is supported.
 
@@ -8,7 +8,7 @@ For target release v0.2.0, the registry exposes `/tool/heic-converter` as a clie
 
 `HeicConverterTool.tsx` owns local UI state, asynchronous generation invalidation and at most one source-preview URL and one result URL. `heicConverter.ts` owns pure output, quality, filename and preview-dimension contracts. `heicConverter.workerType.ts` defines narrow request/terminal-response identities and bounded errors. `heicConverter.client.ts` creates one dedicated module Worker per inspect or convert operation using the bundler-supported `new Worker(new URL("./heicConverter.worker.ts", import.meta.url), { type: "module" })` boundary.
 
-Only `heicConverter.worker.ts` imports the exact production dependency `heic-to@1.5.2`, through its `heic-to/csp` entry (v0.6.1 M2-R1, DEF-02). Unlike `heic-to/next`, that entry creates no functions from strings, so the worker runs under a policy without `'unsafe-eval'`. For the bitmap decode the worker uses, both entries take the same nested-worker path. Neither the root nor `next` entry is used. No worker is constructed at module import, route render or initial page load. A selected file must pass shared non-empty and 25 MiB (26,214,400-byte) validation before worker construction. The normal route graph must never load decoder assets. Runtime resource measurements protect six unrelated routes and the initial HEIC route; unrelated transferred-JS growth must remain at most 25 KiB.
+Only `heicConverter.worker.ts` imports the exact derived production dependency `heic-to@1.5.2-rebuild.1`, through its `heic-to/csp` entry (v0.6.1 M2-R1, DEF-02). Unlike `heic-to/next`, that entry creates no functions from strings, so the worker runs under a policy without `'unsafe-eval'`. For the bitmap decode the worker uses, both entries take the same nested-worker path. Neither the root nor `next` entry is used. No worker is constructed at module import, route render or initial page load. A selected file must pass shared non-empty and 25 MiB (26,214,400-byte) validation before worker construction. The normal route graph must never load decoder assets. Runtime resource measurements protect six unrelated routes and the initial HEIC route; unrelated transferred-JS growth must remain at most 25 KiB.
 
 ## Inspection and conversion
 
@@ -45,7 +45,9 @@ Pure/unit contracts complement real browser inspection, JPEG/PNG conversion, dow
 
 ## Production dependency license gate
 
-The decoder bundles libheif 1.22.2 and libde265 1.0.16; heic-to package metadata is LGPL-3.0, and the bundled libraries' upstream license files identify LGPLv3. The owner reviewed the evidence and approved the production-license gate for v0.2.0. `HEIC_RELEASE_LICENSE_APPROVAL = APPROVED_BY_OWNER`; `HEIC_RELEASE_READY = YES`. Approval records the human release decision; it does not state a general legal conclusion. npm audit does not independently establish embedded native/libheif security.
+The [derived decoder notices](../../public/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt) link to the exact replacement source and recipient materials. The separate corresponding-source obligation for the previously distributed decoder remains open.
+
+The historical and derived decoders both bundle libheif 1.22.2 and libde265 1.0.16; heic-to package metadata is LGPL-3.0, and the bundled libraries' upstream license files identify LGPLv3. The owner reviewed the evidence and approved the production-license gate for v0.2.0. `HEIC_RELEASE_LICENSE_APPROVAL = APPROVED_BY_OWNER`; `HEIC_RELEASE_READY = YES`. Approval records the human release decision; it does not state a general legal conclusion. npm audit does not independently establish embedded native/libheif security.
 
 ## Delivery 2 presentation contract
 
@@ -53,4 +55,4 @@ Reuse the approved Resizer grammar: 280–320px source/settings track beside a f
 
 ## Output and limit evidence (v0.4.4 Batch 6)
 
-The real-conversion tests in `test/e2e/heic-converter.spec.ts` decode the downloaded JPEG and PNG (container header, native decode, pixel comparison with the decoded source, mirror control). The 30,000,000-pixel limit is covered at its exact boundary by unit tests in `imageFeedback.test.ts`. No retained oversized HEIC fixture exists, so an over-limit image through the real decoder in a browser is not verified.
+The real-conversion tests in `test/e2e/heic-converter.spec.ts` decode the downloaded JPEG and PNG (container header, native decode, pixel comparison with the decoded source, mirror control). The 30,000,000-pixel limit is covered at its exact boundary by unit tests in `imageFeedback.test.ts`. The retained over-limit fixture also exercises rejection through the real decoder.

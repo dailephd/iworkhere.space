@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import jsQR from "jsqr";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 const SECRET = "PRIVATE-QR-PAYLOAD";
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -206,14 +207,15 @@ test("developer category, Discover search and sitemap include the QR Code Genera
     await expect(tools).toHaveCount(9);
     await expect(tools).toContainText(["JSON Formatter / Validator", "QR Code Generator"]);
 
-    await page.goto("/discover", { waitUntil: "networkidle" });
+    await page.goto("/discover");
+    await waitForHydration(page);
     await page.getByLabel("Search", { exact: true }).fill("qr");
     const results = page.getByRole("main").locator('a[href^="/tool/"]');
     await expect(results).toHaveCount(1);
     await expect(results).toHaveAttribute("href", "/tool/qr-code-generator");
 
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml.match(/<loc>/g)).toHaveLength(58); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
+    expect(xml.match(/<loc>/g)).toHaveLength(64); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2);
     expect(xml.split("<loc>https://iworkhere.space/tool/qr-code-generator</loc>")).toHaveLength(2);
     expect(xml.split("<loc>https://iworkhere.space/category/developer</loc>")).toHaveLength(2);
     expect(xml).not.toMatch(/vercel\.app|<loc>[^<]*[?#]/);

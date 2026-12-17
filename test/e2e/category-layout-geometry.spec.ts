@@ -1,5 +1,7 @@
+import type { Page } from "@playwright/test";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 interface RegisteredToolLink {
     href: string;
@@ -160,9 +162,10 @@ async function expectToolCardsKeyboardReachable(
 }
 
 async function expectLayoutAcrossAppearanceSelections(
-    page: import("@playwright/test").Page,
+    page: Page,
     registeredTools: RegisteredToolLink[],
     populatedCategories: string[],
+    selection: readonly string[],
 ): Promise<void> {
     await page.getByRole("button", { name: "Themes", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Appearance settings" });
@@ -170,10 +173,13 @@ async function expectLayoutAcrossAppearanceSelections(
     const palettes = paletteGroup.getByRole("radio");
     await expect(palettes).toHaveCount(7);
 
-    const oneDark = dialog.getByRole("radio", { name: "One Dark", exact: true });
-    for (const palette of await palettes.all()) {
-        if (await palette.getAttribute("value") === "onedark") continue;
-        await palette.check();
+    for (const value of selection) {
+        await paletteGroup.locator(`input[value="${value}"]`).and(palettes).check();
+        if (value === "onedark") {
+            await expect(page.locator("html")).toHaveAttribute("data-theme", "onedark");
+            await expectHomeLayout(page, registeredTools, populatedCategories);
+            continue;
+        }
         for (const mode of ["Light", "Dark", "System"]) {
             await dialog.getByRole("radio", { name: mode, exact: true }).check();
             if (mode === "System") {
@@ -186,27 +192,37 @@ async function expectLayoutAcrossAppearanceSelections(
             }
         }
     }
-    await oneDark.check();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "onedark");
-    await expectHomeLayout(page, registeredTools, populatedCategories);
 }
 
+async function openHomeWithToolInventory(page: Page, width: number, height: number) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/discover");
+    const registeredTools = await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(links =>
+        links.map(link => ({ href: (link as HTMLAnchorElement).getAttribute("href") ?? "", category: link.getAttribute("data-category") ?? "" })),
+    );
+    expect(registeredTools.length).toBeGreaterThan(0);
+    expect(new Set(registeredTools.map(tool => tool.href)).size).toBe(registeredTools.length);
+    const populatedCategories = tool_category_definition_list
+        .map(category => category.id)
+        .filter(category => registeredTools.some(tool => tool.category === category));
+    await page.goto("/");
+    await waitForHydration(page);
+    return { registeredTools, populatedCategories };
+}
+
+const paletteSelection = [["original", "mineral"], ["oxblood", "signal"], ["cobalt", "amber", "onedark"]] as const;
 for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {
-    test(`homepage category geometry is exhaustive at ${viewport.name}`, async ({ page }) => {
+    test(`homepage category geometry and keyboard traversal at ${viewport.name}`, async ({ page }) => {
         test.setTimeout(90_000);
-        await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await page.goto("/discover");
-        const registeredTools = await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(links =>
-            links.map(link => ({ href: (link as HTMLAnchorElement).getAttribute("href") ?? "", category: link.getAttribute("data-category") ?? "" })),
-        );
-        expect(registeredTools.length).toBeGreaterThan(0);
-        expect(new Set(registeredTools.map(tool => tool.href)).size).toBe(registeredTools.length);
-        const populatedCategories = tool_category_definition_list
-            .map(category => category.id)
-            .filter(category => registeredTools.some(tool => tool.category === category));
-        await page.goto("/");
+        const { registeredTools, populatedCategories } = await openHomeWithToolInventory(page, viewport.width, viewport.height);
         await expectHomeLayout(page, registeredTools, populatedCategories);
         await expectToolCardsKeyboardReachable(page, registeredTools, populatedCategories);
-        await expectLayoutAcrossAppearanceSelections(page, registeredTools, populatedCategories);
     });
+    for (const selection of paletteSelection) {
+        test(`homepage category geometry for ${selection.join(", ")} at ${viewport.name}`, async ({ page }) => {
+            test.setTimeout(90_000);
+            const { registeredTools, populatedCategories } = await openHomeWithToolInventory(page, viewport.width, viewport.height);
+            await expectLayoutAcrossAppearanceSelections(page, registeredTools, populatedCategories, selection);
+        });
+    }
 }

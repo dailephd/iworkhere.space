@@ -1,0 +1,158 @@
+[
+    {
+        "file":  "c01-isolated.png",
+        "bytes":  10098,
+        "sha256":  "0CF9E5C30CADEFCCEF97F9FDE0E5D26E2D642C3B3365A5B858BD74F687B534A6",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c01-isolated.ref.png",
+        "bytes":  1114,
+        "sha256":  "D9E77880787A6E938DDF009EEB89CCA27A7D55A0BFB95443760B9AA102E3B91E",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c02-complex-bg.png",
+        "bytes":  585687,
+        "sha256":  "AC35C70A27BA4C87D8740DE65FEF9F67116723A742D627BC07B92ABD3684E5D1",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c02-complex-bg.ref.png",
+        "bytes":  970,
+        "sha256":  "0B6E5619258D98EA3390E38582D030105935D8F3A5213F5A4CC31927F29A495B",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c04s-strands.label.png",
+        "bytes":  4693,
+        "sha256":  "DF11D0BA5318DD9FD60DA93DD7360BC8A1133740DD53B6E5DC477559AA06AE2C",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c04s-strands.png",
+        "bytes":  6536,
+        "sha256":  "B1344531AFD02F7F13C59E16BD205ADDF20F54A3565026D41FC34904406D0CD7",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c04s-strands.ref.png",
+        "bytes":  4565,
+        "sha256":  "74AB90AE2A305697766FAB1A99D124F1E682764532338D68EB67AA88AA6DCDE8",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c05-multi.label.png",
+        "bytes":  1737,
+        "sha256":  "C89BB0BBB128A0C663969B5A42C44FC74E300CD3F0C002B779657292563FFF65",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c05-multi.png",
+        "bytes":  3616,
+        "sha256":  "E32A8357C97D6C43D206926B18C5D1207F2E9F46FBFB3480F7B0B138395DB94B",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c05-multi.ref.png",
+        "bytes":  1663,
+        "sha256":  "4961B75D6CCCFE9AD0520C03B8296E692332478FB2F32D7BBFBFCF0B35ADEAEF",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c06-transparent.label.png",
+        "bytes":  1615,
+        "sha256":  "6FF7BFBBA3A4E09DE2F9F194B6CD1AF5EA6B93675786ABE6D8535C815902DA88",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c06-transparent.png",
+        "bytes":  3517,
+        "sha256":  "E5D98352AFAA0B71F8F9E0BDA55E158F8D6D79D4FF5C80D793CE261FE8DEE0DC",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c06-transparent.ref.png",
+        "bytes":  1203,
+        "sha256":  "CA3562276A5120FFBD1CBB9461A476861261AF7D7E02DA9E8A7425788507D91B",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c07-black.png",
+        "bytes":  842,
+        "sha256":  "57B5E40E68E97C62837B9D0A5A8F7AAC22471C1633897F9BCF4FA62864ECC974",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c07-gray.png",
+        "bytes":  1487,
+        "sha256":  "70CBB5001481B3E833154D997787EFE172817C1F825AF709465608FAFD69EBE4",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c07-white.png",
+        "bytes":  1487,
+        "sha256":  "DCB06E132FED932839AD1943E3F2F0188C933370501982949C62A7D12390D121",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c08-empty.png",
+        "bytes":  0,
+        "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c08-png-signature-junk.png",
+        "bytes":  2056,
+        "sha256":  "D181EBBAED3BCDCB497EC5848D85A2606AC2A326EE9ABF70E7D3890E0D7802E1",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c08-random.bin",
+        "bytes":  4096,
+        "sha256":  "D44118BDEF65A13437D541D122CBDB8D0B22ACC1C69A1502D5052F099FD937C8",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c08-truncated.jpg",
+        "bytes":  600,
+        "sha256":  "8D0C5E795F28FB11D654B943CE574A6C2C254526EAE50F702D3AFA026572BEC5",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c09-4000x3000.png",
+        "bytes":  54797,
+        "sha256":  "D594ADBB9A052430BCD8C152D5B2F2DB55FF72F5751400ED518BD62498419014",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c09-6000x5000.png",
+        "bytes":  125665,
+        "sha256":  "22FB986C14E101C0073A4A454B3476C2FA9D6FC92AB3C1A7359504C00203E684",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "c09-8000x5000.png",
+        "bytes":  153821,
+        "sha256":  "120D6DFBAC47E9368FE27C4382E5510D3234EC192E7A729F2114FD1D8DE6010B",
+        "provenance":  "authenticated P1 C fixture"
+    },
+    {
+        "file":  "jpeg-orientation-6.jpg",
+        "bytes":  1016,
+        "sha256":  "31400E1BC7B7B87A78507539FA96A9BE47B9EE044E9D5D4C96F4494EC5C4198E",
+        "provenance":  "B1-C author-created deterministic pixels"
+    },
+    {
+        "file":  "opaque.webp",
+        "bytes":  38,
+        "sha256":  "C7AC2CDC21A963F44DFF01EC147C88EB6D9334B7A8EF7ABF43AAEDA1180048DA",
+        "provenance":  "B1-C author-created deterministic pixels"
+    },
+    {
+        "file":  "translucent-low-alpha.png",
+        "bytes":  104,
+        "sha256":  "6AE0F8AC6300ED5994B74EC958D6FFBF7F6E51E781F585F866E11FF49D790568",
+        "provenance":  "B1-C author-created deterministic pixels"
+    }
+]

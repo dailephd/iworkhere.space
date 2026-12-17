@@ -1,7 +1,7 @@
 # iworkhere.space
 
 Documentation-first utility tools built with Next.js, React, TypeScript, and
-Tailwind CSS.
+Tailwind CSS. For local setup and validation commands, see [Getting Started](#getting-started).
 
 The current application version is **v0.8.0 — Converter Utility Expansion
 (Wave 2)**. It contains 40 registered utilities across seven populated
@@ -78,6 +78,10 @@ v0.6.0 also keeps long Time Arithmetic results inside the result panel.
 
 GitHub Release and deployment records are verified separately from the source
 version.
+
+## Unpublished v0.9.0 candidate
+
+The v0.9.0 release adds EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and Currency Converter. Its inventory includes 45 tools, 8 categories, 13 converters, 64 canonical sitemap URLs and 27 explicitly advertising-ineligible tools. See the [roadmap](docs/ROADMAP.md#version-090--advanced-utilities), [deployment documentation](docs/DEPLOYMENT.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Published v0.6.1 release
 

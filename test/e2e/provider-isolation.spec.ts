@@ -3,11 +3,12 @@ import type { AddressInfo } from "node:net";
 import { chromium, test as rawTest, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { ADSENSE_SCRIPT, TINYADZ_SCRIPT } from "../../src/module/ad/config";
 import { expect, test } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 import { BOUNDARY_HEADER, CANARY_HOST, boundaryLaunchProxy, readBoundaryAttempts, requireNetworkBoundary, startDenyProxy, type DenyProxy } from "./support/networkBoundary";
 import { classifyProviderUrl, controlledProviderRequests, createProviderIsolation, installProviderIsolation, laneDoubles, unexpectedProviderRequests } from "./support/providerIsolation";
 import { expectedServedIdentity, readServedIdentity, resolveProviderLane, servedIdentityMismatch, type ProviderLane, type ProviderLaneId, type VariableMap } from "./support/providerLane";
 import { TURNSTILE_WIDGET_SCRIPT } from "./support/turnstileWidget";
-import { AD_INELIGIBLE_TOOL_SLUG } from "../acceptance/inventory";
+import { AD_INELIGIBLE_TOOL_SLUG, EXPECTED_COUNT, TOOL_SLUG } from "../acceptance/inventory";
 
 /*
  * v0.6.1 M2-R2 (DEF-28): executable negative and positive controls for the E2E provider isolation
@@ -383,13 +384,15 @@ test("all forty tools: the twenty-two denied tools never load AdSense, the rest 
     test.setTimeout(150_000);
     const lane = providerIsolation.lane;
     const tools = await toolPath(request);
-    expect(tools).toHaveLength(40);
+    expect([...tools].sort()).toEqual(TOOL_SLUG.map(slug => `/tool/${slug}`).sort());
     const denied = TOOL_DENIED.map(slug => `/tool/${slug}`);
+    expect(new Set(denied).size).toBe(EXPECTED_COUNT.adIneligibleTool);
     for (const path of denied) expect(tools).toContain(path);
     for (const path of tools) {
         const start = providerIsolation.record.length;
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 }).first(), path).toBeVisible();
+        await waitForHydration(page);
         await page.waitForLoadState("networkidle");
         const renders = lane.adsense && !denied.includes(path);
         await expect(page.locator("ins.adsbygoogle"), path).toHaveCount(renders ? 2 : 0);

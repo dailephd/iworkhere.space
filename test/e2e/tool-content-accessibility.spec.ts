@@ -104,13 +104,13 @@ function registryToolUrls(): string[] {
 async function discoverToolUrls(page: Page): Promise<string[]> {
     expect((await page.goto("/discover", { waitUntil: "networkidle" }))?.status()).toBe(200);
     const links = page.getByRole("main").locator('a[href^="/tool/"]');
-    await expect(links).toHaveCount(40);
+    await expect(links).toHaveCount(45);
     const paths = await links.evaluateAll(elements => elements.map(element => element.getAttribute("href")!));
     return paths.map(path => canonicalUrl(path));
 }
 
 function expectToolRouteInventories(expected: string[], discoverUrls: string[], sitemapUrls: string[]) {
-    expect(expected).toHaveLength(40);
+    expect(expected).toHaveLength(45);
     expect(new Set(expected).size).toBe(expected.length);
     expect(new Set(discoverUrls).size).toBe(discoverUrls.length);
     expect(new Set(sitemapUrls).size).toBe(sitemapUrls.length);
@@ -131,8 +131,8 @@ function expectToolRouteInventories(expected: string[], discoverUrls: string[], 
 
     const discoverTools = discoverUrls.filter((_, index) => discoverParsed[index].pathname.startsWith("/tool/"));
     const sitemapTools = sitemapUrls.filter((_, index) => sitemapParsed[index].pathname.startsWith("/tool/"));
-    expect(discoverTools).toHaveLength(40);
-    expect(sitemapTools).toHaveLength(40);
+    expect(discoverTools).toHaveLength(45);
+    expect(sitemapTools).toHaveLength(45);
     expect([...discoverTools].sort()).toEqual([...expected].sort());
     expect([...sitemapTools].sort()).toEqual([...expected].sort());
 }

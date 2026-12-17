@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
+import { TOOL_SLUG } from "../acceptance/inventory";
 import { test, expect } from "./support/fixture";
 
 /*
@@ -23,7 +24,8 @@ interface ContrastRow {
 interface Sample { text: string; element: string; foreground: Rgb; background: Rgb; fontSizePx: number; fontWeight: number; gradient: boolean; }
 
 const PALETTE = ["original", "mineral", "oxblood", "signal", "cobalt", "amber"] as const;
-const CATEGORY = ["document", "text", "math", "converter", "time", "image", "developer"] as const;
+const CATEGORY = ["document", "text", "math", "converter", "time", "image", "media", "developer"] as const;
+const categoryAccentToken = (id: (typeof CATEGORY)[number]) => `--category-${id === "media" ? "image" : id}`;
 const APPEARANCE: Appearance[] = [
     ...PALETTE.flatMap(palette => [
         { id: `${palette}-light`, palette, mode: "light" as const, dark: false },
@@ -186,7 +188,14 @@ test.describe("thirteen appearances", () => {
 
             // ---- Home: hero, boards, cards, chips ----
             await open(page, appearance, "/");
-            expect(await page.locator('a[href^="/tool/"]').evaluateAll(list => new Set(list.map(a => a.getAttribute("href"))).size), "40 unique Home tools").toBe(40);
+            const toolHref = await page.locator('main a.catalog-card[href^="/tool/"]').evaluateAll(
+                list => list.map(link => link.getAttribute("href")).sort(),
+            );
+            expect(toolHref, "Each expected Home tool appears once").toEqual(TOOL_SLUG.map(slug => `/tool/${slug}`).sort());
+            const categoryOrder = await page.locator("[data-home-board]").evaluateAll(
+                list => list.map(board => board.getAttribute("data-home-board")),
+            );
+            expect(categoryOrder).toEqual(CATEGORY);
             const hero = await sample(page, "[data-home-hero] h1, [data-home-hero] p");
             expect(hero.length).toBeGreaterThan(0);
             await checkText(page, appearance, "home-hero", "/", "[data-home-hero] h1, [data-home-hero] p");
@@ -212,7 +221,7 @@ test.describe("thirteen appearances", () => {
                 expect(info, `Home board for ${id}`).not.toBeNull();
                 board[id] = { bg: await resolveColor(page, info!.bg), card: await resolveColor(page, info!.card), border: await resolveColor(page, info!.border), accent: await resolveColor(page, info!.accent) };
                 // One authoritative category accent: Home board computes the root role for this appearance.
-                expect.soft(distance(board[id].accent, await rootToken(page, `--category-${id}`)), `${id} accent on Home`).toBeLessThan(2);
+                expect.soft(distance(board[id].accent, await rootToken(page, categoryAccentToken(id))), `${id} accent on Home`).toBeLessThan(2);
                 const chip = await page.evaluate(category => {
                     const el = document.querySelector<HTMLElement>(`.home-chip[data-category="${category}"]`);
                     return el ? getComputedStyle(el).color : null;
@@ -235,12 +244,12 @@ test.describe("thirteen appearances", () => {
             tokenRows.push({ key: `${appearance.id}|roles`, appearance: appearance.id, role: "resolved-roles", canvas, panel, hero: heroBg, heroBorder, heroTextContrast: Math.round(ratio(hero[0].foreground, heroBg) * 100) / 100,
                 accent: await rootToken(page, "--accent"), focusRing: await rootToken(page, "--focus-ring"), cardBg: await rootToken(page, "--card-bg"), inputBg: await rootToken(page, "--input-bg"), inputBorder: await rootToken(page, "--input-border"),
                 success: await rootToken(page, "--success"), warning: await rootToken(page, "--warning"), danger: await rootToken(page, "--danger"),
-                category: Object.fromEntries(await Promise.all(CATEGORY.map(async id => [id, await rootToken(page, `--category-${id}`)]))) });
+                category: Object.fromEntries(CATEGORY.map(id => [id, board[id].accent])) });
             expect.soft(ratio(await rootToken(page, "--focus-ring"), panel), "focus ring against panel").toBeGreaterThanOrEqual(3);
             for (const id of CATEGORY) {
-                const accent = await rootToken(page, `--category-${id}`);
-                expect.soft(ratio(accent, panel), `--category-${id} as label text on --panel-bg`).toBeGreaterThanOrEqual(4.5);
-                expect.soft(ratio(accent, await rootToken(page, "--card-bg")), `--category-${id} as label text on --card-bg`).toBeGreaterThanOrEqual(4.5);
+                const accent = await rootToken(page, categoryAccentToken(id));
+                expect.soft(ratio(accent, panel), `${id} label text on --panel-bg`).toBeGreaterThanOrEqual(4.5);
+                expect.soft(ratio(accent, await rootToken(page, "--card-bg")), `${id} label text on --card-bg`).toBeGreaterThanOrEqual(4.5);
             }
             expect.soft(ratio(await rootToken(page, "--input-border"), await rootToken(page, "--input-bg")), "input boundary").toBeGreaterThanOrEqual(3);
             await shot(page, "home", appearance, "desktop1440x900", true);
@@ -253,7 +262,7 @@ test.describe("thirteen appearances", () => {
             await checkText(page, appearance, "discover-category-card", "/discover", ".ds-card h3, .ds-card p");
             for (const id of CATEGORY) {
                 const accent = await page.evaluate(category => getComputedStyle(document.querySelector(`a.ds-card[data-category="${category}"]`)!).getPropertyValue("--category-color").trim(), id);
-                expect.soft(distance(await resolveColor(page, accent), await rootToken(page, `--category-${id}`)), `${id} accent on Discover`).toBeLessThan(2);
+                expect.soft(distance(await resolveColor(page, accent), await rootToken(page, categoryAccentToken(id))), `${id} accent on Discover`).toBeLessThan(2);
             }
             await shot(page, "discover", appearance, "desktop1440x900", true);
 
@@ -373,12 +382,15 @@ test("category roles are defined once per appearance and no home-only category p
     const theme = readFileSync("src/style/theme.css", "utf8");
     const global = readFileSync("src/app/global.css", "utf8");
     for (const id of CATEGORY) {
-        expect(theme.match(new RegExp(`--category-${id}:`, "g"))?.length, `${id} accent declared for light, system-dark, dark and One Dark`).toBe(4);
-        expect(theme.match(new RegExp(`--category-${id}-soft:`, "g"))?.length, `${id} soft declared for light, system-dark, dark and One Dark`).toBe(4);
         expect(theme, `${id} has no home-only board colour`).not.toContain(`--home-board-${id}`);
         expect(theme, `${id} has no home-only ink colour`).not.toContain(`--home-ink-${id}`);
-        expect(theme).toContain(`[data-category="${id}"] { --category-color: var(--category-${id});`);
+        if (id === "media") continue;
+        expect(theme.match(new RegExp(`--category-${id}:`, "g"))?.length, `${id} accent declared for light, system-dark, dark and One Dark`).toBe(4);
+        expect(theme.match(new RegExp(`--category-${id}-soft:`, "g"))?.length, `${id} soft declared for light, system-dark, dark and One Dark`).toBe(4);
+        const selector = id === "image" ? ':is([data-category="image"], [data-category="media"])' : `[data-category="${id}"]`;
+        expect(theme).toContain(`${selector} { --category-color: var(--category-${id}); --category-soft: var(--category-${id}-soft);`);
     }
+    expect(theme).not.toMatch(/--category-media(?:-soft)?:/);
     expect(theme).not.toContain("--home-chip-bg");
     expect(theme).not.toContain("#f5a592");
     expect(global).not.toContain("--home-ink-");

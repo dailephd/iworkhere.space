@@ -1,5 +1,38 @@
 # ARCHITECTURE
 
+## Unpublished v0.9.0 advanced utility boundaries
+
+Five tool components use the existing `ToolComponentProp` contract, explicit lazy client bindings, and the generic tool route. EXIF, OCR and Background Remover belong to Image. Media follows Image and precedes Developer, with MP4-to-MP3 as its first tool. Currency belongs to Converters. All five are explicitly advertising-ineligible. Each utility owns its operation state,
+validation, errors and resource cleanup. User content stays out of
+observability, persistence and URL state.
+
+- The EXIF utility uses a dedicated module worker. The private JPEG walker
+  validates the admitted baseline structure, edits encoded metadata segments
+  and independently verifies the output. The worker uses pinned exifr for
+  inspection. Removal preserves compressed image data, required orientation
+  and validated ICC content, and refuses unsupported structures.
+- [OCR](modules/ImageOcr.md) uses the existing client image intake and a private, bounded preparation
+  step. Its native classic worker loads versioned same-origin assets for the
+  pinned SIMD-LSTM core and raw English data. The adapter owns the phase
+  protocol, deadlines, cancellation and terminal cleanup. The tool owns text
+  presentation and download and uses the existing clipboard hook.
+- [Currency Converter](modules/CurrencyConverter.md) uses the existing converter arithmetic and controlled form. A
+  private server facade acquires and validates bounded ECB responses using a
+  per-instance single-flight cache. The thin same-origin route serves the
+  shared snapshot without receiving an amount or currency pair. Conversion,
+  selector state and result feedback stay in the browser.
+
+Background Remover checks image dimensions before decoding and runs the pinned
+U2NETP model in a single-threaded inference worker. It composes the output alpha
+and writes exact RGBA PNG. Its document-scoped worker guard waits for cleanup
+before permitting another operation.
+
+MP4-to-MP3 verifies the first AAC stream and its local sample coverage before
+starting a dedicated worker with the reduced FFmpeg/LAME engine. The tool checks
+the finished MP3 frames and selected-stream duration before offering a download.
+Public engine and model distribution remain subject to owner review. Integration
+verified production worker policy, asset packaging and browser behavior. The existing offline generation remains the document cache owner. Currency API responses and operation data stay outside service-worker caches. Utility telemetry uses the existing content-free facade. See [utility contracts](modules/AdvancedUtilities.md) and [worker packaging](DEPLOYMENT.md#v090-worker-preparation-and-distribution).
+
 ## v0.8.0 converter architecture (planned 2026-12-13; implemented in v0.8.0)
 
 Additions to the existing `src/module/tool/converter/` family: Pressure,
@@ -462,8 +495,8 @@ part of normal route execution or initial HEIC rendering. Each inspect or
 convert operation owns a short-lived worker, terminated on terminal response,
 cancellation, replacement, Reset or unmount. Main-thread UI receives only
 bounded inspection/result messages and Blobs. HEIC source UI remains local;
-the existing shared image owners are not expanded. Production release is
-subject to explicit human/legal decoder-license approval.
+the existing shared image owners are not expanded. Production release requires
+documented decoder license-condition verification and explicit owner authorization.
 
 Build a scalable, full-stack utility platform using Next.js App Router,
 with strict separation between:

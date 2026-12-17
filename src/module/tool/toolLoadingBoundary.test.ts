@@ -61,7 +61,7 @@ export function findLoadingViolation(known: SourceMap, entry: string[]): string[
 
 /** Imports that reach into a tool implementation directory, including pure domain modules that are not *Tool.tsx. */
 function findImplementationDirectoryImport(source: string): string[] {
-    return importTarget(source).filter(one => /\/(math|text|time|image|document|developer|everyday|converter)\//.test(one))
+    return importTarget(source).filter(one => /\/(math|text|time|image|document|media|developer|everyday|converter)\//.test(one))
 }
 
 function collect(directory: string, into: SourceMap): void {
@@ -94,7 +94,7 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(40)
+        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(45)
         expect(known.has("src/module/tool/converter/PressureConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/EnergyConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/PowerConverterTool.tsx")).toBe(true)

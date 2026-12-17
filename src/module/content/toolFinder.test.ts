@@ -13,15 +13,15 @@ function childId(one: GuideNode): string[] {
 }
 
 describe("guide graph contract (TST-001)", () => {
-    it("has 52 unique nodes: one root, seven task questions and 44 recommendations", () => {
-        expect(node).toHaveLength(52);
-        expect(new Set(node.map(one => one.id)).size).toBe(52);
+    it("has 57 unique nodes: one root, seven task questions and 49 recommendations", () => {
+        expect(node).toHaveLength(57);
+        expect(new Set(node.map(one => one.id)).size).toBe(57);
         expect(question.map(one => one.id)).toEqual(["start", "image-task", "pdf-task", "text-task", "converter-task", "developer-task", "time-task", "math-task"]);
-        expect(recommendation).toHaveLength(44);
+        expect(recommendation).toHaveLength(49);
         expect(GUIDE_ROOT_NODE_ID).toBe("start");
     });
 
-    it("has the exact root question and seven ordered family edges", () => {
+    it("has the exact root question and eight ordered family edges", () => {
         const root = getGuideNode("start");
         expect(root?.kind).toBe("question");
         if (root?.kind !== "question") return;
@@ -31,6 +31,7 @@ describe("guide graph contract (TST-001)", () => {
             { id: "pdf", label: "PDF", nextNodeId: "pdf-task" },
             { id: "text", label: "Text", nextNodeId: "text-task" },
             { id: "converter", label: "Converters", nextNodeId: "converter-task" },
+            { id: "media", label: "Media", nextNodeId: "recommend-tool-mp4-to-mp3" },
             { id: "developer", label: "Developer", nextNodeId: "developer-task" },
             { id: "math", label: "Math", nextNodeId: "math-task" },
             { id: "time", label: "Time", nextNodeId: "time-task" },
@@ -40,10 +41,10 @@ describe("guide graph contract (TST-001)", () => {
     it("has the exact task questions and choice ids", () => {
         const summary = Object.fromEntries(question.slice(1).map(one => [one.id, [one.prompt, one.choice.map(choice => choice.id)]]));
         expect(summary).toEqual({
-            "image-task": ["What do you want to do with an image?", ["change-format", "change-dimensions", "reduce-bytes", "convert-heic", "meet-upload-rules", "heic-photos-pdf"]],
+            "image-task": ["What do you want to do with an image?", ["change-format", "change-dimensions", "reduce-bytes", "convert-heic", "meet-upload-rules", "heic-photos-pdf", "jpeg-metadata", "recognize-text", "remove-background"]],
             "pdf-task": ["What do you want to do with a PDF?", ["join-whole-pdfs", "extract-pages", "export-page-images", "images-into-pdf", "shrink-pdf", "assemble-pages", "slides"]],
             "text-task": ["What text task do you need?", ["url-slug", "html-text", "count-text", "diff", "markdown"]],
-            "converter-task": ["What do you want to convert?", ["length", "weight", "temperature", "volume", "area", "speed", "data-storage", "pressure", "energy", "power", "fuel-economy", "angle"]],
+            "converter-task": ["What do you want to convert?", ["length", "weight", "temperature", "volume", "area", "speed", "data-storage", "pressure", "energy", "power", "fuel-economy", "angle", "currency"]],
             "developer-task": ["Which developer task?", ["json", "qr", "password", "uuid", "base64", "url-codec", "jwt", "regex", "hash"]],
             "time-task": ["What time or date task do you need?", ["duration", "timestamp", "age"]],
             "math-task": ["Which calculation do you need?", ["arithmetic", "percentage"]],
@@ -75,12 +76,12 @@ describe("guide graph contract (TST-001)", () => {
             for (const next of current ? childId(current) : []) visit(next, [...ancestor, nodeId]);
         }
         visit(GUIDE_ROOT_NODE_ID, []);
-        expect(visited.size).toBe(52);
+        expect(visited.size).toBe(57);
     });
 
     it("gives every recommendation one target, a one-sentence rationale and an id derived from that target", () => {
         const rationale = recommendation.map(one => one.rationale);
-        expect(new Set(rationale).size).toBe(44);
+        expect(new Set(rationale).size).toBe(49);
         for (const one of recommendation) {
             expect(one.id).toBe(one.target.kind === "tool" ? `recommend-tool-${one.target.toolId}` : `recommend-workflow-${one.target.workflowSlug}`);
             expect(one.rationale.endsWith("."), one.id).toBe(true);
@@ -102,15 +103,15 @@ describe("guide graph contract (TST-001)", () => {
         }
         expect(() => { (getAllGuideNode() as GuideNode[]).pop(); }).toThrow(TypeError);
         expect(getGuideNode("start")).toBe(root);
-        expect(getAllGuideNode()).toHaveLength(52);
+        expect(getAllGuideNode()).toHaveLength(57);
     });
 });
 
 describe("guide targets resolve through the registries (TST-002)", () => {
-    it("covers each of the 40 registered tools exactly once", () => {
+    it("covers each of the 45 registered tools exactly once", () => {
         const toolTarget = recommendation.flatMap(one => one.target.kind === "tool" ? [one.target.toolId] : []);
-        expect(toolTarget).toHaveLength(40);
-        expect(new Set(toolTarget).size).toBe(40);
+        expect(toolTarget).toHaveLength(45);
+        expect(new Set(toolTarget).size).toBe(45);
         expect([...toolTarget].sort()).toEqual(getAllTool().map(tool => tool.id).sort());
     });
 

@@ -1,0 +1,111 @@
+{
+  "runId": "b-gen-1797336813695",
+  "createdAt": "2026-12-15T12:13:33.695Z",
+  "generator": "b/www/gen.js (OffscreenCanvas 2D, PNG)",
+  "referenceSha256": "e298f36fd27b9ce8fc6f88c70ffbe154012a129f0061b7f01aae0719205a4082",
+  "file": [
+    {
+      "id": "B01",
+      "name": "B01.png",
+      "width": 1700,
+      "height": 420,
+      "bytes": 82184,
+      "sha256": "90fdac8d83ebac9454c2a39c3548f9cd3f6cd2596999d63735b1610b9a033959",
+      "maxLineWidth": 1095.83203125,
+      "origin": "original synthetic, rendered by P1-B"
+    },
+    {
+      "id": "B02",
+      "name": "B02.png",
+      "width": 1900,
+      "height": 900,
+      "bytes": 115039,
+      "sha256": "b15244a8346e7dd534ea95d26207285a70848d90863b0d4a4fece31884da1521",
+      "maxLineWidth": 824.748046875,
+      "origin": "original synthetic, rendered by P1-B"
+    },
+    {
+      "id": "B03",
+      "name": "B03.png",
+      "width": 520,
+      "height": 90,
+      "bytes": 9322,
+      "sha256": "c1defa21014adc74bae7cb521f5b6d72331048623ac04aeefeece4342380a345",
+      "maxLineWidth": 316.099609375,
+      "origin": "original synthetic, rendered by P1-B"
+    },
+    {
+      "id": "B04",
+      "name": "B04.png",
+      "width": 1800,
+      "height": 700,
+      "bytes": 110532,
+      "sha256": "2ec1662ae18341011db91e66fbc4670c3a714b6de266fde48ba428747850fc5e",
+      "maxLineWidth": 1036.171875,
+      "origin": "original synthetic, rendered by P1-B"
+    },
+    {
+      "id": "B05",
+      "name": "B05.png",
+      "width": 1500,
+      "height": 360,
+      "bytes": 46117,
+      "sha256": "b16871014ab87751c647133975da56c458a9fbd5e24214a2f0acc61896ea20db",
+      "maxLineWidth": 947.1875,
+      "origin": "original synthetic, rendered by P1-B"
+    },
+    {
+      "id": "B06",
+      "name": "B06.png",
+      "width": 1200,
+      "height": 800,
+      "bytes": 21918,
+      "sha256": "a420b2ef9f9fa23f61d995326e0d48853b84c148f635daf5e192037dba453623",
+      "maxLineWidth": 0,
+      "origin": "original synthetic, rendered by P1-B"
+    },
+    {
+      "id": "B08",
+      "name": "B08.png",
+      "width": 6000,
+      "height": 4500,
+      "bytes": 751871,
+      "sha256": "6ec81d206e24b2582891f2c3329fd766d4ea4e3642738dd903253320c671c1bd",
+      "maxLineWidth": 2790.984375,
+      "origin": "original synthetic, rendered by P1-B"
+    },
+    {
+      "id": "B07a",
+      "name": "B07a.png",
+      "bytes": 32873,
+      "sha256": "0ec7cb8c26486c5a22b94ff6dbcc53a093696960135addca0a38d93a92fe5b25",
+      "origin": "original synthetic corrupt/unsupported, created by gen-fixtures.mjs"
+    },
+    {
+      "id": "B07b",
+      "name": "B07b.png",
+      "bytes": 4104,
+      "sha256": "2912cbd4b67a3c9df1a251f47b2e69cf5b4337634f91c058b16026b3cb88d919",
+      "origin": "original synthetic corrupt/unsupported, created by gen-fixtures.mjs"
+    },
+    {
+      "id": "B07c",
+      "name": "B07c.svg",
+      "bytes": 119,
+      "sha256": "f3c17583fb2002f5b167991ed3df67a5f4a7d60e0e7d8186253207549be2c093",
+      "origin": "original synthetic corrupt/unsupported, created by gen-fixtures.mjs"
+    },
+    {
+      "id": "B07d",
+      "name": "B07d.png",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "origin": "original synthetic corrupt/unsupported, created by gen-fixtures.mjs"
+    }
+  ],
+  "browserVersion": "153.0.8010.12",
+  "fontCheck": {
+    "arial44": true,
+    "times36": true
+  }
+}

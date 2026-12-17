@@ -15,6 +15,9 @@ const OUTCOME: Outcome[] = [
     { family: "Image", task: "Convert one HEIC or HEIF photo", href: "/tool/heic-converter" },
     { family: "Image", task: "Meet format, dimensions and maximum-byte rules", href: "/workflows/prepare-image-for-upload", workflowTitle: "Prepare an Image for Upload" },
     { family: "Image", task: "Combine HEIC photos into one PDF", href: "/workflows/heic-photos-to-pdf", workflowTitle: "HEIC Photos to PDF" },
+    { family: "Image", task: "Inspect or remove JPEG metadata", href: "/tool/exif-viewer-remover" },
+    { family: "Image", task: "Extract printed English text", href: "/tool/image-to-text" },
+    { family: "Image", task: "Remove an image background", href: "/tool/background-remover" },
     { family: "PDF", task: "Join entire PDF documents", href: "/tool/merge-pdf" },
     { family: "PDF", task: "Extract selected pages into separate PDFs", href: "/tool/split-pdf" },
     { family: "PDF", task: "Turn PDF pages into JPG or PNG images", href: "/tool/pdf-to-image" },
@@ -37,6 +40,8 @@ const OUTCOME: Outcome[] = [
     { family: "Converters", task: "Power", href: "/tool/power-converter" },
     { family: "Converters", task: "Fuel economy or consumption", href: "/tool/fuel-economy-converter" },
     { family: "Converters", task: "Angle", href: "/tool/angle-converter" },
+    { family: "Converters", task: "Currency using reference rates", href: "/tool/currency-converter" },
+    { family: "Media", href: "/tool/mp4-to-mp3" },
     { family: "Developer", task: "Format or validate JSON", href: "/tool/json-formatter" },
     { family: "Developer", task: "Generate a QR code", href: "/tool/qr-code-generator" },
     { family: "Math", task: "Evaluate an arithmetic expression", href: "/tool/calculator" },
@@ -46,7 +51,7 @@ const OUTCOME: Outcome[] = [
     { family: "Time", task: "Calculate an age or birthday", href: "/tool/age-calculator" },
 ];
 const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
-const FAMILY = ["Image", "PDF", "Text", "Converters", "Developer", "Math", "Time"];
+const FAMILY = ["Image", "PDF", "Text", "Converters", "Media", "Developer", "Math", "Time"];
 const WIDTH = [320, 390, 768, 1280];
 
 const finder = (page: Page) => page.locator("[data-guide-finder]");
@@ -111,16 +116,16 @@ test.describe("hub metadata, sitemap and direct links (TST-007)", () => {
         } finally { await context.close(); }
     });
 
-    test("the sitemap has exactly 58 unique canonical URLs: no redirecting guide URL, hubs once, four workflows, 40 tools, 7 categories", async ({ request }) => {
+    test("the sitemap has exactly 64 unique canonical URLs: no redirecting guide URL, hubs once, four workflows, 45 tools, 8 categories", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(58);
-        expect(new Set(location).size).toBe(58);
+        expect(location).toHaveLength(64);
+        expect(new Set(location).size).toBe(64);
         expect(location.filter(url => url.includes("/guide"))).toEqual(["https://iworkhere.space/guide"]);
         expect(location.filter(url => url === "https://iworkhere.space/workflows")).toHaveLength(1);
         expect(location.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual(WORKFLOW_SLUG.map(slug => `https://iworkhere.space/workflows/${slug}`));
-        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(40);
-        expect(location.filter(url => url.includes("/category/"))).toHaveLength(7);
+        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(45);
+        expect(location.filter(url => url.includes("/category/"))).toHaveLength(8);
         for (const url of ["/", "/discover", "/privacy", "/about", "/contact"]) expect(location).toContain(`https://iworkhere.space${url}`);
     });
 
@@ -162,14 +167,16 @@ test.describe("finder behavior (TST-003, TST-005)", () => {
         });
     }
 
-    test("every branch needs exactly one task choice after the family, including Math since B3", async ({ page }) => {
+    test("multi-tool branches offer their exact task counts and Media recommends its only tool directly", async ({ page }) => {
         await page.goto("/guide");
-        for (const [family, count] of [["Image", 6], ["PDF", 7], ["Text", 5], ["Converters", 12], ["Developer", 9], ["Math", 2], ["Time", 3]] as const) {
+        for (const [family, count] of [["Image", 9], ["PDF", 7], ["Text", 5], ["Converters", 13], ["Developer", 9], ["Math", 2], ["Time", 3]] as const) {
             await choice(page, family).click();
             await expect(finder(page).locator("[data-guide-choice]")).toHaveCount(count);
             await expect(page.locator("[data-guide-recommendation]")).toHaveCount(0);
             await finder(page).getByRole("button", { name: "Start over" }).click();
         }
+        await choice(page, "Media").click();
+        await expect(page.locator("[data-guide-open]")).toHaveAttribute("href", "/tool/mp4-to-mp3");
     });
 });
 

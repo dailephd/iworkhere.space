@@ -52,6 +52,11 @@ const tool_component: Record<RegisteredToolId, ComponentType<ToolComponentProp>>
     "power-converter": dynamic(() => import("./converter/PowerConverterTool").then(module => module.PowerConverterTool)),
     "fuel-economy-converter": dynamic(() => import("./converter/FuelEconomyConverterTool").then(module => module.FuelEconomyConverterTool)),
     "angle-converter": dynamic(() => import("./converter/AngleConverterTool").then(module => module.AngleConverterTool)),
+    "exif-viewer-remover": dynamic(() => import("./image/ExifMetadataTool").then(module => module.ExifMetadataTool)),
+    "image-to-text": dynamic(() => import("./image/ImageOcrTool").then(module => module.ImageOcrTool)),
+    "background-remover": dynamic(() => import("./image/BackgroundRemovalTool").then(module => module.BackgroundRemovalTool)),
+    "mp4-to-mp3": dynamic(() => import("./media/Mp4ToMp3Tool").then(module => module.Mp4ToMp3Tool)),
+    "currency-converter": dynamic(() => import("./converter/CurrencyConverterTool").then(module => module.CurrencyConverterTool)),
 };
 
 /** Returns the bound implementation for a registered tool id, or undefined for any other string. */

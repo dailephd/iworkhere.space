@@ -64,7 +64,7 @@ describe("task guide records", () => {
         expect(stepTool("pdf-pages-for-slides")).toEqual(["pdf-to-image", "image-resizer"]);
         expect(getTaskGuide("assemble-pdf-packet")!.exampleToolId).toEqual(["split-pdf", "merge-pdf"]);
         expect(getTaskGuide("prepare-image-for-upload")!.exampleToolId).toEqual(["image-resizer", "image-compressor"]);
-        expect(getTaskGuide("prepare-image-for-upload")!.relatedToolId).toEqual(["image-converter", "image-resizer", "image-compressor"]);
+        expect(getTaskGuide("prepare-image-for-upload")!.relatedToolId).toEqual(["image-converter", "image-resizer", "image-compressor", "exif-viewer-remover", "background-remover"]);
     });
 
     it("duplicates no registry fact: no tool name, tool path or category label is stored", () => {
@@ -107,9 +107,9 @@ describe("task guide queries", () => {
         for (const id of ["calculator", "json-formatter", "slugify", "qr-code-generator", "not-a-tool"]) expect(slugOf(id), id).toEqual([]);
     });
 
-    it("links nine of the 18 tools and leaves the other nine unpromoted", () => {
+    it("links workflows to exactly the participating tool identities", () => {
         const linked = tool_definition_list.filter(tool => getTaskGuideForTool(tool.id).length > 0).map(tool => tool.id);
-        expect(linked.sort()).toEqual(["compress-pdf", "heic-converter", "image-compressor", "image-converter", "image-resizer", "images-to-pdf", "merge-pdf", "pdf-to-image", "split-pdf"].sort());
+        expect(linked.sort()).toEqual(["background-remover", "compress-pdf", "exif-viewer-remover", "heic-converter", "image-compressor", "image-converter", "image-resizer", "images-to-pdf", "merge-pdf", "pdf-to-image", "split-pdf"].sort());
     });
 
     it("hands out copies so a caller cannot corrupt the shared records", () => {

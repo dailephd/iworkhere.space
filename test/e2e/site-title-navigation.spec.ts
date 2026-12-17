@@ -2,7 +2,7 @@ import { test, expect, type CreateIsolatedContext } from "./support/fixture";
 import { missingResourceRobotsViolation, robotsToken } from "./support/robots";
 import { INVALID_ROUTE_FAMILY, LEGACY_REDIRECT, PUBLIC_PAGE_TITLE as expectedTitle } from "../acceptance/inventory";
 
-// The sitemap is the existing list of public routes: 5 site pages, 40 tools, 7 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
+// The sitemap is the existing list of public routes: 5 site pages, 45 tools, 8 categories, the Workflows hub, its 4 workflows, and the guide hub (the 4 former manual guides now redirect and are not listed).
 async function publicPath(request: import("@playwright/test").APIRequestContext): Promise<string[]> {
     const response = await request.get("/sitemap.xml");
     expect(response.ok()).toBe(true);
@@ -16,10 +16,10 @@ const expectedPath = Object.keys(expectedTitle);
 
 test("the sitemap and initial page descriptions cover the public route inventory", async ({ page, request }) => {
     const pathList = await publicPath(request);
-    expect(pathList).toHaveLength(58);
-    expect(new Set(pathList).size).toBe(58);
+    expect(pathList).toHaveLength(64);
+    expect(new Set(pathList).size).toBe(64);
     expect([...pathList].sort()).toEqual([...expectedPath].sort());
-    expect(new Set(Object.values(expectedTitle)).size).toBe(58);
+    expect(new Set(Object.values(expectedTitle)).size).toBe(64);
 
     const descriptionList = new Set<string>();
     for (let offset = 0; offset < pathList.length; offset += 6) {
@@ -93,16 +93,16 @@ async function revealNavigation(page: import("@playwright/test").Page) {
 
 test("primary navigation is Home, All tools, Workflows, Guides, with the populated categories in a separate list in registry order", async ({ page, request }) => {
     const categoryPath = (await publicPath(request)).filter(path => path.startsWith("/category/"));
-    expect(categoryPath).toHaveLength(7);
+    expect(categoryPath).toHaveLength(8);
     await page.goto("/");
     await revealNavigation(page);
     const primary = await page.locator('nav[aria-label="Primary navigation"] [data-primary-nav-list] > li > a').evaluateAll(list => list.map(link => link.getAttribute("href")));
     expect(primary).toEqual(["/", "/discover", "/workflows", "/guide"]);
     const category = await page.locator('nav[aria-label="Primary navigation"] [data-category-nav-list] a').evaluateAll(list => list.map(link => link.getAttribute("href")));
-    expect(category).toHaveLength(7);
+    expect(category).toHaveLength(8);
     expect([...category].sort()).toEqual([...categoryPath].sort());
-    // Hidden desktop dropdown links are not in the role tree, so count the DOM anchors: four primary plus seven categories.
-    await expect(page.locator('nav[aria-label="Primary navigation"] a')).toHaveCount(11);
+    // Hidden desktop dropdown links are not in the role tree, so count the DOM anchors: four primary plus eight categories.
+    await expect(page.locator('nav[aria-label="Primary navigation"] a')).toHaveCount(12);
 });
 
 test("Guides is the last primary link in keyboard order, the category disclosure follows it, and About is only in the footer", async ({ page }) => {

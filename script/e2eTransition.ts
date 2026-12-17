@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -81,8 +81,16 @@ function main(): void {
     const archive = path.join(root, "legacy-source.tar");
     mkdirSync(legacySource, { recursive: true });
     // Needs the release commit in local history (CI checks out with fetch-depth 0).
-    run("git", ["archive", "--format=tar", `--output=${archive}`, LEGACY_COMMIT], project, environment);
+    const repository = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+        cwd: project, env: environment, encoding: "utf8", windowsHide: true,
+    }).trim();
+    run("git", ["archive", "--format=tar", `--output=${archive}`, LEGACY_COMMIT], repository, environment);
     run("tar", ["-xf", path.relative(legacySource, archive)], legacySource, environment);
+    for (const manifest of ["package.json", "package-lock.json"]) {
+        if (!statSync(path.join(legacySource, manifest), { throwIfNoEntry: false })?.isFile()) {
+            throw new Error(`Legacy archive is missing ${manifest}; the isolated install cannot start.`);
+        }
+    }
     run("npm", ["ci", "--no-audit", "--no-fund"], legacySource, environment);
     run("npm", ["run", "build"], legacySource, environment);
     retain(legacySource, path.join(root, "legacy"));

@@ -1,5 +1,6 @@
 import type { BrowserContext, Route } from "@playwright/test";
 import { ADSENSE_SCRIPT, TINYADZ_SCRIPT } from "../../../src/module/ad/config";
+import { expectedPublicationDate, type CurrencyRatesResponse } from "../../../src/module/tool/converter/currencyRates";
 import { isDirectHost } from "./networkBoundary";
 import type { ProviderLane } from "./providerLane";
 import { TURNSTILE_WIDGET_DOUBLE, TURNSTILE_WIDGET_SCRIPT } from "./turnstileWidget";
@@ -45,6 +46,21 @@ interface ProviderDouble {
 // The doubles count their own execution so positive controls can prove a loader really ran.
 const ADSENSE_DOUBLE = "window.adsbygoogle = window.adsbygoogle || []; window.__e2eProviderDouble = Object.assign(window.__e2eProviderDouble || {}, { adsense: ((window.__e2eProviderDouble || {}).adsense || 0) + 1 });";
 const TINYADZ_DOUBLE = "window.__e2eProviderDouble = Object.assign(window.__e2eProviderDouble || {}, { tinyadz: ((window.__e2eProviderDouble || {}).tinyadz || 0) + 1 });";
+
+export const CURRENCY_RATES_PATH = "/api/currency-rates";
+
+function controlledCurrencyRates(now: number): CurrencyRatesResponse {
+    const rateDate = expectedPublicationDate(now);
+    if (!rateDate) throw new Error("The isolated Currency fixture cannot determine a current reference date.");
+    return {
+        ok: true,
+        snapshot: {
+            source: "ECB", base: "EUR", rateDate, retrievedAt: new Date(now).toISOString(),
+            rates: { EUR: "1", USD: "1.2", GBP: "0.8" },
+        },
+        freshness: { status: "latest-expected", expectedRateDate: rateDate, missedPublicationCount: 0 },
+    };
+}
 
 const PROVIDER_HOST: Record<ProviderId, string[]> = {
     adsense: ["googlesyndication.com", "doubleclick.net", "googleadservices.com", "googletagservices.com", "adtrafficquality.google", "fundingchoicesmessages.google.com", "adservice.google.com"],
@@ -106,6 +122,24 @@ async function decide(isolation: ProviderIsolation, route: Route): Promise<void>
 /** Installs the boundary on a context. Call before the context's first navigation. */
 export async function installProviderIsolation(context: BrowserContext, isolation: ProviderIsolation, baseURL: string | undefined): Promise<void> {
     await context.route(url => !isDirectHost(url.hostname, baseURL), route => decide(isolation, route));
+    // Catalog and navigation runs can hydrate Currency without contacting the live ECB.
+    await context.route(url => isDirectHost(url.hostname, baseURL) && url.pathname === CURRENCY_RATES_PATH, async route => {
+        const request = route.request();
+        const headers = { "cache-control": "no-store" };
+        if (request.method() !== "GET") {
+            await route.fulfill({ status: 405, headers: { ...headers, allow: "GET" } });
+            return;
+        }
+        if (new URL(request.url()).searchParams.size > 0) {
+            await route.fulfill({ status: 400, headers, json: { ok: false, code: "invalid-request" } });
+            return;
+        }
+        await route.fulfill({
+            status: 200,
+            headers,
+            json: controlledCurrencyRates(Date.now()),
+        });
+    });
 }
 
 export function unexpectedProviderRequests(isolation: ProviderIsolation): ProviderRequestRecord[] {

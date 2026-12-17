@@ -86,7 +86,7 @@ const TASK_GUIDE: TaskGuide[] = [
             "The tools cannot aim for an exact byte size and cannot promise that any particular upload form will accept the file.",
             "Each image is handled one at a time, up to 25 MiB and 30 megapixels. Metadata is not guaranteed to be preserved.",
         ],
-        relatedToolId: ["image-converter", "image-resizer", "image-compressor"],
+        relatedToolId: ["image-converter", "image-resizer", "image-compressor", "exif-viewer-remover", "background-remover"],
         reviewedOn: "2026-10-27",
     },
     {

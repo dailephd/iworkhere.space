@@ -194,13 +194,13 @@ test.describe("tool page content order and hierarchy (AUD-009, 017, 018, 037)", 
 });
 
 test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
-    test("all seven canonical categories and 40 plain-language descriptions are intact", async ({ page }) => {
+    test("all eight canonical categories and 45 plain-language descriptions are intact", async ({ page }) => {
         await page.goto("/discover");
         const title = await page.locator("#discover-category-title ~ ul h3").allTextContents();
-        expect(title).toEqual(["PDF Tools", "Text Tools", "Math Tools", "Converters", "Time Tools", "Image Tools", "Developer Tools"]);
+        expect(title).toEqual(["PDF Tools", "Text Tools", "Math Tools", "Converters", "Time Tools", "Image Tools", "Media", "Developer Tools"]);
         await page.goto("/");
         const description = await page.locator('main a[href^="/tool/"]').evaluateAll(list => list.map(a => (a.textContent ?? "").replace(/\s+/g, " ").trim()));
-        expect(description).toHaveLength(40);
+        expect(description).toHaveLength(45);
         const localDescription = "Convert Markdown to HTML or HTML to Markdown locally in your browser.";
         const localCopy = description.filter(text => text.includes("locally in your browser"));
         expect(localCopy).toHaveLength(1);
@@ -231,7 +231,7 @@ test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
     test("a multi-tool category keeps its choice list", async ({ page }) => {
         await page.goto("/category/converter");
         await expect(page.locator("#category-guidance-title")).toHaveText("Choosing a tool");
-        await expect(page.locator("#category-guidance-title ~ ul li")).toHaveCount(12);
+        await expect(page.locator("#category-guidance-title ~ ul li")).toHaveCount(13);
     });
 });
 
@@ -492,6 +492,7 @@ test.describe("thirteen appearances: recommendation surface and content-state sc
                 await checkText(page, ...key, "contact copy", "main h1, main header p, main section p, main label", 4);
 
                 await page.goto("/tool/time-arithmetic");
+                await waitForHydration(page);
                 await page.getByLabel("Time A", { exact: true }).fill("1:5");
                 await expect(page.locator("#time-a-error")).toBeVisible();
                 await shot(page, "time-error", ...key);
