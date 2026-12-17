@@ -696,7 +696,7 @@ test("A-E2E05 refuses 25 MiB plus one before reading or starting a worker", asyn
 
 test("A-E2E05 processes a digest-pinned 30 MP source at the exact byte ceiling under the 30 second operation deadline", async ({ page }, info) => {
     test.setTimeout(80_000);
-    const retained = process.env.E2E_EXIF_L1_FIXTURE ?? path.resolve(".my-dev-kit-workflow/tmp/v0.9.0/p1/a/www/fixture/L1-near-limit-30mp.jpg");
+    const retained = process.env.E2E_EXIF_L1_FIXTURE ?? path.resolve("test/fixtures/exif-metadata/qualification/L1-near-limit-30mp.jpg");
     const source = readFileSync(retained);
     expect(source.length).toBe(25_798_310);
     expect(sha256(source)).toBe("722fd000e827270a206d68bd02086cf4a798f3680317a277b71a20485f2319fb");

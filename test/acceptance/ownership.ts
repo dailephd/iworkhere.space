@@ -44,6 +44,7 @@ export const SKIP_OWNER: Readonly<Record<string, readonly string[]>> = {
     "Requires the isolated same-origin partial-body fixture": ["v090-loopback-faults"],
     "Requires the task-owned streamed loopback fixture.": ["v090-loopback-faults"],
     "Requires the retained enabled telemetry build": ["v090-enabled-telemetry"],
+    "Requires the enabled OCR diagnostic transport": ["discovery-enabled"],
     "Requires the controlled TinyAdz demo build": ["tinyadz-demo"],
     "Only AdSense builds carry 'strict-dynamic'": ["adsense"],
     "'strict-dynamic' (AdSense builds) trusts scripts created by running script; covered by the injected-markup control and the recorded residual": ["ordinary"],

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import type { Page, TestInfo } from "@playwright/test";
 import { isolatedTest as test, expect } from "./support/fixture";
 import { waitForHydration } from "./support/hydration";
+import { nativeMediaOracle } from "./support/nativeMediaOracle";
 
 const route = "/tool/mp4-to-mp3";
 const engineRoot = "/vendor/assets/ffmpeg-reduced/5.1.11-lame3.100/";
@@ -14,14 +15,12 @@ const engineAssets = [
     { name: "ffmpeg-core.wasm", size: 1_334_764, sha256: "4f88e6199feabd70b4e96f4f06b1f8db56568d326cfed3b355ad560c7585c8b6" },
 ];
 const fixtureDirectory = path.resolve("test/fixtures/mp4-to-mp3");
-const privateDirectory = process.env.B3_D_FIXTURE_DIRECTORY ?? path.join(fixtureDirectory, "private");
+const privateDirectory = process.env.B3_D_FIXTURE_DIRECTORY ?? path.join(fixtureDirectory, "qualification");
 const privateDigest = {
     "D08-25mib.mp4": "083375b2e77041ec81c2b9153ac505913f4bc4d9b9a14411043a854b102bdb9f",
     "D09-long-lowbitrate.mp4": "0e6941f10048913d89c132db874082b12d6411d8d1e3de677247036b01aff517",
     "near-ceiling.mp4": "965d21f6f7074cde8f67f16656388ca091ae2b2bbed45df960367d24bd4833bd",
 } as const;
-const ffprobe = process.env.B3_D_FFPROBE ?? "ffprobe";
-const ffmpeg = process.env.B3_D_FFMPEG ?? "ffmpeg";
 const runFile = promisify(execFile);
 const rate = 44_100;
 const downloadLink = (page: Page) => page.getByRole("link", { name: "Download MP3", exact: true });
@@ -71,6 +70,7 @@ interface ProbeResult {
 }
 
 async function probe(filename: string): Promise<ProbeResult> {
+    const ffprobe = await nativeMediaOracle("ffprobe");
     const { stdout } = await runFile(ffprobe,
         ["-v", "error", "-show_streams", "-show_chapters", "-show_format", "-of", "json", filename],
         { timeout: 15_000, windowsHide: true });
@@ -104,7 +104,8 @@ function scanFrames(data: Buffer, channels: number) {
     return { frames, lastOffset, samples: (frames - 1) * 1152 - (delayPadding >>> 12) - (delayPadding & 0xfff) };
 }
 
-function decode(filename: string) {
+async function decode(filename: string) {
+    const ffmpeg = await nativeMediaOracle("ffmpeg");
     return new Promise<{ bytes: number; head: Buffer }>((resolve, reject) => {
         const child = spawn(ffmpeg, ["-hide_banner", "-nostdin", "-v", "error", "-xerror", "-err_detect", "explode",
             "-threads", "1", "-i", filename, "-map", "0:a:0", "-f", "s16le", "-acodec", "pcm_s16le", "pipe:1"],

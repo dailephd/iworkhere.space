@@ -569,10 +569,9 @@ for (const [parameter, checksum, filename] of [
     ["B3_C_LOW_CONTRAST_FIXTURE", "b8cd4c51c53163aaf237d06270696f202cb7630d55882c2cbf7ecfbee3c52f0f", "c-r1-low-contrast.png"],
     ["B3_C_PHOTO_FIXTURE", "4efa76df3662c193dc16d745f5c64e18b59426993d8cd1708e1fe432794695a7", "curly-hair-and-freckles-man.jpg"],
 ] as const) {
-    test(`C-E2E05 private admitted fixture ${filename}`, async ({ page }, info) => {
+    test(`C-E2E05 admitted fixture ${filename}`, async ({ page }, info) => {
         test.setTimeout(160_000);
-        const file = process.env[parameter];
-        assert.ok(file, `Private fixture prerequisite: ${parameter}`);
+        const file = process.env[parameter] ?? fixture(`qualification/${filename}`);
         expect(path.basename(file)).toBe(filename);
         expect(hash(await readFile(file))).toBe(checksum);
         await observe(page);
@@ -584,8 +583,7 @@ for (const [parameter, checksum, filename] of [
             await expect(remove(page)).toBeDisabled();
             await expectNoResult(page);
             expect(await page.evaluate(() => window.backgroundProbe.created)).toHaveLength(0);
-            admitted = process.env.B3_C_PHOTO_WITHIN_LIMIT ?? "";
-            assert.ok(admitted, "Private fixture prerequisite: B3_C_PHOTO_WITHIN_LIMIT");
+            admitted = process.env.B3_C_PHOTO_WITHIN_LIMIT ?? fixture("qualification/curly-hair-and-freckles-man-within-limit.jpg");
             expect(hash(await readFile(admitted))).toBe("aa29255da40f41549e29cb89cac1fe8e1182d3668b5ab0c21fdfc58b3e6da49d");
         }
         await selectFile(page, admitted);

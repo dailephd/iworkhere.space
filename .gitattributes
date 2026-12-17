@@ -54,3 +54,7 @@ test/fixtures/background-removal/*.jpg binary
 test/fixtures/background-removal/*.webp binary
 test/fixtures/background-removal/*.bin binary
 test/fixtures/mp4-to-mp3/*.mp4 binary
+test/fixtures/mp4-to-mp3/qualification/*.mp4 binary
+test/fixtures/exif-metadata/qualification/*.jpg binary
+test/fixtures/background-removal/qualification/*.png binary
+test/fixtures/background-removal/qualification/*.jpg binary

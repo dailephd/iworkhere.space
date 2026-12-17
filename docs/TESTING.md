@@ -1391,8 +1391,17 @@ Use the isolated providers in `test/e2e/support/fixture.ts`. The controlled adve
 The v0.9.0 qualification lanes own five fixture-dependent registrations. The
 desktop resources lane covers Background Remover C-I04 and MP4-to-MP3 D-E2E04.
 The loopback faults lane owns the Background Remover C-E2E07 and OCR streamed
-response cases. The enabled telemetry lane owns MP4-to-MP3 D-E2E05. Ordinary
-hosted runs cover the other registrations. The release evidence retains the
-separate qualification results and their candidate identities.
+response cases. The enabled telemetry lane owns MP4-to-MP3 D-E2E05. The hosted
+discovery-enabled lane runs the OCR vendor diagnostic canary with local
+telemetry interception. Ordinary hosted runs cover the other registrations.
+The release evidence retains the separate qualification results and their
+candidate identities.
+
+The advanced utility qualification fixtures live under `test/fixtures/`.
+The regular and container browser suites verify the existing digest pins.
+On hosted Linux x64, the media specification downloads the pinned FFmpeg
+Builds archive and verifies its length and SHA-256 before extracting only
+FFmpeg and FFprobe for native test assertions. The independent oracle and the
+qualification fixtures are outside the application's public asset tree.
 
 Historical first failures remain part of the acceptance record. R1 corrected the Background Remover picker and module-worker intent, MP4 engine entry binding and the Currency browser fetch receiver. R2 replaced the emitted classic bootstrap with the prepared native module. R3 repaired isolated Currency fixtures and diagnostic correlation, catalog and presentation expectations, hydration barriers and telemetry assertions. OCR has isolated deadline and native cancellation proof. Two subsequent default-off Windows desktop Chromium cases on the same retained build used a debugger pause at the native recognition call and a same-origin HTTP 200 response with a partial core-script body. The unchanged deadlines produced safe errors, one worker termination each and successful fresh attempts. These focused registrations are separate from the B3 counts. The response-body case requires the isolated loopback fixture and skips when it is absent. Exact embedded WASM byte corruption and vendor-diagnostic canary coverage remain unverified.
