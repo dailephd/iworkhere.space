@@ -364,9 +364,12 @@ test("B-E2E03 transparent PNG/WebP are composited white without enlargement", as
         }, type));
         await picker(page).setInputFiles({ name: `transparent.${type.split("/")[1]}`, mimeType: type, buffer });
         await expect(run(page)).toBeEnabled();
+        const previousRecognitions = (await observed(page)).worker.filter(worker => worker.action.includes("recognize")).length;
         await run(page).click();
-        await expect.poll(async () => (await observed(page)).worker.at(-1)?.pixels).toEqual([255, 255, 255, 255, 0, 0, 0, 255]);
-        expect((await observed(page)).worker.at(-1)?.pngSize).toEqual(png(40, 30));
+        await expect.poll(async () => {
+            const current = (await observed(page)).worker.filter(worker => worker.action.includes("recognize"))[previousRecognitions];
+            return { pixels: current?.pixels, pngSize: current?.pngSize };
+        }).toEqual({ pixels: [255, 255, 255, 255, 0, 0, 0, 255], pngSize: png(40, 30) });
         await expect(run(page)).toBeEnabled({ timeout: 130_000 });
         await expect(alert(page)).toHaveCount(0);
         await expect(page.getByText(/^Reduced from/)).toHaveCount(0);
