@@ -14,6 +14,8 @@ const mergedDisableFeatureSwitch = process.env[MERGED_SWITCH_VARIABLE];
 // v0.6.1 M4 (DEF-04): the deployment-transition lane serves retained artifacts through one loopback router.
 const transitionRoot = process.env[TRANSITION_ROOT_VARIABLE];
 const baseURL = externalBaseUrl ?? (transitionRoot ? TRANSITION_ORIGIN : "http://127.0.0.1:3100");
+const dedicatedLane = transitionRoot || process.env.E2E_SUPPORT_RUN === "true" ||
+    process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true" || process.env.E2E_TINYADZ_MODE;
 const applicationServer = {
     env: { NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED: "false", NEXT_PUBLIC_OBSERVABILITY_ENABLED: "false", OBSERVABILITY_PERSISTENCE_ENABLED: "false", OBSERVABILITY_DATABASE_URL: "" },
     command: "npm run start -- --hostname 127.0.0.1 --port 3100",
@@ -40,7 +42,7 @@ export default defineConfig({
     // Provider isolation (DEF-28): the deny-by-default network boundary and the lane identity check.
     globalSetup: "./test/e2e/support/networkBoundary.setup.ts",
     fullyParallel: false,
-    workers: process.env.GITHUB_ACTIONS === "true" ? 2 : 1,
+    workers: process.env.GITHUB_ACTIONS === "true" && !dedicatedLane ? 2 : 1,
     retries: 0,
     outputDir: path.join(reportDir, "artifacts"),
     reporter: [

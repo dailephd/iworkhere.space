@@ -1404,8 +1404,10 @@ Builds archive and verifies its length and SHA-256 before extracting only
 FFmpeg and FFprobe for native test assertions. The independent oracle and the
 qualification fixtures are outside the application's public asset tree.
 
-GitHub-hosted Playwright jobs run two browser workers with zero retries.
-The local default remains one worker. The hosted container compares the
+The GitHub-hosted default application and container suites run two browser
+workers with zero retries. Provider, support database, deployment transition
+and telemetry lanes retain one worker for their shared fixtures. The local
+default remains one worker. The hosted container compares the
 served Background Remover worker with its admitted size and digest, with
 no dependency on a generated host asset.
 
