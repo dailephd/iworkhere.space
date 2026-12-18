@@ -153,7 +153,7 @@ The redesign entered `master` through PR #51 at `f8407b8`, the baseline for
 this milestone. The redesign baseline contained 18 individual tools. The current
 catalog extends the same navigation:
 
-- Home (`/`) is the searchable catalog of the 40 individual tools in seven
+- Home (`/`) is the searchable catalog of the 45 individual tools in eight
   categories; it has no task, guide or workflow cards. `/discover` is the
   single-list search page, and each category has a page under `/category/<id>`.
 - `/workflows` and four detail pages (`prepare-image-for-upload`,
@@ -164,9 +164,9 @@ catalog extends the same navigation:
   `src/module/content/toolFinder.ts`) that recommends a tool or a workflow. The
   four former `/guide/<slug>` URLs permanently redirect (HTTP 308) to the
   matching workflow; any other `/guide/<slug>` is a 404.
-- The sitemap lists 58 canonical URLs (Home, Discover, About, Contact,
-  Privacy, `/guide`, `/workflows`, 4 workflow pages, 40 tools, 7 categories).
-  These are the v0.8.0 counts; v0.7.0 had 35 tools and 53 URLs.
+- The sitemap lists 64 canonical URLs (Home, Discover, About, Contact,
+  Privacy, `/guide`, `/workflows`, 4 workflow pages, 45 tools, 8 categories).
+  v0.8.0 had 40 tools and 58 URLs; v0.7.0 had 35 tools and 53 URLs.
 - Seven palettes (Original, Mineral, Oxblood, Signal, Cobalt, Amber, One Dark)
   resolve to 13 appearances: six palettes in light and dark, plus fixed-dark
   One Dark; System follows the operating system. Themes may differ in color,

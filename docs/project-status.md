@@ -41,14 +41,19 @@ supersedes the narrow future scope introduced by PR #87. The
 [research companion](UTILITY_RESEARCH.md) distinguish measured additional-task
 demand, parent-task evidence, provisional rankings and selected delivery scope.
 
-The next version is **v0.10.0 Calculation, Time and Geometry**, prioritizing
-scientific/fraction/ratio/graphing, named zones/date arithmetic and area/capacity
-work. The full image direction matrix, including real tracing, animation,
-TIFF/TGA/PSD/JPEG XL and a HEIC-encoding decision, is assigned across later named
-milestones. All 45 tools have upgrades; research candidates are not all shipping
-promises. No application capability changes in this documentation update.
-Implementation still starts with current bounded retrieval and a private
-version plan; accepted v0.9.0 evidence and historical obligations stay intact.
+On December 18 the owner revised the delivery order. The next version is
+**v0.10.0 Observability, Visitor Analytics and Advertising Review**: distinguish
+internal/test traffic from defensibly attributed external activity and unknowns,
+resolve monitoring/reporting gaps, and review existing advertising exclusions
+without repeating completed remediation. Image Conversion and Photo Preparation
+follows in v0.11.0; calculation/time/geometry moves to v0.15.0. The full image
+direction matrix, including real tracing, animation, TIFF/TGA/PSD/JPEG XL and a
+HEIC-encoding decision, remains assigned across v0.11.0, v0.12.0 and v0.19.0.
+All 45 tools retain upgrades; research candidates are not all shipping promises.
+The site is already live; no artificial v1.0.0 milestone is scheduled.
+No application capability changes in this documentation update. Implementation
+still starts with current bounded retrieval and a private version plan; accepted
+v0.9.0 evidence and historical obligations stay intact.
 
 ## v0.8.0 Converter Utility Expansion (Wave 2)
 
@@ -598,8 +603,11 @@ Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long
 
 ## Application inventory
 
-The public application package is `0.8.0` and uses Next.js 16.4.6, with 40 tools
-and 58 sitemap URLs (see "Current release" above). The v0.7.0 catalog had 35
+The public application package is `0.9.0` and uses Next.js 16.4.6, with 45 tools,
+eight categories, 13 converters, 64 canonical sitemap URLs and 27 explicitly
+advertising-ineligible tools (see [v0.9.0 release record](#v090-advanced-utilities)).
+The v0.8.0 catalog had 40 tools in seven categories and 58 sitemap URLs.
+The v0.7.0 catalog had 35
 tools (seven converters) in seven categories, 53 sitemap URLs, 47 registry
 titles, 47 Guide finder nodes (39 recommendations) and 17 advertising-ineligible
 tools. The paragraphs below describe earlier catalogs.
