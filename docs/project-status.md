@@ -50,6 +50,24 @@ promises. No application capability changes in this documentation update.
 Implementation still starts with current bounded retrieval and a private
 version plan; accepted v0.9.0 evidence and historical obligations stay intact.
 
+### Observability follow-up — 2026-12-18
+
+The authenticated first-party aggregate report and Vercel Analytics reads
+were available. Their navigation/page-view counts differ, recent tool-execution
+coverage needs investigation, and monitoring health remains
+`INSUFFICIENT_EVIDENCE`. The optional Search Console intermediary refused
+requests due to subscription requirements; direct Google data has not been
+verified. No private traffic counts or query details are published here.
+
+The owner confirmed that first-party observability is the primary measurement
+system, not Vercel Analytics. The
+[OBS-1 through OBS-4 roadmap](ROADMAP.md#planned-operational-maintenance--first-party-observability)
+adds instrumentation coverage and provenance, durable health evidence,
+protected product analytics and direct read-only Search Console reporting.
+See [scope and acceptance](OBSERVABILITY.md#first-party-observability-improvement-program).
+These are planned improvements, not implemented functionality; v0.10.0 remains
+the next product version.
+
 ## v0.8.0 Converter Utility Expansion (Wave 2)
 
 Public application package `0.8.0`; Dashboard and Reporting retain independent

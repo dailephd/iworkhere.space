@@ -378,6 +378,21 @@ an explicitly provisional recommendation before version planning.
 coverage is broader than selected shipping scope; no runtime qualification or
 implementation is implied.
 
+### OBSERVABILITY.md
+
+**Summary:** Canonical measurement/diagnostic privacy, activation, persistence,
+health, private Dashboard and authenticated Reporting contracts. The planned
+[first-party improvement program](OBSERVABILITY.md#first-party-observability-improvement-program)
+defines OBS-1 event correctness, OBS-2 collection integrity, OBS-3 product
+analytics and OBS-4 direct read-only Search Console reporting.
+**When to read:** Before modifying instrumentation, data retention, collector
+health, dashboard metrics, aggregate MCP contracts or search-data integration.
+**Relations:** ROADMAP.md owns the
+[delivery priority](ROADMAP.md#planned-operational-maintenance--first-party-observability);
+SCHEMA.md and API.md describe current contracts, and the existing database,
+Dashboard and Reporting documentation owns implementation-specific details.
+Planned changes do not replace current contracts until implemented and verified.
+
 ### reports/HISTORY_REWRITE_2026-12-13.md
 
 **Summary:** Records the 2026-12-13 history rewrite, how to read commit hashes quoted
