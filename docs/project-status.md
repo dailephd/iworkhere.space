@@ -41,14 +41,19 @@ supersedes the narrow future scope introduced by PR #87. The
 [research companion](UTILITY_RESEARCH.md) distinguish measured additional-task
 demand, parent-task evidence, provisional rankings and selected delivery scope.
 
-The next version is **v0.10.0 Calculation, Time and Geometry**, prioritizing
-scientific/fraction/ratio/graphing, named zones/date arithmetic and area/capacity
-work. The full image direction matrix, including real tracing, animation,
-TIFF/TGA/PSD/JPEG XL and a HEIC-encoding decision, is assigned across later named
-milestones. All 45 tools have upgrades; research candidates are not all shipping
-promises. No application capability changes in this documentation update.
-Implementation still starts with current bounded retrieval and a private
-version plan; accepted v0.9.0 evidence and historical obligations stay intact.
+On December 18 the owner revised the delivery order. The next version is
+**v0.10.0 Observability, Visitor Analytics and Advertising Review**: distinguish
+internal/test traffic from defensibly attributed external activity and unknowns,
+resolve monitoring/reporting gaps, and review existing advertising exclusions
+without repeating completed remediation. Image Conversion and Photo Preparation
+follows in v0.11.0; calculation/time/geometry moves to v0.15.0. The full image
+direction matrix, including real tracing, animation, TIFF/TGA/PSD/JPEG XL and a
+HEIC-encoding decision, remains assigned across v0.11.0, v0.12.0 and v0.19.0.
+All 45 tools retain upgrades; research candidates are not all shipping promises.
+The site is already live; no artificial v1.0.0 milestone is scheduled.
+No application capability changes in this documentation update. Implementation
+still starts with current bounded retrieval and a private version plan; accepted
+v0.9.0 evidence and historical obligations stay intact.
 
 ## v0.8.0 Converter Utility Expansion (Wave 2)
 

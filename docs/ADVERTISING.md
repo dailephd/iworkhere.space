@@ -1,5 +1,15 @@
 # Advertising integration
 
+## Planned v0.10.0 advertising review
+
+The [roadmap](ROADMAP.md#version-0100--observability-visitor-analytics-and-advertising-review)
+includes a bounded review of all 27 explicitly excluded tools and existing
+advertising/traffic evidence. Preserve previously completed AdSense safeguards,
+privacy isolation and disabled live providers. Eligibility changes require
+per-tool evidence; review, approval and activation are separate. No minimum traffic
+threshold or specific cause of past rejection has been established by this plan.
+This is planned work, not an implemented change or authorization to serve ads.
+
 ## TinyAdz
 
 The provider is integrated in local development. The intercepted browser

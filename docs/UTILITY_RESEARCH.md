@@ -18,15 +18,19 @@ Only public aggregate demand evidence appears here. Private observability does n
 
 ## Tool index
 
+Version assignments reflect the owner-approved December 18, 2026 delivery order;
+the December 17 research, estimates and candidate rankings are unchanged. The
+v0.10.0 observability and advertising review is platform work, not a utility upgrade.
+
 | Existing tool | Ranked candidate records | First upgrade version |
 | --- | ---: | --- |
-| [Calculator](#calculator) | 7 | v0.10.0 |
-| [Percentage Calculator](#percentage-calculator) | 6 | v0.10.0 |
-| [Timestamp / Date Converter](#timestamp-date-converter) | 6 | v0.10.0 |
-| [Time Arithmetic](#time-arithmetic) | 5 | v0.10.0 |
-| [Age Calculator](#age-calculator) | 5 | v0.10.0 |
-| [Area Converter](#area-converter) | 5 | v0.10.0 |
-| [Volume Converter](#volume-converter) | 5 | v0.10.0 |
+| [Calculator](#calculator) | 7 | v0.15.0 |
+| [Percentage Calculator](#percentage-calculator) | 6 | v0.15.0 |
+| [Timestamp / Date Converter](#timestamp-date-converter) | 6 | v0.15.0 |
+| [Time Arithmetic](#time-arithmetic) | 5 | v0.15.0 |
+| [Age Calculator](#age-calculator) | 5 | v0.15.0 |
+| [Area Converter](#area-converter) | 5 | v0.15.0 |
+| [Volume Converter](#volume-converter) | 5 | v0.15.0 |
 | [Image Converter](#image-converter) | 16 | v0.11.0 |
 | [Image Resizer](#image-resizer) | 8 | v0.11.0 |
 | [Image Compressor](#image-compressor) | 8 | v0.11.0 |
@@ -45,26 +49,26 @@ Only public aggregate demand evidence appears here. Private observability does n
 | [Text / HTML Converter](#html-text-extractor) | 7 | v0.14.0 |
 | [Text Diff](#text-diff) | 7 | v0.14.0 |
 | [Slugify Text](#slugify) | 7 | v0.14.0 |
-| [MP4 to MP3](#mp4-to-mp3) | 10 | v0.15.0 |
-| [Length Converter](#length-converter) | 5 | v0.16.0 |
-| [Weight Converter](#weight-converter) | 5 | v0.16.0 |
-| [Temperature Converter](#temperature-converter) | 5 | v0.16.0 |
-| [Speed Converter](#speed-converter) | 5 | v0.16.0 |
-| [Data Storage Converter](#data-storage-converter) | 5 | v0.16.0 |
-| [Pressure Converter](#pressure-converter) | 5 | v0.16.0 |
-| [Energy Converter](#energy-converter) | 5 | v0.16.0 |
-| [Power Converter](#power-converter) | 5 | v0.16.0 |
-| [Fuel Economy Converter](#fuel-economy-converter) | 5 | v0.16.0 |
-| [Angle Converter](#angle-converter) | 5 | v0.16.0 |
-| [Currency Converter](#currency-converter) | 6 | v0.16.0 |
-| [Password Generator](#password-generator) | 7 | v0.17.0 |
-| [UUID Generator](#uuid-generator) | 7 | v0.17.0 |
-| [Base64 Encoder / Decoder](#base64-encoder-decoder) | 7 | v0.17.0 |
-| [URL Encoder / Decoder](#url-encoder-decoder) | 7 | v0.17.0 |
-| [JWT Decoder](#jwt-decoder) | 7 | v0.17.0 |
-| [Regex Tester](#regex-tester) | 7 | v0.17.0 |
-| [Hash Generator](#hash-generator) | 7 | v0.17.0 |
-| [EXIF Viewer / Remover](#exif-viewer-remover) | 8 | v0.18.0 |
+| [MP4 to MP3](#mp4-to-mp3) | 10 | v0.16.0 |
+| [Length Converter](#length-converter) | 5 | v0.17.0 |
+| [Weight Converter](#weight-converter) | 5 | v0.17.0 |
+| [Temperature Converter](#temperature-converter) | 5 | v0.17.0 |
+| [Speed Converter](#speed-converter) | 5 | v0.17.0 |
+| [Data Storage Converter](#data-storage-converter) | 5 | v0.17.0 |
+| [Pressure Converter](#pressure-converter) | 5 | v0.17.0 |
+| [Energy Converter](#energy-converter) | 5 | v0.17.0 |
+| [Power Converter](#power-converter) | 5 | v0.17.0 |
+| [Fuel Economy Converter](#fuel-economy-converter) | 5 | v0.17.0 |
+| [Angle Converter](#angle-converter) | 5 | v0.17.0 |
+| [Currency Converter](#currency-converter) | 6 | v0.17.0 |
+| [Password Generator](#password-generator) | 7 | v0.18.0 |
+| [UUID Generator](#uuid-generator) | 7 | v0.18.0 |
+| [Base64 Encoder / Decoder](#base64-encoder-decoder) | 7 | v0.18.0 |
+| [URL Encoder / Decoder](#url-encoder-decoder) | 7 | v0.18.0 |
+| [JWT Decoder](#jwt-decoder) | 7 | v0.18.0 |
+| [Regex Tester](#regex-tester) | 7 | v0.18.0 |
+| [Hash Generator](#hash-generator) | 7 | v0.18.0 |
+| [EXIF Viewer / Remover](#exif-viewer-remover) | 8 | v0.19.0 |
 
 ## Image conversion and audio
 

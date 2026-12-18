@@ -1,5 +1,16 @@
 # Production observability
 
+## Planned v0.10.0 improvement
+
+The [roadmap](ROADMAP.md#version-0100--observability-visitor-analytics-and-advertising-review)
+prioritizes defensible traffic attribution and operational completeness across the
+existing Public, Dashboard and Reporting owners. Current aggregate events cannot
+establish unique external human visitors or separate all owner/development/test
+activity. Unknown provenance remains unknown. The version will define and verify
+measurement semantics, privacy, source classification, monitoring and reporting
+coverage before claiming adoption. Existing transport and retention contracts
+below describe the implemented baseline, not the planned changes.
+
 ## Current production status — 2026-11-18
 
 Application metrics and diagnostics are retained separately in the existing

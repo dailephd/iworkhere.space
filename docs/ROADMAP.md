@@ -7,9 +7,8 @@
 The current application version is `0.9.0` — Advanced Utilities, published and
 deployed on 2026-12-17. It contains 45 tools, eight categories, 13 converters,
 four operational workflows and 64 canonical sitemap URLs. The owner confirmed
-post-release cleanup complete. The next product phase is the
-[existing-tool upgrade program](#existing-tool-upgrade-program), beginning with
-v0.10.0 Calculation, Time and Geometry. These upgrades are planned, not implemented.
+post-release cleanup complete. The owner has prioritized observability and
+advertising review before the [existing-tool upgrade program](#existing-tool-upgrade-program). The next version is v0.10.0 Observability, Visitor Analytics and Advertising Review. Image conversion and photo preparation follow in v0.11.0. All future upgrades are planned, not implemented.
 
 Deployment and numbered GitHub Release publication are tracked separately:
 v0.8.0 was published and deployed on 2026-12-14,
@@ -926,10 +925,12 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 ## Existing-tool upgrade program
 
 **Status: planned after the completed v0.9.0 release and owner-confirmed cleanup.**
-This demand-led revision supersedes the narrower future program introduced in
-[PR #87](https://github.com/dailephd/iworkhere.space/pull/87). Historical releases
-and unrelated operational work remain unchanged. No upgrade below is shipped by
-this documentation change.
+The December 17 demand-led research supersedes the narrower future program introduced in
+[PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
+its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
+then richer existing file and data tools. Historical releases, selected utility
+scope and unrelated operational work remain unchanged. No upgrade below is shipped
+by this documentation change.
 
 The [45-tool decision inventory](UTILITY_UPGRADES.md) selects useful additions
 from the [research companion](UTILITY_RESEARCH.md). Every existing tool has a
@@ -940,9 +941,13 @@ recommendations remain explicitly different evidence classes.
 
 ### Priority and delivery rationale
 
-Calculation and time move to the next version because graphing, named time zones,
-scientific calculation, ratios, fractions and date arithmetic have strong direct
-new-task signals. Image conversion is broadened to the entire requested
+Observability and advertising review precede the utility upgrades because existing
+event totals cannot distinguish owner/development activity from external visitors.
+Image conversion is the first utility upgrade, followed by animation, documents,
+and text/structured data. Calculation and time retain their strong direct
+new-task signals for graphing, named time zones, scientific calculation, ratios,
+fractions and date arithmetic, but follow those file/data improvements.
+Image conversion is broadened to the entire requested
 bidirectional matrix, including actual vector tracing. Still-image and frame/page
 contracts precede animation adapters. The early image release also improves
 Background Remover so a large existing task does not wait for the specialist
@@ -955,19 +960,20 @@ dependencies. It is not a statistically proven ranking of every unmeasured
 control, and category-query volumes are not assigned to new features. Independent
 work in different releases has no artificial technical dependency on everything
 scheduled before it. Scope and evidence are refreshed before each version begins;
-there are no invented delivery dates or effort estimates. Age shares the early date/time work; this does not establish that its unmeasured modes outrank Pace. Late EXIF and specialist-format scheduling does not rank them below every unmeasured developer feature.
+there are no invented delivery dates or effort estimates. Age shares the date/time milestone; this does not establish that its unmeasured modes outrank Pace. Late EXIF and specialist-format scheduling does not rank them below every unmeasured developer feature.
 
 | Version | Selected product outcome | First-upgrade tool assignments |
 | --- | --- | ---: |
-| v0.10.0 — Calculation, Time and Geometry | Scientific/fraction/ratio/graphing modes, named zones, date/time jobs and shape calculations | 7 |
+| v0.10.0 — Observability, Visitor Analytics and Advertising Review | Separate internal/test activity from measured external traffic and unknown activity; resolve reporting gaps and review existing ad eligibility | 0; platform work |
 | v0.11.0 — Image Conversion and Photo Preparation | SVG tracing/rasterization, AVIF/ICO/BMP, useful image batches and editable cutouts | 5 |
 | v0.12.0 — Animation and Multipage Images | GIF/frame sequences, WebP/APNG animation, TIFF pages and qualified clip-to-GIF | 0; explicit Image Converter continuation |
 | v0.13.0 — Documents, Scans and OCR | Real PDF optimization, searchable PDFs, reviewed tables and practical document assembly/extraction | 6 |
 | v0.14.0 — Text, QR and Structured Data | QR reading, JSON exploration/interchange and useful writing/document transformations | 7 |
-| v0.15.0 — Audio Conversion and Editing | Common audio directions, segments/tracks, output controls and batch delivery | 1 |
-| v0.16.0 — Applied Measurement and Dated Rates | Recipes, mixed measurements, pace, energy/electrical/trip jobs and historical currency | 11; Volume cooking continuation |
-| v0.17.0 — Developer Inspection and Verification | Passphrases, binary Base64, UUID modes, URL/JWT/regex diagnosis and file checksums | 7 |
-| v0.18.0 — Specialized Image Formats and Metadata | TGA/PSD/JXL, wider metadata transformations, and explicit HEIC/PSD-output decisions | 1; Image Converter and HEIC continuations |
+| v0.15.0 — Calculation, Time and Geometry | Scientific/fraction/ratio/graphing modes, named zones, date/time jobs and shape calculations | 7 |
+| v0.16.0 — Audio Conversion and Editing | Common audio directions, segments/tracks, output controls and batch delivery | 1 |
+| v0.17.0 — Applied Measurement and Dated Rates | Recipes, mixed measurements, pace, energy/electrical/trip jobs and historical currency | 11; Volume cooking continuation |
+| v0.18.0 — Developer Inspection and Verification | Passphrases, binary Base64, UUID modes, URL/JWT/regex diagnosis and file checksums | 7 |
+| v0.19.0 — Specialized Image Formats and Metadata | TGA/PSD/JXL, wider metadata transformations, and explicit HEIC/PSD-output decisions | 1; Image Converter and HEIC continuations |
 
 All **45 current tools** receive a first assignment. Repeat assignments identify
 substantial follow-ons, not duplicate tool identities. The comprehensive research
@@ -1008,46 +1014,54 @@ there does not silently commit the whole candidate table to one release.
   revenue, retention or advertising approval. Retain the existing
   [storage lifecycle](#planned-operational-maintenance--development-storage-lifecycle).
 
-## Version 0.10.0 — Calculation, Time and Geometry
+## Version 0.10.0 — Observability, Visitor Analytics and Advertising Review
 
 **Status: planned; next implementation version.**
 
-### Selected scope
+### Goal and selected scope
 
-Upgrade Calculator, Percentage Calculator, Time Arithmetic, Timestamp/Date
-Converter, Age Calculator, Area Converter and Volume Converter.
+Make the already-live product's operational evidence and traffic reporting useful
+for deciding what to improve and whether further monetization work is warranted.
 
-Calculator gains scientific expressions with explicit angle mode, exact fractions
-and mixed numbers, ratio/proportion solving, a useful local calculation sheet,
-and bounded graphing of explicit functions with a values table and export.
-Graphing has the stronger measured query signal; the expression/fraction contract
-is implemented first because the graph depends on it. Percentage adds tip/bill
-splitting, reverse/sequential changes, percentage points and clear markup/margin
-semantics while preserving its existing modes.
+- Recover the current Public, Dashboard, Reporting, Neon, Vercel Web Analytics,
+  operational collection and search-performance contracts through bounded
+  retrieval. Preserve the existing owners rather than adding a competing pipeline.
+- Distinguish production external-visitor candidates, explicitly identified owner/
+  development/test traffic, known automated traffic and unknown traffic wherever
+  defensible evidence exists. Development, preview, CI, synthetic monitoring and
+  owner acceptance activity must not silently inflate the external-traffic view.
+  Unknown provenance is not proof of a real human visitor; retain and label it.
+- Expose useful traffic and product-use summaries in the existing protected
+  Dashboard and aggregate Reporting service: acquisition/referrer categories,
+  routes, tool opens, successful tool jobs, error and health coverage, comparable
+  date ranges and explicit data completeness. Distinguish events from sessions
+  and unique visitors; only report the latter when a validated measurement
+  method supports the label. Identify gaps in monitoring, rollup collection,
+  and reconciliation with available platform analytics and search evidence.
+- Review each of the 27 existing advertising exclusions against the actual tool
+  input/output sensitivity, document-isolation and provider policy boundaries.
+  Preserve earlier AdSense remediation and default-off behavior; do not remove
+  exclusions solely to increase ad inventory. Reuse the current eligibility owner.
+  Record keep/change/defer decisions with evidence, and separate AdSense review,
+  account approval, consent requirements and live activation.
+- Do not repeat completed sitewide SEO, privacy, advertising integration or
+  unrelated release qualification. Fix concrete newly demonstrated gaps only.
 
-Time Arithmetic gains start/end/break time cards and duration lists. Timestamp/Date
-gains IANA zones, multi-city comparison, calendar arithmetic and a business-day
-mode using an explicit workweek and user-supplied holidays. Age adds milestones,
-age gaps and a bounded local roster. Preserve integer precision for microsecond/nanosecond timestamp input instead of rounding it through a millisecond representation. Existing as-of age, next birthday and offset
-timestamp behavior stay available.
+### Acceptance and exclusions
 
-Area gains shapes, composite rooms/walls and cutouts, plus entered material
-coverage/waste/cost. Volume gains dimensions-to-capacity for box/cylinder and
-admitted additional shapes. Cooking/ingredient conversion follows in v0.16.0.
-
-### Qualification and acceptance
-
-Freeze exact versus approximate arithmetic, expression grammar, numerical domains
-and graph discontinuity handling. No expression executes arbitrary application
-code. Graphs require a keyboard-accessible values alternative and bounded work.
-Verify fraction identities and independent scientific/geometry examples.
-
-Define elapsed duration, wall-clock time and calendar periods separately. Show
-ambiguous/nonexistent local times, explicit zone identifiers and data freshness.
-Preserve birthday conventions and distinguish generic business days from legal
-deadlines. Verify each shape's dimensions and units, invalid domains, composite
-subtractions and purchase rounding. No symbolic algebra suite, financial advice,
-labor-law engine, legal-age ruling or surveying claim is implied.
+Prove the traffic-source classification with controlled owner/test/production-like
+and unknown scenarios, and disclose its residual limitations. Historical events
+without provenance stay unattributed; do not retroactively invent visitor counts.
+The dashboard and Reporting must agree on the same metric definitions, range
+boundaries and source-specific limitations. Verify absence of tool input, output,
+filenames, secrets and raw sensitive identifiers in telemetry. Any new session or
+visitor measurement requires an explicit privacy-safe contract and disclosure
+review before implementation; no fingerprinting or cross-site tracking. Preserve
+the existing aggregate-only MCP boundary and operational health truthfulness.
+Resolve or explicitly report collection/coverage failures; missing evidence is not
+zero traffic. Advertising review is not approval or authorization to activate
+either provider. External resources, ad submission/activation and account changes
+remain separately authorized. No new utility feature ships in this version.
 
 ## Version 0.11.0 — Image Conversion and Photo Preparation
 
@@ -1202,7 +1216,48 @@ math/diagram renderers, optional logo overlays and additional barcode symbologie
 independently. No hosted redirect account, cloud editor, arbitrary evaluation,
 automatic remote import or silent content rewriting is included.
 
-## Version 0.15.0 — Audio Conversion and Editing
+## Version 0.15.0 — Calculation, Time and Geometry
+
+**Status: planned.**
+
+### Selected scope
+
+Upgrade Calculator, Percentage Calculator, Time Arithmetic, Timestamp/Date
+Converter, Age Calculator, Area Converter and Volume Converter.
+
+Calculator gains scientific expressions with explicit angle mode, exact fractions
+and mixed numbers, ratio/proportion solving, a useful local calculation sheet,
+and bounded graphing of explicit functions with a values table and export.
+Graphing has the stronger measured query signal; the expression/fraction contract
+is implemented first because the graph depends on it. Percentage adds tip/bill
+splitting, reverse/sequential changes, percentage points and clear markup/margin
+semantics while preserving its existing modes.
+
+Time Arithmetic gains start/end/break time cards and duration lists. Timestamp/Date
+gains IANA zones, multi-city comparison, calendar arithmetic and a business-day
+mode using an explicit workweek and user-supplied holidays. Age adds milestones,
+age gaps and a bounded local roster. Preserve integer precision for microsecond/nanosecond timestamp input instead of rounding it through a millisecond representation. Existing as-of age, next birthday and offset
+timestamp behavior stay available.
+
+Area gains shapes, composite rooms/walls and cutouts, plus entered material
+coverage/waste/cost. Volume gains dimensions-to-capacity for box/cylinder and
+admitted additional shapes. Cooking/ingredient conversion follows in v0.17.0.
+
+### Qualification and acceptance
+
+Freeze exact versus approximate arithmetic, expression grammar, numerical domains
+and graph discontinuity handling. No expression executes arbitrary application
+code. Graphs require a keyboard-accessible values alternative and bounded work.
+Verify fraction identities and independent scientific/geometry examples.
+
+Define elapsed duration, wall-clock time and calendar periods separately. Show
+ambiguous/nonexistent local times, explicit zone identifiers and data freshness.
+Preserve birthday conventions and distinguish generic business days from legal
+deadlines. Verify each shape's dimensions and units, invalid domains, composite
+subtractions and purchase rounding. No symbolic algebra suite, financial advice,
+labor-law engine, legal-age ruling or surveying claim is implied.
+
+## Version 0.16.0 — Audio Conversion and Editing
 
 **Status: planned.**
 
@@ -1228,7 +1283,7 @@ Stream copy must be labeled differently from transcoding. Changed artifacts
 require matching delivery materials; preserve accepted unchanged bytes.
 No URL download, DRM bypass, streaming-site acquisition or arbitrary command UI.
 
-## Version 0.16.0 — Applied Measurement and Dated Rates
+## Version 0.17.0 — Applied Measurement and Dated Rates
 
 **Status: planned.**
 
@@ -1267,7 +1322,7 @@ provider coverage receives a separate decision. No installation/electrical advic
 medical dosing, diet recommendation, tax/payroll law, live pump/tariff service,
 financial trade execution or inferred location is included.
 
-## Version 0.17.0 — Developer Inspection and Verification
+## Version 0.18.0 — Developer Inspection and Verification
 
 **Status: planned.**
 
@@ -1295,7 +1350,7 @@ Large-file hashing requires a qualified incremental implementation; calling
 Web Crypto digest alone does not establish streaming. No arbitrary scripts,
 credential testing, token signing service, account storage or remote-file fetch.
 
-## Version 0.18.0 — Specialized Image Formats and Metadata
+## Version 0.19.0 — Specialized Image Formats and Metadata
 
 **Status: planned.**
 
@@ -1639,7 +1694,7 @@ v0.8.0  Converter Utility Expansion (Wave 2) (released 2026-12-14)
         ↓
 v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complete)
         ↓
-v0.10.0 Calculation, Time and Geometry (planned)
+v0.10.0 Observability, Visitor Analytics and Advertising Review (planned)
         ↓
 v0.11.0 Image Conversion and Photo Preparation (planned)
         ↓
@@ -1649,16 +1704,21 @@ v0.13.0 Documents, Scans and OCR (planned)
         ↓
 v0.14.0 Text, QR and Structured Data (planned)
         ↓
-v0.15.0 Audio Conversion and Editing (planned)
+v0.15.0 Calculation, Time and Geometry (planned)
         ↓
-v0.16.0 Applied Measurement and Dated Rates (planned)
+v0.16.0 Audio Conversion and Editing (planned)
         ↓
-v0.17.0 Developer Inspection and Verification (planned)
+v0.17.0 Applied Measurement and Dated Rates (planned)
         ↓
-v0.18.0 Specialized Image Formats and Metadata (planned)
+v0.18.0 Developer Inspection and Verification (planned)
+        ↓
+v0.19.0 Specialized Image Formats and Metadata (planned)
 ```
 
 Items under **Planned work — Version TBD** remain outside this sequence until explicitly assigned.
+The site is already released and publicly deployed. There is no scheduled v1.0.0
+launch or generic stabilization milestone; a major version will be assigned only
+if a concrete product or compatibility change warrants it.
 
 ## Cross-version dependencies
 
@@ -1736,14 +1796,15 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint (2026-12-17): v0.9.0 is published and deployed, and the owner
-has confirmed cleanup complete. The demand-led revision supersedes PR #87's
-narrow future program. Read the [45-tool decisions](UTILITY_UPGRADES.md) and
-[complete research](UTILITY_RESEARCH.md), then prepare the private v0.10.0
-Calculation, Time and Geometry plan using current bounded repository retrieval.
-Freeze numerical, graphing, date/time and geometry contracts before implementation.
+Current checkpoint (2026-12-18): v0.9.0 is published and deployed, and the owner
+has confirmed cleanup complete. The owner-approved delivery order prioritizes
+v0.10.0 Observability, Visitor Analytics and Advertising Review. Prepare its private plan
+using current bounded repository retrieval. Freeze the traffic attribution,
+measurement/privacy, dashboard/reporting, operational completeness and advertising
+review contracts before implementation. The [45-tool decisions](UTILITY_UPGRADES.md)
+and [complete research](UTILITY_RESEARCH.md) retain the selected utility scope.
 The broader bidirectional image program is explicitly assigned across v0.11.0,
-v0.12.0 and v0.18.0; it is not reduced to SVG/ICO or an undated qualification list.
+v0.12.0 and v0.19.0; it is not reduced to SVG/ICO or an undated qualification list.
 This documentation update does not implement or release any proposed capability.
 
 Previous checkpoint: v0.8.0 delivered the second converter wave (40 tools,
