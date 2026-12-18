@@ -5,8 +5,9 @@
 For v0.9.0, see [architecture](architecture.md#v090-advanced-utility-boundaries) for shared boundaries, [advanced utility contracts](modules/AdvancedUtilities.md) for file operations, [OCR](modules/ImageOcr.md) and [Currency](modules/CurrencyConverter.md) for their module contracts, [testing](TESTING.md#v090-private-acceptance) for evidence scope, and [deployment](DEPLOYMENT.md#v090-worker-preparation-and-distribution) for preparation and distribution.
 
 For planned improvements to all 45 existing tools, start with the
-[upgrade program](ROADMAP.md#existing-tool-upgrade-program) and
-[tool-by-tool product review](UTILITY_UPGRADES.md). These are public product
+[upgrade program](ROADMAP.md#existing-tool-upgrade-program),
+[tool-by-tool decisions](UTILITY_UPGRADES.md) and
+[complete research](UTILITY_RESEARCH.md). These are public product
 scope and research; version implementation plans remain private.
 
 ### docs/modules/CalendarDate.md
@@ -242,7 +243,7 @@ production-license release gate. The generated positive fixture is within the fr
 The current application source is v0.9.0, published and deployed on 2026-12-17.
 It has 45 tools, eight categories, 13 converters, four operational workflows
 and 64 canonical sitemap URLs. Post-release cleanup is owner-confirmed complete;
-v0.10.0 Image Format and Export is planned next. GitHub Release and deployment
+v0.10.0 Calculation, Time and Geometry is planned next. GitHub Release and deployment
 records are verified separately. v0.8.0 was published on 2026-12-14 and v0.7.0
 on 2026-12-12. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
@@ -356,13 +357,26 @@ site-quality release source. The v0.5.0 source includes the subsequent catalog e
 
 ### UTILITY_UPGRADES.md
 
-**Summary:** Product review of all 45 released tools and four operational workflows,
-with proposed useful upgrades, current-versus-planned distinctions, competitive
-evidence and acceptance boundaries. Includes the image input/output direction matrix.
-**When to read:** When selecting or refining an existing-tool upgrade and checking
-whether the current tool or an operational workflow already solves the task.
-**Relations:** ROADMAP.md owns version sequence, scope and acceptance. This review
-supplies product rationale; it does not replace a private implementation plan.
+**Summary:** Decision inventory for all 45 released tools, with ranked additions,
+dated demand distinctions, selected upgrade scope and the complete bidirectional
+image-format matrix. Supersedes the narrow PR #87 future review.
+**When to read:** When choosing what should be added and checking whether an
+existing tool/workflow already solves it.
+**Relations:** ROADMAP.md owns version sequence, scope and acceptance;
+UTILITY_RESEARCH.md retains broader candidates and source evidence. This is
+public product direction, not a private implementation plan.
+
+### UTILITY_RESEARCH.md
+
+**Summary:** Full research for every existing tool: current behavior, ranked
+candidate additions, official feature references, country/date-specific demand
+ledgers, recommendations, alternatives and qualification limits. Separates
+measured new-task demand from parent-task popularity and product inference.
+**When to read:** When evaluating an upgrade, challenging its priority or refining
+an explicitly provisional recommendation before version planning.
+**Relations:** Supplies evidence to UTILITY_UPGRADES.md and ROADMAP.md. Candidate
+coverage is broader than selected shipping scope; no runtime qualification or
+implementation is implied.
 
 ### reports/HISTORY_REWRITE_2026-12-13.md
 

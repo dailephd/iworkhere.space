@@ -9,7 +9,7 @@ deployed on 2026-12-17. It contains 45 tools, eight categories, 13 converters,
 four operational workflows and 64 canonical sitemap URLs. The owner confirmed
 post-release cleanup complete. The next product phase is the
 [existing-tool upgrade program](#existing-tool-upgrade-program), beginning with
-v0.10.0 Image Format and Export. These upgrades are planned, not implemented.
+v0.10.0 Calculation, Time and Geometry. These upgrades are planned, not implemented.
 
 Deployment and numbered GitHub Release publication are tracked separately:
 v0.8.0 was published and deployed on 2026-12-14,
@@ -925,266 +925,410 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: planned, following completed v0.9.0 release and owner-confirmed cleanup.**
-The [45-tool review](UTILITY_UPGRADES.md) records each tool's released capability,
-useful upgrade, competitive precedent and observable acceptance boundary. The
-program deepens existing tools and four operational workflows. It does not
-increase the catalog for its own sake or imply that these features are unique.
+**Status: planned after the completed v0.9.0 release and owner-confirmed cleanup.**
+This demand-led revision supersedes the narrower future program introduced in
+[PR #87](https://github.com/dailephd/iworkhere.space/pull/87). Historical releases
+and unrelated operational work remain unchanged. No upgrade below is shipped by
+this documentation change.
 
-Prioritize complete tasks: prepare a logo/icon package, satisfy a file's selected
-requirements, assemble readable documents, inspect data without changing it,
-and export calculations with units and assumptions. SVG/ICO conversion is the
-first delivery because it addresses a concrete current gap. Privacy, basic
-conversion and tool chaining already exist both here and elsewhere; practical
-controls and predictable output must make the improvements worthwhile.
+The [45-tool decision inventory](UTILITY_UPGRADES.md) selects useful additions
+from the [research companion](UTILITY_RESEARCH.md). Every existing tool has a
+ranked candidate review, current-capability distinction, sources, selection and
+qualification boundaries. Quantitative ordering uses comparable search estimates
+where available. Parent-tool popularity, competitor features and unmeasured
+recommendations remain explicitly different evidence classes.
 
-The existing upload-preparation workflow already supports byte/dimension limits,
-HEIC Photos to PDF already batches photos, PDF Packet already selects/reorders
-pages, and PDF Pages for Slides already supports per-image byte limits. Extend
-and expose those owners rather than recreate them. Preserve existing tool URLs,
-simple modes, registry boundaries, precision, privacy, worker lifecycle and
-advertising eligibility unless a later version explicitly changes a contract.
+### Priority and delivery rationale
 
-| Planned version | Product outcome | Existing tools covered |
+Calculation and time move to the next version because graphing, named time zones,
+scientific calculation, ratios, fractions and date arithmetic have strong direct
+new-task signals. Image conversion is broadened to the entire requested
+bidirectional matrix, including actual vector tracing. Still-image and frame/page
+contracts precede animation adapters. The early image release also improves
+Background Remover so a large existing task does not wait for the specialist
+metadata work. Documents receive actual compression and reusable OCR outputs;
+QR scanning and structured JSON are selected expansions rather than generic UI
+polish.
+
+The order is a product scheduling decision informed by demand and real
+dependencies. It is not a statistically proven ranking of every unmeasured
+control, and category-query volumes are not assigned to new features. Independent
+work in different releases has no artificial technical dependency on everything
+scheduled before it. Scope and evidence are refreshed before each version begins;
+there are no invented delivery dates or effort estimates. Age shares the early date/time work; this does not establish that its unmeasured modes outrank Pace. Late EXIF and specialist-format scheduling does not rank them below every unmeasured developer feature.
+
+| Version | Selected product outcome | First-upgrade tool assignments |
 | --- | --- | ---: |
-| v0.10.0 — Image Format and Export | SVG/ICO/BMP interoperability, exact output layout and batch image downloads | 4 |
-| v0.11.0 — Document and Image Finishing | Print layout, scan assembly, reviewed OCR, metadata comparison and mask correction | 8 |
-| v0.12.0 — Developer and Text Workflows | File verification, structured exports and precise data/text inspection | 14 |
-| v0.13.0 — Applied Unit Conversion | Mixed measurements, table conversion and explicit real-world assumptions | 12 |
-| v0.14.0 — Time, Calculation and Rate Records | Duration lists, named zones, calculation sheets and dated currency exports | 6 |
-| v0.15.0 — Media Extraction Controls | Chosen track/segment and qualified audio output options | 1 |
+| v0.10.0 — Calculation, Time and Geometry | Scientific/fraction/ratio/graphing modes, named zones, date/time jobs and shape calculations | 7 |
+| v0.11.0 — Image Conversion and Photo Preparation | SVG tracing/rasterization, AVIF/ICO/BMP, useful image batches and editable cutouts | 5 |
+| v0.12.0 — Animation and Multipage Images | GIF/frame sequences, WebP/APNG animation, TIFF pages and qualified clip-to-GIF | 0; explicit Image Converter continuation |
+| v0.13.0 — Documents, Scans and OCR | Real PDF optimization, searchable PDFs, reviewed tables and practical document assembly/extraction | 6 |
+| v0.14.0 — Text, QR and Structured Data | QR reading, JSON exploration/interchange and useful writing/document transformations | 7 |
+| v0.15.0 — Audio Conversion and Editing | Common audio directions, segments/tracks, output controls and batch delivery | 1 |
+| v0.16.0 — Applied Measurement and Dated Rates | Recipes, mixed measurements, pace, energy/electrical/trip jobs and historical currency | 11; Volume cooking continuation |
+| v0.17.0 — Developer Inspection and Verification | Passphrases, binary Base64, UUID modes, URL/JWT/regex diagnosis and file checksums | 7 |
+| v0.18.0 — Specialized Image Formats and Metadata | TGA/PSD/JXL, wider metadata transformations, and explicit HEIC/PSD-output decisions | 1; Image Converter and HEIC continuations |
 
-All 45 tools have an assignment. Version scope is public product direction;
-private implementation plans are prepared only when that version begins.
-Preserve earlier versions and unrelated Version-TBD work. A failed feasibility
-check must return its specific unresolved capability for a planning decision,
-without silently dropping scope or reclassifying an unimplemented feature as done.
+All **45 current tools** receive a first assignment. Repeat assignments identify
+substantial follow-ons, not duplicate tool identities. The comprehensive research
+lists more possibilities than the selected shipping scope; a candidate's presence
+there does not silently commit the whole candidate table to one release.
 
-### Common acceptance and exclusions
+### Scope and acceptance rules
 
-- Match actual output bytes, dimensions, page/frame order and selected constraints;
-  state when a requested combination cannot be achieved.
-- Preserve source input and show loss or interpretation before export. Batches
-  need per-item failures, stable names, bounded memory and cancellation.
-- Keep file and text content local; retain existing privacy and security policies.
-  Currency may acquire shared reference data, while entered amounts stay local.
-- Keep simple single-item controls usable. Add advanced modes progressively;
-  no new universal tool engine, site redesign, account system or paid service.
-- Use current bounded my-dev-kit retrieval and complete only affected contracts
-  before implementation. Qualify each new codec, dataset, browser behavior and
-  changed distribution artifact; do not repeat accepted qualification of unchanged bytes.
-- Verify independent utility behavior before assembled integration and browser/
-  package acceptance. Required hosted checks remain mandatory on their actual commits.
-- Use existing aggregate events and real worked examples to evaluate use. No
-  claim of search demand, conversion uplift or AdSense approval follows from this plan.
-- Keep per-batch cleanup and version closeout mandatory under the existing
+- Preserve existing simple modes, tool IDs/URLs, privacy, accessibility and
+  lifecycle owners. An additional format or mode does not automatically create a
+  category, tool identity or thin format-pair landing page.
+- Reuse existing upload byte-target processing, HEIC Photos to PDF, PDF Packet,
+  PDF Pages for Slides, exact converter arithmetic and token-preserving JSON.
+  Verify source-level gaps during bounded my-dev-kit retrieval before counting
+  a proposed control as new work.
+- A **selected feature** has a named intended output. A **qualification
+  milestone** must return evidence and an explicit admit, restricted-scope or
+  defer decision. Failed qualification cannot silently erase selected scope or
+  turn a substitute output into success. Unrelated work can continue.
+- Each new format, model, dataset or engine option receives only the relevant
+  qualification. Accepted v0.9.0 bytes and distribution decisions are not reopened
+  merely because a later feature uses them. Changed distributed bytes require
+  matching notices/source/recipient materials where applicable.
+- Preserve original input and disclose interpretation/loss before export:
+  rounding, units, reference dates, crop/alpha, metadata, frames/pages, text layout
+  and conversion semantics. Verify actual output bytes, not just an extension.
+- Batches need bounded work/memory, progress, per-item errors, stable names and
+  cancellation/Reset/route-exit cleanup. No stale result may be downloaded.
+- Independent utility tests can run in parallel within resources. Integrate
+  shared surfaces centrally, then run affected integration and production-browser
+  checks. Required hosted gates remain mandatory on their actual commits; reuse
+  applicable evidence instead of repeating unrelated campaigns.
+- Keep entered files, text, keys, dates, amounts and results local. Rate services
+  acquire shared reference data only. Local execution alone does not establish a
+  new offline-cache claim.
+- Validate user value with actual completed jobs and existing privacy-safe
+  aggregate instrumentation. Search volume does not guarantee rankings, visits,
+  revenue, retention or advertising approval. Retain the existing
   [storage lifecycle](#planned-operational-maintenance--development-storage-lifecycle).
 
-## Version 0.10.0 — Image Format and Export
+## Version 0.10.0 — Calculation, Time and Geometry
 
 **Status: planned; next implementation version.**
 
-### Goal and scope
+### Selected scope
 
-Make Image Converter, Image Resizer, Image Compressor and HEIC Converter produce
-files ready for their intended destination. Add the following explicit directions:
-SVG to PNG/JPEG/WebP; selected ICO frame to PNG/JPEG/WebP; PNG/JPEG/WebP to
-multi-size ICO; a qualified 24/32-bit BMP input subset; and explicit opaque
-24-bit BMP output. The [format direction matrix](UTILITY_UPGRADES.md#image-conversion-directions)
-owns the distinction between reading, writing and later qualification.
+Upgrade Calculator, Percentage Calculator, Time Arithmetic, Timestamp/Date
+Converter, Age Calculator, Area Converter and Volume Converter.
 
-Add fit/crop/pad, a manual focal point, no-upscale control and named output sizes.
-Provide a logo/icon export package within the existing tool/workflow surfaces.
-Make existing upload-target processing accessible from the image tools, adding
-explicit locked constraints, a quality floor, preview and a bounded sequential
-image queue. Add bounded sequential HEIC
-batch image outputs and ZIP delivery, reusing the admitted decoder. These are
-new image downloads; the existing HEIC-to-PDF workflow remains operational.
+Calculator gains scientific expressions with explicit angle mode, exact fractions
+and mixed numbers, ratio/proportion solving, a useful local calculation sheet,
+and bounded graphing of explicit functions with a values table and export.
+Graphing has the stronger measured query signal; the expression/fraction contract
+is implemented first because the graph depends on it. Percentage adds tip/bill
+splitting, reverse/sequential changes, percentage points and clear markup/margin
+semantics while preserving its existing modes.
 
-### Dependencies and acceptance
+Time Arithmetic gains start/end/break time cards and duration lists. Timestamp/Date
+gains IANA zones, multi-city comparison, calendar arithmetic and a business-day
+mode using an explicit workweek and user-supplied holidays. Age adds milestones,
+age gaps and a bounded local roster. Preserve integer precision for microsecond/nanosecond timestamp input instead of rounding it through a millisecond representation. Existing as-of age, next birthday and offset
+timestamp behavior stay available.
 
-Qualify SVG rendering, fonts/unsupported resources, ICO frame encodings, BMP
-variants and ZIP output under current browser/security constraints. Validate
-actual encoded format, dimensions, alpha/background, requested frames and byte
-limits with independent readers. An impossible target is a clear refusal, not
-silent degradation. Reuse current image processing and upload verification;
-preserve cancellation, route-exit cleanup, names and individual errors.
+Area gains shapes, composite rooms/walls and cutouts, plus entered material
+coverage/waste/cost. Volume gains dimensions-to-capacity for box/cylinder and
+admitted additional shapes. Cooking/ingredient conversion follows in v0.16.0.
 
-### Exclusions
+### Qualification and acceptance
 
-No raster-to-SVG wrapper presented as vectorization, universal TIFF/RAW/PSD
-support, animation preservation, HEIC encoding, unqualified AVIF/JPEG XL codec,
-model replacement or new public category. True tracing and heavier formats
-remain named qualification work below. No automatic claim that meeting file
-limits guarantees acceptance by an external application or website.
+Freeze exact versus approximate arithmetic, expression grammar, numerical domains
+and graph discontinuity handling. No expression executes arbitrary application
+code. Graphs require a keyboard-accessible values alternative and bounded work.
+Verify fraction identities and independent scientific/geometry examples.
 
-## Version 0.11.0 — Document and Image Finishing
+Define elapsed duration, wall-clock time and calendar periods separately. Show
+ambiguous/nonexistent local times, explicit zone identifiers and data freshness.
+Preserve birthday conventions and distinguish generic business days from legal
+deadlines. Verify each shape's dimensions and units, invalid domains, composite
+subtractions and purchase rounding. No symbolic algebra suite, financial advice,
+labor-law engine, legal-age ruling or surveying claim is implied.
 
-**Status: planned.**
-
-### Goal and scope
-
-Upgrade Merge PDF, Split PDF, Images to PDF, PDF to JPG/PNG, Compress PDF,
-EXIF Viewer/Remover, Image to Text and Background Remover. Reuse current packet
-and slide workflows. Add visual page ordering, duplex-scan interleaving,
-named split groups and ZIP downloads; A4/Letter/Legal/custom paper, margins,
-fit/crop and contact sheets; and exact pixel-size page export.
-
-Add metadata before/after comparison, bounded cleaning batches and qualified
-PNG/WebP metadata removal. Add OCR crop/rotate, editable review with uncertain
-regions, selected-page PDF OCR and a small measured language expansion. Add
-erase/restore, undo, edge preview and chosen backgrounds to the existing mask.
-Extend Compress PDF's existing suitability/no-reduction feedback with an optional
-maximum-byte check, measured pass/not-met status and useful next-step links.
-Retain lossless processing without promising that every byte target can be met.
-Lossy scan optimization remains separately qualified future work.
-
-### Dependencies and acceptance
-
-Use admitted image-format/layout capabilities from v0.10.0 and existing PDF,
-OCR and background-removal boundaries. Check physical page geometry, selected
-order, interleaving mismatches, archive contents, metadata preservation/removal
-and edited alpha. Freeze language choices and accuracy/resource criteria before
-implementation; PDF input requires rendering before OCR. Preserve the current
-JPEG byte-level removal semantics and identify retained orientation/profile data.
-
-### Exclusions
-
-No universal PDF editor, silent rasterization, handwriting/translation promise,
-model replacement, assumed perfect OCR, unrestricted batch size or new heavy
-offline-cache claim. Searchable-PDF generation, table reconstruction, target-byte
-PDF splitting and lossy PDF optimization remain separately qualified work.
-
-## Version 0.12.0 — Developer and Text Workflows
+## Version 0.11.0 — Image Conversion and Photo Preparation
 
 **Status: planned.**
 
-### Goal and scope
+### Selected scope
 
-Upgrade all nine Developer and five Text tools in the [tool review](UTILITY_UPGRADES.md).
-Prioritize file checksum verification/manifests, binary Base64, print-ready
-structured QR exports, exact-token JSON diagnostics/comparison, query/form-data
-inspection, collision-aware bulk slugs, HTML table/link extraction and invisible-
-character/text-budget diagnosis. Extend diff precision and downloadable results;
-add explicit GFM conversion, passphrases, UUID v7 inspection, JWT claim timelines
-and local regex case packs with literal replacement preview.
+Upgrade Image Converter, Image Resizer, Image Compressor, HEIC Converter and
+Background Remover. The [direction matrix](UTILITY_UPGRADES.md#image-conversion-directions)
+defines the whole format program and the subsequent delivery assignments.
 
-### Dependencies and acceptance
+The still-image milestone includes SVG rasterization, **real PNG/JPEG-to-SVG
+tracing**, selected ICO frame extraction, multi-resolution ICO output (including
+SVG-origin logos), qualified BMP input/output, and both AVIF decode and encode.
+Preserve PNG/JPEG/WebP directions. Tracing offers detail/color/noise/smoothing
+controls and an honest approximation preview; embedded raster is not vectorization.
 
-Retain current strict parsers, JSON token fidelity, grapheme counting, secure
-randomness, worker bounds and unverified JWT status. Independently verify raw
-file bytes, checksums, QR payload/geometry, UUID fields, exact comparison and
-ordered duplicate query parameters. Exported rows need explicit quoting,
-spreadsheet interpretation and collision semantics. Qualify any incremental
-hash engine, passphrase word list and inert Markdown preview before admission.
+Define the distinction between still image, animation frames/timing, multipage
+document and auxiliary image before adapter expansion. This avoids promising a
+first-frame export preserves animation or a primary-image export preserves every
+HEIF item. Animation and TIFF adapters land in the next image milestone.
 
-### Exclusions
+Resizer gains exact-box fit/crop/pad, focal point, no-upscale, physical-size
+interpretation and bounded output variants. Compressor exposes and extends the
+existing byte-target workflow with locked constraints, quality floor, WebP/AVIF
+comparison and sequential batches. HEIC gains batch image downloads/ZIP and
+admitted output choices, reusing the released replacement decoder.
 
-No password/token retention, signing or key retrieval, server-side file processing,
-automatic URL fetching, executable regex replacement, dynamic QR redirect
-service, general code execution or silent content normalization. No migration
-to a generic developer-workflow framework.
+Background Remover gains transparent/solid/chosen-image backgrounds, erase/restore,
+undo, edge inspection, consistent batch framing and selected edge controls. The
+first increment improves the existing cutout job without waiting for a new model.
 
-## Version 0.13.0 — Applied Unit Conversion
+### Qualification and acceptance
 
-**Status: planned.**
+Qualify SVG resources/fonts and bounds, vector paths versus embedded raster,
+ICO directory/frame bytes, BMP subsets, AVIF color/alpha and actual encodings.
+Independently inspect sizes, image pixels, alpha, orientation and ZIP membership.
+Missing/unattainable constraints produce clear outcomes without hidden downscale.
 
-### Goal and scope
+Separately compare automatic mask-quality candidates on representative photographs,
+including hair/fur/translucency, with desktop resource and distribution evidence.
+Return an explicit model-admission decision; manual correction is not proof that
+automatic quality improved. Existing model notices and privacy remain intact.
+No universal RAW/PSD claim or automatic cross-origin resource fetching is included.
 
-Upgrade the twelve non-currency converters: mixed length and mass measurements;
-temperature reading/change modes; named cooking-measure systems and recipe
-volume scaling; dimensions-to-area totals; running pace; transfer-time estimates;
-absolute/gauge pressure; entered energy/runtime/cost and appliance-use worksheets;
-trip fuel/cost comparison; and degrees/minutes/seconds.
+## Version 0.12.0 — Animation and Multipage Images
 
-Add bounded paste/table conversion with original input, interpreted units,
-per-row errors and export. Extend the existing exact arithmetic only where
-appropriate, with explicit compatibility treatment for older Length/Weight
-behavior. Tool-specific assumptions remain visible rather than hidden in a
-universal unit parser.
+**Status: planned; Image Converter continuation.**
 
-### Dependencies and acceptance
+### Selected scope
 
-Preserve exact defining factors and label rounded/estimated outputs. Test mixed
-unit carries, fractions, reciprocals, zero/negative domains, temperature intervals,
-pressure references, decimal/binary prefixes and aggregate rounding against
-independent examples. Tables preserve row order and never silently discard errors.
-Share presentation only where repeated behavior justifies it.
+Deliver GIF frame extraction to PNG sequences, ordered PNG/image sequences to
+animated GIF, per-frame delay, loop count, disposal-aware preview and selected
+crop/resize/quality controls. Add animated WebP/APNG interchange after their
+respective frame/timing contracts pass. Static GIF remains a separately identified
+output. A selected MP4 clip-to-GIF mode has its own qualification milestone; the
+audio-only FFmpeg build is not assumed to decode video.
 
-### Exclusions
+Deliver TIFF-to-PNG/JPEG/WebP with explicit page selection and extraction, and
+ordered images-to-TIFF including multipage output. Define admitted compression,
+sample depth, color and alpha subsets; preserve lossless sample behavior where
+claimed. These outputs become inputs for the document program.
 
-No live tariffs/fuel prices, location or altitude inference, route service,
-ingredient-density assumptions, emissions or fitness prediction, survey-grade
-accuracy claim, universal conversion framework or Currency provider change.
+### Qualification and acceptance
 
-## Version 0.14.0 — Time, Calculation and Rate Records
+Independently verify frame/page inventory, order, compositing, delays, loop and
+dimensions. Test variable delays and GIF transparency/disposal; do not equate
+frame count with preserved playback. Palette quantization and temporal loss are
+visible. TIFF's multipage semantics remain separate from animation.
 
-**Status: planned.**
+Bound total decoded pixels, frames, duration, memory and output. A failed video
+decoder or animated-AVIF experiment does not remove the selected GIF/PNG sequence
+or TIFF deliverables. Animated AVIF is an explicit later admission candidate,
+not a claim of initial support. No unlimited animation or universal TIFF promise.
 
-### Goal and scope
-
-Upgrade Time Arithmetic with duration lists, seconds and decimal-hour export;
-Timestamp/Date Converter with named-zone table conversion; Age Calculator with
-milestones and optional local tables; Calculator with a local calculation sheet
-and deliberate sharing; Percentage Calculator with reverse/sequential/percentage-
-point modes; and Currency Converter with a dated batch export and bounded
-historical-date acquisition from the existing ECB source.
-
-### Dependencies and acceptance
-
-Keep durations separate from wall-clock times. Freeze named-zone data freshness,
-range and daylight-saving ambiguity behavior; preserve existing offset mode.
-Retain calendar-anniversary rules and old calculator shared-link reading while
-making new entry local by default. One currency batch uses one rate snapshot;
-date fallback must be visible and chosen. Verify formulas, inverse singularities,
-rounding, missing rates, date boundaries and downloadable records independently.
-
-### Exclusions
-
-No calendar/scheduling service, legal-age determination, jurisdictional tax rules,
-transaction-rate quote, account/history backend, arbitrary expression execution
-or guessed locale/time-zone interpretation. Exact decimal/fraction calculator
-semantics require a separate explicit contract before replacing existing arithmetic.
-
-## Version 0.15.0 — Media Extraction Controls
+## Version 0.13.0 — Documents, Scans and OCR
 
 **Status: planned.**
 
-### Goal and scope
+### Selected scope
 
-Extend MP4-to-MP3 with supported-track selection, a chosen start/end segment,
-local preview and a small set of speech/music output presets. Preserve the
-existing simple conversion mode and bounded local processing.
+Upgrade the five PDF tools and Image to Text. Deliver four distinct product
+milestones rather than treating this as one parser change:
 
-### Dependencies and acceptance
+1. **Document assembly and extraction:** thumbnail page organization through
+   existing PDF Packet, duplex-scan interleaving, selected bookmarks/contents and
+   optional numbering; visual split presets, split-to-size and bookmark splitting;
+   A4/Letter/Legal/custom image-to-PDF layouts, contact sheets and long-image
+   pagination; exact-size page images/ZIP and original embedded-image extraction.
+2. **Actual PDF image optimization:** preserve the lossless mode and add an
+   explicitly lossy embedded-image optimizer with downsampling/re-encoding,
+   scan presets, quality floor, preview and verified byte objective. Preserve
+   supported text/vectors; never use silent full-page rasterization as success.
+3. **Searchable documents:** sequential image/PDF-page OCR, crop/perspective/deskew,
+   language selection, editable review and aligned searchable-PDF output.
+4. **Reviewed table extraction:** image/PDF table recognition, editable cell grid
+   and CSV/XLSX export, with cell/row/column accuracy assessed separately from
+   character accuracy.
 
-Qualify every new command/option on the exact reduced engine, not an upstream
-full-build feature list. Independently check selected track, channels, sample
-rate, bitrate and segment duration/completeness, including cancellation and
-failure withholding. Preserve source/relink delivery for any changed artifacts.
+The PDF-to-Word opportunity gets a named discovery/admission milestone in this
+version. Define a bounded editable-document subset and distinguish PDF text
+extraction from scanned OCR/layout reconstruction. A text blob in DOCX cannot
+satisfy layout-preserving conversion. The milestone must produce an explicit
+supported scope or recorded deferral, without advertising an unqualified full
+converter. Text/blank/barcode split boundaries receive similarly explicit scope
+decisions after the selected size/bookmark modes.
 
-### Exclusions
+### Qualification and acceptance
 
-No streaming-site download, URL ingestion, general video editor, unlimited media
-size or arbitrary FFmpeg command surface. Other containers/codecs require their
-own useful-task evidence and engine/resource/distribution qualification.
+Reuse admitted image adapters, PDF rendering and OCR ownership. Check page
+geometry/order, crop boxes, originals and archive contents. Disclose impacts on
+forms, signatures, annotations, tags, metadata and fonts before a chosen transform.
+Compression has measurable fidelity and final-byte checks; impossible limits
+offer a chosen split/extraction continuation.
 
-## Upgrade qualifications — Version TBD
+Searchable output must retain appearance and correct selection/reading order.
+Tables require reviewed cells and explicit merged-cell/data-type policies.
+Languages are admitted on representative fixtures and resource results; a library's
+language list alone is not acceptance. No universal handwriting, math recognition,
+perfect layout recovery or full PDF editor is implied.
 
-Keep these explicit follow-ons without representing them as supported or making
-them blockers for unrelated upgrades:
+## Version 0.14.0 — Text, QR and Structured Data
 
-- TIFF selected-page conversion; animation-aware GIF/APNG/WebP; useful AVIF,
-  JPEG XL, PSD/RAW pairs; and HEIC output, each with a defined format subset.
-- Actual PNG/JPEG logo tracing to SVG, with approximation/detail controls;
-  never substitute a raster embedded in SVG for vector output.
-- OCR table reconstruction/searchable PDFs, target-byte/bookmark PDF splitting,
-  embedded-image extraction and explicitly lossy scanned-PDF optimization.
-- New automatic segmentation models and broader media codecs only after a
-  measured improvement justifies their resource and distribution costs.
+**Status: planned.**
 
-The version-level decision must name supported behavior, realistic limits,
-failure handling and the evidence needed before assigning any of these items.
+### Selected scope
+
+Upgrade QR, JSON, Counter, Markdown/HTML, Text/HTML, Text Diff and Slugify.
+QR gains screenshot/image reading and optional camera scanning, Wi-Fi/contact/
+event forms, SVG/print output and bounded labels. JSON gains an exact tree/path
+viewer, structural comparison, CSV/TSV and YAML conversion, then bounded queries
+and explicit schema validation.
+
+Counter gains writing budgets, reading/speaking estimates with editable assumptions,
+local document counting and frequency; byte/Unicode diagnostics remain advanced.
+Markdown gains GFM, inert styled preview/export, local PDF and reverse-conversion
+loss reports. Text/HTML gains table interchange, structured extraction and link/
+image inventories. Diff gains word/character detail, normalization controls,
+downloadable reports/patches and controlled merging. Slugify gains multilingual
+modes, bulk mapping and collision/empty-result handling.
+
+### Qualification and acceptance
+
+Preserve original strings and strict JSON tokens, duplicate occurrences and large
+numbers. Destination limitations must be explicit; YAML/CSV/XML are not universally
+lossless substitutes. Define quoting and spreadsheet-safe export separately from
+exact data. QR payloads are displayed before any navigation and independently
+decoded after export. Print geometry/quiet zones remain clear.
+
+Document extraction and PDF output need bounded format/layout contracts. Qualify
+math/diagram renderers, optional logo overlays and additional barcode symbologies
+independently. No hosted redirect account, cloud editor, arbitrary evaluation,
+automatic remote import or silent content rewriting is included.
+
+## Version 0.15.0 — Audio Conversion and Editing
+
+**Status: planned.**
+
+### Selected scope
+
+Expand the current MP4-to-MP3 owner while preserving its URL and simple mode.
+Add admitted WAV/M4A/AAC/MP3 inputs and MP3/WAV outputs, chosen track, segment
+preview/trim, speech/music profiles, explicit bitrate/sample-rate/channels and
+bounded batch ZIP delivery. The displayed name and guides must describe the
+broader actual directions without creating duplicate format-pair tools.
+
+Stream-copy AAC extraction, fades, joining, tags and loudness normalization are
+separate qualification milestones with explicit admitted subsets. FLAC/OGG/Opus
+and more video containers remain named research candidates; core common-format
+delivery does not depend on admitting every codec.
+
+### Qualification and acceptance
+
+Check exact reduced-engine inventory for every demuxer/decoder/encoder/filter,
+not just upstream FFmpeg documentation. Verify decoded channels, selected track,
+duration/completeness, encoder padding, segment bounds and quality controls.
+Stream copy must be labeled differently from transcoding. Changed artifacts
+require matching delivery materials; preserve accepted unchanged bytes.
+No URL download, DRM bypass, streaming-site acquisition or arbitrary command UI.
+
+## Version 0.16.0 — Applied Measurement and Dated Rates
+
+**Status: planned.**
+
+### Selected scope
+
+Upgrade Length, Weight, Temperature, Speed, Data Storage, Pressure, Energy,
+Power, Fuel Economy, Angle and Currency; continue Volume's cooking work.
+
+- **Measurements and recipes:** mixed/fractional feet/inches and mass, drawing
+  scale/cut lists, explicit cup/spoon systems, ingredient-specific mass/volume,
+  recipe scaling and labeled approximate oven settings. Missing practical units
+  are checked against current coverage before addition.
+- **Pace and transfer:** pace/speed/time/distance and race splits; correct segment
+  averages; file-size/throughput/duration and media bitrate budgets, with visible
+  decimal/binary and overhead assumptions.
+- **Applied quantities:** gauge/absolute reference pressure and qualified head/
+  vacuum; power×time/tariff, voltage-aware battery estimates; qualified DC/AC W/V/A
+  and torque×speed; trip fuel/cost, measured fill-up economy and separate EV units;
+  exact π/DMS and qualified slope/grade.
+- **Dated rates:** historical ECB conversion with requested/effective date,
+  travel/multi-currency tables and dated batch export. A fee/spread comparison is
+  a reference estimate; it is not a bank's transaction quote.
+
+### Qualification and acceptance
+
+Share existing arithmetic and presentation only where contracts actually agree.
+Exact conversion, physical model, empirical food data and market reference rate
+are different accuracy classes. Attribute reusable datasets and admit their
+rights/versions; a competitor's ingredient chart is evidence of a task, not free
+data to copy. Allow explicit user factors where suitable.
+
+Check reciprocal domains, units, fractions/carries, weighted totals, uncertainty,
+rounding and original row preservation. Currency uses coherent rate snapshots,
+visible business-day fallback and bounded acquisition/cache policy. Broader
+provider coverage receives a separate decision. No installation/electrical advice,
+medical dosing, diet recommendation, tax/payroll law, live pump/tariff service,
+financial trade execution or inferred location is included.
+
+## Version 0.17.0 — Developer Inspection and Verification
+
+**Status: planned.**
+
+### Selected scope
+
+Upgrade Password Generator, UUID, Base64, URL, JWT, Regex and Hash.
+Add memorable passphrases and explicit policy feasibility; UUIDv7/v5 and field
+inspection; byte-exact file/image Base64 and data URLs; ordered URL/query editing,
+form encoding and layered decode; JWT timelines, expected claims, comparison and
+qualified local signature verification; regex replacement, repeatable case sets,
+explanation and capture export; file checksums, manifests, HMAC and byte encodings.
+
+### Qualification and acceptance
+
+Preserve secure sampling, existing v4 batches/Base64URL, raw byte semantics,
+duplicate query keys and terminable regex work. Verify against independent
+vectors; no key/token/password input is persisted or sent as telemetry.
+Signature verification uses user-supplied local keys and explicit algorithms,
+and remains distinct from claims acceptance or authorization. Exact algorithm
+and signature modes require their own contract.
+
+PCRE2, further hash algorithms and a password-hash workbench receive explicit
+qualification decisions. A JavaScript engine is not labeled another flavor.
+Large-file hashing requires a qualified incremental implementation; calling
+Web Crypto digest alone does not establish streaming. No arbitrary scripts,
+credential testing, token signing service, account storage or remote-file fetch.
+
+## Version 0.18.0 — Specialized Image Formats and Metadata
+
+**Status: planned.**
+
+### Selected scope
+
+Deliver qualified TGA decode/encode, flattened PSD composite extraction and JPEG
+XL decode/encode through Image Converter. These are named targets because the
+user requested complete format consideration. TGA has smaller measured demand,
+JPEG XL smaller still; PSD's comparable volume remains unknown. Do not call them
+equally popular or omit them because their codecs require work.
+
+Upgrade EXIF with PNG/WebP and broader JPEG inspection/removal, selective
+location/identifying-data policies, bounded batches and before/after reports.
+Qualify HEIC/AVIF/TIFF metadata operations against their container semantics.
+Retain display-critical orientation/color data as specified and disclose what
+remains. A claim of complete anonymization is outside this tool.
+
+HEIC/HEIF **encoding** and PSD **export** each receive an explicit decision
+milestone: select a meaningful destination/subset, exact producer/codec and
+output contract, then admit or record the concrete reason for deferral. HEIC
+decoder acceptance does not imply encoder support. A flattened PSD export is
+not recovered layers; a raster embedded in SVG is not tracing.
+
+### Qualification and acceptance
+
+Independently check TGA origin/RLE/alpha, PSD composite availability, JXL lossless/
+lossy and color semantics, metadata retention/removal and format-specific resource
+bounds. Define unsupported variants and preserve original bytes. New distribution
+materials follow changed artifacts only; the historical HEIC obligation remains
+separate from this new feature. Reorder these targets earlier if comparable demand
+or a concrete user workflow warrants it; record that decision rather than quietly
+changing the matrix.
+
 
 ## Planned operational maintenance — persistent isolated staging
 
@@ -1495,17 +1639,23 @@ v0.8.0  Converter Utility Expansion (Wave 2) (released 2026-12-14)
         ↓
 v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complete)
         ↓
-v0.10.0 Image Format and Export (planned)
+v0.10.0 Calculation, Time and Geometry (planned)
         ↓
-v0.11.0 Document and Image Finishing (planned)
+v0.11.0 Image Conversion and Photo Preparation (planned)
         ↓
-v0.12.0 Developer and Text Workflows (planned)
+v0.12.0 Animation and Multipage Images (planned)
         ↓
-v0.13.0 Applied Unit Conversion (planned)
+v0.13.0 Documents, Scans and OCR (planned)
         ↓
-v0.14.0 Time, Calculation and Rate Records (planned)
+v0.14.0 Text, QR and Structured Data (planned)
         ↓
-v0.15.0 Media Extraction Controls (planned)
+v0.15.0 Audio Conversion and Editing (planned)
+        ↓
+v0.16.0 Applied Measurement and Dated Rates (planned)
+        ↓
+v0.17.0 Developer Inspection and Verification (planned)
+        ↓
+v0.18.0 Specialized Image Formats and Metadata (planned)
 ```
 
 Items under **Planned work — Version TBD** remain outside this sequence until explicitly assigned.
@@ -1587,12 +1737,14 @@ Where a version has unresolved planning decisions, resolve them before its imple
 ## Next planning action
 
 Current checkpoint (2026-12-17): v0.9.0 is published and deployed, and the owner
-has confirmed cleanup complete. Review the [existing-tool upgrade inventory](UTILITY_UPGRADES.md),
-then prepare the private v0.10.0 Image Format and Export implementation plan
-using current bounded repository retrieval. Qualify the specified format
-directions and affected workflow contracts before freezing implementation.
-This roadmap update authorizes product planning; it does not claim that any
-new tool behavior, codec or later version is implemented or release-ready.
+has confirmed cleanup complete. The demand-led revision supersedes PR #87's
+narrow future program. Read the [45-tool decisions](UTILITY_UPGRADES.md) and
+[complete research](UTILITY_RESEARCH.md), then prepare the private v0.10.0
+Calculation, Time and Geometry plan using current bounded repository retrieval.
+Freeze numerical, graphing, date/time and geometry contracts before implementation.
+The broader bidirectional image program is explicitly assigned across v0.11.0,
+v0.12.0 and v0.18.0; it is not reduced to SVG/ICO or an undated qualification list.
+This documentation update does not implement or release any proposed capability.
 
 Previous checkpoint: v0.8.0 delivered the second converter wave (40 tools,
 seven categories, 58 sitemap URLs) on 2026-12-14. v0.7.0 was published,
