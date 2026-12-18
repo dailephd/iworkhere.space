@@ -1295,8 +1295,10 @@ identity-only events.
 
 ## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 40
-tools and 58 sitemap URLs (v0.8.0; v0.7.0 had 35 and 53, after 34 and 52 at its B3, 33 and 51 at B2 and 31 and 49 at B1; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
+The v0.9.0 registry and browser release guards cover the current inventory of
+45 tools; the sitemap contract comprises 64 canonical URLs. Historical counts:
+v0.8.0 had 40 tools and 58 URLs; v0.7.0 had 35 and 53, after 34 and 52 at its
+B3, 33 and 51 at B2 and 31 and 49 at B1; v0.6.x shipped 30 and 48. When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.

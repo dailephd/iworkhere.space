@@ -1835,13 +1835,14 @@ keeps Length/Weight and all tool URLs, moves QR to Developer, and permanently
 redirects /category/everyday. This records a later decision; the historical v0.4
 decision is unchanged. The migration shipped in v0.4.1 (verified from tag source: the
 `v0.4.0` category definition is `everyday`, the `v0.4.1` definition is `converter`); the
-converter waves below were originally proposals. The first wave is now assigned to v0.7.0; the second remains unapproved.
+converter waves below were originally proposals; both have since shipped in
+v0.7.0 and v0.8.0, respectively.
 
 The original first wave (Temperature, Volume, Area, Speed and Data Storage)
-is assigned to v0.7.0 by the implementation plan.
-A second wave is proposed for v0.8.0: Pressure, Energy, Power, Angle and Fuel Economy.
-The second wave remains a proposal, not frozen scope or a release promise. v0.5.0 and v0.6.0 are
-unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
+was assigned to v0.7.0 by the implementation plan and shipped.
+At the original planning checkpoint, a second wave was proposed for v0.8.0:
+Pressure, Energy, Power, Angle and Fuel Economy. At that time it was a proposal,
+not frozen scope or a release promise. v0.5.0 and v0.6.0 remained unchanged. Units, accuracy, feasibility, user value, tests and a possible shared
 interface are recorded in the catalog proposal.
 Update 2026-12-14: the second wave is assigned to v0.8.0 and is implemented. See
 the v0.8.0 section above.
@@ -1852,5 +1853,5 @@ Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/gui
 
 ## Production status of the sitewide refresh
 
-The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 source extends that catalog. The v0.6.0 scope was subsequently implemented and published; its original ordering remains unchanged.
+The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 source extends that catalog. The v0.6.0 scope was subsequently implemented and published; its original ordering remains unchanged. Later releases expanded the same catalog to 45 tools and eight categories in v0.9.0.
 

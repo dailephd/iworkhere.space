@@ -66,7 +66,7 @@ Ranks below follow each tool's reviewed recommendations. An unmeasured rank is a
 
 | Existing tool and research | Ranked additions | Popularity evidence | Selected scope and first version |
 | --- | --- | --- | --- |
-| [Calculator](UTILITY_RESEARCH.md#calculator) (`calculator`) | 1 Graphing; 2 scientific and ratio/proportion (tie); 4 exact fractions; then calculation sheet/history | Direct new-task estimates: graphing 1.83M, scientific/ratio 1.5M, fractions 823K. Scientific/fraction foundation precedes graphing in implementation. | **v0.10.0:** Scientific, exact fractions, ratio solver and bounded graphing. No general symbolic algebra. |
+| [Calculator](UTILITY_RESEARCH.md#calculator) (`calculator`) | 1 Graphing; 2 scientific and ratio/proportion (tie); 4 exact fractions; then calculation sheet/history | Direct new-task estimates: graphing 1.83M, scientific/ratio 1.5M, fractions 823K. Scientific/fraction foundation precedes graphing in implementation. | **v0.10.0:** Scientific, exact fractions, ratio solver, local calculation sheet and bounded graphing. No general symbolic algebra. |
 | [Percentage Calculator](UTILITY_RESEARCH.md#percentage-calculator) (`percentage-calculator`) | 1 Tip/bill split; 2 reverse/sequential percentages; 3 percentage-point comparison; 4 discount/margin and local worksheet | Tip calculator 1.83M is an additional-task signal. Ordering of the other modes is provisional; preserve the five existing modes. | **v0.10.0:** Tip/split, missing-base and sequential changes, percentage points, explicit markup versus margin. |
 
 ### Time — 3 tools

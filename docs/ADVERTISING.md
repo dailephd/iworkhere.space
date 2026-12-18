@@ -117,15 +117,20 @@ Verification does not require live ads. These identifiers are public configurati
 
 ## Page eligibility
 
-Seventeen registered utilities set `adsEligible: false` for page-level AdSense
-injection: Password Generator, Base64 Encoder / Decoder, URL Encoder /
-Decoder, JWT Decoder, Regex Tester, Hash Generator, Text Diff, Markdown /
-HTML Converter, Text / HTML Converter, (v0.6.0 B1) Timestamp / Date
-Converter, (v0.6.0 B2) Age Calculator, (v0.6.0 B3) Percentage Calculator,
-(v0.7.0 B1) Temperature Converter, (v0.7.0 B2) Volume Converter and Area
-Converter, (v0.7.0 B3) Speed Converter and (v0.7.0 B4) Data Storage Converter.
-The general Calculator keeps its inherited default eligibility. UUID Generator omits the flag, so it retains default eligibility
-subject to the deployment gate. All 35 utility routes are excluded from TinyAdz.
+In v0.9.0, 27 of 45 registered utilities explicitly set `adsEligible: false`
+for page-level AdSense injection. The v0.5.0 exclusions are Password Generator,
+Base64 Encoder / Decoder, URL Encoder / Decoder, JWT Decoder, Regex Tester,
+Hash Generator, Text Diff, Markdown / HTML Converter and Text / HTML Converter.
+v0.6.0 adds Timestamp / Date Converter, Age Calculator and Percentage Calculator
+(12 total). v0.7.0 adds Temperature, Volume, Area, Speed and Data Storage
+Converters (17 total). v0.8.0 adds Pressure, Energy, Power, Fuel Economy and
+Angle Converters (22 total). v0.9.0 adds EXIF Viewer / Remover, Image-to-Text,
+Background Remover, MP4-to-MP3 and Currency Converter (27 total).
+The general Calculator and UUID Generator omit the flag and retain their
+inherited default eligibility subject to the deployment gate. The other 18
+registered tools are candidates for the manual AdSense frame, not evidence of
+site approval or authorization to serve. All 45 utility routes are excluded
+from TinyAdz.
 Registry tests assert eligibility by tool identity, never by list position. Both providers use the shared document
 navigation policy when they are effectively enabled.
 
@@ -149,7 +154,7 @@ The implementation uses manual units only. Auto ads may inject independently of 
 
 ## Activation and placement
 
-Only exact `NEXT_PUBLIC_ADSENSE_ENABLED=true` in a production build activates ads, and then only within the eligible tool-page frame when the shared support form is disabled. A deployment whose `VERCEL_ENV` is anything but `production` (for example a Vercel preview) serves no ad script, slot, label or reserved wrapper even with that flag, because the server gate denies it. `VERCEL_ENV` must therefore be present, as Vercel supplies it, in both build and runtime for the preview guard to apply. Absent/other values, development, normal CI, default Playwright and container validation render no ad slot, script, initialization or empty placeholder. Public flags are build-time settings; rebuild after changing them. Tests never click or contact live ads.
+Only exact `NEXT_PUBLIC_ADSENSE_ENABLED=true` in a production build activates ads, and then only within the eligible tool-page frame when the shared support form is disabled. A deployment whose `VERCEL_ENV` is anything but `production` (for example a Vercel preview) serves no ad script, slot, label or reserved wrapper even with that flag, because the server gate denies it. `VERCEL_ENV` must therefore be present, as Vercel supplies it, in both build and runtime for the preview guard to apply. A supplied non-production `VERCEL_ENV` (including an empty value) denies serving. An absent `VERCEL_ENV` retains the standalone flag-plus-`NODE_ENV` behavior described above. Development, normal CI, default Playwright and container validation use disabled advertising defaults and render no ad slot, script, initialization or empty placeholder. Public flags are build-time settings; rebuild after changing them. Tests never click or contact live ads.
 
 One Next Script, page-composed once with `afterInteractive` and `crossOrigin=anonymous`, loads Google's client script on an eligible tool page. Header/right slots reuse one client component and initialize each visible element at most once; width observation defers the hidden right slot. Errors use safe logging and cannot break rendering.
 
@@ -268,9 +273,11 @@ checked before tests run. Each result belongs to its own mode.
 The unit contracts cover frame and slot eligibility, initialization and
 tool-error fallback. Browser contracts cover invalid routes, support
 suppression, placement, absence of reserved space, provider failure and
-navigation privacy boundaries, including all twenty-two ineligible tools of v0.8.0 (seventeen in v0.7.0, thirteen at its B1 checkpoint, twelve in v0.6.1).
-The five v0.8.0 converters are `adsEligible: false`, and all 40 tool routes stay
-outside TinyAdz eligibility. Both live advertising providers remain disabled.
+navigation privacy boundaries. The v0.9.0 registry guard identifies 27 excluded
+tools (22 in v0.8.0, 17 in v0.7.0, 13 at its B1 checkpoint, 12 in v0.6.1),
+and the TinyAdz browser guard enumerates all 45 utility routes. The five v0.8.0
+converters remain `adsEligible: false`. Both live advertising providers remain
+disabled under the documented release configuration.
 The 2026-10-27 controlled layout review used three tools at 1280x720 and
 390x844 and recorded the labeled top unit, desktop rail and no horizontal
 overflow. The container gate uses disabled advertising defaults and verifies

@@ -1,10 +1,11 @@
 # Changelog
 
-## v0.9.0 — Advanced Utilities
+## v0.9.0 — Advanced Utilities — 2026-12-17
 
 The public application package is `0.9.0`. Dashboard and Reporting use their
-independent `0.1.0` versions. See [project status](docs/project-status.md) for
-the release and deployment records.
+independent `0.1.0` versions. Published as [GitHub Release v0.9.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.9.0).
+See [project status](docs/project-status.md#v090-advanced-utilities) for the separate
+release and deployment records.
 
 ### Added
 
