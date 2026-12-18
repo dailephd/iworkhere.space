@@ -4,6 +4,11 @@
 
 For v0.9.0, see [architecture](architecture.md#v090-advanced-utility-boundaries) for shared boundaries, [advanced utility contracts](modules/AdvancedUtilities.md) for file operations, [OCR](modules/ImageOcr.md) and [Currency](modules/CurrencyConverter.md) for their module contracts, [testing](TESTING.md#v090-private-acceptance) for evidence scope, and [deployment](DEPLOYMENT.md#v090-worker-preparation-and-distribution) for preparation and distribution.
 
+For planned improvements to all 45 existing tools, start with the
+[upgrade program](ROADMAP.md#existing-tool-upgrade-program) and
+[tool-by-tool product review](UTILITY_UPGRADES.md). These are public product
+scope and research; version implementation plans remain private.
+
 ### docs/modules/CalendarDate.md
 
 **Summary:** v0.6.0 B1 private Gregorian calendar primitive for Time tools:
@@ -234,7 +239,10 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The current application source is v0.8.0. GitHub Release and deployment
+The current application source is v0.9.0, published and deployed on 2026-12-17.
+It has 45 tools, eight categories, 13 converters, four operational workflows
+and 64 canonical sitemap URLs. Post-release cleanup is owner-confirmed complete;
+v0.10.0 Image Format and Export is planned next. GitHub Release and deployment
 records are verified separately. v0.8.0 was published on 2026-12-14 and v0.7.0
 on 2026-12-12. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
@@ -263,7 +271,7 @@ and 45 sitemap URLs. The historic pre-redesign inventory had 18 tools and
 30 URLs after About and Contact, up from 28 in v0.4.1. The v0.4.1 release
 introduced homepage category sections, Calculator keyboard equals, the earlier
 appearance system and the converter category migration. The current Home is a
-searchable catalog of 40 tools and the current appearance system offers seven
+searchable catalog of 45 tools and the current appearance system offers seven
 palettes (six with Light/Dark/System plus fixed-dark One Dark). See `CHANGELOG.md`, `project-status.md` and
 `ROADMAP.md`. Current category ownership is described in `modules/Category.md`;
 homepage membership in `components/HomeClient.md`; and appearance behavior in
@@ -345,6 +353,16 @@ Releases; v0.4.2 and v0.4.3 were published on 2026-10-20 and 2026-10-21.
 Production activation and deployment state are tracked separately. Completed
 v0.4.3 source and later maintenance are on master. v0.4.4 is the implemented and validated
 site-quality release source. The v0.5.0 source includes the subsequent catalog expansion.
+
+### UTILITY_UPGRADES.md
+
+**Summary:** Product review of all 45 released tools and four operational workflows,
+with proposed useful upgrades, current-versus-planned distinctions, competitive
+evidence and acceptance boundaries. Includes the image input/output direction matrix.
+**When to read:** When selecting or refining an existing-tool upgrade and checking
+whether the current tool or an operational workflow already solves the task.
+**Relations:** ROADMAP.md owns version sequence, scope and acceptance. This review
+supplies product rationale; it does not replace a private implementation plan.
 
 ### reports/HISTORY_REWRITE_2026-12-13.md
 
@@ -734,3 +752,4 @@ Historical v0.4.4 Batch 5 specifications:
 - `modules/TaskGuide.md`: the four authored task guides, their queries and editorial rules.
 - `components/TaskGuidePage.md`: the presentation-only guide detail component and its props.
 - `reports/V0_4_4_SITE_QUALITY_IMPLEMENTATION_REPORT.md`: v0.4.4 Batch 6 whole-site acceptance report: boundary evidence, mode-specific gates, container diagnosis and remaining release gates (not release readiness).
+

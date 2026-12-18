@@ -4,9 +4,15 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current application version is `0.8.0` — Converter Utility Expansion
-(Wave 2). Deployment and numbered GitHub Release publication are tracked
-separately: v0.8.0 was published and deployed on 2026-12-14,
+The current application version is `0.9.0` — Advanced Utilities, published and
+deployed on 2026-12-17. It contains 45 tools, eight categories, 13 converters,
+four operational workflows and 64 canonical sitemap URLs. The owner confirmed
+post-release cleanup complete. The next product phase is the
+[existing-tool upgrade program](#existing-tool-upgrade-program), beginning with
+v0.10.0 Image Format and Export. These upgrades are planned, not implemented.
+
+Deployment and numbered GitHub Release publication are tracked separately:
+v0.8.0 was published and deployed on 2026-12-14,
 v0.7.0 on 2026-12-12,
 v0.6.1 on 2026-12-09,
 v0.6.0 on 2026-12-05 and
@@ -894,7 +900,7 @@ the implementation was reconciled against its public specifications. See
 
 ## Version 0.9.0 — Advanced Utilities
 
-**Status: implemented and accepted within the desktop scope.** The v0.9.0 release scope includes 45 tools, eight categories, thirteen converters, 64 canonical sitemap URLs and 27 explicitly advertising-ineligible tools. The [third-party notices](../THIRD_PARTY_NOTICES.md) record the distribution materials and terms.
+**Status: published and deployed 2026-12-17.** The [v0.9.0 release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.9.0) includes 45 tools, eight categories, thirteen converters, 64 canonical sitemap URLs and 27 explicitly advertising-ineligible tools. The [third-party notices](../THIRD_PARTY_NOTICES.md) record the admitted distribution materials and terms. Publication and production verification are recorded in [project status](project-status.md#v090-advanced-utilities).
 
 - **EXIF Viewer / Remover** inspects supported metadata in baseline JPEGs and
   verifies the rewritten bytes before offering a download. It preserves image
@@ -903,16 +909,282 @@ the implementation was reconciled against its public specifications. See
   locally using an exact same-origin worker, engine and language dataset.
 - **Currency Converter** uses ECB reference rates, exact local arithmetic and
   disclosures for the rate date, acquisition time and freshness.
-- **Background Remover** uses the privately qualified
-  U2NETP candidate. Public redistribution, conversion provenance
-  and model attribution remain subject to owner review.
-- **MP4-to-MP3** uses the privately qualified
-  reduced FFmpeg/LAME candidate. Private recipient reconstruction is complete. Public distribution, terms and source delivery remain subject to owner review.
+- **Background Remover** uses the owner-admitted U2NETP artifact with its
+  attribution and license. Conversion-provenance and dataset uncertainty remain
+  recorded; this roadmap does not reopen the completed release admission.
+- **MP4-to-MP3** uses the reduced FFmpeg/LAME engine with published notices,
+  corresponding source and recipient relinking materials.
+- **HEIC Converter** uses the admitted `heic-to 1.5.2-rebuild.1` replacement
+  with published source and recipient materials. Historical source correspondence
+  for the previous decoder remains a separate remediation obligation.
 
 Earlier Priority A+B planning deferred the four file utilities because of their
 heavier processing and runtime requirements. They were later assigned to v0.9.0.
 
-Independent utility, integration and private runtime evidence is recorded in [TESTING.md](TESTING.md). The [deployment documentation](DEPLOYMENT.md) tracks distribution prerequisites and the manual development preparation.
+Independent utility, integration and runtime evidence is recorded in [TESTING.md](TESTING.md). The [deployment documentation](DEPLOYMENT.md) tracks distribution verification and development preparation.
+
+## Existing-tool upgrade program
+
+**Status: planned, following completed v0.9.0 release and owner-confirmed cleanup.**
+The [45-tool review](UTILITY_UPGRADES.md) records each tool's released capability,
+useful upgrade, competitive precedent and observable acceptance boundary. The
+program deepens existing tools and four operational workflows. It does not
+increase the catalog for its own sake or imply that these features are unique.
+
+Prioritize complete tasks: prepare a logo/icon package, satisfy a file's selected
+requirements, assemble readable documents, inspect data without changing it,
+and export calculations with units and assumptions. SVG/ICO conversion is the
+first delivery because it addresses a concrete current gap. Privacy, basic
+conversion and tool chaining already exist both here and elsewhere; practical
+controls and predictable output must make the improvements worthwhile.
+
+The existing upload-preparation workflow already supports byte/dimension limits,
+HEIC Photos to PDF already batches photos, PDF Packet already selects/reorders
+pages, and PDF Pages for Slides already supports per-image byte limits. Extend
+and expose those owners rather than recreate them. Preserve existing tool URLs,
+simple modes, registry boundaries, precision, privacy, worker lifecycle and
+advertising eligibility unless a later version explicitly changes a contract.
+
+| Planned version | Product outcome | Existing tools covered |
+| --- | --- | ---: |
+| v0.10.0 — Image Format and Export | SVG/ICO/BMP interoperability, exact output layout and batch image downloads | 4 |
+| v0.11.0 — Document and Image Finishing | Print layout, scan assembly, reviewed OCR, metadata comparison and mask correction | 8 |
+| v0.12.0 — Developer and Text Workflows | File verification, structured exports and precise data/text inspection | 14 |
+| v0.13.0 — Applied Unit Conversion | Mixed measurements, table conversion and explicit real-world assumptions | 12 |
+| v0.14.0 — Time, Calculation and Rate Records | Duration lists, named zones, calculation sheets and dated currency exports | 6 |
+| v0.15.0 — Media Extraction Controls | Chosen track/segment and qualified audio output options | 1 |
+
+All 45 tools have an assignment. Version scope is public product direction;
+private implementation plans are prepared only when that version begins.
+Preserve earlier versions and unrelated Version-TBD work. A failed feasibility
+check must return its specific unresolved capability for a planning decision,
+without silently dropping scope or reclassifying an unimplemented feature as done.
+
+### Common acceptance and exclusions
+
+- Match actual output bytes, dimensions, page/frame order and selected constraints;
+  state when a requested combination cannot be achieved.
+- Preserve source input and show loss or interpretation before export. Batches
+  need per-item failures, stable names, bounded memory and cancellation.
+- Keep file and text content local; retain existing privacy and security policies.
+  Currency may acquire shared reference data, while entered amounts stay local.
+- Keep simple single-item controls usable. Add advanced modes progressively;
+  no new universal tool engine, site redesign, account system or paid service.
+- Use current bounded my-dev-kit retrieval and complete only affected contracts
+  before implementation. Qualify each new codec, dataset, browser behavior and
+  changed distribution artifact; do not repeat accepted qualification of unchanged bytes.
+- Verify independent utility behavior before assembled integration and browser/
+  package acceptance. Required hosted checks remain mandatory on their actual commits.
+- Use existing aggregate events and real worked examples to evaluate use. No
+  claim of search demand, conversion uplift or AdSense approval follows from this plan.
+- Keep per-batch cleanup and version closeout mandatory under the existing
+  [storage lifecycle](#planned-operational-maintenance--development-storage-lifecycle).
+
+## Version 0.10.0 — Image Format and Export
+
+**Status: planned; next implementation version.**
+
+### Goal and scope
+
+Make Image Converter, Image Resizer, Image Compressor and HEIC Converter produce
+files ready for their intended destination. Add the following explicit directions:
+SVG to PNG/JPEG/WebP; selected ICO frame to PNG/JPEG/WebP; PNG/JPEG/WebP to
+multi-size ICO; a qualified 24/32-bit BMP input subset; and explicit opaque
+24-bit BMP output. The [format direction matrix](UTILITY_UPGRADES.md#image-conversion-directions)
+owns the distinction between reading, writing and later qualification.
+
+Add fit/crop/pad, a manual focal point, no-upscale control and named output sizes.
+Provide a logo/icon export package within the existing tool/workflow surfaces.
+Make existing upload-target processing accessible from the image tools, adding
+explicit locked constraints, a quality floor, preview and a bounded sequential
+image queue. Add bounded sequential HEIC
+batch image outputs and ZIP delivery, reusing the admitted decoder. These are
+new image downloads; the existing HEIC-to-PDF workflow remains operational.
+
+### Dependencies and acceptance
+
+Qualify SVG rendering, fonts/unsupported resources, ICO frame encodings, BMP
+variants and ZIP output under current browser/security constraints. Validate
+actual encoded format, dimensions, alpha/background, requested frames and byte
+limits with independent readers. An impossible target is a clear refusal, not
+silent degradation. Reuse current image processing and upload verification;
+preserve cancellation, route-exit cleanup, names and individual errors.
+
+### Exclusions
+
+No raster-to-SVG wrapper presented as vectorization, universal TIFF/RAW/PSD
+support, animation preservation, HEIC encoding, unqualified AVIF/JPEG XL codec,
+model replacement or new public category. True tracing and heavier formats
+remain named qualification work below. No automatic claim that meeting file
+limits guarantees acceptance by an external application or website.
+
+## Version 0.11.0 — Document and Image Finishing
+
+**Status: planned.**
+
+### Goal and scope
+
+Upgrade Merge PDF, Split PDF, Images to PDF, PDF to JPG/PNG, Compress PDF,
+EXIF Viewer/Remover, Image to Text and Background Remover. Reuse current packet
+and slide workflows. Add visual page ordering, duplex-scan interleaving,
+named split groups and ZIP downloads; A4/Letter/Legal/custom paper, margins,
+fit/crop and contact sheets; and exact pixel-size page export.
+
+Add metadata before/after comparison, bounded cleaning batches and qualified
+PNG/WebP metadata removal. Add OCR crop/rotate, editable review with uncertain
+regions, selected-page PDF OCR and a small measured language expansion. Add
+erase/restore, undo, edge preview and chosen backgrounds to the existing mask.
+Extend Compress PDF's existing suitability/no-reduction feedback with an optional
+maximum-byte check, measured pass/not-met status and useful next-step links.
+Retain lossless processing without promising that every byte target can be met.
+Lossy scan optimization remains separately qualified future work.
+
+### Dependencies and acceptance
+
+Use admitted image-format/layout capabilities from v0.10.0 and existing PDF,
+OCR and background-removal boundaries. Check physical page geometry, selected
+order, interleaving mismatches, archive contents, metadata preservation/removal
+and edited alpha. Freeze language choices and accuracy/resource criteria before
+implementation; PDF input requires rendering before OCR. Preserve the current
+JPEG byte-level removal semantics and identify retained orientation/profile data.
+
+### Exclusions
+
+No universal PDF editor, silent rasterization, handwriting/translation promise,
+model replacement, assumed perfect OCR, unrestricted batch size or new heavy
+offline-cache claim. Searchable-PDF generation, table reconstruction, target-byte
+PDF splitting and lossy PDF optimization remain separately qualified work.
+
+## Version 0.12.0 — Developer and Text Workflows
+
+**Status: planned.**
+
+### Goal and scope
+
+Upgrade all nine Developer and five Text tools in the [tool review](UTILITY_UPGRADES.md).
+Prioritize file checksum verification/manifests, binary Base64, print-ready
+structured QR exports, exact-token JSON diagnostics/comparison, query/form-data
+inspection, collision-aware bulk slugs, HTML table/link extraction and invisible-
+character/text-budget diagnosis. Extend diff precision and downloadable results;
+add explicit GFM conversion, passphrases, UUID v7 inspection, JWT claim timelines
+and local regex case packs with literal replacement preview.
+
+### Dependencies and acceptance
+
+Retain current strict parsers, JSON token fidelity, grapheme counting, secure
+randomness, worker bounds and unverified JWT status. Independently verify raw
+file bytes, checksums, QR payload/geometry, UUID fields, exact comparison and
+ordered duplicate query parameters. Exported rows need explicit quoting,
+spreadsheet interpretation and collision semantics. Qualify any incremental
+hash engine, passphrase word list and inert Markdown preview before admission.
+
+### Exclusions
+
+No password/token retention, signing or key retrieval, server-side file processing,
+automatic URL fetching, executable regex replacement, dynamic QR redirect
+service, general code execution or silent content normalization. No migration
+to a generic developer-workflow framework.
+
+## Version 0.13.0 — Applied Unit Conversion
+
+**Status: planned.**
+
+### Goal and scope
+
+Upgrade the twelve non-currency converters: mixed length and mass measurements;
+temperature reading/change modes; named cooking-measure systems and recipe
+volume scaling; dimensions-to-area totals; running pace; transfer-time estimates;
+absolute/gauge pressure; entered energy/runtime/cost and appliance-use worksheets;
+trip fuel/cost comparison; and degrees/minutes/seconds.
+
+Add bounded paste/table conversion with original input, interpreted units,
+per-row errors and export. Extend the existing exact arithmetic only where
+appropriate, with explicit compatibility treatment for older Length/Weight
+behavior. Tool-specific assumptions remain visible rather than hidden in a
+universal unit parser.
+
+### Dependencies and acceptance
+
+Preserve exact defining factors and label rounded/estimated outputs. Test mixed
+unit carries, fractions, reciprocals, zero/negative domains, temperature intervals,
+pressure references, decimal/binary prefixes and aggregate rounding against
+independent examples. Tables preserve row order and never silently discard errors.
+Share presentation only where repeated behavior justifies it.
+
+### Exclusions
+
+No live tariffs/fuel prices, location or altitude inference, route service,
+ingredient-density assumptions, emissions or fitness prediction, survey-grade
+accuracy claim, universal conversion framework or Currency provider change.
+
+## Version 0.14.0 — Time, Calculation and Rate Records
+
+**Status: planned.**
+
+### Goal and scope
+
+Upgrade Time Arithmetic with duration lists, seconds and decimal-hour export;
+Timestamp/Date Converter with named-zone table conversion; Age Calculator with
+milestones and optional local tables; Calculator with a local calculation sheet
+and deliberate sharing; Percentage Calculator with reverse/sequential/percentage-
+point modes; and Currency Converter with a dated batch export and bounded
+historical-date acquisition from the existing ECB source.
+
+### Dependencies and acceptance
+
+Keep durations separate from wall-clock times. Freeze named-zone data freshness,
+range and daylight-saving ambiguity behavior; preserve existing offset mode.
+Retain calendar-anniversary rules and old calculator shared-link reading while
+making new entry local by default. One currency batch uses one rate snapshot;
+date fallback must be visible and chosen. Verify formulas, inverse singularities,
+rounding, missing rates, date boundaries and downloadable records independently.
+
+### Exclusions
+
+No calendar/scheduling service, legal-age determination, jurisdictional tax rules,
+transaction-rate quote, account/history backend, arbitrary expression execution
+or guessed locale/time-zone interpretation. Exact decimal/fraction calculator
+semantics require a separate explicit contract before replacing existing arithmetic.
+
+## Version 0.15.0 — Media Extraction Controls
+
+**Status: planned.**
+
+### Goal and scope
+
+Extend MP4-to-MP3 with supported-track selection, a chosen start/end segment,
+local preview and a small set of speech/music output presets. Preserve the
+existing simple conversion mode and bounded local processing.
+
+### Dependencies and acceptance
+
+Qualify every new command/option on the exact reduced engine, not an upstream
+full-build feature list. Independently check selected track, channels, sample
+rate, bitrate and segment duration/completeness, including cancellation and
+failure withholding. Preserve source/relink delivery for any changed artifacts.
+
+### Exclusions
+
+No streaming-site download, URL ingestion, general video editor, unlimited media
+size or arbitrary FFmpeg command surface. Other containers/codecs require their
+own useful-task evidence and engine/resource/distribution qualification.
+
+## Upgrade qualifications — Version TBD
+
+Keep these explicit follow-ons without representing them as supported or making
+them blockers for unrelated upgrades:
+
+- TIFF selected-page conversion; animation-aware GIF/APNG/WebP; useful AVIF,
+  JPEG XL, PSD/RAW pairs; and HEIC output, each with a defined format subset.
+- Actual PNG/JPEG logo tracing to SVG, with approximation/detail controls;
+  never substitute a raster embedded in SVG for vector output.
+- OCR table reconstruction/searchable PDFs, target-byte/bookmark PDF splitting,
+  embedded-image extraction and explicitly lossy scanned-PDF optimization.
+- New automatic segmentation models and broader media codecs only after a
+  measured improvement justifies their resource and distribution costs.
+
+The version-level decision must name supported behavior, realistic limits,
+failure handling and the evidence needed before assigning any of these items.
 
 ## Planned operational maintenance — persistent isolated staging
 
@@ -1221,7 +1493,19 @@ v0.7.0  Converter Utility Expansion (Wave 1)
         ↓
 v0.8.0  Converter Utility Expansion (Wave 2) (released 2026-12-14)
         ↓
-v0.9.0  Advanced Utilities (private candidate, distribution blocked)
+v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complete)
+        ↓
+v0.10.0 Image Format and Export (planned)
+        ↓
+v0.11.0 Document and Image Finishing (planned)
+        ↓
+v0.12.0 Developer and Text Workflows (planned)
+        ↓
+v0.13.0 Applied Unit Conversion (planned)
+        ↓
+v0.14.0 Time, Calculation and Rate Records (planned)
+        ↓
+v0.15.0 Media Extraction Controls (planned)
 ```
 
 Items under **Planned work — Version TBD** remain outside this sequence until explicitly assigned.
@@ -1302,12 +1586,18 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint: v0.8.0 delivers the second converter wave (40 tools, seven
-categories, 58 sitemap URLs). It was published, deployed and accepted in
-Production on 2026-12-14; see [project status](project-status.md).
-v0.7.0 was published, deployed and closed out on 2026-12-12.
-The [unpublished v0.9.0 candidate](#version-090--advanced-utilities) implements
-Currency Converter, which was assigned to the first independent implementation wave.
+Current checkpoint (2026-12-17): v0.9.0 is published and deployed, and the owner
+has confirmed cleanup complete. Review the [existing-tool upgrade inventory](UTILITY_UPGRADES.md),
+then prepare the private v0.10.0 Image Format and Export implementation plan
+using current bounded repository retrieval. Qualify the specified format
+directions and affected workflow contracts before freezing implementation.
+This roadmap update authorizes product planning; it does not claim that any
+new tool behavior, codec or later version is implemented or release-ready.
+
+Previous checkpoint: v0.8.0 delivered the second converter wave (40 tools,
+seven categories, 58 sitemap URLs) on 2026-12-14. v0.7.0 was published,
+deployed and closed out on 2026-12-12. Currency was subsequently delivered
+in v0.9.0.
 
 Previous checkpoint (2026-12-10, historical): v0.6.1 is published, and closeout documentation was integrated by PR #76. Do not reopen maintenance or repeat cleanup/qualification. P0 architecture retrieval was admitted with notes, and the first converter wave is assigned to v0.7.0 under the frozen implementation plan. The next implementation action is B1 — Temperature Converter, after baseline and plan integration verification. Preserve residual ledger obligations and storage controls. Staging must be established before requiring another authenticated Preview gate. No production release or external resource provisioning is authorized by this planning record.
 
@@ -1411,3 +1701,4 @@ Historical status note (2026-10-27): v0.4.4 Batch 5 (four task guides, the `/gui
 ## Production status of the sitewide refresh
 
 The sitewide redesign (searchable 18-tool Home, working browser-local workflows, interactive Guide finder, 36 canonical URLs, seven art-directed palettes) shipped through PR #51 within v0.4.4. The separate A3 test patch remains unintegrated. The workflows supersede the four original manual task guides. The v0.5.0 source extends that catalog. The v0.6.0 scope was subsequently implemented and published; its original ordering remains unchanged.
+
