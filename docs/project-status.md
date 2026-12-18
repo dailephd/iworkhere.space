@@ -5,6 +5,14 @@
 
 ## v0.9.0 Advanced Utilities
 
+**Published and deployed 2026-12-17.** [PR #86](https://github.com/dailephd/iworkhere.space/pull/86)
+merged as [`a74f4392792c34530fb89cd2f23529c1d8d579b0`](https://github.com/dailephd/iworkhere.space/commit/a74f4392792c34530fb89cd2f23529c1d8d579b0).
+The [v0.9.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.9.0)
+was published at 20:31:19 UTC. The release Production deployment is
+[`dpl_6RCv5cjmXFzMb2RhZYD8VLe18tVx`](https://vercel.com/dailephds-projects/iworkhere-space/6RCv5cjmXFzMb2RhZYD8VLe18tVx)
+at the same commit; later documentation commits may advance master without
+changing the numbered release identity.
+
 The public application source package is `0.9.0`. It contains 45 tools, eight
 categories, 13 converters, 64 canonical sitemap URLs and 27 advertising-ineligible
 tools. The [changelog](../CHANGELOG.md) lists the five new utilities and the
@@ -14,6 +22,27 @@ defines exact distribution verification and the separate historical obligation.
 The [GitHub Releases page](https://github.com/dailephd/iworkhere.space/releases)
 records publication. The [production site](https://iworkhere.space) has its
 own deployment record under the Vercel project.
+
+The completed release admitted the exact U2NETP model, reduced FFmpeg/LAME
+engine and `heic-to 1.5.2-rebuild.1` replacement with their notices and delivery
+materials. The release verification reported real Background Remover,
+MP4-to-MP3 and HEIC-to-PNG processing, runtime/material byte checks, catalog
+checks and the service-worker generation transition. Earlier private-candidate
+distribution holds are historical. U2NETP provenance/dataset uncertainty stays
+recorded; historical HEIC source correspondence remains a separate obligation
+through the [contact page](https://iworkhere.space/contact).
+
+### Next product work
+
+The owner confirmed post-release cleanup complete on 2026-12-17.
+The [existing-tool upgrade program](ROADMAP.md#existing-tool-upgrade-program)
+reviews all 45 tools and the four operational workflows. Its next version is
+v0.10.0 Image Format and Export: SVG/ICO/BMP directions, output layout and batch
+image delivery. [The product review](UTILITY_UPGRADES.md) distinguishes existing
+capability, planned improvements and qualification-dependent follow-ons.
+No proposed upgrade is implemented by this documentation update. The next
+implementation prerequisite is a private v0.10.0 plan based on current bounded
+repository retrieval and format qualification.
 
 ## v0.8.0 Converter Utility Expansion (Wave 2)
 
@@ -1495,3 +1524,4 @@ with the controlled ignored inventory. Native Next traces showed a
 local timing procedure is documented in TESTING.md. DEF-12 remains open
 for the active workspace and exact mechanism. Existing builds and historical
 evidence were preserved.
+
