@@ -24,6 +24,201 @@ October 5 and October 15, 2026 had zero retained raw events, zero daily
 samples and no completion markers. That evidence does not establish lost
 event-bearing rollups. The Track B batch snapshots below are historical.
 
+## First-party observability improvement program
+
+**Status: planned, 2026-12-18.** The v0.9.0 production baseline and
+[product roadmap](ROADMAP.md#planned-operational-maintenance--first-party-observability)
+remain separate from this proposed work.
+
+The application-owned measurement, Neon storage, private Dashboard and
+authenticated aggregate Reporting MCP are the primary sources for product
+usage and operational diagnosis. Vercel Web Analytics is supplemental
+traffic evidence, not a required analytics backend or a source of truth for
+tool executions. Its plan-dependent history and custom-event restrictions
+are reasons to improve the existing first-party system, not to buy another
+analytics service. Vercel infrastructure/log evidence is a separate source:
+use it to corroborate operational health when available, never as the only
+evidence of successful ingestion or as a substitute for browser metrics.
+
+The December 18 connection check established that aggregate MCP reporting
+and Vercel Analytics reads work. Navigation and page-view totals differ;
+recent recorded executions are sparse relative to opens, and the reporting
+health classifier still returns `INSUFFICIENT_EVIDENCE`. The causes are not
+established. Search Console and GA4 reads through the optional third-party
+connector were subscription-blocked, not evidence of zero search traffic.
+Private live traffic counts, query records and account details remain in
+protected reporting, not in this public repository.
+
+### OBS-1 — Event correctness and product usage
+
+Audit every currently registered tool and workflow against its actual UI
+operation and existing observability facade. The baseline has 45 tools.
+Maintain a registry-derived coverage inventory and independent per-tool
+assertions; an imported tracking function is not a coverage witness.
+
+- Define route arrival and tool-open semantics once, retaining the A1
+  `ToolClientFrame` owner. Specify reload, client navigation, remount,
+  back/forward, hydration, retry and service-worker transition behavior.
+  Eliminate duplicate automatic opens without dropping genuine revisits.
+- Define meaningful tool operation attempts and terminal outcomes (success,
+  failure, cancellation, no-result where meaningful) for each tool family.
+  Preserve the existing meaning of `tool_executed`; do not relabel historical
+  counts or count typing, validation errors, repeated renders or progress
+  updates as successful executions. Distinguish automatic calculations from
+  explicit submissions. Count a batch at its declared operation granularity,
+  not as an undocumented mix of item and batch counts.
+- Add only justified, closed-enum operation/feature and result-action signals,
+  including copy/download/export where applicable. Use coarse duration buckets
+  if useful and independently validated. No free-form values or input-derived
+  metadata. One logical operation settles once; any retry-deduplication
+  identifier must be operation-scoped, unlinkable to users, short-lived and
+  excluded from report output. Define retry/drop behavior before adding any
+  transport fields.
+- Keep ordinary local/CI/Preview measurement disabled or isolated in the
+  existing synthetic staging contract. Separate explicitly authorized live
+  probes from ordinary production activity using server-validated provenance;
+  do not trust a browser-supplied environment or exclusion label. Preserve
+  old rows without trustworthy provenance as unknown. Ordinary anonymous
+  production activity is not proof of a human visitor; never claim perfect
+  bot or owner-activity separation.
+
+Acceptance: independent synthetic and packaged-browser journeys account for
+the exact expected route/open/attempt/outcome/action event multiset, including
+cancellation, retry, same-document exit, stale results, reload and multiple
+operations. Confirm recorded aggregate counts in isolated persistence, privacy
+canaries and disabled/default paths. All current tools have a verified mapping
+or an explicit justified non-applicable event. No new live fake traffic or
+production credentials in test fixtures.
+
+### OBS-2 — Collection integrity and production health
+
+Extend the existing measurement and diagnostic owners, migration/maintenance
+contracts and schema 003 collector rather than create a parallel monitoring
+database.
+
+- Add explicit ingestion availability and safe accepted/rejected/failed
+  operation counters with bounded reason categories, plus freshness, coverage
+  intervals and collector checkpoints. Do not persist request contents, headers,
+  raw provider errors or high-cardinality identifiers. Separate measurement
+  events, diagnostic records and independent monitoring evidence.
+- Investigate current scheduled collection gaps, provider permission/retention
+  failures, lost events and the execution/open discrepancy using controlled
+  evidence. Qualify a quota-aware, low-cost collection cadence that can survive
+  skipped jobs and distinguish incomplete coverage from confirmed failure.
+  Reuse protected operator scheduling and existing least-privilege roles;
+  platform-management credentials never enter public browser or MCP runtime.
+- Preserve 90-day raw metric, indefinite daily aggregate, 30-day diagnostic and
+  seven-day operational-evidence defaults until a measured retention review
+  justifies an explicit change. Retain compact versioned aggregate coverage
+  history and deployment/release markers where needed for comparisons. Define
+  late-arrival, retry/idempotency, missing-day and rollup reconciliation rules.
+  Do not backfill guessed zeros or discard raw rows before verified rollup.
+- Report latency and vitals by canonical route, viewport and release where
+  sufficiently supported; include sample counts, missingness and statistical
+  semantics. Distinguish true raw-range p75 from historical typical daily p75.
+  Compare like windows and population definitions, with a small-sample warning.
+
+Acceptance: isolated PostgreSQL and runtime fixtures demonstrate exact
+aggregation, cutoff/retention boundaries, retry/concurrent maintenance,
+partial provider coverage, missed collection recovery and permission denials.
+A live acceptance window must independently establish actual coverage before
+reporting `HEALTHY_WITH_EVIDENCE`; absent evidence remains unknown. Record
+scheduler or external-provider limits rather than weakening health semantics.
+
+### OBS-3 — Protected product analytics and reporting
+
+Extend the existing Dashboard and Reporting owners over the same persisted
+first-party aggregates. Preserve the Stytch Live MCP enrollment, token
+validation and least-privilege reader, and dashboard Vercel Authentication.
+Do not send raw event rows, diagnostic payloads, identities or credentials to
+the MCP. No new public analytics endpoints.
+
+- Present separate rankings for opens, attempts, successful executions,
+  failures/cancellations and result actions, with canonical tool/category/
+  workflow and release comparisons. Add day/week/month trends, previous-period
+  comparisons, bounded page/viewport breakdowns and coverage/freshness badges.
+- Add bounded aggregate drill-downs for all canonical tools/routes, not only
+  the current top ten. Preserve the existing seven ranges and schemaVersion 1
+  report compatibility. Qualify a new typed versioned projection or paginated
+  aggregate operation with explicit bounds and omission metadata, not arbitrary
+  SQL, timestamps or unbounded result sets.
+- Make event-based completion and action ratios explicit about numerator,
+  denominator and operation granularity. Do not label execution/open ratios as
+  visitor conversion, and do not infer unique users, sessions, journeys or
+  retention from event counts. The current no-user-identity policy remains;
+  any proposed distinct-visitor/session measurement requires a separate privacy
+  decision and evidence of necessity before collecting identifiers.
+- Display operational health separately from product usage, including measured
+  source disagreement with Vercel page views when comparable. Record source,
+  environment, window, event definition and coverage before comparison; never
+  force totals to agree or silently correct historical counts. Export bounded
+  aggregate CSV/JSON for private review without requiring a vendor subscription.
+
+Acceptance: independent fixture totals and ranking tie/limit tests, report
+schema compatibility/size bounds, authorized and denied access tests, protected
+dashboard rendering, and authenticated live aggregate reads. Empty/missing/
+unavailable are distinct from zero. No identity tracking or raw-data export.
+
+### OBS-4 — Direct Google Search Console reporting
+
+Add a server-only read-only Search Console adapter to the existing private
+reporting/collection architecture. Use the explicitly authorized property
+returned by Google's property listing and the least-privilege
+`https://www.googleapis.com/auth/webmasters.readonly` scope. Select an
+authorized service account or operator OAuth arrangement during implementation
+planning. Verify actual access; do not assume a new property, credential or
+grant already exists. Keep Google credentials in protected server configuration
+separate from browser telemetry, dashboard readers and MCP clients.
+
+Collect property/day totals and bounded aggregate page/query/device/country
+breakdowns for clicks, impressions, CTR and average position. Add sitemap
+status and quota-bounded URL inspection for canonical routes as a separate
+indexing view. No submission, site modification or indexing request is
+authorized by this read-only scope. GA4 and Bing may receive later explicit
+adapters only if their distinct value and authorization are established.
+
+Use Search Console's Pacific-time date boundaries and finalized data; label
+fresh/incomplete data separately. Persist source-specific timestamps, property,
+aggregation type, search type, collection status and pagination/coverage
+metadata with isolated least-privilege access. Re-fetch a bounded recent
+correction window idempotently; enforce quota/backoff, deadlines and retention.
+Do not manufacture missing rows, sum truncated/anonymized query rows into
+property totals or average CTR/position without the correct denominator.
+Use canonical page identities for cross-source comparisons without joining
+search queries to individual browser events. Search query text is private:
+restrict storage and access, never expose it through public pages or logs;
+any aggregate MCP exposure must have an explicit bounded privacy-reviewed
+projection and authorization.
+
+Acceptance: fixtures cover pagination, partial/final data, time boundaries,
+empty results, authentication/quota failures, duplicate/revised days,
+canonical page mapping, independent totals and permission boundaries.
+An authenticated live read from the exact property and independently checked
+Google totals establishes integration; subscription-free direct access is a
+design target, not a current connection claim.
+
+Official references: [Search Analytics query](https://developers.google.com/webmaster-tools/v1/searchanalytics/query),
+[querying search data](https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics)
+and [API usage limits](https://developers.google.com/webmaster-tools/limits).
+
+### Shared privacy, release and measurement boundaries
+
+All four milestones must preserve the existing prohibitions on user input,
+files, filenames, results, expressions, credentials, raw URLs, identity,
+cookies, IP collection and arbitrary metadata. New fields, migrations,
+retention and report scopes are additive only after the affected contracts
+and least-privilege grants are reviewed and tested. No additional service,
+paid analytics/drain, external tracking pixel, fingerprinting or provider
+subscription is selected here. No production migration, secret change,
+deployment, live synthetic test or external account provisioning is authorized
+by this documentation. Existing health and release gates remain in force.
+
+Use internal usage plus search discovery evidence alongside the
+[upgrade research](UTILITY_RESEARCH.md); neither low-volume telemetry nor
+search demand estimates alone prove visitor demand for a particular feature.
+Compare matched post-release windows and sample/coverage limits before
+changing roadmap priorities. Preserve the existing product release scopes.
+
 ## Ownership and activation
 
 Tools continue to call the observability facade. Existing analytics and logging provider interfaces select the sink. `NEXT_PUBLIC_OBSERVABILITY_ENABLED=true` explicitly selects network analytics and the sanitized RustLogProvider in early client instrumentation. Absent/other values retain local behavior; production mode alone never activates telemetry. The Neon dependency `@neondatabase/serverless@1.1.0` remains server-only; Vercel page-view analytics is independently gated below. Public flags are baked into the browser bundle: rebuild after changing them.
