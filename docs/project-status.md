@@ -34,15 +34,21 @@ through the [contact page](https://iworkhere.space/contact).
 
 ### Next product work
 
-The owner confirmed post-release cleanup complete on 2026-12-17.
-The [existing-tool upgrade program](ROADMAP.md#existing-tool-upgrade-program)
-reviews all 45 tools and the four operational workflows. Its next version is
-v0.10.0 Image Format and Export: SVG/ICO/BMP directions, output layout and batch
-image delivery. [The product review](UTILITY_UPGRADES.md) distinguishes existing
-capability, planned improvements and qualification-dependent follow-ons.
-No proposed upgrade is implemented by this documentation update. The next
-implementation prerequisite is a private v0.10.0 plan based on current bounded
-repository retrieval and format qualification.
+The owner confirmed post-release cleanup complete on 2026-12-17. The revised
+[existing-tool upgrade program](ROADMAP.md#existing-tool-upgrade-program)
+supersedes the narrow future scope introduced by PR #87. The
+[45-tool decision inventory](UTILITY_UPGRADES.md) and
+[research companion](UTILITY_RESEARCH.md) distinguish measured additional-task
+demand, parent-task evidence, provisional rankings and selected delivery scope.
+
+The next version is **v0.10.0 Calculation, Time and Geometry**, prioritizing
+scientific/fraction/ratio/graphing, named zones/date arithmetic and area/capacity
+work. The full image direction matrix, including real tracing, animation,
+TIFF/TGA/PSD/JPEG XL and a HEIC-encoding decision, is assigned across later named
+milestones. All 45 tools have upgrades; research candidates are not all shipping
+promises. No application capability changes in this documentation update.
+Implementation still starts with current bounded retrieval and a private
+version plan; accepted v0.9.0 evidence and historical obligations stay intact.
 
 ## v0.8.0 Converter Utility Expansion (Wave 2)
 
