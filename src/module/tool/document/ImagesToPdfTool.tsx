@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatImageFileBytes } from "../image/imageFile";
 import { ImageFileError } from "../image/imageFile.client";
 import { inspectImagesToPdfFile } from "./imagesToPdf.client";
@@ -17,6 +17,7 @@ const PANEL = toolSurfaceClassName("work", "space-y-4");
 const SECONDARY = "tool-action-secondary";
 
 export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "images-to-pdf");
     const [item, setItem] = useState<OrderedFileItem<ImagesToPdfSource>[]>([]);
     const [result, setResult] = useState<ImagesToPdfResult | null>(null);
     const [selecting, setSelecting] = useState(false);
@@ -78,12 +79,14 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
     function remove(id: string) { invalidate(); setItem(removeOrderedFile(item, id)); fileInput.current?.focus(); }
     async function create(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (item.length < 1 || selecting || processing || operation.current) return;
         invalidate();
         const token = generation.current;
         const abort = new AbortController(); controller.current = abort;
         setProcessing(true);
         let stage = "processing";
+        measurement.attempt();
         try {
             const work = startImagesToPdfOperation(item.map(value => value.metadata)); operation.current = work;
             const bytes = await work.promise;
@@ -95,13 +98,14 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
             const blob = new Blob([bytes.slice().buffer], { type: "application/pdf" });
             const url = URL.createObjectURL(blob); resultUrl.current = url;
             setResult({ url, filename: "images-to-pdf.pdf", pageCount: expected.length, size: blob.size });
-            trackEvent("tool_executed", { toolId, slug: "images-to-pdf" });
+            measurement.succeed();
         } catch {
             if (token !== generation.current || abort.signal.aborted) return;
+            measurement.fail();
             setError(stage === "verification" ? "The created PDF could not be independently verified. No download was kept. Try different JPEG or PNG images." : "PDF creation could not complete within the browser runtime. Try fewer or smaller images, or reload and try again.");
         } finally { if (token === generation.current) { operation.current = null; controller.current = null; setProcessing(false); } }
     }
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Images are read locally and the PDF is created in your browser. Source images are not uploaded for conversion.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="images-pdf-source-title">
             <h2 id="images-pdf-source-title" className="tool-heading">Source images</h2>
@@ -130,7 +134,7 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
         {result && <ToolSurface kind="result" aria-labelledby="images-pdf-result-title">
             <h2 id="images-pdf-result-title" ref={resultHeading} tabIndex={-1} className="font-semibold">PDF ready</h2>
             <p role="status">{result.pageCount} pages · {formatImageFileBytes(result.size)}</p>
-            <a href={result.url} download={result.filename} className="tool-action-primary">Download PDF</a>
+            <a href={result.url} download={result.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === result.url) measurement.download(); }} className="tool-action-primary">Download PDF</a>
         </ToolSurface>}
     </div>;
 }

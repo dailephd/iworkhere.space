@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { inspectWorkflowSource, runWorkflow } from "./runner.client";
 import { WorkflowClient } from "./WorkflowClient";
 import type { WorkflowRunOption, WorkflowRunResult } from "./type";
+import { trackEvent } from "@/module/observability";
 
+vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 vi.mock("./runner.client", () => ({ inspectWorkflowSource: vi.fn(), runWorkflow: vi.fn() }));
 
 let host: HTMLDivElement;
@@ -58,6 +60,11 @@ async function typeInto(id: string, value: string) {
     });
 }
 async function process() { await act(async () => { processButton().click(); }); }
+function passedValidation(option: WorkflowRunOption) {
+    option.onProgress?.({ stage: "validate", state: "passed", completed: 1, total: 7, description: "Validated" });
+}
+const identity = { workflowId: "prepare-image-for-upload" };
+const measurement = () => vi.mocked(trackEvent).mock.calls;
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -154,8 +161,11 @@ describe("WorkflowClient run lifecycle", () => {
         expect(request).toMatchObject({ slug: "prepare-image-for-upload", targetFormat: "webp", maxWidth: 800, maxHeight: 600, maxBytes: 54321 });
     });
 
-    it("offers one download link and the observed checks after a verified success", async () => {
-        vi.mocked(runWorkflow).mockResolvedValue(GOOD_RESULT);
+    it("offers one download and measures an admitted, verified success", async () => {
+        vi.mocked(runWorkflow).mockImplementation(async (_request, option) => {
+            passedValidation(option);
+            return GOOD_RESULT;
+        });
         await render();
         await chooseFile();
         await process();
@@ -163,13 +173,27 @@ describe("WorkflowClient run lifecycle", () => {
         expect(host.querySelectorAll("[data-workflow-download]")).toHaveLength(1);
         expect(link.getAttribute("href")).toBe("blob:test-1");
         expect(link.getAttribute("download")).toBe("photo-prepared.jpg");
+        await render();
+        const preventNavigation = (event: Event) => event.preventDefault();
+        document.addEventListener("click", preventNavigation, { once: true });
+        await act(async () => link.click());
+        expect(measurement()).toEqual([
+            ["workflow_opened", identity],
+            ["workflow_interacted", identity],
+            ["workflow_execution_attempted", identity],
+            ["workflow_execution_succeeded", identity],
+            ["workflow_result_download_requested", identity],
+        ]);
         expect(host.querySelector("[data-workflow-check-list]")!.textContent).toContain("Passed: Output format");
         expect(host.querySelector("[data-workflow-prepared]")!.textContent).toContain("400 x 300 px");
         expect(host.querySelector("[data-workflow-failure]")).toBeNull();
     });
 
-    it("shows specific unmet checks and no download after an unmet requirement", async () => {
-        vi.mocked(runWorkflow).mockResolvedValue(UNMET_RESULT);
+    it("shows specific unmet checks and measures only terminal failure for an unmet requirement", async () => {
+        vi.mocked(runWorkflow).mockImplementation(async (_request, option) => {
+            passedValidation(option);
+            return UNMET_RESULT;
+        });
         await render();
         await chooseFile();
         await process();
@@ -177,12 +201,17 @@ describe("WorkflowClient run lifecycle", () => {
         expect(alert.getAttribute("role")).toBe("alert");
         expect(alert.textContent).toContain("Failed: Output size in bytes. Expected at most 10, observed 4321.");
         expect(alert.textContent).toContain("No file is offered for download.");
+        expect(measurement()).toEqual([
+            ["workflow_opened", identity], ["workflow_interacted", identity],
+            ["workflow_execution_attempted", identity], ["workflow_execution_failed", identity],
+        ]);
         expect(host.querySelector("[data-workflow-download]")).toBeNull();
         expect(createObjectURL).not.toHaveBeenCalled();
     });
 
     it("aborts the run signal on Cancel and ends as cancelled with no download", async () => {
         vi.mocked(runWorkflow).mockImplementation((_request, option) => new Promise<WorkflowRunResult>(done => {
+            passedValidation(option);
             option.signal.addEventListener("abort", () => done({ ok: false, slug: "prepare-image-for-upload", outputs: [], failure: { code: "CANCELLED", stage: "convert", message: "The run was cancelled. No file was produced." } }));
         }));
         await render();
@@ -193,6 +222,9 @@ describe("WorkflowClient run lifecycle", () => {
         expect(host.querySelector("[data-workflow-status]")!.textContent).toContain("Cancelled");
         expect(host.querySelector("[data-workflow-download]")).toBeNull();
         expect(buttonNamed("Cancel")).toBeUndefined();
+        expect(measurement()).toEqual([
+            ["workflow_opened", identity], ["workflow_interacted", identity], ["workflow_execution_attempted", identity],
+        ]);
         expect(processButton().disabled).toBe(false);
     });
 

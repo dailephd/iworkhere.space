@@ -3,9 +3,9 @@
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
-import { isMarkdownDirection, type MarkdownDirection, type MarkdownErrorCode } from "./markdown.workerType";
+import { isMarkdownDirection, isMarkdownInputTooLarge, type MarkdownDirection, type MarkdownErrorCode } from "./markdown.workerType";
 import { startMarkdownOperation } from "./markdownRunner.client";
 
 const MARKDOWN_ERROR_MESSAGE = {
@@ -29,6 +29,7 @@ const HTML_ERROR_MESSAGE: Record<MarkdownErrorCode, string> = {
 };
 
 export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement {
+    const measurement = useToolMeasurement(toolId, "markdown-to-html");
     const directionId = useId();
     const inputId = useId();
     const outputId = useId();
@@ -70,11 +71,14 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
     }
 
     async function convert() {
+        measurement.interact();
         invalidate();
         if (source === "") {
             setStatus(`Enter ${inputFormat} to convert.`);
             return;
         }
+        const admitted = !isMarkdownInputTooLarge(source);
+        if (admitted) measurement.attempt();
         const operation = startMarkdownOperation(source, direction);
         pending.current = operation;
         setRunning(true);
@@ -92,6 +96,7 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
                 setStatus(MARKDOWN_ERROR_MESSAGE.cancelled);
                 return;
             }
+            if (admitted) measurement.fail();
             const category = failure instanceof Error && "category" in failure ? failure.category : null;
             setError(typeof category === "string" && Object.hasOwn(errorMessage, category)
                 ? errorMessage[category as MarkdownErrorCode]
@@ -103,7 +108,7 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
         setRunning(false);
         setOutput(result);
         setStatus("Conversion complete.");
-        trackEvent("tool_executed", { toolId, slug: "markdown-to-html" });
+        if (admitted) measurement.succeed();
     }
 
     function copy() {
@@ -119,6 +124,7 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
                 <label htmlFor={directionId} className="block text-sm font-medium">Conversion direction</label>
                 <select id={directionId} className="tool-control min-w-0 max-w-full" value={direction}
                     onChange={event => {
+                        measurement.interact();
                         const next = event.target.value;
                         if (isMarkdownDirection(next) && next !== direction) {
                             invalidate();
@@ -140,7 +146,7 @@ export function MarkdownToHtmlTool({ toolId }: ToolComponentProp): ReactElement 
                 <div className="min-w-0 space-y-1">
                     <label htmlFor={inputId} className="block text-sm font-medium">{inputFormat} input</label>
                     <textarea id={inputId} ref={inputRef} className="tool-control min-w-0 max-w-full font-mono"
-                        rows={8} value={source} onChange={event => { setSource(event.target.value); invalidate(); }} />
+                        rows={8} value={source} onChange={event => { measurement.interact(); setSource(event.target.value); invalidate(); }} />
                 </div>
                 <div className="min-w-0 space-y-1">
                     <label htmlFor={outputId} className="block text-sm font-medium">{outputFormat} output</label>

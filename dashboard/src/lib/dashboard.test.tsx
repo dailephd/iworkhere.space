@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DashboardView } from "../component/DashboardView";
 import { fixtureRepository } from "../test/fixtureRepository";
-import { dashboardModel, type DashboardData } from "./model";
+import { dashboardModel, measurementCoverageFromRow, type DashboardData } from "./model";
 import { dashboardQuery } from "./query";
 import { binTime, parseRange, rangePlan, RANGE } from "./range";
 import config from "../../next.config";
@@ -13,6 +13,33 @@ import { NextRequest } from "next/server";
 import { proxy, config as proxyConfig } from "../proxy";
 
 const now = new Date("2026-10-01T12:00:00Z");
+describe("shared measurement coverage", () => {
+    const zero = {
+        version1_count: "0", version2_count: "0", oldest_v2_raw_receipt: null, newest_v2_raw_receipt: null,
+        oldest_v2_rollup_day: null, newest_v2_rollup_day: null, missing_completed_days: "0", mismatched_completed_days: "0",
+        pending_grace_days: "0", marked_days: "1", fully_retained_from: "2026-07-04T00:00:00.000Z", range_exceeds_raw_retention: false,
+    };
+    const plan = rangePlan("24h", now);
+    const cutover = "2026-09-01T00:00:00.000Z";
+    it("distinguishes observed zero with coverage from an unavailable source or unverified era", () => {
+        expect(measurementCoverageFromRow(plan, null, cutover)).toMatchObject({ sourceStatus: "UNAVAILABLE", observed: null });
+        expect(measurementCoverageFromRow(plan, { ...zero, marked_days: "0" }, cutover).version2Status).toBe("UNAVAILABLE");
+        expect(measurementCoverageFromRow(plan, zero).version2Status).toBe("UNAVAILABLE");
+        expect(measurementCoverageFromRow(plan, zero, cutover)).toMatchObject({
+            sourceStatus: "AVAILABLE", version2Status: "AVAILABLE", currentUtcDayIncomplete: true, observed: { version2Count: 0 },
+        });
+    });
+    it("discloses mixed observations, grace and historical limits without inferring a cutover", () => {
+        expect(measurementCoverageFromRow(rangePlan("all", now), { ...zero,
+            version1_count: "4", version2_count: "8", range_exceeds_raw_retention: true,
+            pending_grace_days: "1", oldest_v2_rollup_day: "2026-09-01", newest_v2_rollup_day: "2026-09-30",
+        })).toMatchObject({
+            sourceStatus: "PARTIAL", version2Status: "PARTIAL", verifiedCutover: null,
+            observed: { mixedVersions: true, pendingGraceDays: 1, oldestVersion2RollupDay: "2026-09-01" },
+        });
+        expect(() => measurementCoverageFromRow(plan, { ...zero, newest_v2_raw_receipt: plan.end })).toThrow("invalid_result");
+    });
+});
 describe("canonical dashboard ranges", () => {
     it.each(RANGE)("accepts %s", range => expect(parseRange(range)).toBe(range));
     it.each([undefined, "", "all time", "today", "1d", "DROP TABLE", ["7d"], null])("falls back to 24h for %j", value => expect(parseRange(value)).toBe("24h"));
@@ -93,12 +120,12 @@ describe("aggregate view model", () => {
         other.vital[0].value = Infinity;
         expect(() => dashboardModel(other, plan)).toThrow("Invalid vital measurement");
     });
-    it("labels long-range percentile semantics, viewport basis and all sections", () => {
+    it("labels long-range percentile semantics and reliability as all traffic", () => {
         const plan = rangePlan("1y", now);
         const html = renderToStaticMarkup(<DashboardView plan={plan} model={dashboardModel(fixtureRepository(plan), plan)} />);
-        for (const title of ["Overview", "Performance", "Tool usage", "Reliability", "Routes", "Referrers", "Viewport class", "Recent failures", "Data freshness"]) expect(html).toContain(title);
+        for (const title of ["Overview", "Performance", "Tools and workflows", "Reliability", "Viewport class", "Recent failures", "Data freshness"]) expect(html).toContain(title);
         expect(html).toContain("unweighted median");
-        expect(html).toContain("not the full-range raw p75");
+        expect(html).toContain("full-range raw p75 is unavailable");
         expect(html).toContain("Viewport width only");
         expect(html).toContain('href="?range=all"');
         expect(html).toContain('aria-current="page"');
@@ -204,7 +231,7 @@ describe("diagnostic presentation", () => {
         const html = renderToStaticMarkup(<DashboardView plan={plan} model={dashboardModel(data, plan)} />);
         expect(html).toContain("Server runtime context");
         expect(html).toContain("Not supplied");
-        expect(html).toContain("legacy events have no diagnostic record");
+        expect(html).toContain("Legacy events have no diagnostic record");
         expect(html).not.toContain("React component stack");
     });
     it("does not claim an empty diagnostic range has detailed failures", () => {

@@ -50,7 +50,7 @@ it("updates only the current history entry for an opted-in local query", async (
     expect(window.history.length).toBe(length);
     expect(navigation.replace).not.toHaveBeenCalled();
     expect(captureError).not.toHaveBeenCalled();
-    expect(trackEvent).toHaveBeenCalledWith("tool_executed", { toolId: "example", slug: "example" });
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("tool_opened", { toolId: "example", slug: "example" });
     expect(JSON.stringify(vi.mocked(trackEvent).mock.calls)).not.toContain("private-expression");
 });
 it("removes empty query values on reset without navigating", async () => {

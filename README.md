@@ -11,6 +11,8 @@ tools. The HEIC Converter uses the rebuilt decoder with its corresponding
 source and recipient materials. See [project status](docs/project-status.md)
 and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
+The unreleased v0.10.0 candidate preserves this catalog and its four operational workflows. See [observability](docs/OBSERVABILITY.md) for candidate measurement and reporting contracts and [advertising](docs/ADVERTISING.md) for the eligibility review.
+
 v0.8.0 adds five converters to the Converters category:
 
 - **Pressure Converter**: Pa, kPa, MPa, bar, mbar, standard atmospheres, psi and

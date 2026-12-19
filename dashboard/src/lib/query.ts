@@ -1,4 +1,4 @@
-import { activitySource, dimension, isoFormat, vitalQuery } from "./aggregateQuery";
+import { activitySource, dimension, isoFormat, measurementCountQuery, measurementCoverageQuery, vitalQuery } from "./aggregateQuery";
 import type { RangePlan } from "./range";
 
 export interface Query {
@@ -11,6 +11,8 @@ export interface DashboardQuery {
     failure: Query;
     diagnostic: Query;
     freshness: Query;
+    measurement: Query;
+    measurementCoverage: Query;
 }
 export function dashboardQuery(plan: RangePlan): DashboardQuery {
     const parameter = [plan.start, plan.end, plan.today];
@@ -45,5 +47,6 @@ export function dashboardQuery(plan: RangePlan): DashboardQuery {
             ORDER BY received_at DESC, id DESC LIMIT 25`,
         parameter: parameter.slice(0, 2),
     };
-    return { activity, vital, failure, freshness, diagnostic };
+    return { activity, vital, failure, freshness, diagnostic,
+        measurement: measurementCountQuery(plan, "all", "dashboard"), measurementCoverage: measurementCoverageQuery(plan) };
 }

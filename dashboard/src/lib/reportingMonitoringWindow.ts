@@ -30,21 +30,26 @@ export function invocationCount(value: unknown, window: CollectionWindow): Map<s
         || query.filter.replace(/["\s]/g, "") !== "(route:/api/metricORroute:/api/observability/maintenance)AND(environment:production)"
         || JSON.stringify(query.groupBy)!==JSON.stringify(["requestPath","requestMethod","httpStatus"])
         || JSON.stringify(query.granularity)!==JSON.stringify({minutes:5})) return invalid();
-    const result = new Map<string, number>();
-    const data = array(row.summary, 100);
-    if (data.length >= 100) throw new Error("source_truncated");
-    array(row.data, 100);
     // Verified CLI 62.2.0 grouped counter schema. No identity dimensions.
-    for (const value of data) {
-        if (!value || typeof value !== "object" || Array.isArray(value)) return invalid();
-        const point = value as Record<string, unknown>;
-        object(point, ["requestPath", "requestMethod", "httpStatus", "vercel_function_invocation_count_count"]);
-        const path = point.requestPath, method = point.requestMethod, status = Number(point.httpStatus), amount = point.vercel_function_invocation_count_count;
-        if (!["/api/metric", "/api/observability/maintenance"].includes(String(path)) || typeof method !== "string"
-            || !/^(GET|POST|HEAD|OPTIONS|PUT|PATCH|DELETE)$/.test(method) || !Number.isSafeInteger(status) || status < 100 || status > 599
-            || typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0) return invalid();
-        const key = `${path}|${method}|${status}`; result.set(key, (result.get(key) ?? 0) + amount);
+    const dimensions = ["requestPath", "requestMethod", "httpStatus", "vercel_function_invocation_count_count"];
+    function groupedCounts(value: unknown, series: boolean): Map<string, number> {
+        const points = array(value, 100), groups = new Map<string, number>();
+        if (points.length >= 100) throw new Error("source_truncated");
+        for (const item of points) {
+            const point = object(item, series ? [...dimensions, "timestamp"] : dimensions);
+            if (series && timestamp(point.timestamp) !== window.start) return invalid();
+            const path = point.requestPath, method = point.requestMethod, status = Number(point.httpStatus), amount = point.vercel_function_invocation_count_count;
+            if (!["/api/metric", "/api/observability/maintenance"].includes(String(path)) || typeof method !== "string"
+                || !/^(GET|POST|HEAD|OPTIONS|PUT|PATCH|DELETE)$/.test(method) || !Number.isSafeInteger(status) || status < 100 || status > 599
+                || typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0) return invalid();
+            const key = `${path}|${method}|${status}`;
+            if (groups.has(key)) return invalid();
+            groups.set(key, amount);
+        }
+        return groups;
     }
+    const result = groupedCounts(row.summary, false), series = groupedCounts(row.data, true);
+    if (series.size && [...new Set([...result.keys(), ...series.keys()])].some(key => (result.get(key) ?? 0) !== (series.get(key) ?? 0))) return invalid();
     return result;
 }
 export function reconcileWindow(window: CollectionWindow, observedAt: string, logs: string, counts: Map<string, number>): WindowResult {
@@ -54,6 +59,7 @@ export function reconcileWindow(window: CollectionWindow, observedAt: string, lo
     const rows = healthRequestRows(logs), actual = new Map<string, number>(), records = new Map<string, DurableOperation>();
     let complete = rows.length < 1000;
     const requests = new Map<string,string>();
+    const operationRequests = new Map<string, string>();
     for (const row of rows) {
         if (row.projectId !== "prj_OZIQho0P485NwArPlWTQuYfSQtNI" || row.environment !== "production") return invalid();
         if (!["/api/metric", "/api/observability/maintenance"].includes(String(row.requestPath))) continue;
@@ -62,7 +68,8 @@ export function reconcileWindow(window: CollectionWindow, observedAt: string, lo
         if (at < start || at >= end) continue;
         const status = Number(row.responseStatusCode), key = `${row.requestPath}|${row.requestMethod}|${status}`;
         if (typeof row.id !== "string" || row.id.length > 256 || !Number.isSafeInteger(status) || status < 100 || status > 599) { complete = false; continue; }
-        const list = healthRequestMessages(row).map(operationRecord);
+        const list = healthRequestMessages(row).map(operationRecord)
+            .sort((a, b) => a.attemptId.localeCompare(b.attemptId) || a.status.localeCompare(b.status));
         const signature=JSON.stringify([row.requestPath,row.requestMethod,status,at,list]);
         if (requests.has(row.id)) { if(requests.get(row.id)!==signature) return invalid(); continue; }
         requests.set(row.id,signature);
@@ -79,6 +86,9 @@ export function reconcileWindow(window: CollectionWindow, observedAt: string, lo
         const operation = row.requestPath === "/api/metric" ? "ingestion" : "maintenance";
         if ((status === 204 && !list.some(r => r.status === "success")) || (status === 503 && !list.some(r => r.status === "failure"))) complete = false;
         for (const record of list) {
+            const priorRequest = operationRequests.get(record.attemptId);
+            if (priorRequest !== undefined && priorRequest !== row.id) return invalid();
+            operationRequests.set(record.attemptId, row.id);
             if (record.status === "success" && status !== 204 || record.status === "failure" && status !== 503) return invalid();
             if (record.operation !== operation || Date.parse(record.startedAt) < start || Date.parse(record.startedAt) >= end || Date.parse(record.timestamp) >= observed) return invalid();
             const projected = { source: record.source, schemaVersion: record.schemaVersion, operation: record.operation, status: record.status,

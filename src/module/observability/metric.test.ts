@@ -43,6 +43,10 @@ describe("telemetry privacy contract", () => {
     it("accepts only hostname referrers", () => {
         expect(isMetricRequest({ ...base, type: "navigation", navigationType: "initial", referrerHostname: "example.com" })).toBe(true);
         expect(isMetricRequest({ ...base, type: "navigation", navigationType: "initial", referrerHostname: "https://example.com/private?q=secret" })).toBe(false);
+        expect(referrerHostname("https://WWW.GOOGLE.COM./search")).toBe("www.google.com");
+        expect(referrerHostname("http://127.0.0.1/private")).toBeUndefined();
+        expect(isMetricRequest({ ...base, schemaVersion: 2, activityContext: "ordinary", type: "navigation",
+            navigationType: "initial", referrerHostname: "192.0.2.12" })).toBe(false);
     });
     it("keeps semantic log metadata separate from canonical error serialization", () => {
         const meta = safeLogMeta({ toolId: "image-resizer", filename: "secret.png", input: "secret", file: new File(["private"], "secret.png"), blob: new Blob(["private"]), query: { secret: true }, stack: "Error secret.png\n at user-input (https://example.com/_next/static/chunks/main.js:1:20)\n at blob:secret" });

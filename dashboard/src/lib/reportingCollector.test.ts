@@ -15,6 +15,12 @@ it("records source outages instead of inventing zero traffic",async()=>{
     expect(database.finish).toHaveBeenCalledWith(expect.any(String),window,expect.objectContaining({outcome:"partial",reason:"source_unavailable"}));
     expect(JSON.stringify(database.finish.mock.calls)).not.toMatch(/private|token|SQL/);
 });
+it("finishes a dual source outage without creating an empty observation", async () => {
+    const finish = vi.fn(async () => {});
+    const unavailable = async () => { throw Error("source_unavailable"); };
+    expect(await collectWindow(window, { begin: async () => {}, finish }, { logs: unavailable, counts: unavailable }, clock)).toBe("failed");
+    expect(finish).toHaveBeenCalledExactlyOnceWith(expect.any(String), window, null, "source_unavailable");
+});
 it("does not call the provider when the durable checkpoint cannot be created",async()=>{
     const provider={logs:vi.fn(async()=>""),counts:vi.fn(async()=>metric)};
     await expect(collectWindow(window,{begin:async()=>{throw Error("database")},finish:async()=>{}},provider,clock)).rejects.toThrow();

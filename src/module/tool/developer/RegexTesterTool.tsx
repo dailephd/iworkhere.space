@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
+import { regexInputFailure } from "./regex.workerType";
 import { startRegexOperation } from "./regexRunner.client";
 import type { RegexFailure, RegexResult } from "./regex.workerType";
 
@@ -38,6 +39,7 @@ function captureText(value: string | null) {
 }
 
 export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
+    const measurement = useToolMeasurement(toolId, "regex-tester");
     const patternId = useId();
     const textId = useId();
     const patternRef = useRef<HTMLInputElement>(null);
@@ -61,7 +63,10 @@ export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
     }
 
     async function run() {
+        measurement.interact();
         invalidate();
+        const admitted = !regexInputFailure(pattern, flags, text);
+        if (admitted) measurement.attempt();
         const operation = startRegexOperation(pattern, flags, text);
         pending.current = operation;
         setState({ status: "running" });
@@ -75,6 +80,7 @@ export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
                 setState({ status: "cancelled" });
                 return;
             }
+            if (admitted) measurement.fail();
             const category = error instanceof Error && "category" in error ? error.category : null;
             const message = typeof category === "string" && Object.hasOwn(REGEX_ERROR_MESSAGE, category)
                 ? REGEX_ERROR_MESSAGE[category as RegexFailure]
@@ -86,7 +92,7 @@ export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
         if (pending.current !== operation) return;
         pending.current = null;
         setState({ status: "success", result });
-        trackEvent("tool_executed", { toolId, slug: "regex-tester" });
+        if (admitted) measurement.succeed();
     }
 
     function reset() {
@@ -103,7 +109,7 @@ export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
             <div className="min-w-0 space-y-1">
                 <label htmlFor={patternId} className="block text-sm font-medium">Regular expression</label>
                 <input id={patternId} ref={patternRef} className="tool-control min-w-0 max-w-full"
-                    value={pattern} onChange={event => { setPattern(event.target.value); invalidate(); }} />
+                    value={pattern} onChange={event => { measurement.interact(); setPattern(event.target.value); invalidate(); }} />
             </div>
             <fieldset className="min-w-0">
                 <legend className="text-sm font-medium">Flags</legend>
@@ -111,6 +117,7 @@ export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
                     {FLAG_OPTION.map(([flag, name]) => (
                         <label key={flag} className="flex items-center gap-2 text-sm">
                             <input type="checkbox" checked={flags.includes(flag)} onChange={event => {
+                                measurement.interact();
                                 const selected = event.target.checked;
                                 setFlags(FLAG_OPTION.map(([option]) => option)
                                     .filter(option => option === flag ? selected : flags.includes(option)).join(""));
@@ -124,7 +131,7 @@ export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
             <div className="min-w-0 space-y-1">
                 <label htmlFor={textId} className="block text-sm font-medium">Test text</label>
                 <textarea id={textId} className="tool-control min-w-0 max-w-full" rows={6}
-                    value={text} onChange={event => { setText(event.target.value); invalidate(); }} />
+                    value={text} onChange={event => { measurement.interact(); setText(event.target.value); invalidate(); }} />
             </div>
             <div className="flex flex-wrap gap-2">
                 <button type="button" className="tool-action-primary" onClick={run}>Run test</button>

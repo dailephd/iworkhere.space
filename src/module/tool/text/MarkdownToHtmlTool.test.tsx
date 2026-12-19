@@ -81,7 +81,7 @@ it("starts empty with associated labels, persistent disclosures and inactive act
     expect(status()).toBe("Enter Markdown to convert.");
     await edit(SOURCE);
     expect(runner.startMarkdownOperation).not.toHaveBeenCalled();
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("uses the real runner, displays only literal text and copies the exact textarea value safely", async () => {
@@ -112,8 +112,8 @@ it("uses the real runner, displays only literal text and copies the exact textar
     await click("Copy HTML");
     expect(writeText).toHaveBeenCalledExactlyOnceWith(output().value);
     expect(status()).toBe("HTML copied.");
-    expect(obs.trackEvent.mock.calls).toEqual([
-        ["tool_executed", { toolId: "json-formatter", slug: "markdown-to-html" }],
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([
+        ["tool_execution_succeeded", { toolId: "json-formatter", slug: "markdown-to-html" }],
         ["tool_result_copied", { toolId: "json-formatter", slug: "markdown-to-html" }],
     ]);
     expect(location.href).toBe(href);
@@ -143,7 +143,7 @@ it.each([
     expect(output().value).toBe("");
     expect(input().value).toBe(SOURCE);
     expect(button("Copy HTML").disabled).toBe(true);
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(obs.captureError).not.toHaveBeenCalled();
 });
 
@@ -167,7 +167,7 @@ it.each(["cancel", "edit", "reset", "unmount"])("invalidates and cancels on %s",
     await act(async () => operation.reject(new DOMException("Operation cancelled", "AbortError")));
     expect(status()).toBe(action === "cancel" ? "Conversion cancelled." : action === "unmount" ? undefined : "");
     expect(alert()).toBe(action === "unmount" ? undefined : "");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it.each([false, true])("discards an earlier completion (failure=%s)", async failure => {
@@ -184,7 +184,7 @@ it.each([false, true])("discards an earlier completion (failure=%s)", async fail
     });
     expect(output().value).toBe("<p>current</p>");
     expect(alert()).toBe("");
-    expect(obs.trackEvent).toHaveBeenCalledOnce();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 it("keeps copy disabled after an empty successful conversion", async () => {
@@ -193,7 +193,7 @@ it("keeps copy disabled after an empty successful conversion", async () => {
     await click();
     await act(async () => operation.resolve(""));
     expect(button("Copy HTML").disabled).toBe(true);
-    expect(obs.trackEvent).toHaveBeenCalledOnce();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 it("reports clipboard rejection without leaking diagnostics or emitting a copy event", async () => {
@@ -204,7 +204,7 @@ it("reports clipboard rejection without leaking diagnostics or emitting a copy e
     writeText.mockRejectedValueOnce(new Error(OUTPUT));
     await click("Copy HTML");
     expect(alert()).toBe("Failed to copy to clipboard.");
-    expect(obs.trackEvent).toHaveBeenCalledOnce();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
     // M5: the failure is now reported, but only as the fixed, content-free error.
     expect(obs.captureError).toHaveBeenCalledExactlyOnceWith(new Error("Clipboard write failed"), { toolId: "json-formatter", boundary: "MarkdownToHtmlTool.copy" });
     expect(JSON.stringify(obs.captureError.mock.calls.map(([error, meta]) => [String(error), meta]))).not.toContain(OUTPUT);
@@ -227,7 +227,7 @@ it("suppresses stale clipboard completion after reset", async () => {
     await act(async () => copy.resolve());
     expect(status()).toBe("");
     expect(output().value).toBe("");
-    expect(obs.trackEvent).toHaveBeenCalledOnce();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 async function selectDirection(value: MarkdownWorkerRequest["direction"]) {
@@ -250,7 +250,7 @@ it("keeps input, cancels old work, and clears reverse results on a subsequent sw
     expect(output().labels?.[0].textContent).toBe("Markdown output");
     await act(async () => forward.resolve("stale"));
     expect(output().value).toBe("");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 
     const reverse = control();
     await click("Convert to Markdown");
@@ -259,8 +259,8 @@ it("keeps input, cancels old work, and clears reverse results on a subsequent sw
     await click("Copy Markdown");
     expect(writeText).toHaveBeenCalledWith("Private HTML\n");
     expect(status()).toBe("Markdown copied.");
-    expect(obs.trackEvent.mock.calls).toEqual([
-        ["tool_executed", { toolId: "json-formatter", slug: "markdown-to-html" }],
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([
+        ["tool_execution_succeeded", { toolId: "json-formatter", slug: "markdown-to-html" }],
         ["tool_result_copied", { toolId: "json-formatter", slug: "markdown-to-html" }],
     ]);
     expect(fetchRequest).not.toHaveBeenCalled();

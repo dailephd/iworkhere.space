@@ -109,8 +109,8 @@ test.each([
     expect(writeText).not.toHaveBeenCalled();
     await click("Copy result");
     expect(writeText).toHaveBeenCalledWith(value);
-    expect(telemetry.trackEvent.mock.calls).toEqual([
-        ["tool_executed", { toolId: "html-text-extractor", slug: "html-text-extractor" }],
+    expect(telemetry.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([
+        ["tool_execution_succeeded", { toolId: "html-text-extractor", slug: "html-text-extractor" }],
         ["tool_result_copied", { toolId: "html-text-extractor", slug: "html-text-extractor" }],
     ]);
     expect(telemetry.captureError).not.toHaveBeenCalled();
@@ -128,7 +128,7 @@ test("cancels on option changes and switching, restores mode choices, and resets
     expect(worker.terminate).toHaveBeenCalledOnce();
     await act(async () => receive({ data: { id: worker.request!.id, status: "success", output: "stale" } }));
     expect(output().value).toBe("");
-    expect(telemetry.trackEvent).not.toHaveBeenCalled();
+    expect(telemetry.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     await direction("text-to-html");
     await click("Convert to HTML");
     const second = ControlledWorker.current!;

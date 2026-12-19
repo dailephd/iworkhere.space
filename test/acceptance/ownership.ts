@@ -22,6 +22,7 @@ export const SPEC_OUTSIDE_ORDINARY: Readonly<Record<string, string>> = {
  * not listed fails the contract. Viewport skips are separate: the desktop-chromium project executes them.
  */
 export const SKIP_OWNER: Readonly<Record<string, readonly string[]>> = {
+    "This scenario needs the enabled AdSense loader and its document navigation policy.": ["adsense", "coexist"],
     "This scenario runs only in a lane where no advertising provider renders.": ["ordinary"],
     "This scenario runs with NEXT_PUBLIC_ADSENSE_ENABLED=true and a non-production VERCEL_ENV in both build and runtime.": ["preview"],
     "This scenario runs with the controlled AdSense-only production build.": ["adsense"],

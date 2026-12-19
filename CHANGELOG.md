@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — v0.10.0 implementation candidate
+
+- Versioned application measurement distinguishes ordinary production activity, owner and test activity, and unknown provenance.
+- The private Dashboard and MCP report v2 share classified aggregates. MCP v1 preserves legacy execution counts.
+- Advertising eligibility stays at 18 inherited candidates and 27 exclusions. Both providers stay off and 14 candidates require a privacy decision before activation.
+
 ## v0.9.0 — Advanced Utilities — 2026-12-17
 
 The public application package is `0.9.0`. Dashboard and Reporting use their

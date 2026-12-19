@@ -8,7 +8,11 @@ export function setAnalyticProvider(provider: AnalyticProvider): void {
 }
 
 export function track<E extends AnalyticEventName>(event: E, prop: AnalyticEventProp[E]): void {
-    activeProvider.track(event, prop)
+    try {
+        activeProvider.track(event, prop)
+    } catch {
+        // Analytics must not affect the invoking user operation.
+    }
 }
 
 export function identify(id: string): void {

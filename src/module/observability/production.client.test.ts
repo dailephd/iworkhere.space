@@ -35,18 +35,19 @@ describe("production providers", () => {
         const options = fetchMock.mock.calls[0][1];
         expect(options).toMatchObject({ keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" });
         expect(options.body).not.toMatch(/private|secret|https/);
+        expect(JSON.parse(options.body)).toMatchObject({ schemaVersion: 2, event: "tool_mode_changed", prop: { toolId: "image-resizer", slug: "image-resizer" } });
         provider.disable();
-        provider.track("tool_opened", { toolId: "x", slug: "x" });
+        provider.track("tool_opened", { toolId: "image-resizer", slug: "image-resizer" });
         expect(fetchMock).toHaveBeenCalledTimes(1);
         provider.enable();
-        provider.track("tool_opened", { toolId: "x", slug: "x" });
+        provider.track("tool_opened", { toolId: "image-resizer", slug: "image-resizer" });
         expect(fetchMock).toHaveBeenCalledTimes(2);
     });
     it("survives synchronous and asynchronous fetch failures", async () => {
         fetchMock.mockImplementationOnce(() => { throw new Error("offline"); }).mockRejectedValueOnce(new Error("offline"));
         const provider = createNetworkProvider();
-        expect(() => provider.track("tool_opened", { toolId: "x", slug: "x" })).not.toThrow();
-        expect(() => provider.track("tool_opened", { toolId: "x", slug: "x" })).not.toThrow();
+        expect(() => provider.track("tool_opened", { toolId: "image-resizer", slug: "image-resizer" })).not.toThrow();
+        expect(() => provider.track("tool_opened", { toolId: "image-resizer", slug: "image-resizer" })).not.toThrow();
         await Promise.resolve();
     });
     it("network logger preserves developer message and excludes payload metadata", async () => {
@@ -77,6 +78,27 @@ describe("production providers", () => {
         expect(bodies[0].pathname).toBe("/tool/calculator");
         expect(bodies[1].referrerHostname).toBe("referrer.example");
         expect(JSON.stringify(bodies)).not.toMatch(/private|secret/);
+    });
+    it("emits one initial event and only distinct canonical transitions", () => {
+        initializeClientInstrumentation();
+        initializeClientInstrumentation();
+        reportNavigation("/tool/image-resizer?private=1", "replace");
+        reportNavigation("/tool/image-resizer#result", "push");
+        reportNavigation("/privacy", "push");
+        reportNavigation("/privacy/?private=2", "replace");
+        reportNavigation("https://example.com/tool/image-resizer?private=2", "traverse");
+        reportNavigation("https://other.example/guide", "push");
+        reportNavigation("/guide", "replace");
+        expect(window.addEventListener).toHaveBeenCalledTimes(2);
+        expect(fetchMock.mock.calls.map(call => {
+            const body = JSON.parse(call[1].body);
+            return [body.schemaVersion, body.pathname, body.navigationType];
+        })).toEqual([
+            [2, "/tool/image-resizer", "initial"],
+            [2, "/privacy", "push"],
+            [2, "/tool/image-resizer", "traverse"],
+            [2, "/guide", "replace"],
+        ]);
     });
     it("initializes early listeners and does not duplicate the same captured Error", async () => {
         initializeClientInstrumentation();

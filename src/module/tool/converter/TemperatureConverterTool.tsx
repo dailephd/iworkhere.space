@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ConverterForm, type ConverterUnitOption } from "@/component/tool/ConverterForm";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import {
     convertTemperature,
     TEMPERATURE_UNIT_LIST,
@@ -56,6 +56,7 @@ function unitSymbol(unit: TemperatureUnit): string {
 }
 
 export function TemperatureConverterTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     // Query state is deliberately ignored: this tool never reads or writes the page address or storage.
     const [value, setValue] = useState("");
     const [from, setFrom] = useState<TemperatureUnit>(DEFAULT_FROM);
@@ -86,18 +87,25 @@ export function TemperatureConverterTool({ toolId }: ToolComponentProp): React.R
     }, [invalidateCopy]);
 
     const handleSubmit = () => {
+        measurement.interact();
         clearResult();
         const conversion = convertTemperature(value, from, to);
         if (!conversion.ok) {
+            if (conversion.field === "result" && conversion.code !== "unsupported-arithmetic") {
+                measurement.attempt();
+                measurement.fail();
+            }
             setError({ field: conversion.field, message: ERROR_MESSAGE[conversion.code] });
             if (conversion.field !== "result") requestFocus(FIELD_ID[conversion.field]);
             return;
         }
+        measurement.attempt();
         setOutcome({ text: conversion.text, symbol: unitSymbol(to), rounded: conversion.rounded });
-        trackEvent("tool_executed", { toolId, slug });
+        measurement.succeed();
     };
 
     const handleSwap = () => {
+        measurement.interact();
         setFrom(to);
         setTo(from);
         clearResult();
@@ -133,15 +141,18 @@ export function TemperatureConverterTool({ toolId }: ToolComponentProp): React.R
             roundedNotice={ROUNDED_NOTICE}
             copyState={copyStatus.kind}
             onValueChange={next => {
+                measurement.interact();
                 setValue(next);
                 clearResult();
             }}
             onFromChange={unit => {
+                measurement.interact();
                 // The domain module rejects any id outside the unit list, so no unchecked value is converted.
                 setFrom(unit as TemperatureUnit);
                 clearResult();
             }}
             onToChange={unit => {
+                measurement.interact();
                 setTo(unit as TemperatureUnit);
                 clearResult();
             }}

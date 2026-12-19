@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toolSurfaceClassName } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
 import { formatImageFileBytes } from "./imageFile";
 import { startExifOperation, type ExifClientOperation } from "./exifMetadata.client";
@@ -41,6 +41,7 @@ const errorFeedback: Record<ExifErrorCode, string> = {
 };
 
 export function ExifMetadataTool({ toolId }: ToolComponentProp): React.JSX.Element {
+    const measurement = useToolMeasurement(toolId, "exif-viewer-remover");
     const fileInput = useRef<HTMLInputElement>(null);
     const selected = useRef<File | null>(null);
     const sequence = useRef(0);
@@ -81,6 +82,8 @@ export function ExifMetadataTool({ toolId }: ToolComponentProp): React.JSX.Eleme
         if (action === "inspect") setInspection(null);
         const id = ++sequence.current;
         const startedGeneration = generation.current;
+        if (action === "remove") measurement.attempt();
+        else measurement.interact();
         const handle = startExifOperation({ id, operation: action, file });
         active.current = { id, generation: startedGeneration, handle };
 
@@ -90,11 +93,13 @@ export function ExifMetadataTool({ toolId }: ToolComponentProp): React.JSX.Eleme
             active.current = null;
             setBusy(null);
             if (outcome.status === "failed") {
+                if (action === "remove") measurement.fail();
                 setError({ action, code: outcome.code });
                 return;
             }
             if (outcome.status === "inspected") {
                 setInspection(outcome.inspection);
+                measurement.ready();
                 return;
             }
             if (outcome.status === "removed") {
@@ -103,10 +108,11 @@ export function ExifMetadataTool({ toolId }: ToolComponentProp): React.JSX.Eleme
                     resultUrl.current = url;
                     setDownload({ url, name: exifDownloadName(file.name), retention: outcome.retention });
                 } catch {
+                    measurement.fail();
                     setError({ action, code: "output" });
                     return;
                 }
-                trackEvent("tool_executed", { toolId, slug: "exif-viewer-remover" });
+                measurement.succeed();
             }
         });
     }
@@ -144,7 +150,7 @@ export function ExifMetadataTool({ toolId }: ToolComponentProp): React.JSX.Eleme
         (!error || (error.action === "inspect" && retryable.has(error.code)));
 
     return (
-        <div className="min-w-0 space-y-4">
+        <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
             <p className="text-sm text-text-muted">Your JPEG and its metadata are processed locally in your browser.</p>
             <section className={toolSurfaceClassName("work")} aria-label="Source JPEG">
                 <label className="block space-y-2">
@@ -172,7 +178,7 @@ export function ExifMetadataTool({ toolId }: ToolComponentProp): React.JSX.Eleme
                     <h2 className="tool-heading">Metadata removal complete</h2>
                     <p>Supported metadata was removed from this JPEG.</p>
                     <RetentionSummary retention={download.retention} />
-                    <a className="tool-action-primary" href={download.url} download={download.name}>Download JPEG</a>
+                    <a className="tool-action-primary" href={download.url} download={download.name} onClick={event => { if (!event.defaultPrevented && resultUrl.current === download.url) measurement.download(); }}>Download JPEG</a>
                 </section>
             )}
         </div>

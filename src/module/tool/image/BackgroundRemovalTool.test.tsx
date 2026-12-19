@@ -169,7 +169,7 @@ describe("Background Remover local input and lifecycle", () => {
         expect(host.querySelector("[onerror]")).toBeNull();
         expect(createObjectURL).toHaveBeenCalledOnce();
         expect(fake.start).not.toHaveBeenCalled();
-        expect(fake.track).not.toHaveBeenCalled();
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
     it.each(["format", "source-limit", "dimension"] as const)("C-T11-03 C-T13-03 rejects selection fault %s privately", async code => {
         await choose(fixture());
@@ -178,7 +178,7 @@ describe("Background Remover local input and lifecycle", () => {
         expect(host.querySelector("img")).toBeNull();
         expect(button("Remove background").disabled).toBe(true);
         expect(fake.start).not.toHaveBeenCalled();
-        expect(fake.track).not.toHaveBeenCalled();
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
     it("C-T11-04 keeps one pending replacement while physically stale decode drains", async () => {
         const first = fixture("first.png");
@@ -236,7 +236,7 @@ describe("Background Remover local input and lifecycle", () => {
         expect(document.activeElement).toBe(anchor);
         anchor?.addEventListener("click", event => event.preventDefault());
         await act(async () => { anchor?.click(); anchor?.click() });
-        expect(fake.track).toHaveBeenCalledExactlyOnceWith("tool_executed", { toolId, slug: "background-remover" });
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId, slug: "background-remover" }]]);
         expect(fake.start).toHaveBeenCalledOnce();
         expect(setQuery).not.toHaveBeenCalled();
     });
@@ -247,7 +247,7 @@ describe("Background Remover local input and lifecycle", () => {
         expect(status()).toContain("No clear subject was found. Try a photo with a distinct foreground.");
         expect(link()).toBeNull();
         expect(alert()).toBeUndefined();
-        expect(fake.track).not.toHaveBeenCalled();
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
     it("C-T11-08 starting a repeated operation revokes the superseded result immediately", async () => {
         await matchInspection();
@@ -259,7 +259,7 @@ describe("Background Remover local input and lifecycle", () => {
         expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:background-removal-2");
         await act(async () => { second.finish(output()) });
         expect(link()?.getAttribute("href")).toBe("blob:background-removal-3");
-        expect(fake.track).toHaveBeenCalledTimes(2);
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(2);
     });
     it("C-T11-09 C-R1-T16 C-R1-T23 cancellation removes progress and prevents a stale URL while draining", async () => {
         await matchInspection();
@@ -273,7 +273,7 @@ describe("Background Remover local input and lifecycle", () => {
         await act(async () => { first.phase("encode"); first.finish(output()) });
         expect(link()).toBeNull();
         expect(createObjectURL).toHaveBeenCalledOnce();
-        expect(track).not.toHaveBeenCalled();
+        expect(track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         const fresh = await start();
         await act(async () => { fresh.finish(output()) });
         expect(link()).not.toBeNull();
@@ -287,7 +287,7 @@ describe("Background Remover local input and lifecycle", () => {
         await act(async () => { work.phase("encode"); work.resolve(output()) });
         expect(status()).not.toContain("Creating PNG");
         expect(link()).toBeNull();
-        expect(fake.track).not.toHaveBeenCalled();
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:background-removal-1");
         expect(action === "unmount" ? work.dispose : work.cancel).toHaveBeenCalledOnce();
     });
@@ -317,7 +317,7 @@ describe("Background Remover local input and lifecycle", () => {
         }
         expect(alert()).toContain("preview couldn’t be opened");
         expect(link()).toBeNull();
-        expect(fake.track).not.toHaveBeenCalled();
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
     it.each(["reset", "empty"])("C-T11-13 native cancel preserves result; actual %s invalidates file and output", async action => {
         await matchInspection();
@@ -338,7 +338,7 @@ describe("Background Remover local input and lifecycle", () => {
         await unmount();
         await act(async () => { work.phase("encode"); work.resolve(output()) });
         expect(revokeObjectURL.mock.calls.flat()).toEqual(["blob:background-removal-1", "blob:background-removal-2"]);
-        expect(fake.track).toHaveBeenCalledOnce();
+        expect(fake.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
     });
     it("C-R1-T20 C-R1-T25 unmount supervised draining run latches a new mount without stale callbacks", async () => {
         await matchInspection();
@@ -352,7 +352,7 @@ describe("Background Remover local input and lifecycle", () => {
         expect(alert()).toBe("Processing was stopped. Reload this page before trying again.");
         expect(fake.start).toHaveBeenCalledOnce();
     });
-    it("C-T13-01 C-T13-03 no storage, query, network or telemetry from invalid, cancelled and vendor failures", async () => {
+    it("C-T13-01 C-T13-03 keeps diagnostics private and distinguishes vendor failure from cancellation", async () => {
         const network = vi.fn();
         vi.stubGlobal("fetch", network);
         const storage = vi.spyOn(Storage.prototype, "setItem");
@@ -362,7 +362,14 @@ describe("Background Remover local input and lifecycle", () => {
         const cancelled = await start();
         await click("Cancel");
         await act(async () => { cancelled.finish({ kind: "cancelled" }) });
-        expect([network, storage, fake.track, setQuery].map(at => at.mock.calls.length)).toEqual([0, 0, 0, 0]);
+        expect([network, storage, setQuery].map(at => at.mock.calls.length)).toEqual([0, 0, 0]);
+        const identity = { toolId, slug: "background-remover" };
+        expect(fake.track.mock.calls).toEqual([
+            ["tool_interacted", identity],
+            ["tool_execution_attempted", identity],
+            ["tool_execution_failed", identity],
+            ["tool_execution_attempted", identity],
+        ]);
         expect(link()).toBeNull();
         expect(host.textContent).not.toContain("C_PRIVATE_MODEL_DIAGNOSTIC");
     });

@@ -95,5 +95,8 @@ it("keeps text local: no network, storage or query state, and no observability o
     await act(async () => reset().click());
     expect(fetchMock).not.toHaveBeenCalled(); expect(beaconMock).not.toHaveBeenCalled();
     expect(setItem).not.toHaveBeenCalled(); expect(location.search).toBe("");
-    expect(obs.trackEvent).not.toHaveBeenCalled(); expect(obs.captureError).not.toHaveBeenCalled(); expect(obs.logEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls).toEqual([
+        ["tool_interacted", { toolId: "word-character-counter", slug: "word-character-counter" }],
+        ["tool_calculation_ready", { toolId: "word-character-counter", slug: "word-character-counter" }],
+    ]); expect(obs.captureError).not.toHaveBeenCalled(); expect(obs.logEvent).not.toHaveBeenCalled();
 });

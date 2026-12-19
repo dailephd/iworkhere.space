@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
 import { IMAGE_FILE_ENCODING, formatImageFileBytes, imageFileBasename } from "./imageFile";
 import { BACKGROUND_REMOVAL_ENVELOPE } from "./backgroundRemoval";
@@ -43,6 +43,7 @@ interface SourceView { selection: BackgroundRemovalSelection; url: string }
 interface OutputView { name: string; url: string }
 
 export function BackgroundRemovalTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "background-remover");
     const fieldId = useId();
     const hintId = useId();
     const progressId = useId();
@@ -172,6 +173,7 @@ export function BackgroundRemovalTool({ toolId }: ToolComponentProp) {
         setError(null);
         setProgress("Starting background removal…");
         const currentGeneration = generation.current;
+        measurement.attempt();
         const operation = startBackgroundRemoval(source.selection, phase => {
             if (mounted.current && generation.current === currentGeneration && attempt.current === operation) setProgress(PHASE_LABEL[phase]);
         });
@@ -186,6 +188,7 @@ export function BackgroundRemovalTool({ toolId }: ToolComponentProp) {
         setProgress(null);
         if (result.kind === "cancelled") return;
         if (result.kind === "failure") {
+            measurement.fail();
             setError(ERROR_MESSAGE[result.code]);
             return;
         }
@@ -198,14 +201,15 @@ export function BackgroundRemovalTool({ toolId }: ToolComponentProp) {
             outputUrl.current = url;
             setOutput({ name: imageFileBasename(source.selection.file.name) + "-background-removed.png", url });
         } catch {
+            measurement.fail();
             setError("The preview couldn’t be opened. Reload and try again.");
             return;
         }
-        trackEvent("tool_executed", { toolId, slug: "background-remover" });
+        measurement.succeed();
     }
 
     const visibleError = capacity === "reload-required" ? RELOAD_MESSAGE : error;
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">
             Isolate the main subject and download a transparent PNG at the source dimensions. Fine detail such as hair may be lost, and edges may look soft.
         </p>
@@ -246,7 +250,7 @@ export function BackgroundRemovalTool({ toolId }: ToolComponentProp) {
         {output && <ToolSurface kind="result" title="Transparent PNG">
             {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
             <img src={output.url} alt="Image with background removed" className="max-h-80 max-w-full object-contain" />
-            <a className="tool-action-secondary" href={output.url} download={output.name}>Download PNG</a>
+            <a className="tool-action-secondary" href={output.url} download={output.name} onClick={event => { if (!event.defaultPrevented && outputUrl.current === output.url) measurement.download(); }}>Download PNG</a>
         </ToolSurface>}
     </div>;
 }

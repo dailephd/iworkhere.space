@@ -815,7 +815,7 @@ isolatedTest("B-E2E05 native vendor diagnostic canaries stay out of application 
     expect((await observed(page)).worker.map(worker => worker.termination)).toEqual([1, 1]);
     const result = await processText(page);
     expect((await observed(page)).clipboardWrite).toHaveLength(writeCount);
-    await expect.poll(() => transport).toContainEqual(expect.objectContaining({ event: "tool_executed", pathname: tool,
+    await expect.poll(() => transport).toContainEqual(expect.objectContaining({ event: "tool_execution_succeeded", pathname: tool,
         prop: { toolId: "image-to-text", slug: "image-to-text" } }));
     // The browser also surfaces this exact worker compile failure on the page event channel.
     expect(pageErrors).toEqual([{

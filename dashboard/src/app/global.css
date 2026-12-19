@@ -56,3 +56,23 @@ dd { margin: 4px 0; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .card-grid, .vital-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) { main { padding: 16px; } .breakdown-grid, dl { grid-template-columns: 1fr; } .range { gap: 6px; } .range a { padding: 7px 11px; } .panel { padding: 14px; } .stat p { font-size: 21px; } }
 .narrative { margin: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
+.view-navigation { margin-bottom: 16px; }
+.filter-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 0 0 16px; }
+.filter-form label { display: grid; gap: 4px; color: var(--text-muted); }
+.filter-form select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+.filter-form button { cursor: pointer; }
+.section-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.section-title h2 { margin: 0; }
+.health-state { font-size: 20px; font-weight: 650; overflow-wrap: anywhere; }
+.metric-list { grid-template-columns: repeat(auto-fit,minmax(min(100%, 170px), 1fr)); margin-bottom: 0; }
+.metric-list dd { font-variant-numeric: tabular-nums; font-weight: 600; }
+.subject-table table { min-width: 1050px; }
+.subject-table td { white-space: nowrap; }
+.pagination { margin-top: 16px; }
+.source-note time { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+    .section-title { gap: 4px 8px; }
+    .dashboard-header { gap: 12px; }
+    .filter-form label, .filter-form select { min-width: 0; max-width: 100%; }
+}

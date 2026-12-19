@@ -120,7 +120,7 @@ it("integrates the real runner and renders validated offsets and literal capture
     ]);
     expect([...host.querySelectorAll("dd")].map(node => node.textContent)).toEqual(["Empty", "Unmatched", TEXT, TEXT]);
     expect(host.querySelector("script, iframe")).toBeNull();
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", { toolId: "json-formatter", slug: "regex-tester" }]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "json-formatter", slug: "regex-tester" }]]);
     expect(location.href).toBe(href);
     for (const mock of [setQuery, setItem, removeItem, clear, fetchRequest, xhr, obs.captureError, obs.logEvent]) {
         expect(mock).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ it.each([false, true])("announces no matches or truncation (truncated=%s) and tr
     await act(async () => pending.resolve({ matches, truncated }));
     expect(status()).toBe(truncated ? "Showing the first 100 matches. Additional matches exist." : "No matches found.");
     expect(host.querySelectorAll("li")).toHaveLength(matches.length);
-    expect(obs.trackEvent).toHaveBeenCalledOnce();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 it.each([
@@ -150,7 +150,7 @@ it.each([
     await click(button("Run test"));
     await act(async () => pending.reject(Object.assign(new Error(PATTERN), { category })));
     expect(alert()).toBe(message);
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(obs.captureError).not.toHaveBeenCalled();
 });
 
@@ -179,7 +179,7 @@ it.each(["cancel", "pattern", "text", "flag", "reset", "unmount"])("cancels pend
     await act(async () => pending.reject(new DOMException("Operation cancelled", "AbortError")));
     expect(status()).toBe(action === "cancel" ? "Test cancelled." : action === "unmount" ? undefined : "");
     expect(alert()).toBe(action === "unmount" ? undefined : "");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it.each([false, true])("ignores an earlier completion after a newer run (failure=%s)", async failure => {
@@ -196,5 +196,5 @@ it.each([false, true])("ignores an earlier completion after a newer run (failure
     expect(status()).toBe("No matches found.");
     expect(alert()).toBe("");
     expect(host.textContent).not.toContain(MATCH);
-    expect(obs.trackEvent).toHaveBeenCalledOnce();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });

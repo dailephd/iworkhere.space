@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatPdfBytes, MAX_PDF_PAGES, MAX_SPLIT_OUTPUT_GROUPS, PdfFileError } from "./pdfFile";
 import { inspectPdfFile, type PdfFileInspection } from "./pdfFile.client";
 import { parsePageSelection } from "./pageSelection";
@@ -18,6 +18,7 @@ const PANEL = toolSurfaceClassName("work", "space-y-4");
 const SECONDARY = "tool-action-secondary";
 
 export function SplitPdfTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "split-pdf");
     const [source, setSource] = useState<SplitPdfSource | null>(null);
     const [group, setGroup] = useState<SplitPdfGroup[]>([]);
     const [result, setResult] = useState<SplitPdfResult[]>([]);
@@ -93,6 +94,7 @@ export function SplitPdfTool({ toolId }: ToolComponentProp) {
     const valid = !!source && group.length > 0 && group.length <= MAX_SPLIT_OUTPUT_GROUPS && parsed.every(value => value.ok);
     async function split(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (!source || !valid || selecting || processing || operation.current) return;
         const selection = parsed.flatMap(value => value.ok ? [value.page] : []);
         invalidate();
@@ -101,6 +103,7 @@ export function SplitPdfTool({ toolId }: ToolComponentProp) {
         setProcessing(true);
         let stage = "processing";
         const created: string[] = [];
+        measurement.attempt();
         try {
             const work = startSplitPdfOperation(source.bytes, selection); operation.current = work;
             const output = await work.promise;
@@ -117,14 +120,15 @@ export function SplitPdfTool({ toolId }: ToolComponentProp) {
                 return { id: group[index].id, url, filename: splitPdfFilename(source.file.name, index + 1, selection[index]), pageCount: selection[index].length, size: blob.size };
             });
             resultUrl.current = created; setResult(outcome);
-            trackEvent("tool_executed", { toolId, slug: "split-pdf" });
+            measurement.succeed();
         } catch {
             for (const url of created) URL.revokeObjectURL(url);
             if (token !== generation.current || abort.signal.aborted) return;
+            measurement.fail();
             setError(stage === "verification" ? "The split PDFs could not all be independently verified. No downloads were kept. Try another source PDF." : "PDF splitting could not complete within the browser runtime. Try fewer groups or a smaller PDF, or reload and try again.");
         } finally { if (token === generation.current) { operation.current = null; controller.current = null; setProcessing(false); } }
     }
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">PDF processing stays in your browser. Your PDF is not uploaded for processing.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="split-source-title">
             <h2 id="split-source-title" className="tool-heading">Source PDF</h2>
@@ -158,7 +162,7 @@ export function SplitPdfTool({ toolId }: ToolComponentProp) {
             <p role="status">{result.length === 1 ? "1 PDF verified" : `${result.length} PDFs verified`}. Download {result.length === 1 ? "the file" : "each file individually"}.</p>
             <ol className="space-y-3">{result.map((value, index) => <li key={value.id} className="min-w-0 space-y-2">
                 <p className="break-all">{value.filename}</p><p className="text-sm">{value.pageCount} pages · {formatPdfBytes(value.size)}</p>
-                <a href={value.url} download={value.filename} className="tool-action-primary">Download output group {index + 1}</a>
+                <a href={value.url} download={value.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current.includes(value.url)) measurement.download(); }} className="tool-action-primary">Download output group {index + 1}</a>
             </li>)}</ol>
         </ToolSurface>}
     </div>;

@@ -87,7 +87,7 @@ it("A-T13.01 renders only local JPEG intake and the idle scope", () => {
     expect(host.textContent).toContain("processed locally in your browser");
     expect(host.querySelector("[role=status], [role=alert], a, img, canvas")).toBeNull();
     expect(mocked.start).not.toHaveBeenCalled();
-    expect(mocked.track).not.toHaveBeenCalled();
+    expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(setQuery).not.toHaveBeenCalled();
 });
@@ -177,7 +177,7 @@ it.each([
     const items = host.querySelectorAll('[aria-label="Verified JPEG result"] li');
     expect(items).toHaveLength(1);
     expect(items[0].textContent).toContain(text);
-    expect(mocked.track.mock.calls).toEqual([["tool_executed", { toolId: "exif-viewer-remover", slug: "exif-viewer-remover" }]]);
+    expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "exif-viewer-remover", slug: "exif-viewer-remover" }]]);
 });
 
 it.each(["size", "not-jpeg", "dimensions", "unsupported-coding", "unsupported-app", "mpf", "trailing-data", "icc", "orientation"] as const)(
@@ -190,7 +190,7 @@ it.each(["size", "not-jpeg", "dimensions", "unsupported-coding", "unsupported-ap
         expect(getButton("Remove metadata")?.disabled).toBe(true);
         expect(getButton("Retry inspection")).toBeUndefined();
         expect(host.querySelector("a")).toBeNull();
-        expect(mocked.track).not.toHaveBeenCalled();
+        expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     },
 );
 
@@ -243,7 +243,7 @@ it("A-T13.11 cancels pending inspection or removal and keeps only applicable sel
     expect(host.textContent).toContain("Original JPEG metadata");
     expect(host.querySelector("[role=alert], a")).toBeNull();
     expect(createObjectURL).not.toHaveBeenCalled();
-    expect(mocked.track).not.toHaveBeenCalled();
+    expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("A-T13.12 revokes the prior URL on re-run and suppresses a duplicate activation", async () => {
@@ -275,7 +275,7 @@ it.each([["stale success before B", true, true], ["stale failure after B", false
         expect(host.textContent).toContain("27 × 32 px");
         expect(host.textContent).not.toContain("private.name.jpg");
         expect(host.querySelector("[role=alert], a")).toBeNull();
-        expect(mocked.track).not.toHaveBeenCalled();
+        expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     },
 );
 
@@ -321,7 +321,7 @@ it("A-T13.17 cancels pending work on unmount and suppresses stale success teleme
     expect(operations[1].cancel).toHaveBeenCalledOnce();
     await resolve(1, removed());
     expect(createObjectURL).not.toHaveBeenCalled();
-    expect(mocked.track).not.toHaveBeenCalled();
+    expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(host.textContent).toBe("");
 });
 
@@ -360,11 +360,11 @@ it("A-T11.06 A-T13.18 renders canary strings literally and tracks only a committ
     expect(host.querySelector('[role="alert"]')?.textContent).toContain("could not be prepared");
     expect(host.textContent).not.toContain("private filename diagnostic");
     expect(host.querySelector("a")).toBeNull();
-    expect(mocked.track).not.toHaveBeenCalled();
+    expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(revokeObjectURL).not.toHaveBeenCalled();
     await click("Remove metadata");
     await resolve(2, removed());
-    expect(mocked.track.mock.calls).toEqual([["tool_executed", { toolId: "exif-viewer-remover", slug: "exif-viewer-remover" }]]);
+    expect(mocked.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "exif-viewer-remover", slug: "exif-viewer-remover" }]]);
     expect(host.querySelector("a")?.download).toBe(canary + "-metadata-removed.jpg");
     expect(host.querySelector("img,script")).toBeNull();
     expect(window.location.href).toBe(before);

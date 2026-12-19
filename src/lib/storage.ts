@@ -1,6 +1,7 @@
 export interface StorageAdapter {
     get<T>(key: string): T | null
-    set<T>(key: string, value: T): void
+    read(key: string): unknown
+    set<T>(key: string, value: T): boolean
     remove(key: string): void
 }
 
@@ -9,24 +10,31 @@ function isClient(): boolean {
 }
 
 function createLocalStorageAdapter(): StorageAdapter {
+    function read(key: string): unknown {
+        if (!isClient()) return undefined
+        try {
+            const raw = localStorage.getItem(key)
+            return raw === null ? null : JSON.parse(raw) ?? undefined
+        } catch {
+            return undefined
+        }
+    }
+
     return {
         get<T>(key: string): T | null {
-            if (!isClient()) return null
-            try {
-                const raw = localStorage.getItem(key)
-                if (raw === null) return null
-                return JSON.parse(raw) as T
-            } catch {
-                return null
-            }
+            const value = read(key)
+            return value === undefined ? null : value as T | null
         },
 
-        set<T>(key: string, value: T): void {
-            if (!isClient()) return
+        read,
+
+        set<T>(key: string, value: T): boolean {
+            if (!isClient()) return false
             try {
                 localStorage.setItem(key, JSON.stringify(value))
+                return true
             } catch {
-                // Storage full or unavailable
+                return false
             }
         },
 

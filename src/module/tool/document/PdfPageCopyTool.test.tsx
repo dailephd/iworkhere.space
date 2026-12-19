@@ -58,7 +58,7 @@ describe("Merge PDF local ownership", () => {
         work.inspect.mockResolvedValueOnce(inspection()).mockRejectedValueOnce(new PdfFileError("encrypted"));
         await select([file("new.pdf"), file("bad.pdf")]); expect(host.querySelectorAll("li")).toHaveLength(2);
         expect(host.querySelector('[role="alert"]')?.textContent).toContain("Encrypted"); expect(document.activeElement).toBe(host.querySelector('[role="alert"]'));
-        expect(work.track.mock.calls).toEqual([["tool_executed", { toolId: "merge-pdf", slug: "merge-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
+        expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "merge-pdf", slug: "merge-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
     });
     it("rejects aggregate count/bytes before inspection and pages after atomic inspection", async () => {
         await select([file(), file()]); work.inspect.mockClear();
@@ -73,7 +73,7 @@ describe("Merge PDF local ownership", () => {
         expect(document.activeElement).toBe(host.querySelector('input[type="file"]'));
         await select([file(), file()]); await submit(); await act(async () => root.unmount());
         expect(revokeUrl).toHaveBeenCalledTimes(4);
-        expect(work.track.mock.calls.every(call => JSON.stringify(call) === JSON.stringify(["tool_executed", { toolId: "merge-pdf", slug: "merge-pdf" }]))).toBe(true);
+        expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").every(call => JSON.stringify(call) === JSON.stringify(["tool_execution_succeeded", { toolId: "merge-pdf", slug: "merge-pdf" }]))).toBe(true);
     });
     it("aborts pending inspection and rejects stale processing on list mutation/Reset", async () => {
         let inspectDone!: (value: ReturnType<typeof inspection>) => void;
@@ -83,13 +83,13 @@ describe("Merge PDF local ownership", () => {
         await select([file("one.pdf"), file("two.pdf")]);
         let done!: (value: Uint8Array) => void; work.merge.mockReturnValueOnce({ promise: new Promise(resolve => { done = resolve; }), cancel: work.cancel });
         await submit(); expect(action().disabled).toBe(true); await click("Move down PDF 1: one.pdf"); expect(work.cancel).toHaveBeenCalledOnce();
-        await act(async () => done(bytes)); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+        await act(async () => done(bytes)); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
     it.each(["processing", "verification"])("discards %s failure without raw diagnostics or telemetry", async stage => {
         await select([file(), file()]);
         if (stage === "processing") work.merge.mockImplementationOnce(() => ({ promise: Promise.reject(new Error("PRIVATE diagnostic")), cancel: work.cancel }));
         else work.verify.mockRejectedValueOnce(new Error("PRIVATE diagnostic"));
-        await submit(); expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(host.textContent).not.toContain("PRIVATE diagnostic"); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+        await submit(); expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(host.textContent).not.toContain("PRIVATE diagnostic"); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
 });
 
@@ -102,7 +102,7 @@ describe("Split PDF local ownership", () => {
         expect(work.split.mock.calls[0][1]).toEqual([[1, 2], [3, 1]]); expect(work.verify).toHaveBeenCalledTimes(2);
         expect(host.querySelectorAll("a")).toHaveLength(2); expect(host.querySelectorAll("a")[1].download).toBe("PRIVATE-split-02-pages-3_1.pdf");
         expect(document.activeElement?.textContent).toBe("Split PDFs ready");
-        expect(work.track.mock.calls).toEqual([["tool_executed", { toolId: "split-pdf", slug: "split-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
+        expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "split-pdf", slug: "split-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
         await edit(1, "4"); expect(action().disabled).toBe(true); expect(host.querySelectorAll("a")).toHaveLength(0); expect(revokeUrl).toHaveBeenCalledTimes(2);
     });
     it("enforces 20 groups, at least one group and intentional remove focus", async () => {
@@ -122,16 +122,16 @@ describe("Split PDF local ownership", () => {
         await select(); await edit(0, "1");
         let done!: (value: Uint8Array[]) => void; work.split.mockReturnValueOnce({ promise: new Promise(resolve => { done = resolve; }), cancel: work.cancel });
         await submit(); await edit(0, "2"); expect(work.cancel).toHaveBeenCalledOnce();
-        await act(async () => done([bytes])); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+        await act(async () => done([bytes])); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         work.split.mockReturnValueOnce({ promise: new Promise(resolve => { done = resolve; }), cancel: work.cancel }); await submit(); await select();
         await act(async () => done([bytes])); expect(createUrl).not.toHaveBeenCalled();
     });
     it("never publishes a partial set if any verification fails", async () => {
         await select(); await edit(0, "1"); await click("Add output group"); await edit(1, "2");
         work.verify.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("PRIVATE diagnostic")); await submit();
-        expect(host.textContent).toContain("could not all be independently verified"); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+        expect(host.textContent).toContain("could not all be independently verified"); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
     it.each(["encrypted", "malformed", "source-limit", "page-limit"] as const)("announces bounded %s source failure", async category => {
-        work.inspect.mockRejectedValueOnce(new PdfFileError(category)); await select(); expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(document.activeElement).toBe(host.querySelector('[role="alert"]')); expect(work.track).not.toHaveBeenCalled();
+        work.inspect.mockRejectedValueOnce(new PdfFileError(category)); await select(); expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(document.activeElement).toBe(host.querySelector('[role="alert"]')); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
 });

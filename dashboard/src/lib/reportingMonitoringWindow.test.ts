@@ -39,6 +39,17 @@ it("validates independent metric metadata and fixed dimensions",()=>{
     expect(()=>invocationCount({...metric,query:{...query,aggregation:"unique"}},window)).toThrow();
     expect(()=>invocationCount({...metric,summary:[{...metric.summary[0],private:"support"}]},window)).toThrow();
     expect(()=>invocationCount({...metric,summary:[{...metric.summary[0],vercel_function_invocation_count_count:Infinity}]},window)).toThrow();
+    expect(()=>invocationCount({...metric,summary:[metric.summary[0],metric.summary[0]]},window)).toThrow();
+    expect(()=>invocationCount({...metric,summary:[],data:[{...metric.summary[0],timestamp:window.start}]},window)).toThrow();
+    expect(()=>invocationCount({...metric,data:[{...metric.summary[0],timestamp:window.end}]},window)).toThrow();
+});
+it("deduplicates reordered delivery of one request but rejects an operation reused by another request", () => {
+    const original = row();
+    const encode = (...rows: object[]) => rows.map(value => JSON.stringify(value)).join("\n");
+    expect(reconcileWindow(window, now, encode(original, { ...original, logs: [...original.logs].reverse() }), counts()))
+        .toMatchObject({ outcome: "complete", requestCount: 1 });
+    expect(() => reconcileWindow(window, now, encode(original, { ...original, id: "different-request" }),
+        new Map([["/api/metric|POST|204", 2]]))).toThrow();
 });
 it("uses only closed five-minute windows safely inside free source retention",()=>{
     const result=collectionWindow(new Date("2026-01-01T00:02:00.000Z"));

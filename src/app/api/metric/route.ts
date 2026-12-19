@@ -1,4 +1,4 @@
-import { isMetricRequest, readTelemetryBody } from "@/module/observability/metric";
+import { canonicalMetricPath, isMetricRequest, readTelemetryBody } from "@/module/observability/metric";
 import { persistMetric, persistenceEnabled, reportPersistenceFailure, sameOriginMetricRequest } from "@/module/observability/persistence.server";
 
 export async function POST(request: Request): Promise<Response> {
@@ -6,9 +6,10 @@ export async function POST(request: Request): Promise<Response> {
     try {
         const body = await readTelemetryBody(request);
         if (!isMetricRequest(body)) return new Response(null, { status: 400 });
-        console.log(JSON.stringify({ source: "application-metric", ...body }));
+        const metric = body.schemaVersion === 2 ? { ...body, pathname: canonicalMetricPath(body.pathname) } : body;
+        console.log(JSON.stringify({ source: "application-metric", ...metric }));
         if (persistenceEnabled()) {
-            try { await persistMetric(body); }
+            try { await persistMetric(metric); }
             catch {
                 reportPersistenceFailure("insert");
                 return new Response(null, { status: 503 });

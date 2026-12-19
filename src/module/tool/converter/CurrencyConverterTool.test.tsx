@@ -54,7 +54,7 @@ const fetchPath = () => fetch.mock.calls.map(call => call[0]);
 const fieldError = (field: string) => host.querySelector("#currency-" + field + "-error")?.textContent ?? null;
 const event = (name: string) => observability.trackEvent.mock.calls.filter(call => call[0] === name);
 const copied = () => event("tool_result_copied");
-const executed = () => event("tool_executed");
+const executed = () => event("tool_execution_succeeded");
 
 async function mount() {
     root = createRoot(host);
@@ -182,7 +182,7 @@ it("E-T15-04 E-T15-05 E-T15-06 changes selections locally and produces the known
     await convert("100");
     expect(result()).toBe("77.6808629347219639 GBP");
     expect(status()).toContain("Rounded to 18 significant digits");
-    expect(executed()).toEqual([["tool_executed", IDENTITY]]);
+    expect(executed()).toEqual([["tool_execution_succeeded", IDENTITY]]);
     await select(from(), "EUR");
     expectPair("EUR", "GBP", "100");
     expectNoResult();
@@ -486,13 +486,13 @@ it.each([true, false])("E-T15-23 aborts and clears timers on unmount with usable
         await mount();
     }
     const signal = fetch.mock.calls.at(-1)?.[1]?.signal;
-    const before = observability.trackEvent.mock.calls.length;
+    const before = observability.trackEvent.mock.calls.filter(([name]) => name !== "tool_interacted").length;
     await act(async () => { root?.unmount(); });
     root = null;
     expect(signal?.aborted).toBe(true);
     await act(async () => { pending.resolve(reply()); });
     expect(host.childElementCount).toBe(0);
-    expect(observability.trackEvent.mock.calls).toHaveLength(before);
+    expect(observability.trackEvent.mock.calls.filter(([name]) => name !== "tool_interacted")).toHaveLength(before);
     expect(vi.getTimerCount()).toBe(0);
 });
 
@@ -643,7 +643,7 @@ it("E-T16-01 E-T16-04 E-T16-05 keeps entered canaries private and rejects untrus
     await select(from(), "CHF");
     await select(to(), "DKK");
     await convert("73159.624");
-    expect(executed()).toEqual([["tool_executed", IDENTITY]]);
+    expect(executed()).toEqual([["tool_execution_succeeded", IDENTITY]]);
     await refresh({ ...wire(), snapshot: { ...wire().snapshot, rateDate: "<img src=x onerror=secret-canary>" } });
     expect(status()).toContain("Could not refresh rates");
     expect(status()).not.toContain("secret-canary");

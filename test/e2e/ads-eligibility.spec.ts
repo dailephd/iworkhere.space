@@ -17,6 +17,60 @@ async function openDeveloperCategory(page: Page): Promise<void> {
 const lane = resolveProviderLane();
 const enabledTestMode = lane.adsense;
 
+test("same-document input remains observable to the controlled script and related navigation keeps the document boundary", async ({ page }, testInfo) => {
+    test.skip(!enabledTestMode, "This scenario needs the enabled AdSense loader and its document navigation policy.");
+    const sentinel = "49372651";
+    await page.route(url => url.hostname === "pagead2.googlesyndication.com" && url.pathname === "/pagead/js/adsbygoogle.js", route => route.fulfill({
+        contentType: "application/javascript",
+        body: `document.documentElement.dataset.b6AdFixture = "ready";
+            document.addEventListener("input", event => {
+                if (event.target instanceof HTMLInputElement && event.target.value === ${JSON.stringify(sentinel)}) {
+                    document.documentElement.dataset.b6InputObserved = "yes";
+                }
+            }, true);`,
+    }));
+    await page.goto("/tool/calculator");
+    await waitForHydration(page);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await page.reload();
+    await waitForHydration(page);
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    const before = await page.evaluate(() => performance.timeOrigin);
+    await expect(page.locator("html")).toHaveAttribute("data-b6-ad-fixture", "ready");
+    await page.getByLabel("Expression", { exact: true }).fill(sentinel);
+    await expect(page).toHaveURL(url => url.searchParams.get("expr") === sentinel);
+    await page.evaluate(() => { window.location.hash = "tool-how-to-use-title"; });
+    await expect(page).toHaveURL(/#tool-how-to-use-title$/);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(before);
+    await expect(page.locator("html")).toHaveAttribute("data-b6-input-observed", "yes");
+
+    await page.goto("/tool/word-character-counter");
+    const transitions = [
+        ["/tool/slugify", true, "eligible-to-eligible"],
+        ["/tool/html-text-extractor", false, "eligible-to-excluded"],
+        ["/tool/markdown-to-html", false, "excluded-to-excluded"],
+        ["/tool/text-diff", false, "excluded-to-excluded"],
+        ["/tool/word-character-counter", true, "excluded-to-eligible"],
+    ] as const;
+    const evidence = [];
+    for (const [path, eligible, transition] of transitions) {
+        await waitForHydration(page);
+        const previousDocument = await page.evaluate(() => performance.timeOrigin);
+        const [response] = await Promise.all([
+            page.waitForResponse(item => item.request().isNavigationRequest() && new URL(item.url()).pathname === path),
+            page.locator(`[data-tool-related] a[href="${path}"]`).click(),
+        ]);
+        await expect(page).toHaveURL(url => url.pathname === path);
+        await expect(page.locator("[data-tool-ui]")).toBeVisible();
+        expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(previousDocument);
+        expect(response.fromServiceWorker()).toBe(true);
+        await expect(page.locator("ins.adsbygoogle")).toHaveCount(eligible ? 2 : 0);
+        expect(await page.locator("html").getAttribute("data-b6-input-observed")).toBeNull();
+        evidence.push({ path, transition, serviceWorker: response.fromServiceWorker(), rendersAds: eligible });
+    }
+    await testInfo.attach("advertising-document-transitions", { body: JSON.stringify(evidence), contentType: "application/json" });
+});
+
 test("disabled mode emits no advertising on tools, navigation pages or errors", async ({ page, request }) => {
     test.skip(lane.adsense || lane.tinyAdz, "This scenario runs only in a lane where no advertising provider renders.");
 

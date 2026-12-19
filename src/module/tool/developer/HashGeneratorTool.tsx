@@ -6,7 +6,7 @@ import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { hashText, type HashAlgorithm, type HashErrorCode } from "./hashText";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 const slug = "hash-generator";
 
@@ -32,6 +32,7 @@ function isHashAlgorithm(value: string): value is HashAlgorithm {
 }
 
 export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     const [input, setInput] = useState("");
     const [algorithm, setAlgorithm] = useState<HashAlgorithm>(DEFAULT_ALGORITHM);
     const [output, setOutput] = useState("");
@@ -74,6 +75,7 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
     }, [clearResult]);
 
     const handleGenerate = useCallback(async () => {
+        measurement.interact();
         clearResult();
         if (input === "") {
             setNotice(EMPTY_INPUT_MESSAGE);
@@ -81,19 +83,22 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
         }
         const requestId = requestIdRef.current;
         setNotice("Generating hash...");
-        const result = await hashText(input, algorithm);
+        const result = await hashText(input, algorithm, undefined, measurement.attempt);
         if (requestId !== requestIdRef.current) {
             return;
         }
         if (!result.ok) {
+            if (result.code === "digest-failed" || result.code === "crypto-unavailable") {
+                measurement.fail();
+            }
             setNotice(null);
             setError(HASH_ERROR_MESSAGE[result.code]);
             return;
         }
         setNotice(null);
         setOutput(result.value);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [algorithm, clearResult, input, toolId]);
+        measurement.succeed();
+    }, [algorithm, clearResult, input, measurement]);
 
     const handleCopy = useCallback(() => {
         if (!output) return;
@@ -121,7 +126,7 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
                 <select
                     id="hash-algorithm"
                     value={algorithm}
-                    onChange={(e) => handleAlgorithmChange(e.target.value)}
+                    onChange={(e) => { measurement.interact(); handleAlgorithmChange(e.target.value); }}
                     className="tool-control"
                 >
                     {ALGORITHM_OPTION.map(option => (
@@ -139,7 +144,7 @@ export function HashGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
                         id="hash-input"
                         ref={inputRef}
                         value={input}
-                        onChange={(e) => handleInputChange(e.target.value)}
+                        onChange={(e) => { measurement.interact(); handleInputChange(e.target.value); }}
                         placeholder="Enter text to hash..."
                         spellCheck={false}
                         autoComplete="off"

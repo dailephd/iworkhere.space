@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from "react"
 import type { ToolComponentProp } from "../type"
 import { ToolSurface } from "@/component/tool/ToolSurface"
-import { trackEvent } from "@/module/observability"
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 type LengthUnit = "m" | "km" | "cm" | "mm" | "inch" | "ft" | "yd" | "mile"
 
@@ -54,6 +54,7 @@ function convert(value: string, from: LengthUnit, to: LengthUnit): ConversionRes
 }
 
 export function LengthConverterTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "length-converter");
     const [value, setValue] = useState<string>("1")
     const [fromUnit, setFromUnit] = useState<LengthUnit>("m")
     const [toUnit, setToUnit] = useState<LengthUnit>("ft")
@@ -61,11 +62,11 @@ export function LengthConverterTool({ toolId }: ToolComponentProp) {
     const result = useMemo(() => convert(value, fromUnit, toUnit), [value, fromUnit, toUnit])
 
     useEffect(() => {
-        trackEvent("tool_executed", { toolId, slug: "length-converter" })
-    }, [value, fromUnit, toUnit, toolId])
+        if (result.ok) measurement.ready()
+    }, [measurement, result])
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4" onChangeCapture={measurement.interact}>
             <ToolSurface kind="work" aria-label="Length conversion">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
                 <div className="space-y-2">

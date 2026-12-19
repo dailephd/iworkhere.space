@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { ImageSourcePanel } from "@/component/tool/image/ImageSourcePanel";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { IMAGE_FILE_ENCODING, formatImageFileBytes, validateImageFileSize, type ImageFileDimension, type ImageFileFormat } from "./imageFile";
 import { ImageFileError, inspectImageFile, readImageFileFormat } from "./imageFile.client";
 import { DEFAULT_QUALITY, imageConverterDefaultOutput, imageConverterFilename, imageConverterOutputOptions,
@@ -17,6 +17,7 @@ interface ImageConverterOutcome { outputBytes: number; format: ImageFileFormat; 
 const SURFACE_CLASS = toolSurfaceClassName("work", "space-y-4");
 
 export function ImageConverterTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "image-converter");
     const [state, setState] = useState<ImageConverterState>("idle");
     const [source, setSource] = useState<ImageConverterSource | null>(null);
     const [outcome, setOutcome] = useState<ImageConverterOutcome | null>(null);
@@ -109,6 +110,7 @@ export function ImageConverterTool({ toolId }: ToolComponentProp) {
 
     async function convert(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (!source || !output || selecting || converting.current) return;
         clearOutcome();
         setError("");
@@ -118,6 +120,7 @@ export function ImageConverterTool({ toolId }: ToolComponentProp) {
         const token = ++generation.current;
         converting.current = true;
         setState("processing");
+        measurement.attempt();
         try {
             const blob = await convertImage(source.file, output, quality);
             if (token !== generation.current) return;
@@ -125,16 +128,17 @@ export function ImageConverterTool({ toolId }: ToolComponentProp) {
             resultUrl.current = url;
             setOutcome({ outputBytes: blob.size, format: output, url, filename: imageConverterFilename(source.file.name, output) });
             setState("success");
-            trackEvent("tool_executed", { toolId, slug: "image-converter" });
+            measurement.succeed();
         } catch (failure) {
             if (token !== generation.current) return;
+            measurement.fail();
             setError(failure instanceof ImageFileError ? failure.message : "An unexpected browser error occurred while converting this image. Reset the tool and try again.");
             setState("processing failure");
         } finally { if (token === generation.current) converting.current = false; }
     }
 
     const busy = state === "processing";
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Processed locally in your browser. Your image is not uploaded.</p>
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:items-start">
         <div className="contents order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none lg:flex lg:flex-col lg:gap-4">
@@ -189,7 +193,7 @@ export function ImageConverterTool({ toolId }: ToolComponentProp) {
                 <div><dt className="text-text-muted">Output size</dt><dd>{formatImageFileBytes(outcome.outputBytes)} ({outcome.outputBytes} bytes)</dd></div>
                 <div><dt className="text-text-muted">Source and output dimensions</dt><dd>{source.width} × {source.height} px</dd></div>
             </dl>
-            <a href={outcome.url} download={outcome.filename} className="tool-action-primary">Download converted image</a>
+            <a href={outcome.url} download={outcome.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === outcome.url) measurement.download(); }} className="tool-action-primary">Download converted image</a>
         </ToolSurface>}
         </div>
         </div>

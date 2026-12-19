@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { ImageSourcePanel } from "@/component/tool/image/ImageSourcePanel";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { heightFromWidth, widthFromHeight, imageResizerFilename, validateImageResizerDimension } from "./imageResizer";
 import { formatImageFileBytes as formatImageResizerBytes, IMAGE_FILE_ENCODING as IMAGE_RESIZER_ENCODING,
     validateImageFileSize as validateImageResizerSize, type ImageFileDimension as ImageResizerDimension,
@@ -30,6 +30,7 @@ const SURFACE_CLASS = toolSurfaceClassName("work", "space-y-4");
 const INPUT_CLASS = "tool-control";
 
 export function ImageResizerTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "image-resizer");
     const [state, setState] = useState<ImageResizerState>("idle");
     const [source, setSource] = useState<ImageResizerSource | null>(null);
     const [result, setResult] = useState<ImageResizerResult | null>(null);
@@ -121,6 +122,7 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
 
     async function resize(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (!source || selecting || resizing.current) return;
         clearResult();
         setError("");
@@ -130,6 +132,7 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
         const token = ++generation.current;
         resizing.current = true;
         setState("processing");
+        measurement.attempt();
         try {
             const blob = await resizeImage(source.file, source.format, dimension);
             if (token !== generation.current) return;
@@ -137,9 +140,10 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
             resultUrl.current = url;
             setResult({ blob, url, ...dimension, filename: imageResizerFilename(source.file.name, dimension, source.format) });
             setState("success");
-            trackEvent("tool_executed", { toolId, slug: "image-resizer" });
+            measurement.succeed();
         } catch (failure) {
             if (token !== generation.current) return;
+            measurement.fail();
             setError(failure instanceof ImageResizerError ? failure.message : "An unexpected browser error occurred while resizing this image. Reset the tool and try again.");
             setState("processing failure");
         } finally {
@@ -149,7 +153,7 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
 
     const busy = state === "processing";
     return (
-        <div className="min-w-0 space-y-4">
+        <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
             <p className="text-sm text-text-muted">Processed locally in your browser. Your image is not uploaded.</p>
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:items-start">
                 <div className="contents order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none lg:flex lg:flex-col lg:gap-4">
@@ -193,7 +197,7 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
                 {result && source && <ToolSurface kind="result" className="order-5 space-y-4 lg:order-none" aria-labelledby="resizer-result-title" aria-live="polite">
                     <h2 id="resizer-result-title" className="tool-heading">Resized image ready</h2>
                     <p className="text-sm">Output: {result.width} × {result.height} px · {formatImageResizerBytes(result.blob.size)} · {IMAGE_RESIZER_ENCODING[source.format].label}</p>
-                    <a href={result.url} download={result.filename} className="tool-action-primary">Download resized image</a>
+                    <a href={result.url} download={result.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === result.url) measurement.download(); }} className="tool-action-primary">Download resized image</a>
                 </ToolSurface>}
                 </div>
                 {error && <div role="alert" data-tone="error" className="tool-feedback order-4 lg:col-span-2">{error}</div>}

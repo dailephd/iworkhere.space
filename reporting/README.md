@@ -14,6 +14,35 @@ reports currently return `INSUFFICIENT_EVIDENCE` for monitoring health.
 See [project status](../docs/project-status.md).
 Keep the dashboard's Vercel Authentication on **All Deployments** unchanged.
 
+## Report schema and measurement continuity
+
+The existing `observability_report` tool serves schema version 1 with
+`{ "schemaVersion": 1, "range": "30d" }`. The range also accepts `24h`,
+`7d`, `90d`, `180d`, `1y` and `all`. `toolExecutionCount` counts legacy
+`tool_executed` events. Newer explicit successes are a separate measurement,
+so legacy execution activity can decline as clients upgrade.
+
+The version 1 report makes no independent analytics reads. Version 2 takes
+`{ "schemaVersion": 2, "range": "30d", "trafficFilter": "external" }`.
+The required traffic filter accepts `external`, `internal`, `automated`,
+`unknown`, or `all`. Both versions use the existing authenticated, read-only
+tool. The application filter applies to measured events. Web Vitals,
+operational health, and independent analytics keep their own scope. Null
+signals an unavailable count. A recorded zero requires sufficient evidence.
+
+Version 2 needs migration 004 and the narrow Reporting role extension. Apply
+the manual upgrade to the existing role before deploying the v2 implementation.
+See [the operator order and permission audit](../database/observability/README.md#reporting-role-for-schema-version-2).
+
+Optional Vercel analytics is disabled by default. Enable it with exact `true`
+in `OBSERVABILITY_VERCEL_ANALYTICS_ENABLED`, an independently authorized
+`OBSERVABILITY_VERCEL_ANALYTICS_TOKEN`, the Public project's
+`OBSERVABILITY_VERCEL_ANALYTICS_PROJECT_ID`, and, when applicable,
+`OBSERVABILITY_VERCEL_ANALYTICS_TEAM_ID`. Configure these on the protected
+Reporting deployment independently of Dashboard. The summary uses seven
+completed UTC dates and omits provider trends and referrer groups. Sessions
+and Search Console remain unavailable. See [the shared reader settings](../dashboard/DEPLOYMENT.md#optional-vercel-web-analytics-reads).
+
 ## v0.6.1 deployment checkpoint (2026-12-09)
 
 Production deployment `dpl_5VxqyXgBW1KvMJoHui441Sbq7DeG` is Ready on

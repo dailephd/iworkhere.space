@@ -941,8 +941,9 @@ recommendations remain explicitly different evidence classes.
 
 ### Priority and delivery rationale
 
-Observability and advertising review precede the utility upgrades because existing
-event totals cannot distinguish owner/development activity from external visitors.
+Observability and advertising review precede the utility upgrades. The v0.10.0
+candidate distinguishes marked internal activity from ordinary production events.
+Historical totals retain their original coverage and unknown provenance.
 Image conversion is the first utility upgrade, followed by animation, documents,
 and text/structured data. Calculation and time retain their strong direct
 new-task signals for graphing, named time zones, scientific calculation, ratios,

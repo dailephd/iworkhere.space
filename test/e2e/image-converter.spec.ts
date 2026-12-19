@@ -259,13 +259,13 @@ test("Reset and replacement reject a pending encode and close its stale bitmap",
     await page.evaluate(() => { (window as unknown as { converterDecode: { hold: boolean } }).converterDecode.hold = true; });
     await page.getByRole("button", { name: "Convert image", exact: true }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { converterDecode: { pending: boolean } }).converterDecode.pending)).toBe(true);
-    const countBefore = await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_executed ?? 0);
+    const countBefore = await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_execution_succeeded ?? 0);
     await page.getByRole("button", { name: "Reset", exact: true }).click(); await selectSource(page, "png");
     await page.evaluate(() => { (window as unknown as { converterDecode: { release: () => void } }).converterDecode.release(); });
     await expect.poll(() => page.evaluate(() => (window as unknown as { converterDecode: { closed: boolean } }).converterDecode.closed)).toBe(true);
     await expect(page.getByText("compressor-source.png", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Download converted image" })).toHaveCount(0);
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_executed ?? 0)).toBe(countBefore);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_execution_succeeded ?? 0)).toBe(countBefore);
     await convert(page);
     await testInfo.attach("stale-operation", { body: JSON.stringify({ staleBitmapClosed: true, newerSelectionPreserved: true, staleResultAdopted: false }), contentType: "application/json" });
 });
@@ -288,7 +288,10 @@ test("file information stays outside URL, storage and application network reques
     const storageAfter = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
     // The existing local analytics provider persists event counts, never event properties.
     const counter = JSON.parse(storageBefore.local.analytic_event_count ?? "{}");
-    const expectedCounter = { ...counter, tool_executed: (counter.tool_executed ?? 0) + 1 };
+    const expectedCounter = { ...counter };
+    for (const event of ["tool_interacted", "tool_execution_attempted", "tool_execution_succeeded"]) {
+        expectedCounter[event] = (expectedCounter[event] ?? 0) + 1;
+    }
     expect(storageAfter).toEqual({ ...storageBefore, local: { ...storageBefore.local, analytic_event_count: JSON.stringify(expectedCounter) } });
     expect(JSON.stringify(storageAfter)).not.toContain(marker);
     await testInfo.attach("privacy", { body: JSON.stringify({ url: page.url(), requests, noUpload: true, onlyMetadataFreeEventCounterChanged: true }), contentType: "application/json" });

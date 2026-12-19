@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatCalendarDate, isValidCalendarDate } from "./calendarDate";
 import { calculateAge, type AgeCalculation, type AgeErrorCode, type AgeField } from "./ageCalculator";
 
@@ -63,6 +63,7 @@ function ageSummaryText(referenceText: string, value: AgeCalculation): string {
 }
 
 export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     // Query state is deliberately ignored: this tool never reads or writes the page address or storage.
     const [birth, setBirth] = useState("");
     // Empty on the server and the first client render; browser-local today is filled in after mount.
@@ -100,6 +101,7 @@ export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactEle
 
     const handleSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        measurement.interact();
         clearResult();
         const calculation = calculateAge(birth, reference);
         if (!calculation.ok) {
@@ -107,16 +109,18 @@ export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactEle
             requestFocus(calculation.field);
             return;
         }
+        measurement.attempt();
         setResult({ referenceText: reference.trim(), value: calculation.value });
-        trackEvent("tool_executed", { toolId, slug });
-    }, [birth, clearResult, reference, requestFocus, toolId]);
+        measurement.succeed();
+    }, [birth, clearResult, reference, requestFocus, measurement]);
 
     const handleUseToday = useCallback(() => {
+        measurement.interact();
         // Samples the device clock once and only sets the date; the user selects Calculate age afterwards.
         referenceEditedRef.current = true;
         setReference(localTodayText());
         clearResult();
-    }, [clearResult]);
+    }, [clearResult, measurement]);
 
     const handleReset = useCallback(() => {
         referenceEditedRef.current = true;
@@ -173,7 +177,7 @@ export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactEle
                     Enter a date of birth and the date to measure the age on. Nothing is calculated until you select
                     Calculate age.
                 </p>
-                <form noValidate onSubmit={handleSubmit} className="space-y-4">
+                <form noValidate onChangeCapture={measurement.interact} onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="min-w-0 space-y-2">
                             <label htmlFor="age-birth-date" className="text-sm text-[var(--text-muted)]">

@@ -1,6 +1,8 @@
 import { encode } from "uqr";
 
-export const QR_MAX_PAYLOAD_BYTES = 2048;
+import { QR_MAX_PAYLOAD_BYTES } from "./qrCodeInput";
+
+export { QR_MAX_PAYLOAD_BYTES } from "./qrCodeInput";
 export const QR_OUTPUT_SIZE = 512;
 export const QR_ERROR_CORRECTION = "M";
 export const QR_QUIET_ZONE_MODULES = 4;

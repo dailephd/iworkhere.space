@@ -181,7 +181,7 @@ it.each([
     expect(button("Recognize text").disabled).toBe(true);
     expect(mock.start).not.toHaveBeenCalled();
     expect(createUrl).not.toHaveBeenCalled();
-    expect(mock.track).not.toHaveBeenCalled();
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     await ready();
     expect(host.querySelector("[role=alert]")).toBeNull();
 });
@@ -233,7 +233,7 @@ it("B-T11-06 displays line breaks and publishes only one content-free execution 
     expect(badge("pre")).toBe("first\n\nlast");
     expect(host.querySelector("pre")?.classList.contains("whitespace-pre-wrap")).toBe(true);
     expect(createUrl).toHaveBeenCalledOnce();
-    expect(mock.track.mock.calls).toEqual([["tool_executed", identity]]);
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", identity]]);
     expect(changeQuery).not.toHaveBeenCalled();
     expect(host.querySelector("[role=alert]")).toBeNull();
     await unmount();
@@ -250,7 +250,7 @@ it("B-T11-07 handles no text as success without exports or clipboard activity", 
     expect(button("Copy")).toBeUndefined();
     expect(createUrl).not.toHaveBeenCalled();
     expect(copy).not.toHaveBeenCalled();
-    expect(mock.track.mock.calls).toEqual([["tool_executed", identity]]);
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", identity]]);
 });
 
 it("B-T11-08 exports exact UTF-8 text and keeps Copy if Blob URL creation fails", async () => {
@@ -289,7 +289,7 @@ it("B-T11-09 cancels current work while retaining validated source and rejecting
     await complete(operation, success(PRIVATE));
     expect(button("Recognize text").disabled).toBe(false);
     expect(host.textContent).not.toContain(PRIVATE);
-    expect(mock.track).not.toHaveBeenCalled();
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(createUrl).not.toHaveBeenCalled();
 });
 
@@ -328,7 +328,7 @@ it("B-T11-11 / B-T06-07 protects replacement from old success and clipboard comp
     expect(host.textContent).not.toContain("Copied.");
     await complete(b, success("B current result"));
     expect(badge("pre")).toBe("B current result");
-    expect(mock.track.mock.calls).toEqual([["tool_executed", identity], ["tool_executed", identity]]);
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", identity], ["tool_execution_succeeded", identity]]);
     expect(revoke.mock.calls).toEqual([["blob:local-result-1"]]);
     expect(changeQuery).not.toHaveBeenCalled();
 });
@@ -376,7 +376,7 @@ it.each(["initialization", "recognition"])("B-T06-08 Reset cancels active %s wit
     await complete(active, success(PRIVATE));
     expect(host.querySelector("a, pre, progress, [role=alert], [role=status]")).toBeNull();
     expect(createUrl).not.toHaveBeenCalled();
-    expect(mock.track).not.toHaveBeenCalled();
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("B-T11-14 / B-T06-09 unmount revokes a URL and prevents a pending clipboard completion", async () => {
@@ -390,7 +390,7 @@ it("B-T11-14 / B-T06-09 unmount revokes a URL and prevents a pending clipboard c
     expect(revoke.mock.calls).toEqual([["blob:local-result-1"]]);
     expect(createUrl).toHaveBeenCalledOnce();
     expect(mock.capture).not.toHaveBeenCalled();
-    expect(mock.track.mock.calls).toEqual([["tool_executed", identity]]);
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", identity]]);
 });
 
 it("B-T11-14 / B-T06-09 unmount rejects active and queued late callbacks", async () => {
@@ -405,7 +405,7 @@ it("B-T11-14 / B-T06-09 unmount rejects active and queued late callbacks", async
     expect(pending.cancel).toHaveBeenCalledOnce();
     expect(mock.inspect).toHaveBeenCalledOnce();
     expect(createUrl).not.toHaveBeenCalled();
-    expect(mock.track).not.toHaveBeenCalled();
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("B-T11-15 uses the shared clipboard hook and preserves TXT download after denial", async () => {
@@ -436,7 +436,7 @@ it.each([
     });
     expect(host.textContent).not.toMatch(/Copied\.|Copy did not work/);
     expect(mock.capture).not.toHaveBeenCalled();
-    expect(mock.track.mock.calls.every(([event]) => event === "tool_executed")).toBe(true);
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").every(([event]) => event === "tool_execution_succeeded")).toBe(true);
     expect(revoke.mock.calls).toEqual([["blob:local-result-1"]]);
 });
 
@@ -455,7 +455,7 @@ it.each([false, true])("B-T11-17 keeps one queued selection behind native prepar
     expect(button("Recognize text").disabled).toBe(reset);
     expect(host.textContent).not.toContain(PRIVATE);
     expect(createUrl).not.toHaveBeenCalled();
-    expect(mock.track).not.toHaveBeenCalled();
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it.each([false, true])("B-T11-17 queues only the latest choice behind pending inspection (Reset %s)", async reset => {
@@ -502,7 +502,7 @@ it("B-T09-09 / B-T13-03 renders markup-looking text literally and never reports 
     expect(appError).not.toHaveBeenCalled();
     expect(appLog).not.toHaveBeenCalled();
     expect(mock.capture).not.toHaveBeenCalled();
-    expect(mock.track.mock.calls).toEqual([["tool_executed", identity], ["tool_result_copied", identity]]);
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", identity], ["tool_result_copied", identity]]);
     expect(changeQuery).not.toHaveBeenCalled();
 });
 
@@ -553,7 +553,7 @@ it("B-T13-01 processes private bytes across the real adapter and exports without
     expect(closed).toHaveBeenCalledOnce();
     expect(link.getAttribute("href")).toBe("blob:local-result-1");
     expect(copy.mock.calls).toEqual([["B_TEXT_CANARY"]]);
-    expect(mock.track.mock.calls).toEqual([["tool_executed", identity], ["tool_result_copied", identity]]);
+    expect(mock.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", identity], ["tool_result_copied", identity]]);
     expect(window.location.href).toBe(href);
     for (const spy of [fetchSpy, storage, appError, appLog, mock.capture, changeQuery]) expect(spy).not.toHaveBeenCalled();
     await click("Reset");

@@ -1,9 +1,11 @@
 "use client";
 
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
+import { QR_MAX_PAYLOAD_BYTES } from "./qrCodeInput";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent, captureError } from "@/module/observability";
+import { captureError } from "@/module/observability";
 
 const slug = "qr-code-generator";
 const PNG_ERROR = "Could not prepare the QR code PNG.";
@@ -39,6 +41,7 @@ function loadQrCodeModule() {
 }
 
 export function QrCodeGeneratorTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, slug);
     const [input, setInput] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
@@ -71,15 +74,20 @@ export function QrCodeGeneratorTool({ toolId }: ToolComponentProp) {
     }, [discardResult]);
 
     const handleGenerate = useCallback(async () => {
+        measurement.interact();
         if (input.length === 0) return;
         discardResult();
         const ticket = generation.current;
+        const admitted = input.length <= QR_MAX_PAYLOAD_BYTES &&
+            new TextEncoder().encode(input).length <= QR_MAX_PAYLOAD_BYTES;
+        if (admitted) measurement.attempt();
 
         let qrCode: typeof import("./qrCode");
         try {
             qrCode = await loadQrCodeModule();
         } catch (e) {
             if (ticket !== generation.current) return;
+            if (admitted) measurement.fail();
             captureError(e, { toolId, boundary: "QrCodeGeneratorTool.loadQrCodeModule" });
             setError(GENERATE_ERROR);
             return;
@@ -88,6 +96,7 @@ export function QrCodeGeneratorTool({ toolId }: ToolComponentProp) {
 
         const result = qrCode.generateQrRaster(input);
         if (!result.ok) {
+            if (admitted) measurement.fail();
             setError(result.error.message);
             return;
         }
@@ -98,6 +107,7 @@ export function QrCodeGeneratorTool({ toolId }: ToolComponentProp) {
         canvas.height = raster.height;
         const context = canvas.getContext("2d");
         if (!context) {
+            if (admitted) measurement.fail();
             setError(PNG_ERROR);
             return;
         }
@@ -107,14 +117,15 @@ export function QrCodeGeneratorTool({ toolId }: ToolComponentProp) {
 
         const blob = encodePng(canvas);
         if (!blob) {
+            if (admitted) measurement.fail();
             setError(PNG_ERROR);
             return;
         }
         const url = URL.createObjectURL(blob);
         currentUrl.current = url;
         setDownloadUrl(url);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [input, toolId, discardResult]);
+        if (admitted) measurement.succeed();
+    }, [input, toolId, discardResult, measurement]);
 
     const handleReset = useCallback(() => {
         discardResult();
@@ -135,7 +146,7 @@ export function QrCodeGeneratorTool({ toolId }: ToolComponentProp) {
                     id="qr-input"
                     ref={inputRef}
                     value={input}
-                    onChange={(e) => handleInputChange(e.target.value)}
+                    onChange={(e) => { measurement.interact(); handleInputChange(e.target.value); }}
                     placeholder="Type text or paste a URL here..."
                     spellCheck={false}
                     autoComplete="off"
@@ -154,7 +165,9 @@ export function QrCodeGeneratorTool({ toolId }: ToolComponentProp) {
                     Generate QR code
                 </button>
                 {downloadUrl && (
-                    <a href={downloadUrl} download="qr-code.png" className="tool-action-primary">
+                    <a href={downloadUrl} download="qr-code.png" onClick={event => {
+                        if (!event.defaultPrevented && currentUrl.current === downloadUrl) measurement.download();
+                    }} className="tool-action-primary">
                         Download PNG
                     </a>
                 )}

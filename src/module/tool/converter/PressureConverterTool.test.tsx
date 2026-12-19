@@ -32,7 +32,7 @@ const errorText = (id: string) => $(`#${id}-error`)?.textContent ?? null;
 const copyButton = () => $<HTMLButtonElement>("#pressure-copy");
 const button = (name: string) => [...host.querySelectorAll("button")].find(value => value.textContent === name)!;
 const alertText = () => [...host.querySelectorAll('[role="alert"]')].map(element => element.textContent).join("");
-const executed = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_executed");
+const executed = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded");
 const copied = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_result_copied");
 
 async function type(value: string) {
@@ -115,7 +115,7 @@ it("converts only on Convert and shows the exact result with one identity-only e
     expect(roundedNotice()).toBeNull();
     expect(host.textContent).not.toContain("approximately");
     expect($("#pressure-result-value")!.closest('[role="status"]')).not.toBeNull();
-    expect(executed()).toEqual([["tool_executed", IDENTITY]]);
+    expect(executed()).toEqual([["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("converts 1 bar to exactly 100 kPa", async () => {
@@ -278,7 +278,7 @@ it("does not send an event on mount, edit, swap or reset", async () => {
     await choose(fromSelect(), "bar");
     await click("Swap units");
     await click("Reset");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
 });
 
 it.each([
@@ -363,7 +363,7 @@ it("never reads or writes the page query, storage or the network, and sends no v
     expect(setItem).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(obs.logEvent).not.toHaveBeenCalled();
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY], ["tool_result_copied", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY], ["tool_result_copied", IDENTITY]]);
     // 12345 psi is about 85115.7787841634207 kPa; neither the input, the units nor the result appears in any event.
     expect(JSON.stringify(obs.trackEvent.mock.calls)).not.toMatch(/12345|psi|kpa|kPa|85115/);
 });

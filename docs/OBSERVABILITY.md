@@ -1,15 +1,29 @@
 # Production observability
 
-## Planned v0.10.0 improvement
+Versioned first-party measurements distinguish marked owner, preview,
+development, test, external-candidate and unknown activity. The browser can
+store the Owner activity preference through Privacy. External candidates are
+ordinary production measurements and can include unrecognized automation.
+Navigation counts measure distinct route transitions and initial entries.
+Search referrals identify an allowlisted referring host. Vercel Web Analytics
+remains a separate measurement source.
+
+The shared count query supports external candidates, internal activity, known
+automation, unknown activity and all traffic. Internal includes owner, preview,
+development and explicit test/synthetic activity. Known automation requires
+trusted positive evidence, which the current ingestion path does not supply.
+The four disjoint traffic filters sum to all traffic for the same dataset.
+Web Vitals retain the existing all-traffic percentile definitions.
+
+## Unreleased v0.10.0 candidate
 
 The [roadmap](ROADMAP.md#version-0100--observability-visitor-analytics-and-advertising-review)
 prioritizes defensible traffic attribution and operational completeness across the
 existing Public, Dashboard and Reporting owners. Current aggregate events cannot
 establish unique external human visitors or separate all owner/development/test
-activity. Unknown provenance remains unknown. The version will define and verify
-measurement semantics, privacy, source classification, monitoring and reporting
-coverage before claiming adoption. Existing transport and retention contracts
-below describe the implemented baseline, not the planned changes.
+activity. Unknown provenance remains unknown. The candidate implements the
+versioned measurement and reporting contracts below. Production measurement
+cutover and continuous monitoring still require verified hosted evidence.
 
 ## Current production status — 2026-11-18
 
@@ -69,10 +83,8 @@ telemetry prohibition on file contents, filenames, document/image properties,
 entered text, generated output, storage/authentication data and raw diagnostic
 payloads remains unchanged.
 
-The first delivery does not call Vercel `track()`. Existing
-`tool_opened`, `tool_executed`, `tool_result_copied` and
-`tool_mode_changed` events remain owned by the current analytics abstraction
-and observability pipeline. If Vercel custom events are authorized later, they
+The application sends tool and workflow events through the current analytics
+abstraction and observability pipeline. If Vercel custom events are authorized later, they
 must be exposed through an app-owned provider/adapter and the canonical
 allowlist rather than direct calls from tools.
 
@@ -84,7 +96,18 @@ Both same-origin endpoints continue writing a structured server log per accepted
 
 ## Privacy contract
 
-The document family emits only safe tool identity after verified success.
+Current product producers use the version 2 measurement context. A tool or
+workflow opens once per logical entry. The interaction count records the first
+deliberate action per entry. Automatic tools record the first valid calculation
+after interaction. Explicit tools measure admission and the current terminal
+outcome through their existing processing owners. Clipboard events follow a
+successful current write, and download events describe the user request for a
+current result. Workflow stages contribute to the workflow outcome. Workflow events use the
+configured network transport. The local fallback counter continues to count
+tool events only.
+Historical version 1 execution events retain their original meaning.
+
+The document family emits only canonical tool identity for its lifecycle events.
 PDF/image bytes, filenames, MIME, byte sizes/savings, page counts or geometry,
 page ranges, output settings, extracted text, document metadata and result URLs
 remain local and never enter telemetry, URL state, storage or upload payloads.
@@ -96,7 +119,7 @@ Allowed metric transport fields: ISO timestamp, pathname only, canonical event/t
 
 Forbidden: File/Blob contents, filenames, image dimensions/data, entered text, calculator expressions, HTML input, generated output, full URL/query/hash, storage/cookies/authentication, application-collected IP address, raw referrer, object URLs and user-data stack metadata. The logger preserves ordinary developer-authored messages and structured Error fields after diagnostic-text redaction. Useful stacks, nested causes and AggregateError children survive within bounds. Context is projected explicitly; arbitrary metadata and application objects are excluded. The console provider also redacts messages and excludes unapproved metadata. Neither endpoint logs request headers, cookies or IP addresses. Hosting access logs are a separate operator concern.
 
-`tool_opened`, `tool_executed`, `tool_result_copied` and `tool_mode_changed` remain canonical; mode values are omitted from transport. Image processing, local source primitives, filenames, URL state and HEIC worker isolation remain unchanged. No image-processing data is attached to advertising requests by application code.
+The version 2 analytics transport sends canonical identity for supported events and omits mode values. Image processing, local source primitives, filenames, URL state and HEIC worker isolation remain unchanged. No image-processing data is attached to advertising requests by application code.
 
 ## Runtime signals
 
@@ -108,6 +131,64 @@ DeviceClass is a coarse CSS viewport-width measurement only: mobile <768px,
 tablet 768–1023px, desktop >=1024px, missing/invalid viewport unknown. The
 central metric sender adds it; existing requests may omit it and persistence
 normalizes to unknown. Metric records use no User-Agent or identity. Separate diagnostics include bounded User-Agent, viewport, online/visibility context, per-diagnostic UUID and error-grouping fingerprint; these never identify a user/session. Dashboard terminology is “Viewport class”.
+
+## v0.10.0 private analytics candidate
+
+The protected Dashboard root has Overview, Acquisition, Tools and workflows,
+Reliability, and Data quality views. View, range, traffic, sort, subject, and
+page are validated URL selections. The default view is Overview with 30 days
+of external candidate activity. Global reliability, diagnostics, and Web
+Vitals use all traffic for the selected application range. The subject table
+uses 25 rows per page with stable identity ordering for ties.
+
+Optional Vercel Web Analytics uses fixed production count and aggregate reads
+for the last seven completed UTC dates. A count response must confirm the
+requested interval before it supplies headline provider visitors and page
+views. When the count is unavailable, all seven daily buckets can supply a
+page-view total. Daily visitor values stay separate, session totals are
+unavailable, and referrer visitor values remain within their groups. Provider
+visitor counts cannot establish the number of distinct people across days.
+Application traffic filters and candidate owner exclusions do not apply
+retroactively to provider counts.
+Search Console values are unavailable pending verified property access.
+
+The MCP version 1 `toolExecutionCount` continues to count legacy
+`tool_executed` events. As instrumented clients transition to the newer
+lifecycle events, that legacy count can fall even when successful operations
+continue. The version 1 payload and meaning remain fixed.
+
+Version 2 uses the same completed-day and current raw aggregation as the
+Dashboard, with a required application traffic filter. The four traffic
+groups describe the same range-wide observed snapshot. Initial entry and
+acquisition use classified version 2 navigation only. Coverage, historical
+unknown identities and absent measurement evidence are explicit. Web Vitals
+and operational health retain all-traffic semantics. The independent Vercel
+summary carries its own seven-day interval, observation time, and availability.
+
+## v0.10.0 candidate measurement coverage
+
+The shared measurement query pairs traffic-filtered counts with range-wide
+coverage evidence. Daily ranges use marked closed UTC days and current-day raw
+events through the selected end. The companion query reports missing, mismatched
+and still-in-grace event-bearing days. An empty calendar day without stored
+evidence is unverified. A daily marker older than the fully retained raw window
+is preserved as historical evidence and cannot be rechecked against partial raw.
+
+Version counts report selected activity across all traffic classes. Exact
+version 2 receipt bounds come from retained raw activity. Rolled activity
+supplies UTC dates at daily precision. These observations do not establish a
+deployment cutover. A verified deployment receipt is needed to interpret an
+observed version 2 zero for an interval. A range spanning the cutover can contain
+both versions, and older clients can still submit version 1 events afterward.
+The internal coverage projection preserves unavailable values as null.
+
+The Vercel page-view callback uses the same browser activity context as
+application telemetry. It suppresses owner, test and synthetic activity before
+delivery and withholds events when the activity context cannot be resolved. The
+existing enablement flag and URL projection remain in effect. Historical Vercel
+counts may still include owner and synthetic activity. Vercel visitors, Vercel
+page views and Google Search Console metrics describe independent populations
+and intervals. Each source retains its own availability and exclusions.
 
 ## Database, retention and maintenance
 
@@ -391,7 +472,7 @@ Migration 003 adds only health_epoch, health_operation and health_collection in 
 
 The existing safe stdout attempt/outcome records remain the producer. A GitHub-hosted collector queries Vercel production request logs and a separate function-invocation counter for the two fixed ingestion/maintenance routes. It compares request path/method/status counts, validates original operation records, and persists only fixed operation/status/time/HTTP categories and internal random IDs. Request IDs, provider envelopes and unrelated messages are discarded in memory. No metric bodies, user information, tokens, arbitrary metadata or diagnostics are persisted.
 
-Windows are UTC-aligned five-minute intervals. The collector samples three closed windows, with their starts 20 to 25, 15 to 20 and 10 to 15 minutes before execution. Two matching observations at least five minutes apart are required for verified coverage; failed or revised observations remove continuity. Max1000 requests/8MiB logs/100 counter groups are explicit safe limits; reaching a limit is partial, never silently complete. Checkpoints begin before provider access. Immutable completion and retry IDs suppress duplicates; contradictions reject the whole transaction. Provider outages, missing outcomes, abandoned jobs, delayed delivery and skipped windows remain visible. Independent HTTP503 counters retain demonstrated failures even when application logs are absent. A missing outcome becomes unresolved only with corroborated HTTP failure, elapsed deadline and verified source coverage. Empty journals never prove idle traffic.
+Windows are UTC-aligned five-minute intervals. The collector samples three closed windows, with their starts 20 to 25, 15 to 20 and 10 to 15 minutes before execution. Two matching observations at least five minutes apart are required for verified coverage; failed or revised observations remove continuity. The limits are 1000 requests, 8 MiB of logs and 100 counter groups. Checkpoints begin before provider access. Immutable completion and retry IDs suppress duplicates. A window with neither independent source is recorded as failed without an observation fingerprint. A partial window can preserve valid evidence from one source. Contradictory observations cannot establish coverage, including use of one operation ID across distinct requests or mismatched counter buckets. Independent HTTP 503 counters retain demonstrated failures even when application logs are absent. A missing outcome becomes unresolved only with corroborated HTTP failure, elapsed deadline and verified source coverage. Empty journals never prove idle traffic.
 
 The collector uses the existing free recent Vercel counter window (queries remain under30 minutes) and GitHub Actions scheduling. This is not a guaranteed scheduler or independent external uptime SLA. GitHub explicitly permits delayed/dropped schedules and disables inactive public-repository schedules; those outages become gaps. No paid drain or new database is required. Source capability and availability are revalidated on each run, not assumed from dashboard rendering.
 

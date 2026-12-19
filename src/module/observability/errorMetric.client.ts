@@ -1,7 +1,7 @@
 import type { ToolId } from "@/module/tool/type";
 import { claimMetricError } from "./errorDedup";
 import type { FailureCategory } from "./metric";
-import { currentMetricContext, observabilityEnabled, sendMetric } from "./transport.client";
+import { currentMeasurementContext, observabilityEnabled, sendMetric } from "./transport.client";
 
 export interface ErrorMetricContext {
     failureCategory: FailureCategory;
@@ -14,7 +14,7 @@ export function reportClientErrorMetric(error: unknown, context: ErrorMetricCont
         if (!observabilityEnabled() || !claimMetricError(error)) return;
         sendMetric({
             type: "client-error",
-            ...currentMetricContext(),
+            ...currentMeasurementContext(),
             failureCategory: context.failureCategory,
             ...(context.toolId === undefined ? {} : { toolId: context.toolId }),
         });

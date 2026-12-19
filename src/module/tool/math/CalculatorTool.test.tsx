@@ -3,10 +3,14 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CalculatorTool } from "./CalculatorTool";
+import { trackEvent } from "@/module/observability";
+
+vi.mock("@/module/observability", () => ({ trackEvent: vi.fn() }));
 
 let host: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
+    vi.clearAllMocks();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     host = document.createElement("div");
     document.body.append(host);
@@ -26,6 +30,19 @@ async function execute(key: string) {
     return event;
 }
 describe("calculator execution controls", () => {
+    it.each([
+        ["1 / 0 +", ["tool_interacted"]],
+        ["1 / 0", ["tool_interacted", "tool_execution_attempted", "tool_execution_failed"]],
+        ["1 + 2", ["tool_interacted", "tool_execution_attempted", "tool_execution_succeeded"]],
+    ])("measures only fully parsed explicit operations for %s", async (expression, eventNames) => {
+        await render(expression);
+        expect(trackEvent).not.toHaveBeenCalled();
+        await execute("Enter");
+        expect(vi.mocked(trackEvent).mock.calls).toEqual(
+            eventNames.map(event => [event, { toolId: "calculator", slug: "calculator" }]),
+        );
+        if (expression === "1 / 0 +") expect(host.textContent).toContain("Result is not finite.");
+    });
     it.each(["Enter", "="])("%s executes without changing the expression", async key => {
         await render("2 + 3 * 4");
         expect((await execute(key)).defaultPrevented).toBe(true);

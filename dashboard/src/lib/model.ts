@@ -1,4 +1,67 @@
 import { binTime, type RangePlan } from "./range";
+import { databaseCount, invalid, nullableTimestamp, object, timestamp } from "./reportingContract";
+
+export interface MeasurementCoverage {
+    sourceStatus: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE";
+    version2Status: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE";
+    verifiedCutover: string | null;
+    currentUtcDayIncomplete: boolean;
+    observed: {
+        version1Count: number;
+        version2Count: number;
+        mixedVersions: boolean;
+        oldestVersion2RawReceipt: string | null;
+        newestVersion2RawReceipt: string | null;
+        oldestVersion2RollupDay: string | null;
+        newestVersion2RollupDay: string | null;
+        fullyRetainedFrom: string;
+        rangeExceedsRawRetention: boolean;
+        missingCompletedDays: number;
+        mismatchedCompletedDays: number;
+        pendingGraceDays: number;
+        markedDays: number;
+    } | null;
+}
+
+export function measurementCoverageFromRow(plan: RangePlan, value: unknown, verifiedCutover: string | null = null): MeasurementCoverage {
+    const currentUtcDayIncomplete = plan.today < plan.end;
+    if (verifiedCutover !== null) timestamp(verifiedCutover);
+    if (value === null) return { sourceStatus: "UNAVAILABLE", version2Status: "UNAVAILABLE", verifiedCutover, currentUtcDayIncomplete, observed: null };
+    const row = object(value, ["version1_count", "version2_count", "oldest_v2_raw_receipt", "newest_v2_raw_receipt",
+        "oldest_v2_rollup_day", "newest_v2_rollup_day", "missing_completed_days", "mismatched_completed_days",
+        "pending_grace_days", "marked_days", "fully_retained_from", "range_exceeds_raw_retention"]);
+    const version1Count = databaseCount(row.version1_count), version2Count = databaseCount(row.version2_count);
+    const missingCompletedDays = databaseCount(row.missing_completed_days), mismatchedCompletedDays = databaseCount(row.mismatched_completed_days);
+    const pendingGraceDays = databaseCount(row.pending_grace_days), markedDays = databaseCount(row.marked_days);
+    const oldestVersion2RawReceipt = nullableTimestamp(row.oldest_v2_raw_receipt), newestVersion2RawReceipt = nullableTimestamp(row.newest_v2_raw_receipt);
+    const oldestVersion2RollupDay = nullableRollupDay(row.oldest_v2_rollup_day), newestVersion2RollupDay = nullableRollupDay(row.newest_v2_rollup_day);
+    const fullyRetainedFrom = timestamp(row.fully_retained_from), rangeExceedsRawRetention = row.range_exceeds_raw_retention;
+    if (typeof rangeExceedsRawRetention !== "boolean"
+        || !orderedSpan(oldestVersion2RawReceipt, newestVersion2RawReceipt)
+        || !orderedSpan(oldestVersion2RollupDay, newestVersion2RollupDay)) return invalid();
+    const incomplete = rangeExceedsRawRetention || missingCompletedDays > 0 || mismatchedCompletedDays > 0 || pendingGraceDays > 0;
+    const sourceStatus = incomplete ? "PARTIAL" : version1Count || version2Count || markedDays ? "AVAILABLE" : "UNAVAILABLE";
+    const mixedVersions = version1Count > 0 && version2Count > 0;
+    const verifiedRange = verifiedCutover !== null && verifiedCutover <= plan.start;
+    const version2Status = verifiedRange && sourceStatus === "AVAILABLE" && !mixedVersions ? "AVAILABLE"
+        : version2Count > 0 ? "PARTIAL" : "UNAVAILABLE";
+    return { sourceStatus, version2Status, verifiedCutover, currentUtcDayIncomplete, observed: {
+        version1Count, version2Count, mixedVersions, oldestVersion2RawReceipt, newestVersion2RawReceipt, oldestVersion2RollupDay,
+        newestVersion2RollupDay, fullyRetainedFrom, rangeExceedsRawRetention, missingCompletedDays, mismatchedCompletedDays,
+        pendingGraceDays, markedDays,
+    } };
+}
+
+function nullableRollupDay(value: unknown): string | null {
+    if (value === null) return null;
+    if (typeof value !== "string" || value.length !== 10) return invalid();
+    timestamp(value + "T00:00:00.000Z");
+    return value;
+}
+
+function orderedSpan(first: string | null, last: string | null): boolean {
+    return first === null ? last === null : last !== null && first <= last;
+}
 
 export interface ActivityRow {
     bin: string;

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactElement
 import { ImageSourcePanel } from "@/component/tool/image/ImageSourcePanel";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
 import { IMAGE_FILE_ENCODING, formatImageFileBytes } from "./imageFile";
 import type { OcrFailureCode, OcrPhase, OcrPreparation, OcrProgress, OcrResult } from "./imageOcr";
@@ -58,6 +58,7 @@ interface OcrActivity {
 const SLUG = "image-to-text";
 
 export function ImageOcrTool({ toolId }: ToolComponentProp): ReactElement {
+    const measurement = useToolMeasurement(toolId, "image-to-text");
     const sourceTitle = useId();
     const progressLabel = useId();
     const input = useRef<HTMLInputElement>(null);
@@ -186,6 +187,7 @@ export function ImageOcrTool({ toolId }: ToolComponentProp): ReactElement {
 
     async function recognize() {
         if (!mounted.current || !source || active.current || physicalGate.current) return;
+        measurement.attempt();
         const attempt: ActiveOcrAttempt = { generation: ++attemptGeneration.current.value };
         active.current = attempt;
         physicalGate.current = attempt;
@@ -214,6 +216,7 @@ export function ImageOcrTool({ toolId }: ToolComponentProp): ReactElement {
             const outcome = await execution.promise;
             if (!current()) return;
             if (outcome.kind === "failed") {
+                measurement.fail();
                 setError(outcome.code);
                 setWaiting(physicalGate.current === attempt);
             }
@@ -232,13 +235,12 @@ export function ImageOcrTool({ toolId }: ToolComponentProp): ReactElement {
                     setDownloadUrl(null);
                 }
             }
-            try {
-                trackEvent("tool_executed", { toolId, slug: SLUG });
-            } catch {
-                // A telemetry failure cannot alter a completed operation.
-            }
+            measurement.succeed();
         } catch {
-            if (current()) setError("engine");
+            if (current()) {
+                measurement.fail();
+                setError("engine");
+            }
             if (!attempt.execution) releaseGate(attempt);
         } finally {
             if (current()) {
@@ -259,7 +261,7 @@ export function ImageOcrTool({ toolId }: ToolComponentProp): ReactElement {
     const text = result?.kind === "text" ? result.text : null;
     const errorText = error && Object.hasOwn(ERROR, error) ? ERROR[error] : ERROR.engine;
 
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Recognize printed English text with automatic rotation. Your image stays in your browser.</p>
         <ImageSourcePanel titleId={sourceTitle} inputRef={input} onChange={choose} selecting={selecting && !waiting}
             source={sourceDetails} showPreview={false} />
@@ -287,7 +289,7 @@ export function ImageOcrTool({ toolId }: ToolComponentProp): ReactElement {
             <pre className="whitespace-pre-wrap break-words font-mono text-sm">{text}</pre>
             <div className="flex flex-wrap gap-2">
                 <button type="button" className="tool-action-primary" onClick={() => void clipboard.copy("result", text)}>Copy</button>
-                {downloadUrl && <a className="tool-action-secondary" href={downloadUrl} download="recognized-text.txt">Download TXT</a>}
+                {downloadUrl && <a className="tool-action-secondary" href={downloadUrl} download="recognized-text.txt" onClick={event => { if (!event.defaultPrevented && resultUrl.current === downloadUrl) measurement.download(); }}>Download TXT</a>}
             </div>
             {!downloadUrl && <p role="status">Download unavailable. Use Copy to keep your text.</p>}
             {clipboard.status.kind === "copied" && <p role="status">Copied.</p>}

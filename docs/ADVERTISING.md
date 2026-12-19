@@ -1,14 +1,17 @@
 # Advertising integration
 
-## Planned v0.10.0 advertising review
+## v0.10.0 advertising review
 
 The [roadmap](ROADMAP.md#version-0100--observability-visitor-analytics-and-advertising-review)
-includes a bounded review of all 27 explicitly excluded tools and existing
-advertising/traffic evidence. Preserve previously completed AdSense safeguards,
-privacy isolation and disabled live providers. Eligibility changes require
-per-tool evidence; review, approval and activation are separate. No minimum traffic
-threshold or specific cause of past rejection has been established by this plan.
-This is planned work, not an implemented change or authorization to serve ads.
+includes a review of all 45 utilities. The review retained the 27 exclusions
+and the 18 inherited AdSense declarations. Four inherited tools remain
+candidates for qualification. Fourteen need a separate privacy decision before
+activation because they accept files, flexible text or a shareable expression.
+Both providers remain disabled. The investigation recovered historical
+exclusion decisions. The historical roadmap records a publisher-reported
+“Low value content” rejection. The underlying cause and any applicable minimum
+traffic threshold remain unverified. Publisher and site review, consent, and
+activation each require separate evidence.
 
 ## TinyAdz
 
@@ -136,13 +139,21 @@ v0.6.0 adds Timestamp / Date Converter, Age Calculator and Percentage Calculator
 Converters (17 total). v0.8.0 adds Pressure, Energy, Power, Fuel Economy and
 Angle Converters (22 total). v0.9.0 adds EXIF Viewer / Remover, Image-to-Text,
 Background Remover, MP4-to-MP3 and Currency Converter (27 total).
-The general Calculator and UUID Generator omit the flag and retain their
-inherited default eligibility subject to the deployment gate. The other 18
-registered tools are candidates for the manual AdSense frame, not evidence of
-site approval or authorization to serve. All 45 utility routes are excluded
-from TinyAdz.
+Eighteen tools omit the flag, including the general Calculator and UUID
+Generator. Their inherited eligibility is subject to the deployment gate.
+All 45 utility routes are excluded from TinyAdz.
 Registry tests assert eligibility by tool identity, never by list position. Both providers use the shared document
 navigation policy when they are effectively enabled.
+
+Local file processing describes where the application executes the operation.
+The AdSense loader executes in the tool document under its CSP. Code that runs
+there can read ordinary form state and rendered results. A separate-origin ad
+creative, if served in an iframe, would leave the loader's document privileges
+in place. Fresh-document navigation limits script carryover between pages.
+The controlled Calculator fixture demonstrates same-document form access and
+fresh documents at the eligibility boundaries. Before enabling the shared
+production flag, resolve the deferred routes through an accepted change to
+their eligibility or a separately reviewed same-page privacy boundary.
 
 Advertising is default-deny at the page level. Manual slots and the AdSense script are composed by `AdSenseEligiblePage`, which is used only by `ToolPageTemplate` after `/tool/[slug]` resolves a registered tool. A valid tool page includes its registered title and description, working tool UI, and related guide content where available. Unknown tool slugs call `notFound()` before the ad frame is rendered.
 

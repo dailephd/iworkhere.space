@@ -1,4 +1,5 @@
 import { serializeReportingResponse, validateReportingResponse } from "../../../dashboard/src/lib/reportingModel";
+import { validateReportingV2 } from "../../../dashboard/src/lib/reportingV2";
 import { SUPPORTED_PROTOCOL_VERSIONS, type CallToolResult } from "@modelcontextprotocol/server";
 
 export const MAX_MCP_BYTES = 64 * 1024;
@@ -24,8 +25,8 @@ export async function boundedBytes(response: Response, maximum: number): Promise
     for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.byteLength; }
     return result;
 }
-export function reportResult(value: unknown): CallToolResult {
-    const dto = validateReportingResponse(value), text = serializeReportingResponse(dto);
+export function reportResult(value: unknown, version: 1 | 2 = 1): CallToolResult {
+    const text = version === 1 ? serializeReportingResponse(validateReportingResponse(value)) : JSON.stringify(validateReportingV2(value));
     // Parse only an already validated DTO: excludes prototype/serialization tricks.
     const result = { content: [{ type: "text" as const, text }], structuredContent: JSON.parse(text) };
     // Leave additional room for SDK JSON-RPC id and metadata; final envelope is checked too.

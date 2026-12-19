@@ -1,5 +1,11 @@
 # TESTING
 
+The telemetry browser lane exercises the privacy preference across document
+reloads and distinguishes canonical route transitions from calculator query
+updates. The isolated PostgreSQL 17 observability smoke tests versioned
+ingestion, traffic filters, legacy compatibility, atomic migration replay and
+the existing rollup and retention invariants with synthetic data.
+
 ## v0.6.1 M6 test reliability, coverage and verification integrity
 
 ### Waits
@@ -235,9 +241,12 @@ other external provider. Every Playwright test runs inside two boundaries:
   that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
   attempts, an unisolated manual context, pages, popups and navigations, a
   conflicting broad `continue()` route, per-lane loader tables, lane resolution,
-  and a served-identity mismatch. It also checks that all 40 tools render the
-  AdSense double exactly where eligible and that the 22 ineligible tools never
-  observe the loader across history, reload and fresh documents.
+  and a served-identity mismatch. It checks all 45 tool routes against the
+  AdSense and TinyAdz inventories, covers the ordinary non-tool route families,
+  and records rendered tool instructions and guide topics. The AdSense
+  eligibility spec uses a synthetic Calculator value to verify same-document
+  loader access and exercises four eligibility transitions, including an
+  online service-worker navigation and same-path query and hash changes.
 - **Not covered.** Requests a service worker makes itself may bypass Playwright
   context routes; they still go through the network boundary. Docker-dependent lanes
   (`test:support-e2e` database journeys, Reporting `test:permissions`) need a
@@ -1414,3 +1423,24 @@ served Background Remover worker with its admitted size and digest, with
 no dependency on a generated host asset.
 
 Historical first failures remain part of the acceptance record. R1 corrected the Background Remover picker and module-worker intent, MP4 engine entry binding and the Currency browser fetch receiver. R2 replaced the emitted classic bootstrap with the prepared native module. R3 repaired isolated Currency fixtures and diagnostic correlation, catalog and presentation expectations, hydration barriers and telemetry assertions. OCR has isolated deadline and native cancellation proof. Two subsequent default-off Windows desktop Chromium cases on the same retained build used a debugger pause at the native recognition call and a same-origin HTTP 200 response with a partial core-script body. The unchanged deadlines produced safe errors, one worker termination each and successful fresh attempts. These focused registrations are separate from the B3 counts. The response-body case requires the isolated loopback fixture and skips when it is absent. Exact embedded WASM byte corruption and vendor-diagnostic canary coverage remain unverified.
+
+## Producer measurement acceptance
+
+Run `npm run test:e2e:telemetry` against the isolated production build. Its
+headless browser captures the actual version 2 requests before they reach durable
+persistence. Exercise registry-backed openings, deliberate inputs, explicit
+processing and verified downloads, along with route and preference behavior.
+For asynchronous owners, use the existing family tests to exercise result
+invalidation, cancellation, stale work and failure without changing the
+processing contract. Run the native container gate after Public runtime changes.
+## Reporting v2 acceptance
+
+`npm --prefix reporting run test:permissions` uses a disposable PostgreSQL
+container ID and the actual restricted login. It audits the predecessor and
+upgraded roles, tests transaction rollback and compares the seven range
+coverage queries and all 35 range and traffic combinations. The Reporting
+suite tests both authenticated schemas, DTO bounds, and provider isolation.
+The isolated runtime test can use the same container with
+`REPORTING_RUNTIME_DB_FIXTURE` set to its full ID. It runs the real SDK auth
+and MCP path on loopback with fixture OAuth, the restricted PostgreSQL login,
+and controlled Vercel responses.

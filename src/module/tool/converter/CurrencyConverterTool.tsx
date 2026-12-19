@@ -4,7 +4,7 @@ import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ConverterForm } from "@/component/tool/ConverterForm";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
 import { convertCurrency, getCurrencyRate, isCurrencyCode, type CurrencyErrorCode, type CurrencyField } from "./currencyConverter";
 import { fetchCurrencyRates, type CurrencyRatesClientResult } from "./currencyRates.client";
@@ -52,6 +52,7 @@ const browserSnapshot = () => true;
 const serverSnapshot = () => false;
 
 export function CurrencyConverterTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     const hydrated = useSyncExternalStore(subscribeToHydration, browserSnapshot, serverSnapshot);
     const form = useRef<HTMLFieldSetElement>(null);
     const active = useRef<AbortController | null>(null);
@@ -163,6 +164,7 @@ export function CurrencyConverterTool({ toolId }: ToolComponentProp): React.Reac
     }, [focus]);
 
     function startRefresh(): void {
+        measurement.interact();
         stopRequest();
         const controller = new AbortController();
         active.current = controller;
@@ -178,6 +180,7 @@ export function CurrencyConverterTool({ toolId }: ToolComponentProp): React.Reac
     }
 
     function submit(): void {
+        measurement.interact();
         const now = Date.now();
         checkClock(now);
         clearResult();
@@ -186,12 +189,17 @@ export function CurrencyConverterTool({ toolId }: ToolComponentProp): React.Reac
             (typeof BigInt === "function" && (!getCurrencyRate(current, from) || !getCurrencyRate(current, to)))) return;
         const conversion = convertCurrency(amount, from, to, current, now);
         if (!conversion.ok) {
+            if (conversion.field === "result" && conversion.code !== "unsupported-arithmetic") {
+                measurement.attempt();
+                measurement.fail();
+            }
             setError(conversion);
             if (conversion.field !== "result") setFocus({ field: conversion.field });
             return;
         }
+        measurement.attempt();
         setResult({ text: conversion.text + " " + to, rounded: conversion.rounded });
-        trackEvent("tool_executed", { toolId, slug });
+        measurement.succeed();
     }
 
     function copyResult(): void {
@@ -213,6 +221,7 @@ export function CurrencyConverterTool({ toolId }: ToolComponentProp): React.Reac
     }
 
     function swap(): void {
+        measurement.interact();
         setFrom(to);
         setTo(from);
         clearResult();
@@ -267,9 +276,9 @@ export function CurrencyConverterTool({ toolId }: ToolComponentProp): React.Reac
                     roundedNotice="Rounded to 18 significant digits"
                     resultDisclaimer="Calculation precision does not establish the accuracy of reference rates."
                     copyState={visibleResult ? copyStatus.kind : "idle"}
-                    onValueChange={value => { setAmount(value); clearResult(); }}
-                    onFromChange={code => { if (isCurrencyCode(code)) { setFrom(code); clearResult(); } }}
-                    onToChange={code => { if (isCurrencyCode(code)) { setTo(code); clearResult(); } }}
+                    onValueChange={value => { measurement.interact(); setAmount(value); clearResult(); }}
+                    onFromChange={code => { measurement.interact(); if (isCurrencyCode(code)) { setFrom(code); clearResult(); } }}
+                    onToChange={code => { measurement.interact(); if (isCurrencyCode(code)) { setTo(code); clearResult(); } }}
                     onSubmit={submit}
                     onSwap={swap}
                     onReset={reset}

@@ -239,7 +239,10 @@ test("file information stays outside URL, storage and application network reques
     const storageAfter = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
     // The existing local analytics provider persists event counts, never event properties.
     const counter = JSON.parse(storageBefore.local.analytic_event_count ?? "{}");
-    const expectedCounter = { ...counter, tool_executed: (counter.tool_executed ?? 0) + 1 };
+    const expectedCounter = { ...counter };
+    for (const event of ["tool_interacted", "tool_execution_attempted", "tool_execution_succeeded"]) {
+        expectedCounter[event] = (expectedCounter[event] ?? 0) + 1;
+    }
     expect(storageAfter).toEqual({ ...storageBefore, local: { ...storageBefore.local, analytic_event_count: JSON.stringify(expectedCounter) } });
     expect(JSON.stringify(storageAfter)).not.toContain(marker);
     await testInfo.attach("privacy", { body: JSON.stringify({ url: page.url(), requests, noUpload: true, onlyMetadataFreeEventCounterChanged: true }), contentType: "application/json" });

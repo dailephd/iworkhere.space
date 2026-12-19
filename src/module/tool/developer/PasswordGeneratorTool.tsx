@@ -13,7 +13,7 @@ import {
     type PasswordCharacterClass,
     type PasswordErrorCode,
 } from "./passwordGenerator";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 const slug = "password-generator";
 
@@ -50,6 +50,7 @@ function parseWholeNumber(text: string): number {
 }
 
 export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     const [lengthText, setLengthText] = useState(String(PASSWORD_DEFAULT_LENGTH));
     const [enabled, setEnabled] = useState<EnabledState>(DEFAULT_ENABLED);
     const [password, setPassword] = useState("");
@@ -81,17 +82,23 @@ export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.Reac
     }, [clearResult]);
 
     const handleGenerate = useCallback(() => {
+        measurement.interact();
         clearResult();
         const selected = CLASS_OPTION.filter(option => enabled[option.value]).map(option => option.value);
         const result = generatePassword({ length: parseWholeNumber(lengthText), enabled: selected });
         if (!result.ok) {
+            if (result.code === "secure-random-unavailable") {
+                measurement.attempt();
+                measurement.fail();
+            }
             setError(PASSWORD_ERROR_MESSAGE[result.code]);
             return;
         }
+        measurement.attempt();
         setPassword(result.value);
         setNotice("Password generated and hidden. Use Show to reveal it.");
-        trackEvent("tool_executed", { toolId, slug });
-    }, [clearResult, enabled, lengthText, toolId]);
+        measurement.succeed();
+    }, [clearResult, enabled, lengthText, measurement]);
 
     const handleCopy = useCallback(() => {
         if (!password) return;
@@ -127,7 +134,7 @@ export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.Reac
                     max={PASSWORD_MAX_LENGTH}
                     step={1}
                     value={lengthText}
-                    onChange={(e) => handleLengthChange(e.target.value)}
+                    onChange={(e) => { measurement.interact(); handleLengthChange(e.target.value); }}
                     autoComplete="off"
                     aria-invalid={error === PASSWORD_ERROR_MESSAGE["invalid-length"] ? true : undefined}
                     className="tool-control"
@@ -142,7 +149,7 @@ export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.Reac
                             id={`password-class-${option.value}`}
                             type="checkbox"
                             checked={enabled[option.value]}
-                            onChange={(e) => handleClassChange(option.value, e.target.checked)}
+                            onChange={(e) => { measurement.interact(); handleClassChange(option.value, e.target.checked); }}
                         />
                         {option.label}
                     </label>
@@ -179,7 +186,7 @@ export function PasswordGeneratorTool({ toolId }: ToolComponentProp): React.Reac
                 </button>
                 <button
                     type="button"
-                    onClick={() => setRevealed(current => !current)}
+                    onClick={() => { measurement.interact(); setRevealed(current => !current); }}
                     disabled={!password}
                     aria-pressed={revealed}
                     className={buttonClass}

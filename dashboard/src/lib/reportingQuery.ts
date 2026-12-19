@@ -1,4 +1,5 @@
-import { activitySource, isoFormat, vitalQuery } from "./aggregateQuery";
+import { activitySource, isoFormat, measurementCoverageQuery, reportingMeasurementQuery, retainedDayStart, rollupComparison, vitalQuery } from "./aggregateQuery";
+import type { ReportingRequestVariant } from "./reportingV2";
 import identity from "./reportingIdentity.json";
 import type { Query } from "./query";
 import { RANGE, rangePlan, type RangePlan } from "./range";
@@ -44,33 +45,15 @@ export function reportingQuery(plan: RangePlan, healthAt: string = plan.end): Re
     // Compare only fully retained UTC days. Yesterday is in grace until 03:15 UTC
     // (02:15 schedule + 1h); current day is never expected to be complete.
     const evidence: Query = {
-        text: `WITH bounds AS (
+        text: `WITH clock AS (
             SELECT $1::timestamptz AS observed_at, $2::timestamptz AS today,
-                (date_trunc('day', ($1::timestamptz - interval '90 days') AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') + CASE WHEN $1::timestamptz - interval '90 days' = date_trunc('day', ($1::timestamptz - interval '90 days') AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' THEN interval '0 days' ELSE interval '1 day' END AS retained_from
-        ), raw_day AS (
-            SELECT (occurred_at AT TIME ZONE 'UTC')::date AS day,
-                count(*) FILTER (WHERE kind <> 'web-vital') AS events,
-                count(*) FILTER (WHERE kind = 'web-vital') AS samples
-            FROM observability.event, bounds WHERE occurred_at < today AND (occurred_at >= retained_from
-                OR NOT EXISTS (SELECT 1 FROM observability.rollup_day r WHERE r.day = (occurred_at AT TIME ZONE 'UTC')::date)) GROUP BY 1
-        ), expected AS (
-            SELECT day FROM raw_day UNION SELECT r.day FROM observability.rollup_day r, bounds
-            WHERE r.day >= (retained_from AT TIME ZONE 'UTC')::date AND r.day < (today AT TIME ZONE 'UTC')::date
-            UNION SELECT d.day FROM observability.daily_event d, bounds
-            WHERE d.day >= (retained_from AT TIME ZONE 'UTC')::date AND d.day < (today AT TIME ZONE 'UTC')::date
-            UNION SELECT v.day FROM observability.daily_vital v, bounds
-            WHERE v.day >= (retained_from AT TIME ZONE 'UTC')::date AND v.day < (today AT TIME ZONE 'UTC')::date
-        ), compared AS (
-            SELECT e.day, r.day IS NULL AS missing,
-                coalesce(raw.events, 0) <> coalesce(d.events, 0) OR coalesce(raw.samples, 0) <> coalesce(v.samples, 0) AS mismatch,
-                ((e.day + 1)::timestamp AT TIME ZONE 'UTC') + interval '3 hours 15 minutes' <= bounds.observed_at AS overdue
-            FROM expected e CROSS JOIN bounds LEFT JOIN raw_day raw ON raw.day = e.day
-            LEFT JOIN observability.rollup_day r ON r.day = e.day
-            LEFT JOIN (SELECT day, sum(count) AS events FROM observability.daily_event, bounds
-                WHERE day >= (retained_from AT TIME ZONE 'UTC')::date AND day < (today AT TIME ZONE 'UTC')::date GROUP BY day) d ON d.day = e.day
-            LEFT JOIN (SELECT day, sum(sample_count) AS samples FROM observability.daily_vital, bounds
-                WHERE day >= (retained_from AT TIME ZONE 'UTC')::date AND day < (today AT TIME ZONE 'UTC')::date GROUP BY day) v ON v.day = e.day
-        ) SELECT to_char(bounds.observed_at AT TIME ZONE 'UTC', ${isoFormat}) AS observed_at,
+                $1::timestamptz - interval '2160 hours' AS retained_cutoff
+        ), bounds AS (
+            SELECT clock.*, '-infinity'::date AS rollup_start,
+                ((${retainedDayStart}) AT TIME ZONE 'UTC')::date AS daily_start,
+                ${retainedDayStart} AS retained_from FROM clock
+        ), ${rollupComparison}
+        SELECT to_char(bounds.observed_at AT TIME ZONE 'UTC', ${isoFormat}) AS observed_at,
             to_char(retained_from AT TIME ZONE 'UTC', ${isoFormat}) AS retained_from,
             (SELECT count(*) FROM observability.event WHERE occurred_at >= bounds.observed_at - interval '24 hours' AND occurred_at < bounds.observed_at) AS recent_event_count,
             (SELECT count(*) FROM compared WHERE missing AND overdue) AS missing_completed_days,
@@ -82,4 +65,10 @@ export function reportingQuery(plan: RangePlan, healthAt: string = plan.end): Re
         parameter: [healthAt, healthAt.slice(0,10)+"T00:00:00.000Z"],
     };
     return { activity, vital: vitalQuery(plan), evidence };
+}
+
+export function reportingQuerySet(request: ReportingRequestVariant, plan: RangePlan, healthAt: string): Query[] {
+    const legacy = reportingQuery(plan, healthAt);
+    if (request.schemaVersion === 1) return [legacy.activity, legacy.vital, legacy.evidence];
+    return [reportingMeasurementQuery(plan, request.trafficFilter), legacy.vital, legacy.evidence, measurementCoverageQuery(plan)];
 }

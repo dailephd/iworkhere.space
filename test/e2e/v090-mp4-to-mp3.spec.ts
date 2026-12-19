@@ -465,13 +465,13 @@ test("B4-R3 D-E2E05 contains a native worker boundary fault in enabled transport
     await expect.poll(() => faults).toEqual([canary]);
     await expect(downloadLink(page)).toHaveCount(0);
     await expect.poll(witness.closed).toBe(1);
-    expect(JSON.stringify(transport)).not.toContain('"tool_executed"');
+    expect(JSON.stringify(transport)).not.toContain('"tool_execution_succeeded"');
 
     await convert(page).click();
     const result = await downloadMp3(page, info);
     expect(Math.abs(scanFrames(await readFile(result), 2).samples / rate - 5)).toBeLessThanOrEqual(0.1);
     await expect.poll(witness.closed).toBe(2);
-    await expect.poll(() => JSON.stringify(transport)).toContain('"tool_executed"');
+    await expect.poll(() => JSON.stringify(transport)).toContain('"tool_execution_succeeded"');
     await expect.poll(() => JSON.stringify(transport)).toContain('"mp4-to-mp3"');
     const browserState = await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, document.body.innerText]));
     expect(JSON.stringify([browserState, witness.outbound, transport, appLogs])).not.toContain(canary);
