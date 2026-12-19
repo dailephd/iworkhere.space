@@ -27,4 +27,3 @@ export function maximumV2() {
     return withReportingVercel(summary, { ...unavailableVercel(reportingNow, "disabled", false), ...providerInterval(reportingNow),
         status: "AVAILABLE", visitors: Number.MAX_SAFE_INTEGER, pageViews: Number.MAX_SAFE_INTEGER, reason: null });
 }
-

@@ -26,18 +26,22 @@ jobs:
           OBSERVABILITY_POSTGRES_IMAGE: postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
           ECR_POSTGRES_FALLBACK_IMAGE: public.ecr.aws/docker/library/postgres@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
         run: |
-          set +e
+          set -euo pipefail
+          if pull_output=$(docker pull "$OBSERVABILITY_POSTGRES_IMAGE" 2>&1); then
+            printf '%s\n' "$pull_output"
+          else
+            pull_status=$?
+            printf '%s\n' "$pull_output" >&2
+            if ! grep -Eiq '429 Too Many Requests|toomanyrequests|pull rate limit|Data limit exceeded' <<< "$pull_output"; then
+              exit "$pull_status"
+            fi
+            echo "::warning::Registry throttled the pinned PostgreSQL image; pulling the identical digest from ECR Public"
+            OBSERVABILITY_POSTGRES_IMAGE="$ECR_POSTGRES_FALLBACK_IMAGE"
+            docker pull "$OBSERVABILITY_POSTGRES_IMAGE"
+          fi
+          docker image inspect "$OBSERVABILITY_POSTGRES_IMAGE" >/dev/null
+          export OBSERVABILITY_POSTGRES_IMAGE
           npm run test:observability-db
-          primary_status=$?
-          set -e
-          if [ "$primary_status" -eq 0 ]; then
-            exit 0
-          fi
-          if ! grep -Eiq '429 Too Many Requests|toomanyrequests|pull rate limit|Data limit exceeded' test-report/observability-db-*/postgres.log; then
-            exit "$primary_status"
-          fi
-          echo "::warning::Registry throttled the pinned PostgreSQL image; retrying once from ECR Public with the identical digest"
-          OBSERVABILITY_POSTGRES_IMAGE="$ECR_POSTGRES_FALLBACK_IMAGE" npm run test:observability-db
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

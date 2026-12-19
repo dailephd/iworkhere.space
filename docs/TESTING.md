@@ -284,9 +284,14 @@ runtime smokes. The M2 rules below still apply, with these additions:
 ## v0.6.1 M2 response security headers (DEF-02)
 
 Owners: `test/e2e/security-headers.spec.ts` (public app),
-`dashboard/script/runtimeSmoke.ts` (`npm run test:runtime`) and
-`reporting/script/runtimeSmoke.ts` (`npm run test:runtime`). Expected values
+`dashboard/script/runtimeSmoke.ts` (`npm --prefix dashboard run test:runtime`) and
+`reporting/script/runtimeSmoke.ts` (`npm --prefix reporting run test:runtime`). Expected values
 are written independently of the `next.config.ts` files.
+
+Run `npm run test:security` for the focused Public, Dashboard, and Reporting
+security suites. Each suite writes its standard Vitest reports under its own
+`test-report` directory. The separate real PostgreSQL permission checks,
+runtime smoke tests, and browser isolation gates still apply.
 
 - **Header surface.** These responses are checked:
   - pages, 404s and a 308 redirect

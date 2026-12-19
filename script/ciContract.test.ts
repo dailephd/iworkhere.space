@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -93,6 +94,81 @@ function reporterName(reporter: unknown): string[] {
     return (reporter as ReadonlyArray<string | readonly [string, unknown?]>).map(value => typeof value === "string" ? value : value[0]);
 }
 const missingReporter = (reporter: unknown, required: readonly string[]) => required.filter(name => !reporterName(reporter).includes(name));
+
+describe("observability database image acquisition", () => {
+    const source = workflow.get("observability-db.yaml")!;
+    const primary = /^          OBSERVABILITY_POSTGRES_IMAGE: (.+)$/m.exec(source)?.[1];
+    const mirror = /^          ECR_POSTGRES_FALLBACK_IMAGE: (.+)$/m.exec(source)?.[1];
+    const run = /name: Observability database validation[\s\S]*?\n        run: \|\n((?: {10}.*\n)+)/.exec(source)?.[1];
+    const digest = "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3";
+
+    it("pins both registries to the admitted image digest", () => {
+        expect(primary).toBe(`postgres:17@${digest}`);
+        expect(mirror).toBe(`public.ecr.aws/docker/library/postgres@${digest}`);
+        expect(run).toBeDefined();
+    });
+
+    it.each([
+        ["primary", 0, ["pull primary", "inspect primary", "suite primary"]],
+        ["missing-local", 0, ["pull primary", "inspect primary", "suite primary"]],
+        ["throttled", 0, ["pull primary", "pull mirror", "inspect mirror", "suite mirror"]],
+        ["mirror-failure", 42, ["pull primary", "pull mirror"]],
+        ["primary-failure", 41, ["pull primary"]],
+        ["inspect-failure", 43, ["pull primary", "inspect primary"]],
+        ["database-failure", 44, ["pull primary", "inspect primary", "suite primary"]],
+    ] as const)("executes the workflow shell for %s", (scenario, status, calls) => {
+        expect(run).toBeDefined();
+        const bash = process.platform === "win32"
+            ? path.resolve(execFileSync("git", ["--exec-path"], { encoding: "utf8", windowsHide: true }).trim(), "../../../bin/bash.exe")
+            : "bash";
+        const fixtures = `
+exec 3>&1
+available=primary
+if [[ "$CI_DB_SCENARIO" == missing-local ]]; then available=; fi
+docker() {
+    case "$1" in
+        pull)
+            printf 'pull %s\\n' "$2" >&3
+            if [[ "$2" == primary ]]; then
+                case "$CI_DB_SCENARIO" in
+                    throttled|mirror-failure) echo '429 Too Many Requests' >&2; return 40 ;;
+                    primary-failure) echo 'manifest unavailable' >&2; return 41 ;;
+                esac
+            elif [[ "$CI_DB_SCENARIO" == mirror-failure ]]; then
+                return 42
+            fi
+            : > "$CI_DB_MARKER"
+            ;;
+        image)
+            [[ "$2" == inspect ]] || return 91
+            printf 'inspect %s\\n' "$3" >&3
+            if [[ "$CI_DB_SCENARIO" == inspect-failure ]]; then return 43; fi
+            [[ -f "$CI_DB_MARKER" || "$available" == "$3" ]]
+            ;;
+        *) return 92 ;;
+    esac
+}
+npm() {
+    [[ "$*" == 'run test:observability-db' ]] || return 93
+    bash -c 'printf "suite %s\\n" "$OBSERVABILITY_POSTGRES_IMAGE"' >&3
+    if [[ "$CI_DB_SCENARIO" == database-failure ]]; then
+        echo 'synthetic SQL failure: 429 Too Many Requests' >&2
+        return 44
+    fi
+}
+`;
+        const result = spawnSync(bash, ["--noprofile", "--norc"], {
+            input: `CI_DB_MARKER=$(mktemp)\nrm "$CI_DB_MARKER"\ntrap 'rm -f "$CI_DB_MARKER"' EXIT\n${fixtures}\n${run}`,
+            encoding: "utf8",
+            env: { ...process.env, OBSERVABILITY_POSTGRES_IMAGE: "primary", ECR_POSTGRES_FALLBACK_IMAGE: "mirror", CI_DB_SCENARIO: scenario },
+            timeout: 10_000,
+            windowsHide: true,
+        });
+        expect(result.error).toBeUndefined();
+        expect(result.status, result.stderr).toBe(status);
+        expect(result.stdout.split(/\r?\n/).filter(line => /^(pull|inspect|suite) /.test(line))).toEqual(calls);
+    });
+});
 
 describe("browser coverage ownership", () => {
     it("gives every specification outside the ordinary suite a lane that exists", () => {

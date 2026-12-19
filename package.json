@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "test:security": "tsx script/securityVerify.ts",
     "test:e2e": "playwright test",
     "test:e2e:lane": "tsx script/e2eLane.ts",
     "test:e2e:transition": "tsx script/e2eTransition.ts",
