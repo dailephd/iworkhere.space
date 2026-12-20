@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
 import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
@@ -15,8 +15,12 @@ import { verifyPdfLibOutput } from "./pdfLibVerification.client";
 interface ImagesToPdfResult { url: string; filename: string; pageCount: number; size: number }
 const PANEL = toolSurfaceClassName("work", "space-y-4");
 const SECONDARY = "tool-action-secondary";
+const subscribeToHydration = () => () => {};
+const browserSnapshot = () => true;
+const serverSnapshot = () => false;
 
 export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
+    const inputReady = useSyncExternalStore(subscribeToHydration, browserSnapshot, serverSnapshot);
     const measurement = useToolMeasurement(toolId, "images-to-pdf");
     const [item, setItem] = useState<OrderedFileItem<ImagesToPdfSource>[]>([]);
     const [result, setResult] = useState<ImagesToPdfResult | null>(null);
@@ -110,7 +114,10 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="images-pdf-source-title">
             <h2 id="images-pdf-source-title" className="tool-heading">Source images</h2>
             <label htmlFor="images-pdf-source" className="block font-medium">Choose JPEG or PNG images</label>
-            <input id="images-pdf-source" ref={fileInput} type="file" multiple accept="image/jpeg,image/png,.jpg,.jpeg,.png" onChange={select} className="tool-file-input" />
+            <input id="images-pdf-source" ref={fileInput} type="file" multiple accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                onChange={select} disabled={!inputReady}
+                aria-describedby={!inputReady ? "images-pdf-input-status" : undefined} className="tool-file-input" />
+            {!inputReady && <p id="images-pdf-input-status" role="status">Preparing file selection…</p>}
             <p className="text-sm text-text-muted">1–20 JPEG/PNG images; 25 MiB combined and at most 30 megapixels per image. You can add more images after choosing the first batch.</p>
             <ol aria-label="Image page order" className="space-y-3">{item.map((value, index) => <li key={value.id} className="min-w-0 space-y-2 rounded-lg border border-panel-border p-3">
                 <p className="break-all">{index + 1}. {value.file.name}</p>

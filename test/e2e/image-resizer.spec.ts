@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForFileInput } from "./support/hydration";
 
 const fixturePath = (extension: string) => path.resolve(`test/fixtures/images/resizer-source.${extension}`);
 
@@ -36,7 +37,9 @@ async function expectFixedFooterKeepsActionsReachable(page: Page, actions: Locat
 }
 
 async function selectSource(page: Page, extension = "jpg") {
-    await page.getByLabel("Choose image", { exact: true }).setInputFiles(fixturePath(extension));
+    const input = page.getByLabel("Choose image", { exact: true });
+    await waitForFileInput(page, input);
+    await input.setInputFiles(fixturePath(extension));
     await expect(page.getByText(/Source: 80 × 60 px/)).toBeVisible();
     await expect(page.getByRole("img", { name: "Selected source image preview", exact: true })).toBeVisible();
     await expect(page.getByLabel("Width", { exact: true })).toHaveValue("80");
@@ -164,6 +167,7 @@ test("unlocked dimensions change the aspect ratio and fit the responsive workspa
 
 test("unsupported and empty files produce recoverable validation feedback", async ({ page }) => {
     await page.goto("/tool/image-resizer");
+    await waitForFileInput(page, page.getByLabel("Choose image"));
     await page.getByLabel("Choose image").setInputFiles({ name: "wrong.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not an image") });
     await expect(page.getByRole("main").getByRole("alert")).toContainText("not valid JPEG, PNG, or WebP image content");
     await page.getByLabel("Choose image").setInputFiles({ name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) });
@@ -174,6 +178,7 @@ test("unsupported and empty files produce recoverable validation feedback", asyn
 
 test("supported signature with corrupt payload fails browser decode recoverably", async ({ page }) => {
     await page.goto("/tool/image-resizer");
+    await waitForFileInput(page, page.getByLabel("Choose image"));
     await page.getByLabel("Choose image").setInputFiles({ name: "corrupt.jpg", mimeType: "image/jpeg", buffer: Buffer.from([0xff, 0xd8, 0xff, 0x00, 0x01]) });
     await expect(page.getByRole("main").getByRole("alert")).toContainText("could not be decoded");
     await expect(page.getByRole("img").and(page.locator(":not([data-example-asset])"))).toHaveCount(0);
@@ -183,6 +188,7 @@ test("supported signature with corrupt payload fails browser decode recoverably"
 
 test("actual signature overrides misleading filename and declared MIME", async ({ page }) => {
     await page.goto("/tool/image-resizer");
+    await waitForFileInput(page, page.getByLabel("Choose image"));
     await page.getByLabel("Choose image").setInputFiles({ name: "misleading.png", mimeType: "image/webp", buffer: await readFile(fixturePath("jpg")) });
     await expect(page.getByText(/Source: 80 × 60 px/)).toBeVisible();
     await resizeTo(page);
@@ -275,6 +281,7 @@ test("selected file information stays outside URL and network requests", async (
     const requests: { url: string; body: string | null }[] = [];
     page.on("request", request => requests.push({ url: request.url(), body: request.postData() }));
     await page.goto("/tool/image-resizer");
+    await waitForFileInput(page, page.getByLabel("Choose image"));
     await page.getByLabel("Choose image").setInputFiles({ name: `${marker}.jpg`, mimeType: "image/jpeg", buffer: await readFile(fixturePath("jpg")) });
     await expect(page.getByText(/Source: 80 × 60 px/)).toBeVisible();
     await resizeTo(page);

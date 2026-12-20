@@ -16,6 +16,13 @@ results, but input made before React attaches is ignored. A journey that starts
 load-dependent work waits for the application's own completion signal, bounded by
 the test timeout. Do not add retries, sleeps or a larger global timeout.
 
+Image Resizer and Images to PDF keep their file inputs disabled until their
+own React controls hydrate. Use `waitForFileInput` before automating selection
+on these routes because `setInputFiles` can act on a disabled input. The guide
+suite holds the client scripts to verify the initial disabled state, then uses
+the native file chooser to verify keyboard access, invalid-file recovery and
+successful selection after hydration.
+
 ### Modifier-clicked new tabs (CI-R1, DEF-21)
 
 Open a tool in a new tab with `openToolPopup`

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { ImageSourcePanel } from "@/component/tool/image/ImageSourcePanel";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
@@ -28,8 +28,12 @@ interface ImageResizerResult extends ImageResizerDimension {
 
 const SURFACE_CLASS = toolSurfaceClassName("work", "space-y-4");
 const INPUT_CLASS = "tool-control";
+const subscribeToHydration = () => () => {};
+const browserSnapshot = () => true;
+const serverSnapshot = () => false;
 
 export function ImageResizerTool({ toolId }: ToolComponentProp) {
+    const inputReady = useSyncExternalStore(subscribeToHydration, browserSnapshot, serverSnapshot);
     const measurement = useToolMeasurement(toolId, "image-resizer");
     const [state, setState] = useState<ImageResizerState>("idle");
     const [source, setSource] = useState<ImageResizerSource | null>(null);
@@ -158,7 +162,7 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:items-start">
                 <div className="contents order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none lg:flex lg:flex-col lg:gap-4">
                 <div className="order-1 min-w-0 lg:order-none">
-                    <ImageSourcePanel titleId="resizer-source-title" inputRef={fileInput} onChange={selectFile} selecting={selecting} showPreview={false}
+                    <ImageSourcePanel titleId="resizer-source-title" inputRef={fileInput} onChange={selectFile} selecting={selecting} inputReady={inputReady} showPreview={false}
                     source={source ? { name: source.file.name, width: source.width, height: source.height,
                         formattedBytes: formatImageResizerBytes(source.file.size), formatLabel: IMAGE_RESIZER_ENCODING[source.format].label, previewUrl: source.url } : null} />
                 </div>

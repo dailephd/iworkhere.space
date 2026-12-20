@@ -4,7 +4,7 @@ import path from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { PDFDict, PDFDocument, PDFName, PDFRef } from "pdf-lib";
 import { test, expect } from "./support/fixture";
-import { waitForHydration } from "./support/hydration";
+import { waitForFileInput, waitForHydration } from "./support/hydration";
 import { missingResourceRobotsViolation, robotsMetaContent } from "./support/robots";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 import { inspectCompressedArtifact } from "../compressPdfVerification";
@@ -229,12 +229,49 @@ async function imageFilterOfEachPage(bytes: Uint8Array): Promise<string[]> {
     });
 }
 
+for (const [slug, label, role, name] of [
+    ["image-resizer", "Choose image", "spinbutton", "Width"],
+    ["images-to-pdf", "Choose JPEG or PNG images", "button", "Create PDF"],
+] as const) {
+    test(`${slug}: the file picker waits for its handler when client scripts are delayed`, async ({ page }) => {
+        let releaseScripts!: () => void;
+        const held = new Promise<void>(resolve => { releaseScripts = resolve; });
+        await page.route("**/_next/static/**/*.js", async request => {
+            if (request.request().resourceType() === "script") await held;
+            await request.fallback();
+        });
+        const picker = page.getByLabel(label, { exact: true });
+        const operation = page.getByRole(role, { name, exact: true });
+        const feedback = page.getByRole("main").getByRole("alert");
+        try {
+            await page.goto(`/tool/${slug}`, { waitUntil: "commit" });
+            await expect(page.getByRole("button", { name: "Themes", exact: true })).toBeDisabled();
+            await expect(picker).toBeDisabled();
+            await expect(page.getByRole("status").filter({ hasText: "Preparing file selection" })).toBeVisible();
+            await expect(operation).toBeDisabled();
+        } finally {
+            releaseScripts();
+        }
+        await waitForFileInput(page, picker);
+        await expect(page.getByText("Preparing file selection…")).toHaveCount(0);
+        const [invalid] = await Promise.all([page.waitForEvent("filechooser"), picker.press("Enter")]);
+        await invalid.setFiles({ name: "invalid.png", mimeType: "image/png", buffer: Buffer.from("invalid image") });
+        await expect(feedback).toContainText("This file is not valid");
+        await expect(operation).toBeDisabled();
+        const [valid] = await Promise.all([page.waitForEvent("filechooser"), picker.press("Enter")]);
+        await valid.setFiles(sample("v0.4.3/images-to-pdf/source-001.png"));
+        await expect(feedback).toHaveCount(0);
+        await expect(operation).toBeEnabled();
+    });
+}
+
 test.describe("reproduced guide workflows", () => {
     test.setTimeout(240_000);
 
     test("assemble-pdf-packet: split, convert a picture page, merge by hand in a chosen order, then try compression", async ({ page }, info) => {
         // 1. Split PDF: source pages P1..P4; one group "3,1" gives P3 then P1.
         await page.goto("/tool/split-pdf");
+        await waitForHydration(page);
         await page.getByLabel("Choose PDF", { exact: true }).setInputFiles(sample("v0.4.4/split-pdf/source.pdf"));
         await page.getByLabel("Pages for output group 1", { exact: true }).fill("3,1");
         await page.getByRole("button", { name: "Split PDF", exact: true }).click();
@@ -245,7 +282,9 @@ test.describe("reproduced guide workflows", () => {
 
         // 2. Images to PDF: one PNG becomes a one-page PDF, 400 x 300 points.
         await page.goto("/tool/images-to-pdf");
-        await page.getByLabel("Choose JPEG or PNG images", { exact: true }).setInputFiles(sample("v0.4.3/images-to-pdf/source-001.png"));
+        const pictureSource = page.getByLabel("Choose JPEG or PNG images", { exact: true });
+        await waitForFileInput(page, pictureSource);
+        await pictureSource.setInputFiles(sample("v0.4.3/images-to-pdf/source-001.png"));
         await page.getByRole("button", { name: "Create PDF", exact: true }).click();
         await expect(page.getByRole("heading", { name: "PDF ready", exact: true })).toBeVisible();
         const picture = await save(page, page.getByRole("link", { name: "Download PDF", exact: true }), info, "picture");
@@ -256,6 +295,7 @@ test.describe("reproduced guide workflows", () => {
         // 3. Merge PDF: the three prepared files are selected by hand, in the wrong order, then fixed with Move up.
         const second = sample("v0.4.4/merge-pdf/source-002.pdf");
         await page.goto("/tool/merge-pdf");
+        await waitForHydration(page);
         await page.getByLabel("Choose PDFs", { exact: true }).setInputFiles([part.file, second, picture.file]);
         const order = page.getByRole("list", { name: "PDF merge order" }).getByRole("listitem");
         await expect(order).toHaveCount(3);
@@ -279,6 +319,7 @@ test.describe("reproduced guide workflows", () => {
 
         // 4. Compress PDF last: either branch is truthful. A download appears only for a smaller file and keeps every page.
         await page.goto("/tool/compress-pdf");
+        await waitForHydration(page);
         await page.getByLabel("Choose PDF", { exact: true }).setInputFiles(packet.file);
         await page.getByRole("button", { name: "Compress PDF", exact: true }).click();
         const smaller = page.getByRole("heading", { name: "Smaller PDF ready", exact: true });
@@ -301,8 +342,9 @@ test.describe("reproduced guide workflows", () => {
         expect([mediaType(source), source.length]).toEqual(["image/jpeg", 141_841]);
 
         await page.goto("/tool/image-resizer");
-        await waitForHydration(page);
-        await page.getByLabel("Choose image", { exact: true }).setInputFiles(sample("v0.4.4/image-compressor/source.jpg"));
+        const resizeSource = page.getByLabel("Choose image", { exact: true });
+        await waitForFileInput(page, resizeSource);
+        await resizeSource.setInputFiles(sample("v0.4.4/image-compressor/source.jpg"));
         await page.getByLabel("Width", { exact: true }).fill("800");
         await expect(page.getByLabel("Height", { exact: true })).toHaveValue("533");
         await page.getByRole("button", { name: "Resize image", exact: true }).click();
@@ -336,6 +378,7 @@ test.describe("reproduced guide workflows", () => {
 
     test("prepare-image-for-upload: converting a transparent PNG to JPEG flattens transparency and keeps the pixel size", async ({ page }, info) => {
         await page.goto("/tool/image-converter");
+        await waitForHydration(page);
         await page.getByLabel("Choose image", { exact: true }).setInputFiles(sample("v0.4.3/image-converter/source.png"));
         await page.getByLabel("Output format", { exact: true }).selectOption("jpeg");
         await page.getByRole("button", { name: "Convert image", exact: true }).click();
@@ -367,8 +410,8 @@ test.describe("reproduced guide workflows", () => {
 
         // Images to PDF accepts only JPEG and PNG: the HEIC file itself is refused there.
         await page.goto("/tool/images-to-pdf");
-        await waitForHydration(page);
         const input = page.getByLabel("Choose JPEG or PNG images", { exact: true });
+        await waitForFileInput(page, input);
         await input.setInputFiles(photo.map(item => item.file));
         const order = page.getByRole("list", { name: "Image page order" }).getByRole("listitem");
         await expect(order).toHaveCount(2);
@@ -398,6 +441,7 @@ test.describe("reproduced guide workflows", () => {
     test("pdf-pages-for-slides: selected pages become PNGs of the right identity, orientation and size, then one is resized", async ({ page }, info) => {
         const pdf = new Uint8Array(await readFile(sample("v0.4.3/pdf-to-image/source.pdf")));
         await page.goto("/tool/pdf-to-image");
+        await waitForHydration(page);
         await page.getByLabel("Choose PDF", { exact: true }).setInputFiles(sample("v0.4.3/pdf-to-image/source.pdf"));
         await page.getByLabel("Pages to convert", { exact: true }).fill("1,2");
         await page.getByLabel("Output format", { exact: true }).selectOption("png");
@@ -425,7 +469,9 @@ test.describe("reproduced guide workflows", () => {
 
         // Image Resizer: a deliberately selected page image is made smaller with its aspect ratio kept.
         await page.goto("/tool/image-resizer");
-        await page.getByLabel("Choose image", { exact: true }).setInputFiles(image[0].file);
+        const resizeSource = page.getByLabel("Choose image", { exact: true });
+        await waitForFileInput(page, resizeSource);
+        await resizeSource.setInputFiles(image[0].file);
         await page.getByLabel("Width", { exact: true }).fill("400");
         await page.getByRole("button", { name: "Resize image", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Resized image ready", exact: true })).toBeVisible();
