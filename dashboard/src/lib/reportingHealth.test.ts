@@ -23,6 +23,13 @@ describe("evidence-based health", () => {
         expect(assessReportingHealth(observedAt, evidence(), { ...monitor(), cron: "failed" }).state).toBe("ROLLUP_STALLED");
         expect(assessReportingHealth(observedAt, evidence(), { ...monitor(), cron: "failed", failed: 1, accepted: 99 }).state).toBe("INGESTION_AND_ROLLUP_UNHEALTHY");
     });
+    it("preserves confirmed failures when positive monitoring and database evidence are missing", () => {
+        const partial: MonitoringEvidence = { ...monitor(), coverage: "partial", runtimeLogs: "unavailable",
+            attempted: 1, accepted: 0, failed: 1, cron: "failed" };
+        expect(assessReportingHealth(observedAt, null, partial).state).toBe("INGESTION_AND_ROLLUP_UNHEALTHY");
+        expect(assessReportingHealth(observedAt, null, { ...partial, failed: 0 }).state).toBe("ROLLUP_STALLED");
+        expect(assessReportingHealth(observedAt, null, { ...partial, cron: "unknown" }).state).toBe("INGESTION_STALLED");
+    });
     it("does not treat incomplete current day as missing rollup", () => {
         const result = assessReportingHealth(observedAt, evidence(), monitor());
         expect(result.state).toBe("HEALTHY_WITH_EVIDENCE"); expect(result.reason).toContain("current_day_incomplete");

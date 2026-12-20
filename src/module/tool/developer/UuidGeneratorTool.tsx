@@ -6,7 +6,7 @@ import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { UUID_DEFAULT_COUNT, UUID_MAX_COUNT, generateUuids } from "./uuidGenerator";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 const slug = "uuid-generator";
 
@@ -25,6 +25,7 @@ function parseWholeNumber(text: string): number {
 }
 
 export function UuidGeneratorTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     const [countText, setCountText] = useState(String(UUID_DEFAULT_COUNT));
     const [output, setOutput] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -48,16 +49,22 @@ export function UuidGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
     }, [clearResult]);
 
     const handleGenerate = useCallback(() => {
+        measurement.interact();
         clearResult();
         const result = generateUuids(parseWholeNumber(countText));
         if (!result.ok) {
+            if (result.code === "secure-random-unavailable") {
+                measurement.attempt();
+                measurement.fail();
+            }
             setError(UUID_ERROR_MESSAGE[result.code]);
             return;
         }
+        measurement.attempt();
         setOutput(result.value.join("\n"));
         setNotice(result.value.length === 1 ? "Generated 1 UUID." : `Generated ${result.value.length} UUIDs.`);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [clearResult, countText, toolId]);
+        measurement.succeed();
+    }, [clearResult, countText, measurement]);
 
     const handleCopy = useCallback(() => {
         if (!output) return;
@@ -92,7 +99,7 @@ export function UuidGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
                     max={UUID_MAX_COUNT}
                     step={1}
                     value={countText}
-                    onChange={(e) => handleCountChange(e.target.value)}
+                    onChange={(e) => { measurement.interact(); handleCountChange(e.target.value); }}
                     autoComplete="off"
                     aria-invalid={error === UUID_ERROR_MESSAGE["invalid-count"] ? true : undefined}
                     className="tool-control"

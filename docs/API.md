@@ -186,12 +186,19 @@ Public API:
 | `logEvent(message, meta?)` | System debugging — info-level log |
 | `captureError(error, meta?, trackAsEvent?)` | Error logging with optional analytics emission |
 
-Allowed event names (see SCHEMA.md for payload shapes):
+Version 2 tool events use `{ toolId, slug }`: `tool_opened`,
+`tool_interacted`, `tool_execution_attempted`, `tool_execution_succeeded`,
+`tool_execution_failed`, `tool_calculation_ready`, `tool_result_copied`,
+`tool_result_download_requested`, and `tool_mode_changed`. The mode value
+stays out of the transport.
 
-- `tool_opened`
-- `tool_executed`
-- `tool_result_copied`
-- `tool_mode_changed`
+Version 2 workflow events use `{ workflowId }`: `workflow_opened`,
+`workflow_interacted`, `workflow_execution_attempted`,
+`workflow_execution_succeeded`, `workflow_execution_failed`,
+`workflow_result_copied`, and `workflow_result_download_requested`.
+Current workflows provide downloads as result actions.
+
+`tool_executed` remains valid on version 1 ingress for historical clients.
 
 Rules:
 
@@ -251,6 +258,15 @@ in [Observability](OBSERVABILITY.md). This endpoint is diagnostic-only; it does
 not write durable measurements.
 
 ### POST /api/metric
+
+Tool and workflow lifecycle producers send version 2 events through the existing
+analytics provider with canonical identity and the current activity context.
+The endpoint continues accepting historical version 1 requests.
+
+Unversioned requests retain version 1 semantics. Version 2 requires a fixed
+activity context and permits canonical tool and workflow lifecycle events.
+The server supplies deployment and traffic classification. A 204 response
+also covers disabled persistence.
 
 Accepts the bounded, exact discriminated measurement payload documented in
 [SCHEMA.md](SCHEMA.md). It is the only durable metrics ingestion route. With
@@ -370,3 +386,14 @@ POST /api/log accepts bounded redacted messages plus optional strict client Erro
 ## Browser-local processing is not an API (sitewide redesign candidate)
 
 Tool processing and the four workflows (`/workflows/*`) run in the visitor's browser through the dispatcher in `src/module/workflow/runner.client.ts` and the existing PDF, image and HEIC processors. There is no file-upload or file-processing endpoint. The only application endpoints remain those documented above (logging, metrics, maintenance and support). The `/workflows/*` and `/guide` URLs are pages, and `/guide/<slug>` for the four legacy slugs answers with HTTP 308 to `/workflows/<slug>`.
+## Private observability MCP report
+
+The existing `observability_report` tool accepts `{ "schemaVersion": 1,
+"range": "30d" }` or `{ "schemaVersion": 2, "range": "30d", "trafficFilter":
+"external" }`. Ranges are `24h`, `7d`, `30d`, `90d`, `180d`, `1y`, and `all`.
+Version 2 requires `external`, `internal`, `automated`, `unknown`, or `all`.
+Both schemas reject extra fields and retain the 16 KiB request, 24 KiB aggregate
+and 64 KiB MCP envelope limits. Version 1 preserves legacy `tool_executed`
+counts. Version 2 adds filtered lifecycle counts, rankings, acquisition,
+coverage, and independent analytics availability under the existing
+`reporting:read` scope and enrollment requirements.

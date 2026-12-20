@@ -5,7 +5,7 @@ import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { transformJson, type JsonFormatError, type JsonFormatMode } from "./jsonFormat";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 const slug = "json-formatter";
 const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
@@ -18,6 +18,7 @@ function describeError(error: JsonFormatError): string {
 }
 
 export function JsonFormatterTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, slug);
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export function JsonFormatterTool({ toolId }: ToolComponentProp) {
     }, [invalidateCopy]);
 
     const handleTransform = useCallback((mode: JsonFormatMode) => {
+        measurement.interact();
         invalidateCopy();
         const result = transformJson(input, mode);
         if (!result.ok) {
@@ -43,9 +45,10 @@ export function JsonFormatterTool({ toolId }: ToolComponentProp) {
             return;
         }
         setError(null);
+        measurement.attempt();
         setOutput(result.output);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [input, toolId, invalidateCopy]);
+        measurement.succeed();
+    }, [input, measurement, invalidateCopy]);
 
     const handleCopy = useCallback(() => {
         if (!output) return;
@@ -74,7 +77,7 @@ export function JsonFormatterTool({ toolId }: ToolComponentProp) {
                         id="json-input"
                         ref={inputRef}
                         value={input}
-                        onChange={(e) => handleInputChange(e.target.value)}
+                        onChange={(e) => { measurement.interact(); handleInputChange(e.target.value); }}
                         placeholder="Paste strict JSON here..."
                         spellCheck={false}
                         autoComplete="off"

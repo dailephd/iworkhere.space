@@ -87,21 +87,21 @@ it("does not hash on mount, while typing or when the algorithm changes", async (
     const spy = vi.spyOn(globalThis.crypto.subtle, "digest");
     await type("abc"); await choose("SHA-512");
     expect(spy).not.toHaveBeenCalled(); expect(output().value).toBe("");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it.each(["SHA-256", "SHA-384", "SHA-512"] as const)("produces the known digest of abc with %s through the real Web Crypto", async name => {
     await type("abc"); await choose(name); await generate();
     expect(output().value).toBe(ABC[name]);
     expect(alertText()).toBe(""); expect(button("Copy result")).toHaveProperty("disabled", false);
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("shows a neutral prompt, not an error, for empty input", async () => {
     const spy = vi.spyOn(globalThis.crypto.subtle, "digest");
     await generate();
     expect(statusText()).toBe("Enter text to hash."); expect(alertText()).toBe("");
-    expect(spy).not.toHaveBeenCalled(); expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(spy).not.toHaveBeenCalled(); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(button("Copy result")).toHaveProperty("disabled", true);
 });
 
@@ -120,7 +120,7 @@ it.each([
     expect(alertText()).toBe(message); expect(output().value).toBe("");
     expect(host.querySelector('[role="alert"] [data-tone="error"]')).not.toBeNull();
     expect(button("Copy result")).toHaveProperty("disabled", true);
-    expect(obs.trackEvent.mock.calls).toHaveLength(1);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 it("accepts input of exactly 1 MiB", async () => {
@@ -132,7 +132,7 @@ it("reports unavailable Web Crypto", async () => {
     vi.stubGlobal("crypto", undefined);
     await type("abc"); await generate();
     expect(alertText()).toBe("Secure hashing is unavailable in this browser.");
-    expect(output().value).toBe(""); expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(output().value).toBe(""); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("reports a failed digest without exposing the cryptography error", async () => {
@@ -140,7 +140,7 @@ it("reports a failed digest without exposing the cryptography error", async () =
     await type(SECRET_TEXT); await generate();
     expect(alertText()).toBe("Unable to generate a hash for this input."); expect(alertText()).not.toContain("engine failure");
     expect(output().value).toBe(""); expect(everythingObserved()).not.toContain(SECRET_TEXT);
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("shows progress while a digest is pending and then the result", async () => {
@@ -158,7 +158,7 @@ it("discards a digest that finishes after the input was edited", async () => {
     await digest.settle(0, 0x11);
     expect(output().value).toBe(""); expect(statusText()).toBe(""); expect(alertText()).toBe("");
     expect(button("Copy result")).toHaveProperty("disabled", true);
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("discards a digest that finishes after the algorithm was changed", async () => {
@@ -166,7 +166,7 @@ it("discards a digest that finishes after the algorithm was changed", async () =
     await type("abc"); await generate(); await choose("SHA-384");
     await digest.settle(0, 0x11);
     expect(output().value).toBe(""); expect(button("Copy result")).toHaveProperty("disabled", true);
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("discards a digest that finishes after Reset", async () => {
@@ -174,7 +174,7 @@ it("discards a digest that finishes after Reset", async () => {
     await type("abc"); await generate(); await click("Reset");
     await digest.settle(0, 0x11);
     expect(output().value).toBe(""); expect(input().value).toBe(""); expect(statusText()).toBe("");
-    expect(button("Copy result")).toHaveProperty("disabled", true); expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(button("Copy result")).toHaveProperty("disabled", true); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("lets a later request supersede an earlier one that finishes afterwards", async () => {
@@ -182,9 +182,9 @@ it("lets a later request supersede an earlier one that finishes afterwards", asy
     await type("abc"); await generate(); await generate();
     expect(digest.pendingCount()).toBe(2);
     await digest.settle(1, 0x22);
-    expect(output().value).toBe("22".repeat(32)); expect(obs.trackEvent).toHaveBeenCalledTimes(1);
+    expect(output().value).toBe("22".repeat(32)); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
     await digest.settle(0, 0x11);
-    expect(output().value).toBe("22".repeat(32)); expect(obs.trackEvent).toHaveBeenCalledTimes(1);
+    expect(output().value).toBe("22".repeat(32)); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
     expect(button("Copy result")).toHaveProperty("disabled", false);
 });
 
@@ -193,9 +193,9 @@ it("discards an earlier request that finishes before the later one", async () =>
     await type("abc"); await generate(); await generate();
     await digest.settle(0, 0x11);
     expect(output().value).toBe(""); expect(button("Copy result")).toHaveProperty("disabled", true);
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     await digest.settle(1, 0x22);
-    expect(output().value).toBe("22".repeat(32)); expect(obs.trackEvent).toHaveBeenCalledTimes(1);
+    expect(output().value).toBe("22".repeat(32)); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 it("does not publish a result or emit an event when unmounted before the digest completes", async () => {
@@ -205,7 +205,7 @@ it("does not publish a result or emit an event when unmounted before the digest 
     expect(digest.pendingCount()).toBe(1);
     // The digest completes only after unmount; it must neither throw nor report success.
     await digest.settle(0, 0x11);
-    expect(host.innerHTML).toBe(""); expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(host.innerHTML).toBe(""); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     expect(obs.captureError).not.toHaveBeenCalled();
     root = createRoot(host);
 });
@@ -220,7 +220,7 @@ it("copies exactly the displayed digest", async () => {
     await type("abc"); await generate(); await click("Copy result");
     expect(writeText).toHaveBeenCalledTimes(1); expect(writeText).toHaveBeenCalledWith(ABC["SHA-256"]);
     expect(button("Copied!")).toBeDefined();
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY], ["tool_result_copied", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", IDENTITY], ["tool_result_copied", IDENTITY]]);
 });
 
 it("does not copy without a result", async () => {
@@ -236,7 +236,7 @@ it("reports a clipboard failure visibly without exposing content", async () => {
     expect(obs.captureError).toHaveBeenCalledWith(expect.any(Error), { toolId: "hash-generator", boundary: "HashGeneratorTool.handleCopy" });
     expect(obs.captureError.mock.calls[0][0].message).toBe("Clipboard write failed");
     expect(everythingObserved()).not.toContain(SECRET_TEXT);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded"]);
 });
 
 it("resets input, algorithm, result and errors, then focuses the input", async () => {

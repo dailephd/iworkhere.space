@@ -85,7 +85,8 @@ export async function hashText(
     digestFn?: (
         algorithm: HashAlgorithm,
         input: Uint8Array
-    ) => Promise<ArrayBuffer>
+    ) => Promise<ArrayBuffer>,
+    onAdmitted?: () => void
 ): Promise<HashResult> {
     if (!isHashAlgorithm(algorithm)) {
         return fail("digest-failed");
@@ -103,6 +104,7 @@ export async function hashText(
         return fail("input-too-large");
     }
 
+    try { onAdmitted?.(); } catch { /* Measurement cannot interrupt processing. */ }
     let digest: DigestFunction;
     if (digestFn) {
         digest = digestFn;

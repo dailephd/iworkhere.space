@@ -8,6 +8,11 @@ import { fixtureIssuer } from "../test/issuer";
 import { handleMcp, handleMetadata, reportingService } from "./mcp.server";
 import { PROTOCOL_VERSION_META_KEY, CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY } from "@modelcontextprotocol/server";
 import { FIXTURE_NOTICE } from "./previewFixture.server";
+import { observe } from "./observability.server";
+import { fixtureNeonResponse, sqlFixtureQueries } from "../test/reportingSqlFixture";
+import { providerInterval, UTC_DAY_MS } from "../../../dashboard/src/lib/externalAnalytics";
+import { loadVercelAnalytics } from "../../../dashboard/src/lib/vercelAnalytics.server";
+import { maximumV2 } from "../test/reportingV2Fixture";
 let issuer: Awaited<ReturnType<typeof fixtureIssuer>>;
 beforeEach(async () => { issuer = await fixtureIssuer(); });
 afterEach(async () => { await issuer.close(); vi.unstubAllEnvs(); });
@@ -31,6 +36,15 @@ it("labels authenticated Preview fixture discovery and results without changing 
     expect(unauthorized.status).toBe(401); expect(unauthorized.headers.has("X-Reporting-Credential-Fingerprint")).toBe(false);
 });
 function report() { return reportingModel(input, reportingFixture(), reportingNow); }
+it("serves the maximum admitted v2 rankings within the actual SDK envelope", async () => {
+    const maximum = maximumV2();
+    const result = await rpc("tools/call", { name: "observability_report", arguments: { schemaVersion: 2, range: "24h", trafficFilter: "all" } }, async () => maximum);
+    expect(result.response.status).toBe(200);
+    expect(result.payload.result.structuredContent).toEqual(maximum);
+    const bytes = Buffer.byteLength(result.text);
+    expect(bytes).toBeLessThanOrEqual(65536);
+    process.stdout.write(`B5-R1 maximum SDK response ${bytes} bytes\n`);
+});
 async function rpc(method: string, params: unknown = {}, observe: (input: unknown) => Promise<unknown> = async () => report()) {
     const token = await issuer.sign();
     const response = await reportingService({ config: issuer.config, observe })(new Request(issuer.config.resource, { method: "POST", headers: { Authorization: "Bearer " + token, ...(method === "server/discover" ? { "MCP-Protocol-Version": "2026-07-28", "MCP-Method": method } : {}), Accept: "application/json, text/event-stream", "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }));
@@ -44,6 +58,10 @@ it("initializes and discovers one read-only tool via SDK compatibility transport
     expect(initialized.response.headers.has("mcp-session-id")).toBe(false);
     const listed = await rpc("tools/list"); expect(listed.payload.result.tools.map((item: { name: string }) => item.name)).toEqual(["observability_report"]);
     expect(listed.payload.result.tools[0].inputSchema.additionalProperties).toBe(false);
+    expect(listed.payload.result.tools[0].inputSchema.oneOf).toEqual([
+        { properties: { schemaVersion: { const: 1 } }, not: { required: ["trafficFilter"] } },
+        { properties: { schemaVersion: { const: 2 } }, required: ["trafficFilter"] },
+    ]);
 });
 it("supports modern stateless discovery through the SDK", async () => {
     const result = await rpc("server/discover", { _meta: { [PROTOCOL_VERSION_META_KEY]: "2026-07-28", [CLIENT_CAPABILITIES_META_KEY]: {}, [CLIENT_INFO_META_KEY]: { name: "fixture-client", version: "1" } } });
@@ -55,10 +73,126 @@ it("invokes B1 and preserves totals/health/privacy in a bounded complete respons
     expect(result.payload.result.structuredContent.health.state).toBe("INSUFFICIENT_EVIDENCE");
     expect(result.text).not.toMatch(/stack|contact_email|Bearer|secret|postgresql/); expect(Buffer.byteLength(result.text)).toBeLessThan(65536);
 });
-it.each([{ ...input, schemaVersion: 2 }, { ...input, range: "DROP TABLE" }, { ...input, sql: "SELECT private" }])("rejects bad tool input before query: %j", async args => {
+it.each([{ ...input, schemaVersion: 2 }, { ...input, schemaVersion: 3 }, { ...input, trafficFilter: "external" },
+    { ...input, schemaVersion: 2, trafficFilter: "owner" }, { ...input, range: "DROP TABLE" }, { ...input, sql: "SELECT private" }])("rejects bad tool input before query: %j", async args => {
     const observe = vi.fn(); const result = await rpc("tools/call", { name: "observability_report", arguments: args }, observe);
     expect(result.payload.error ?? result.payload.result.isError).toBeTruthy(); expect(observe).not.toHaveBeenCalled();
 });
+
+it("accepts v2 via authenticated HTTP with the fixed Reporting reader and isolated analytics", async () => {
+    const container = process.env.REPORTING_RUNTIME_DB_FIXTURE;
+    const nativeFetch = globalThis.fetch;
+    const providerNow = new Date(), period = providerInterval(providerNow);
+    const called: string[] = [];
+    const transactions: number[] = [];
+    const fixtureErrors: string[] = [];
+    let providerFailure = false;
+    function providerFixture(url: URL): Response {
+        const query = { since: new Date(url.searchParams.get("since")!).toISOString(), until: url.searchParams.get("until") };
+        if (url.pathname.endsWith("/count")) return Response.json({ version: 1, query, data: { visitors: 12, pageviews: 21 } });
+        const data = url.searchParams.get("by") === "referrerHostname" ? [{ referrerHostname: "search.example", visitors: 2, pageviews: 3 }]
+            : Array.from({ length: 7 }, (_, index) => ({ timestamp: new Date(Date.parse(query.since) + index * UTC_DAY_MS).toISOString(), visitors: 2, pageviews: 3 }));
+        return Response.json({ version: 1, query, data });
+    }
+    vi.stubEnv("REPORTING_DATABASE_URL", "postgresql://observability_reporting:fixture@ep.fixture.invalid/postgres");
+    vi.stubEnv("OBSERVABILITY_VERCEL_ANALYTICS_ENABLED", "true");
+    vi.stubEnv("OBSERVABILITY_VERCEL_ANALYTICS_PROJECT_ID", "prj_fixtureReporting");
+    vi.stubEnv("OBSERVABILITY_VERCEL_ANALYTICS_TOKEN", "reporting-fixture-token");
+    vi.stubEnv("OBSERVABILITY_VERCEL_ANALYTICS_TEAM_ID", undefined);
+    vi.stubGlobal("fetch", (async (resource, init) => {
+        const url = new URL(resource as string | URL);
+        if (url.hostname === "127.0.0.1") return nativeFetch(resource, init);
+        if (url.origin === "https://api.vercel.com") {
+            called.push(url.pathname);
+            expect(url.searchParams.get("projectId")).toBe("prj_fixtureReporting");
+            expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer reporting-fixture-token");
+            if (providerFailure) return new Response("private upstream content", { status: 403 });
+            return providerFixture(url);
+        }
+        if (url.href !== "https://api.fixture.invalid/sql") throw new Error("Unexpected fixture network destination");
+        const { queries } = JSON.parse(String(init?.body)) as { queries: { query: string; params: string[] }[] };
+        const headers = new Headers(init?.headers);
+        expect(headers.get("Neon-Batch-Read-Only")).toBe("true");
+        expect(headers.get("Neon-Batch-Isolation-Level")).toBe("RepeatableRead");
+        transactions.push(queries.length);
+        if (container) {
+            try { return fixtureNeonResponse(sqlFixtureQueries(queries, container)); }
+            catch (error) { fixtureErrors.push(String(error)); throw error; }
+        }
+        const fixture = reportingFixture();
+        const audit = { ...((fixture.evidence as Record<string, unknown>[])[0]), observed_at: queries[3]?.params[0], recent_event_count: "0", last_raw_received: null };
+        if (queries.length === 2) return fixtureNeonResponse([[], []]);
+        if (queries.length === 4) return fixtureNeonResponse([[], fixture.activity, fixture.vital, [audit]] as Record<string, unknown>[][]);
+        const end = queries[4].params[1];
+        return fixtureNeonResponse([[], [
+            { row: ["traffic", "external_candidate", null, "3"] }, { row: ["legacy", null, null, "0"] },
+            { row: ["navigation", "/", "search_referral", "1"] }, { row: ["tool", "calculator", "open", "1"] },
+            { row: ["tool", "calculator", "success", "1"] },
+        ], fixture.vital, [audit], [{
+            version1_count: "0", version2_count: "3", oldest_v2_raw_receipt: end, newest_v2_raw_receipt: end,
+            oldest_v2_rollup_day: null, newest_v2_rollup_day: null, fully_retained_from: "2026-09-01T00:00:00.000Z",
+            missing_completed_days: "0", mismatched_completed_days: "0", pending_grace_days: "0", marked_days: "0", range_exceeds_raw_retention: false,
+        }]] as Record<string, unknown>[][]);
+    }) as typeof fetch);
+    const server = createServer(async (incoming, outgoing) => {
+        const chunks: Buffer[] = [];
+        for await (const part of incoming) chunks.push(Buffer.from(part));
+        const headers = new Headers();
+        for (const [name, value] of Object.entries(incoming.headers)) if (value) headers.set(name, Array.isArray(value) ? value.join(",") : value);
+        const response = await service(new Request(issuer.config.resource, { method: "POST", headers, body: Buffer.concat(chunks) }));
+        outgoing.writeHead(response.status, Object.fromEntries(response.headers)).end(Buffer.from(await response.arrayBuffer()));
+    });
+    const service = reportingService({ config: issuer.config, observe });
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("No fixture address");
+    const call = async (args: unknown, credential?: string) => {
+        const response = await nativeFetch(`http://127.0.0.1:${address.port}`, { method: "POST",
+            headers: { Accept: "application/json, text/event-stream", "Content-Type": "application/json", ...(credential ? { Authorization: "Bearer " + credential } : {}) },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "observability_report", arguments: args } }) });
+        const text = await response.text();
+        const json = response.headers.get("content-type")?.includes("event-stream") ? text.split("\n").filter(line => line.startsWith("data: ")).at(-1)?.slice(6) : text;
+        return { status: response.status, dto: json && JSON.parse(json).result?.structuredContent, text };
+    };
+    try {
+        const args = { schemaVersion: 2, trafficFilter: "external", range: "24h" };
+        expect((await call(args)).status).toBe(401);
+        expect((await call(args, "broken-token")).status).toBe(401);
+        expect((await call(args, await issuer.sign({ aud: "https://other.invalid/mcp" }))).status).toBe(401);
+        expect((await call(args, await issuer.sign({ sub: "unenrolled" }))).status).toBe(403);
+        issuer.state.scope = "wrong:scope";
+        expect((await call(args, await issuer.sign())).status).toBe(403);
+        issuer.state.scope = "reporting:read";
+        expect(transactions).toEqual([]); expect(called).toEqual([]);
+        const token = await issuer.sign();
+        const v1 = await call(input, token);
+        expect(v1.dto, JSON.stringify({ status: v1.status, transactions, fixtureErrors })).toMatchObject({ schemaVersion: 1 });
+        expect(called).toEqual([]);
+        const v2 = await call(args, token);
+        expect(v2.dto).toMatchObject({ schemaVersion: 2, trafficFilter: "external", totals: { toolExecutionSuccessCount: 1 },
+            independentAnalytics: { vercel: { visitors: 12, pageViews: 21, sessions: null, optionalDetailOmission: "aggregate_summary_only" } } });
+        expect(transactions).toEqual([2, 4, 2, 5]);
+        expect(called.map(path => path.split("/").at(-1))).toEqual(["count", "aggregate"]);
+        expect(v2.text).not.toMatch(/reporting-fixture-token|prj_fixtureReporting|referrerHostname/);
+        const vercel = v2.dto.independentAnalytics.vercel;
+        expect(vercel).toMatchObject({ since: period.since, until: period.until });
+        vi.stubEnv("OBSERVABILITY_VERCEL_ANALYTICS_TOKEN", "dashboard-fixture-token");
+        const dashboardProvider = await loadVercelAnalytics(new Date(vercel.observedAt), async (resource, init) => {
+            expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer dashboard-fixture-token");
+            return providerFixture(resource as URL);
+        });
+        expect(vercel).toMatchObject({ observedAt: dashboardProvider.observedAt, since: dashboardProvider.since, until: dashboardProvider.until,
+            status: dashboardProvider.status, visitors: dashboardProvider.visitors, pageViews: dashboardProvider.pageViews, sessions: dashboardProvider.sessions });
+        expect(dashboardProvider.referrers).toHaveLength(1);
+        vi.stubEnv("OBSERVABILITY_VERCEL_ANALYTICS_TOKEN", "reporting-fixture-token");
+        providerFailure = true;
+        expect((await call(args, token)).dto).toMatchObject({ totals: { toolExecutionSuccessCount: 1 }, independentAnalytics: { vercel: { status: "UNAVAILABLE", reason: "forbidden" } } });
+        process.stdout.write(`B5-R1 authenticated v2: ${container ? "restricted PostgreSQL login" : "synthetic SQL transport"}; envelope ${Buffer.byteLength(v2.text)} bytes\n`);
+    } finally {
+        vi.unstubAllGlobals();
+        await new Promise<void>(resolve => { server.close(() => resolve()); server.closeAllConnections(); });
+    }
+}, 45_000);
 it("rejects unknown operations/methods without a database call", async () => {
     const observe = vi.fn();
     const tool = await rpc("tools/call", { name: "arbitrary_sql", arguments: {} }, observe);

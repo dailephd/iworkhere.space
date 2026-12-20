@@ -1,12 +1,17 @@
 import {
-    checkMp4Lead, inspectMp3, MP4_DEADLINE_MS, normalizeMp3Progress, selectFirstAudio, selectMp3Encoding,
+    checkMp4Lead, inspectMp3, MP4_DEADLINE_MS, normalizeMp3Progress, predictMp3Limit, selectFirstAudio, selectMp3Encoding,
     validateMp4Size, verifyMp3Duration, type Mp3Encoding, type Mp4FailureCode, type Mp4Result,
 } from "./mp4ToMp3";
 import { isMp4ProgressPacket, readMp4PacketId, readMp4WorkerResponse, type Mp4WorkerRequest } from "./mp4ToMp3.workerType";
 
 interface Mp4Download { blob: Blob; encoding: Mp3Encoding }
 export interface Mp4Operation { promise: Promise<Mp4Result<Mp4Download>>; cancel(): void }
-export interface Mp4ClientInput { file: File; id: number; onProgress(fraction: number): void }
+export interface Mp4ClientInput {
+    file: File;
+    id: number;
+    onProgress(fraction: number): void;
+    onAdmitted?(): void;
+}
 export interface Mp4ClientEnvironment { reader(): FileReader; worker(): Worker; now(): number }
 
 const browser: Mp4ClientEnvironment = {
@@ -101,6 +106,9 @@ export function startMp4Operation(input: Mp4ClientInput, environment = browser):
             if (!current()) return;
             if (!audio.ok) return fail(audio.code);
             const expectedEncoding = selectMp3Encoding(audio.value);
+            if (predictMp3Limit(audio.value).ok) {
+                try { input.onAdmitted?.(); } catch { /* Measurement cannot interrupt processing. */ }
+            }
             try { worker = environment.worker(); }
             catch { return fail("engine-load"); }
             if (!current()) return;

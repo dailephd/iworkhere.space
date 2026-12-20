@@ -24,11 +24,39 @@ test("Calculator local query edits preserve identity-only telemetry and canonica
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
     const analytic = metric.filter(item => item.type === "analytic-event");
-    expect(analytic.filter(item => item.event === "tool_opened")).toHaveLength(1);
-    expect(analytic.filter(item => item.event === "tool_executed")).toHaveLength(2);
-    for (const item of analytic) expect(item.prop).toEqual({ toolId: "calculator", slug: "calculator" });
+    const navigation = metric.filter(item => item.type === "navigation");
+    expect(navigation).toHaveLength(1);
+    expect(navigation[0]).toMatchObject({ schemaVersion: 2, navigationType: "initial" });
+    expect(analytic.map(item => item.event)).toEqual([
+        "tool_opened", "tool_interacted", "tool_execution_attempted", "tool_execution_succeeded",
+        "tool_execution_attempted", "tool_execution_succeeded",
+    ]);
+    for (const item of analytic) expect(item).toMatchObject({ schemaVersion: 2, prop: { toolId: "calculator", slug: "calculator" } });
     for (const item of metric) expect(item.pathname).toBe("/tool/calculator");
     for (const privateValue of ["123456", "123463", "654321", "218107", "private-fragment", "expr="]) {
         expect(JSON.stringify({ metric, log })).not.toContain(privateValue);
     }
+});
+
+test("the privacy preference is applied before the next document's initial metric", async ({ page }) => {
+    const initial: MetricRequest[] = [];
+    await page.route("**/api/metric", async route => {
+        const body = route.request().postDataJSON() as MetricRequest;
+        if (body.type === "navigation" && body.navigationType === "initial") initial.push(body);
+        await route.fulfill({ status: 204 });
+    });
+    await page.goto("/privacy");
+    const owner = page.getByRole("checkbox", { name: "Owner activity" });
+    await expect(owner).toBeEnabled();
+    await expect(owner).not.toBeChecked();
+    await expect.poll(() => initial.at(-1)).toMatchObject({ schemaVersion: 2, activityContext: "ordinary" });
+    await owner.check();
+    await page.reload();
+    await expect(owner).toBeChecked();
+    await expect.poll(() => initial.at(-1)).toMatchObject({ schemaVersion: 2, activityContext: "owner" });
+    await owner.uncheck();
+    await page.reload();
+    await expect(owner).not.toBeChecked();
+    await expect.poll(() => initial.at(-1)).toMatchObject({ schemaVersion: 2, activityContext: "ordinary" });
+    expect(initial).toHaveLength(3);
 });

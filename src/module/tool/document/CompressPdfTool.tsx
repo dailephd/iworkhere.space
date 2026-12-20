@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatPdfBytes, pdfFileBasename } from "./pdfFile";
 import { inspectPdfFile, type PdfFileInspection } from "./pdfFile.client";
 import { compressPdf, compressPdfErrorMessage } from "./compressPdf.client";
@@ -12,6 +12,7 @@ const PANEL = toolSurfaceClassName("work", "space-y-4");
 const SECONDARY = "tool-action-secondary";
 
 export function CompressPdfTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "compress-pdf");
     const [source, setSource] = useState<CompressPdfSource | null>(null);
     const [result, setResult] = useState<CompressPdfResult | null>(null);
     const [noReduction, setNoReduction] = useState(false);
@@ -45,9 +46,11 @@ export function CompressPdfTool({ toolId }: ToolComponentProp) {
     }
     async function compress(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (!source || selecting || processing || controller.current) return;
         invalidate(); const token = generation.current, abort = new AbortController(); controller.current = abort; setProcessing(true);
         let created: string | null = null;
+        measurement.attempt();
         try {
             const output = await compressPdf(source.bytes, abort.signal);
             if (token !== generation.current || abort.signal.aborted) return;
@@ -55,13 +58,16 @@ export function CompressPdfTool({ toolId }: ToolComponentProp) {
             const blob = new Blob([new Uint8Array(output.bytes)], { type: "application/pdf" });
             created = URL.createObjectURL(blob); resultUrl.current = created;
             setResult({ url: created, filename: `${pdfFileBasename(source.file.name)}-compressed.pdf`, size: blob.size, savedBytes: output.savedBytes, percentage: output.percentage });
-            trackEvent("tool_executed", { toolId, slug: "compress-pdf" });
+            measurement.succeed();
         } catch (failure) {
             if (created) URL.revokeObjectURL(created);
-            if (token === generation.current && !abort.signal.aborted) setError(compressPdfErrorMessage(failure));
+            if (token === generation.current && !abort.signal.aborted) {
+                measurement.fail();
+                setError(compressPdfErrorMessage(failure));
+            }
         } finally { if (token === generation.current) { controller.current = null; setProcessing(false); } }
     }
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Your PDF is processed locally in your browser. Document bytes are not uploaded for compression.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="compress-pdf-source-title">
             <h2 id="compress-pdf-source-title" className="tool-heading">Source PDF</h2>
@@ -91,7 +97,7 @@ export function CompressPdfTool({ toolId }: ToolComponentProp) {
                 <div><dt>Percentage saved</dt><dd>{result.percentage.toFixed(2)}%</dd></div>
             </dl>
             <p className="break-all">{result.filename}</p>
-            <a href={result.url} download={result.filename} className="tool-action-primary">Download compressed PDF</a>
+            <a href={result.url} download={result.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === result.url) measurement.download(); }} className="tool-action-primary">Download compressed PDF</a>
         </ToolSurface>}
     </div>;
 }

@@ -51,7 +51,7 @@ it("generates only on button click", async () => {
     expect(spy).not.toHaveBeenCalled(); expect(output().value).toBe("");
     await click("Generate UUIDs");
     expect(spy).toHaveBeenCalledTimes(5);
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("generates one canonical v4 UUID by default", async () => {
@@ -74,7 +74,7 @@ it.each([["0"], ["101"], ["-1"], ["1.5"], ["1e1"], [""], ["abc"], ["1000000"]])(
     expect(host.querySelector('[role="alert"] [data-tone="error"]')).not.toBeNull();
     expect(countInput().getAttribute("aria-invalid")).toBe("true");
     expect(button("Copy all")).toHaveProperty("disabled", true);
-    expect(obs.trackEvent.mock.calls).toHaveLength(1);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 it("reports unavailable secure randomness and produces no partial output", async () => {
@@ -82,7 +82,7 @@ it("reports unavailable secure randomness and produces no partial output", async
     vi.stubGlobal("crypto", undefined);
     await setCount("3"); await click("Generate UUIDs");
     expect(alertText()).toBe("Secure UUID generation is unavailable in this browser.");
-    expect(output().value).toBe(""); expect(random).not.toHaveBeenCalled(); expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(output().value).toBe(""); expect(random).not.toHaveBeenCalled(); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("reports a native generation failure without a partial batch", async () => {
@@ -104,7 +104,7 @@ it("copies a single UUID exactly", async () => {
     await click("Generate UUIDs"); const value = output().value;
     await click("Copy all");
     expect(writeText).toHaveBeenCalledWith(value); expect(button("Copied!")).toBeDefined();
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY], ["tool_result_copied", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", IDENTITY], ["tool_result_copied", IDENTITY]]);
 });
 
 it("copies every UUID as newline-separated text", async () => {
@@ -123,7 +123,7 @@ it("reports a clipboard failure visibly without exposing the identifiers", async
     expect(obs.captureError).toHaveBeenCalledWith(expect.any(Error), { toolId: "uuid-generator", boundary: "UuidGeneratorTool.handleCopy" });
     expect(obs.captureError.mock.calls[0][0].message).toBe("Clipboard write failed");
     expect(everythingObserved()).not.toContain(value);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded"]);
 });
 
 it("does not copy without a result", async () => {

@@ -121,7 +121,7 @@ describe("QR Code Generator component", () => {
     it("generates a 512x512 PNG preview and download link for ordinary text, synchronously after the module loads", async () => {
         await type("hello qr");
         expect(button("Generate QR code").disabled).toBe(false);
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         await click("Generate QR code");
 
         expect(canvasSizes).toEqual([[512, 512]]);
@@ -146,12 +146,12 @@ describe("QR Code Generator component", () => {
         expect(alertText()).toBe("");
     });
 
-    it("emits exactly one identity-only tool_executed after the result is ready", async () => {
+    it("emits exactly one identity-only tool_execution_succeeded after the result is ready", async () => {
         const text = "https://private.example/SECRET?token=abc";
         await type(text);
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         await click("Generate QR code");
-        expect(mocks.track.mock.calls).toEqual([["tool_executed", { toolId: "qr-code-generator", slug: "qr-code-generator" }]]);
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "qr-code-generator", slug: "qr-code-generator" }]]);
         expect(JSON.stringify(mocks.track.mock.calls)).not.toContain("SECRET");
         expect(JSON.stringify(mocks.track.mock.calls)).not.toContain("blob:");
     });
@@ -164,7 +164,7 @@ describe("QR Code Generator component", () => {
         expect(preview()).toBeNull();
         expect(download()).toBeNull();
         expect(button("Generate QR code").disabled).toBe(false);
-        expect(mocks.track).toHaveBeenCalledTimes(1);
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
     });
 
     it("revokes the previous URL when a replacement generation starts", async () => {
@@ -173,7 +173,7 @@ describe("QR Code Generator component", () => {
         await click("Generate QR code");
         expect(revokeUrl).toHaveBeenCalledWith("blob:qr-1");
         expect(download()?.getAttribute("href")).toBe("blob:qr-2");
-        expect(mocks.track).toHaveBeenCalledTimes(2);
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(2);
     });
 
     it("revokes the URL and clears everything on Reset, then focuses the input", async () => {
@@ -210,7 +210,7 @@ describe("QR Code Generator component", () => {
         expect(download()).toBeNull();
         expect(mocks.encoderCalls).toHaveLength(0);
         expect(toDataUrl).toHaveBeenCalledTimes(1);
-        expect(mocks.track).toHaveBeenCalledTimes(1);
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
     });
 
     it("accepts exactly 2048 multibyte bytes", async () => {
@@ -227,7 +227,7 @@ describe("QR Code Generator component", () => {
         expect(alertText()).not.toContain("SECRET");
         expect(download()).toBeNull();
         expect(toDataUrl).not.toHaveBeenCalled();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
 
     it.each([
@@ -243,7 +243,7 @@ describe("QR Code Generator component", () => {
         expect(createUrl).not.toHaveBeenCalled();
         expect(preview()).toBeNull();
         expect(download()).toBeNull();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
 
     it("shows the same PNG error when no 2D canvas context is available", async () => {
@@ -252,7 +252,7 @@ describe("QR Code Generator component", () => {
         await click("Generate QR code");
         expect(alertText()).toBe("Could not prepare the QR code PNG.");
         expect(toDataUrl).not.toHaveBeenCalled();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
 
     it("clears an error and recovers on the next edit and generation", async () => {
@@ -264,7 +264,7 @@ describe("QR Code Generator component", () => {
         expect(alertText()).toBe("");
         await click("Generate QR code");
         expect(download()).not.toBeNull();
-        expect(mocks.track).toHaveBeenCalledTimes(1);
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
     });
 
     it("sends no network request, writes no storage and no query state", async () => {

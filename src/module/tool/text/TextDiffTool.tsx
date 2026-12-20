@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type ReactElement } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
 import { compareTextLines, type DiffResult } from "./textDiff";
 
@@ -15,6 +15,7 @@ const DIFF_ERROR_MESSAGE = {
 const DIFF_LABEL = { equal: "Unchanged", delete: "Removed", insert: "Added" } as const;
 
 export function TextDiffTool({ toolId }: ToolComponentProp): ReactElement {
+    const measurement = useToolMeasurement(toolId, "text-diff");
     const originalId = useId();
     const revisedId = useId();
     const originalRef = useRef<HTMLTextAreaElement>(null);
@@ -23,9 +24,11 @@ export function TextDiffTool({ toolId }: ToolComponentProp): ReactElement {
     const [result, setResult] = useState<DiffResult | null>(null);
 
     function compare() {
+        measurement.interact();
         const next = compareTextLines(original, revised);
+        if (next.ok) measurement.attempt();
         setResult(next);
-        if (next.ok) trackEvent("tool_executed", { toolId, slug: "text-diff" });
+        if (next.ok) measurement.succeed();
     }
 
     function reset() {
@@ -46,6 +49,7 @@ export function TextDiffTool({ toolId }: ToolComponentProp): ReactElement {
                     <label htmlFor={originalId} className="block text-sm font-medium">Original text</label>
                     <textarea id={originalId} ref={originalRef} className="tool-control min-w-0 max-w-full"
                         rows={6} value={original} onChange={(event) => {
+                            measurement.interact();
                             setOriginal(event.target.value);
                             setResult(null);
                         }} />
@@ -54,6 +58,7 @@ export function TextDiffTool({ toolId }: ToolComponentProp): ReactElement {
                     <label htmlFor={revisedId} className="block text-sm font-medium">Revised text</label>
                     <textarea id={revisedId} className="tool-control min-w-0 max-w-full"
                         rows={6} value={revised} onChange={(event) => {
+                            measurement.interact();
                             setRevised(event.target.value);
                             setResult(null);
                         }} />

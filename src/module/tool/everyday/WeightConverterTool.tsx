@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from "react"
 import type { ToolComponentProp } from "../type"
 import { ToolSurface } from "@/component/tool/ToolSurface"
-import { trackEvent } from "@/module/observability"
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 type WeightUnit = "g" | "kg" | "lb" | "oz"
 
@@ -46,6 +46,7 @@ function convert(value: string, from: WeightUnit, to: WeightUnit): ConversionRes
 }
 
 export function WeightConverterTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "weight-converter");
     const [value, setValue] = useState<string>("1")
     const [fromUnit, setFromUnit] = useState<WeightUnit>("kg")
     const [toUnit, setToUnit] = useState<WeightUnit>("lb")
@@ -53,11 +54,11 @@ export function WeightConverterTool({ toolId }: ToolComponentProp) {
     const result = useMemo(() => convert(value, fromUnit, toUnit), [value, fromUnit, toUnit])
 
     useEffect(() => {
-        trackEvent("tool_executed", { toolId, slug: "weight-converter" })
-    }, [value, fromUnit, toUnit, toolId])
+        if (result.ok) measurement.ready()
+    }, [measurement, result])
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4" onChangeCapture={measurement.interact}>
             <ToolSurface kind="work" aria-label="Weight conversion">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
                 <div className="space-y-2">

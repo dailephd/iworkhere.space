@@ -27,6 +27,14 @@ it("disabled persistence never connects", async () => {
     expect((await POST(request({ ...base, type: "client-error", failureCategory: "unknown" }))).status).toBe(204);
     expect(persistMetric).not.toHaveBeenCalled();
 });
+it("canonicalizes unregistered version 2 paths before logging or persistence", async () => {
+    vi.stubEnv("OBSERVABILITY_PERSISTENCE_ENABLED", "true");
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const body = { ...base, pathname: "/private-segment", type: "navigation", navigationType: "initial", schemaVersion: 2, activityContext: "owner" };
+    expect((await POST(request(body))).status).toBe(204);
+    expect(persistMetric).toHaveBeenCalledWith({ ...body, pathname: "/__unknown" });
+    expect(JSON.stringify(log.mock.calls)).not.toContain("private-segment");
+});
 it("enabled persistence inserts accepted events", async () => {
     vi.stubEnv("OBSERVABILITY_PERSISTENCE_ENABLED", "true");
     vi.spyOn(console, "log").mockImplementation(() => {});

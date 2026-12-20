@@ -516,7 +516,7 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
             await page.locator(locator).first().fill(source);
             await page.getByRole("button", { name: action, exact: true }).click();
             const execution = () => posts.slice(offset).filter(entry => entry.url.endsWith("/api/metric"))
-                .map(entry => JSON.parse(entry.body)).filter(value => value.event === "tool_executed");
+                .map(entry => JSON.parse(entry.body)).filter(value => value.event === "tool_execution_succeeded");
             await expect.poll(execution).toHaveLength(1);
             expect(execution()[0].prop).toEqual({ toolId: slug, slug });
             const result = output ? await page.locator(output).inputValue() : "";
@@ -550,10 +550,10 @@ test("enabled telemetry reports tool identity while the nine routed inputs and r
             await expect(page.locator("html")).not.toHaveAttribute("data-unexpected-copy", "true");
             await tool.getByRole("button", { name: "Copy result" }).click();
             const actions = () => posts.slice(offset).filter(entry => entry.url.endsWith("/api/metric"))
-                .map(entry => JSON.parse(entry.body)).filter(value => value.event === "tool_executed" || value.event === "tool_result_copied");
+                .map(entry => JSON.parse(entry.body)).filter(value => value.event === "tool_execution_succeeded" || value.event === "tool_result_copied");
             await expect.poll(actions).toHaveLength(2);
             expect(actions().map(({ event, prop }) => ({ event, prop }))).toEqual([
-                { event: "tool_executed", prop: { toolId: "html-text-extractor", slug: "html-text-extractor" } },
+                { event: "tool_execution_succeeded", prop: { toolId: "html-text-extractor", slug: "html-text-extractor" } },
                 { event: "tool_result_copied", prop: { toolId: "html-text-extractor", slug: "html-text-extractor" } },
             ]);
             const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));

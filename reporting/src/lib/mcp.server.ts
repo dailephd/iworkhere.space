@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { createMcpHandler, McpServer, OAuthError, requireBearerAuth } from "@modelcontextprotocol/server";
 import { z } from "zod/v4";
 import { RANGE } from "../../../dashboard/src/lib/range";
-import { reportingRequest } from "../../../dashboard/src/lib/reportingModel";
+import { trafficFilterList } from "../../../dashboard/src/lib/aggregateQuery";
+import { reportingRequestVariant } from "../../../dashboard/src/lib/reportingV2";
 import { authenticationGate, authConfig, resourceConfig, protectedResourceMetadata, REQUIRED_SCOPE, type AuthConfig } from "./auth.server";
 import { observe } from "./observability.server";
 import { boundedBytes, boundedProtocolText, MAX_MCP_BYTES, reportResult, safeResponse, unavailableResult } from "./response";
@@ -16,6 +17,16 @@ export interface ReportingServiceOption {
     observe: (request: unknown) => Promise<unknown>;
     fixture?: boolean;
 }
+const legacyInput = z.strictObject({ schemaVersion: z.literal(1), range: z.enum(RANGE) });
+const versionedInput = z.strictObject({ schemaVersion: z.union([z.literal(1), z.literal(2)]), range: z.enum(RANGE), trafficFilter: z.enum(trafficFilterList).optional() })
+    .superRefine((value, context) => {
+        if (value.schemaVersion === 2 ? value.trafficFilter === undefined : Object.hasOwn(value, "trafficFilter")) {
+            context.addIssue({ code: "custom", path: ["trafficFilter"], message: "Traffic filter is required for schema version 2 only." });
+        }
+    }).meta({ oneOf: [
+        { properties: { schemaVersion: { const: 1 } }, not: { required: ["trafficFilter"] } },
+        { properties: { schemaVersion: { const: 2 } }, required: ["trafficFilter"] },
+    ] });
 /** Authentication is mandatory; synthetic data is selected only by guarded Preview composition. */
 export function reportingService(option: ReportingServiceOption) {
     const gate = authenticationGate(option.config, option.fetcher);
@@ -29,13 +40,15 @@ export function reportingService(option: ReportingServiceOption) {
             const server = new McpServer({ name: "iworkhere-observability-reporting", version: "1.0.0" });
             server.registerTool("observability_report", {
                 title: option.fixture ? "Synthetic Test observability report" : "Observability aggregate report",
-                description: (option.fixture ? FIXTURE_NOTICE + " " : "") + "Read-only aggregate observability events for rolling 24h, 7d, 30d, 90d, or daily 180d, calendar 1y, all history plus incomplete current UTC day. Counts are events, never unique users. No raw diagnostics or support records. UTC server receipt time. Health needs independent evidence; missing monitoring means insufficient evidence, not proven health or zero traffic. Long-range vitals are typical daily p75, not full-range p75.",
-                inputSchema: z.strictObject({ schemaVersion: z.literal(1), range: z.enum(RANGE) }),
+                description: (option.fixture ? FIXTURE_NOTICE + " " : "Version 1 takes schemaVersion and range and retains the legacy all-traffic report. Version 2 also requires trafficFilter: external, internal, automated, unknown, or all. It selects application events only. Web Vitals, health, and independent provider aggregates keep their own scopes. ")
+                    + "Read-only aggregates for 24h, 7d, 30d, 90d, 180d, 1y, or all history. Counts are measured events on the UTC server-receipt clock. Health requires independent evidence. Long-range Web Vitals use typical daily p75.",
+                inputSchema: option.fixture ? legacyInput : versionedInput,
                 annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
                 _meta: { securitySchemes: [{ type: "oauth2", scopes: ["reporting:read"] }] },
-            }, async (input) => {
+            }, async (input: unknown) => {
                 try {
-                    const result = reportResult(await option.observe(reportingRequest(input)));
+                    const requestValue = reportingRequestVariant(input);
+                    const result = reportResult(await option.observe(requestValue), requestValue.schemaVersion);
                     if (option.fixture) result.content.unshift({ type: "text", text: FIXTURE_NOTICE });
                     return result;
                 }

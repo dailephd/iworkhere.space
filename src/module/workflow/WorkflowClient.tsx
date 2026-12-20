@@ -6,7 +6,8 @@ import { ToolSurface, toolSurfaceClassName } from "@/component/tool/ToolSurface"
 import { HeicPhotosToPdfForm } from "./HeicPhotosToPdfForm";
 import { PdfPacketForm } from "./PdfPacketForm";
 import { PdfPagesForSlidesForm } from "./PdfPagesForSlidesForm";
-import { getWorkflow } from "./registry";
+import { getOperationalWorkflow, getWorkflow } from "./registry";
+import { trackEvent } from "@/module/observability";
 import { inspectWorkflowSource, runWorkflow } from "./runner.client";
 import type {
     WorkflowArtifact,
@@ -34,6 +35,15 @@ export interface WorkflowFormProp {
     disabled: boolean;
     onEdit: () => void;
     onDraft: (draft: WorkflowDraft) => void;
+}
+
+function useWorkflowInteraction(workflowId: WorkflowSlug) {
+    const seen = useRef(false);
+    return () => {
+        if (seen.current) return;
+        seen.current = true;
+        trackEvent("workflow_interacted", { workflowId });
+    };
 }
 
 type RunPhase = "idle" | "running" | "success" | "failure" | "cancelled";
@@ -101,6 +111,7 @@ function parseWholeNumber(value: string, label: string): { value: number } | { e
 }
 
 function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
+    const interact = useWorkflowInteraction(slug);
     const definition = getWorkflow(slug);
     const stageIdList = definition?.stageList ?? [];
 
@@ -155,6 +166,7 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
 
     /** Any edit after a run invalidates the previous output; the original file is untouched. */
     function edit(update: () => void) {
+        interact();
         update();
         setFieldError({});
         if (!running.current) clearRunView();
@@ -168,6 +180,7 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
         setSourceError("");
         setSelecting(false);
         if (!file) return;
+        interact();
         const token = generation.current;
         setSelecting(true);
         const outcome = await inspectWorkflowSource(file);
@@ -202,6 +215,7 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
     async function process(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (running.current || selecting || !source || slug !== "prepare-image-for-upload") return;
+        interact();
 
         const width = parseWholeNumber(maxWidth, "a maximum width in pixels");
         const height = parseWholeNumber(maxHeight, "a maximum height in pixels");
@@ -232,10 +246,15 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
             maxHeight: height.value,
             maxBytes: bytes.value,
         };
+        let admitted = false;
         const outcome = await runWorkflow(request, {
             signal: runController.signal,
             onProgress: progress => {
                 if (token !== generation.current) return;
+                if (!admitted && !runController.signal.aborted && progress.stage === "validate" && progress.state === "passed") {
+                    admitted = true;
+                    trackEvent("workflow_execution_attempted", { workflowId: slug });
+                }
                 setLatest(progress);
                 setStageView(previous => ({ ...previous, [progress.stage]: { state: progress.state, description: progress.description } }));
             },
@@ -256,12 +275,14 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
             resultUrl.current = url;
             setResult({ artifact, checkList: outcome.checks, url });
             setPhase("success");
+            if (admitted) trackEvent("workflow_execution_succeeded", { workflowId: slug });
             return;
         }
         const unexpected: WorkflowFailure = { code: "PROCESSING_FAILED", stage: "validate", message: "The browser could not process this image. Reset the form and try again." };
         const reported = outcome && !outcome.ok ? outcome.failure : unexpected;
         setFailure(reported);
         setPhase(reported.code === "CANCELLED" ? "cancelled" : "failure");
+        if (admitted && reported.code !== "CANCELLED") trackEvent("workflow_execution_failed", { workflowId: slug });
     }
 
     if (!definition) return null;
@@ -380,7 +401,11 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
                                     <li key={check.name}>{check.passed ? "Passed" : "Failed"}: {check.name}. Expected {check.expected}, observed {check.observed}.</li>
                                 ))}
                             </ul>
-                            <a href={result.url} download={result.artifact.name} data-workflow-download className="tool-action-primary">Download prepared image</a>
+                            <a href={result.url} download={result.artifact.name} data-workflow-download className="tool-action-primary" onClick={event => {
+                                if (!event.defaultPrevented && resultUrl.current === result.url) {
+                                    trackEvent("workflow_result_download_requested", { workflowId: slug });
+                                }
+                            }}>Download prepared image</a>
                         </ToolSurface>
                     )}
                 </div>
@@ -450,6 +475,7 @@ function observedPageCount(checkList: readonly WorkflowCheck[]): string {
 }
 
 function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
+    const interact = useWorkflowInteraction(slug);
     const definition = getWorkflow(slug);
     const stageIdList = definition?.stageList ?? [];
     const copy = FILE_SET_COPY[slug];
@@ -499,6 +525,7 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
 
     /** Any edit after a run invalidates the previous outputs; the original files are untouched. */
     function edit() {
+        interact();
         if (!running.current) clearRunView();
     }
 
@@ -517,6 +544,7 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
         event.preventDefault();
         const request = draft.request;
         if (running.current || !request || request.slug !== slug) return;
+        interact();
 
         releaseResult();
         setFailure(null);
@@ -528,10 +556,15 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
         running.current = true;
         setPhase("running");
 
+        let admitted = false;
         const outcome = await runWorkflow(request, {
             signal: runController.signal,
             onProgress: progress => {
                 if (token !== generation.current) return;
+                if (!admitted && !runController.signal.aborted && progress.stage === "validate" && progress.state === "passed") {
+                    admitted = true;
+                    trackEvent("workflow_execution_attempted", { workflowId: slug });
+                }
                 setLatest(progress);
                 setStageView(previous => ({ ...previous, [progress.stage]: { state: progress.state, description: progress.description } }));
             },
@@ -551,15 +584,23 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
             urlList.current = outputList.map(output => output.url);
             setResult({ outputList, checkList: outcome.checks });
             setPhase("success");
+            if (admitted) trackEvent("workflow_execution_succeeded", { workflowId: slug });
             return;
         }
         const unexpected: WorkflowFailure = { code: "PROCESSING_FAILED", stage: "validate", message: copy.unexpected };
         const reported = outcome && !outcome.ok ? outcome.failure : unexpected;
         setFailure(reported);
         setPhase(reported.code === "CANCELLED" ? "cancelled" : "failure");
+        if (admitted && reported.code !== "CANCELLED") trackEvent("workflow_execution_failed", { workflowId: slug });
     }
 
     if (!definition) return null;
+
+    function downloadCurrent(url: string, prevented: boolean) {
+        if (!prevented && urlList.current.includes(url)) {
+            trackEvent("workflow_result_download_requested", { workflowId: slug });
+        }
+    }
 
     const busy = phase === "running";
     const stepperItem: StageStepperItem[] = stageIdList.map(id => {
@@ -629,7 +670,8 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
                                             <p className="break-words text-sm">
                                                 Slide {index + 1}: page {output.artifact.sourcePageNumber}, {output.artifact.width} x {output.artifact.height} px, {formatCount(output.artifact.sizeBytes)} bytes
                                             </p>
-                                            <a href={output.url} download={output.artifact.name} data-workflow-download className="tool-action-primary">
+                                            <a href={output.url} download={output.artifact.name} data-workflow-download className="tool-action-primary"
+                                                onClick={event => downloadCurrent(output.url, event.defaultPrevented)}>
                                                 {copy.downloadLabel} {output.artifact.name}
                                             </a>
                                         </li>
@@ -641,7 +683,8 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
                                         <p className="break-words text-sm">
                                             {output.artifact.name}: {observedPageCount(result.checkList)}, {formatCount(output.artifact.sizeBytes)} bytes
                                         </p>
-                                        <a href={output.url} download={output.artifact.name} data-workflow-download className="tool-action-primary">{copy.downloadLabel}</a>
+                                        <a href={output.url} download={output.artifact.name} data-workflow-download className="tool-action-primary"
+                                                onClick={event => downloadCurrent(output.url, event.defaultPrevented)}>{copy.downloadLabel}</a>
                                     </div>
                                 ))
                             )}
@@ -659,6 +702,15 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
 }
 
 export function WorkflowClient({ slug }: WorkflowClientProp) {
+    const lastOpened = useRef<WorkflowSlug | null>(null);
+    const definition = getOperationalWorkflow(slug);
+    useEffect(() => {
+        if (!definition || lastOpened.current === definition.slug) return;
+        lastOpened.current = definition.slug;
+        trackEvent("workflow_opened", { workflowId: definition.slug });
+    }, [definition]);
+
+    if (!definition) return null;
     if (slug === "prepare-image-for-upload") return <PrepareImageWorkflow slug={slug} />;
-    return <FileSetWorkflow slug={slug} />;
+    return <FileSetWorkflow key={slug} slug={slug} />;
 }

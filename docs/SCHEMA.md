@@ -209,15 +209,23 @@ New storage keys must be added to this table before use.
 
 ### Production telemetry (explicit opt-in)
 
+Version 2 requires `schemaVersion: 2` and `activityContext` (ordinary,
+owner, test, synthetic or unknown). Tool and workflow analytics carry
+canonical identity only. Unrecognized paths become `/__unknown`. Legacy
+`tool_executed` belongs to the unversioned contract. Migration 004 adds
+measurement version, deployment environment, activity context, traffic class,
+workflow identity and acquisition category to raw and daily count records.
+Unversioned rows retain unknown provenance. Web Vitals statistics use all traffic.
+
 `POST /api/metric` accepts an exact discriminated JSON object, at most 8 KiB:
 
 - Common: `type`, ISO `timestamp`, safe `pathname` (no query/hash), optional `deviceClass` (mobile/tablet/desktop/unknown).
-- `analytic-event`: canonical `event`, `prop: {toolId, slug}`. Mode values are omitted from transport.
+- `analytic-event`: canonical `event` and `prop: {toolId, slug}` for tools, or `prop: {workflowId}` for version 2 workflows. Mode values are omitted from transport.
 - `web-vital`: `name` (LCP/INP/CLS/FCP/TTFB/FID), finite nonnegative `value`, finite `delta`, bounded `id`, optional `rating` and `navigationType` enums.
-- `navigation`: `navigationType` (initial/push/replace/traverse), optional `referrerHostname` only.
+- `navigation`: `navigationType` (initial/push/replace/traverse), optional `referrerHostname`. Version 2 accepts the referrer hostname on initial navigation only.
 - `client-error`: required `failureCategory` (window-error/unhandled-rejection/tool-render-error/unknown), optional bounded `toolId`. No message, stack, error object or metadata.
 
-Unknown fields, arbitrary metadata, malformed numbers, invalid routes and oversized bodies return 400. Accepted requests write structured runtime logs. Persistence disabled or successful insert returns 204; explicit enabled persistence with configuration/database failure returns empty 503. Production persistence additionally checks available same-origin browser headers (403 on mismatch). There is no identity/session field. Existing accepted variants remain backward compatible without deviceClass.
+Unknown fields, arbitrary metadata, malformed numbers, unsafe pathname syntax and oversized bodies return 400. Accepted requests write structured runtime logs. Persistence disabled or successful insert returns 204. Explicit enabled persistence with configuration/database failure returns empty 503. Production persistence additionally checks available same-origin browser headers and returns 403 on mismatch. Existing accepted variants remain backward compatible without deviceClass.
 
 DeviceClass means CSS viewport width only: <768 mobile, 768–1023 tablet,
 >=1024 desktop, missing/invalid unknown. The server normalizes omitted values to
@@ -225,7 +233,9 @@ unknown. No physical-device/OS detection occurs.
 
 The durable event table has id, occurred_at, received_at, kind, pathname, tool_id,
 event_name, metric_name, metric_value, metric_rating, failure_category,
-device_class, referrer_host and navigation_type. Both timestamps are server
+device_class, referrer_host, navigation_type, measurement_version,
+deployment_environment, activity_context, traffic_class, workflow_id and
+acquisition_category. Both timestamps are server
 database now(), never client timestamps. All columns are explicit; no generic
 JSON exists in metric tables. Vital id/delta remain outside metric storage; separate error_diagnostic records store bounded redacted diagnostic text and structured context.
 Daily count dimensions normalize optional values to empty strings and include
@@ -364,3 +374,11 @@ ErrorDiagnostic: UUID id; ISO reporter timestamp; 64-hex SHA-256 fingerprint; cl
 ## Workflow contract note (sitewide redesign candidate)
 
 The workflow types (`WorkflowSlug`, `WorkflowRequest`, `WorkflowProgress`, `WorkflowArtifact`, `WorkflowCheck`, `WorkflowFailure`, `WorkflowRunResult`) in `src/module/workflow/type.ts` are in-browser TypeScript contracts only. They are not database tables, not API payloads and not persisted: no workflow input, file name or output is stored, sent to a server or included in telemetry. Theme persistence keeps the existing storage keys; the seven palette IDs and selected mode are unchanged by the redesign.
+## Restricted Reporting column extension
+
+After migration 004, version 2 Reporting needs column-level reads of
+`measurement_version`, `traffic_class`, `workflow_id`, and `acquisition_category`
+on `observability.event` and `observability.daily_event`. The existing role
+uses the manual upgrade template under `database/observability/`. The fixed
+Reporting projections exclude referrer hosts, deployment environment, activity
+context, navigation type and raw event identifiers.

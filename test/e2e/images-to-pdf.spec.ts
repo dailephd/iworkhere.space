@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test, expect } from "./support/fixture";
+import { waitForFileInput } from "./support/hydration";
 import { inspectImagePdf } from "../imagesToPdfVerification";
 const fixture = (name: string) => path.resolve(`test/fixtures/images/${name}`);
 interface ResourceLog { created: string[]; revoked: string[]; workers: string[] }
@@ -18,6 +19,7 @@ test("Images to PDF: ordered local sources, real worker, independent rendered do
     const resources = () => page.evaluate(() => (window as unknown as { imagesPdfResources: ResourceLog }).imagesPdfResources);
     await page.goto("/tool/images-to-pdf");
     const input = page.getByLabel("Choose JPEG or PNG images", { exact: true });
+    await waitForFileInput(page, input);
     const sourceName = ["resizer-source.jpg", "resizer-source.png", "compressor-source.jpg"];
     await input.setInputFiles(sourceName.map(fixture));
     const list = page.getByRole("list", { name: "Image page order" }); await expect(list.getByRole("listitem")).toHaveCount(3);
@@ -75,7 +77,10 @@ test("Images to PDF: initial SEO/guide and automatic registry discovery", async 
     const xml = await (await request.get("/sitemap.xml")).text(); expect(xml.match(/<loc>/g)).toHaveLength(64); expect(xml.split("<loc>https://iworkhere.space/workflows</loc>")).toHaveLength(2); expect(xml.split("<loc>https://iworkhere.space/tool/images-to-pdf</loc>")).toHaveLength(2);
 });
 test("Images to PDF: unsupported content rejects an entire batch locally", async ({ page }) => {
-    await page.goto("/tool/images-to-pdf"); const input = page.getByLabel("Choose JPEG or PNG images", { exact: true }); await input.setInputFiles(fixture("resizer-source.jpg"));
+    await page.goto("/tool/images-to-pdf");
+    const input = page.getByLabel("Choose JPEG or PNG images", { exact: true });
+    await waitForFileInput(page, input);
+    await input.setInputFiles(fixture("resizer-source.jpg"));
     await expect(page.getByRole("list", { name: "Image page order" }).getByRole("listitem")).toHaveCount(1);
     await input.setInputFiles([fixture("resizer-source.png"), fixture("resizer-source.webp")]);
     const alert = page.getByRole("main").getByRole("alert"); await expect(alert).toContainText("WebP"); await expect(alert).toBeFocused();

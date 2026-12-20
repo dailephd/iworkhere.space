@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import type { ToolComponentProp } from "../type"
 import { ToolSurface } from "@/component/tool/ToolSurface"
-import { trackEvent } from "@/module/observability"
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { calculateTime } from "./timeArithmetic"
 
 type Operation = "add" | "subtract"
@@ -11,10 +11,10 @@ type Operation = "add" | "subtract"
 const INPUT_CLASSNAME = "tool-control"
 
 export function TimeArithmeticTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "time-arithmetic");
     const [timeA, setTimeA] = useState("")
     const [timeB, setTimeB] = useState("")
     const [operation, setOperation] = useState<Operation>("add")
-    const previousTrackedResultRef = useRef("")
 
     const hasInteracted = timeA !== "" || timeB !== ""
 
@@ -75,16 +75,11 @@ export function TimeArithmeticTool({ toolId }: ToolComponentProp) {
     }, [hasInteracted, operation, timeA, timeB])
 
     useEffect(() => {
-        if (!result || previousTrackedResultRef.current === result) {
-            return
-        }
-
-        trackEvent("tool_executed", { toolId, slug: "time-arithmetic" })
-        previousTrackedResultRef.current = result
-    }, [result, toolId])
+        if (result) measurement.ready()
+    }, [measurement, result])
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4" onChangeCapture={measurement.interact}>
             <ToolSurface kind="work" aria-label="Time arithmetic" className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="space-y-2">

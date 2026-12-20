@@ -48,7 +48,7 @@ for (const tool of toolCase) {
             await settle(page);
             expect(opens()).toHaveLength(count);
             for (const item of opens()) {
-                expect(item).toMatchObject({ type: "analytic-event", event: "tool_opened", pathname,
+                expect(item).toMatchObject({ type: "analytic-event", event: "tool_opened", schemaVersion: 2, pathname,
                     prop: { toolId: tool.slug, slug: tool.slug } });
                 if (item.type === "analytic-event") expect(Object.keys(item.prop).sort()).toEqual(["slug", "toolId"]);
             }
@@ -73,6 +73,14 @@ for (const tool of toolCase) {
         expect(opens()).toHaveLength(3);
         await page.goForward();
         await expectOpening(4);
+        expect(metric.filter(item => item.type === "navigation").map(item => [item.schemaVersion, item.pathname, item.navigationType])).toEqual([
+            [2, pathname, "initial"],
+            [2, pathname, "initial"],
+            [2, "/discover", "initial"],
+            [2, pathname, "push"],
+            [2, "/discover", "traverse"],
+            [2, pathname, "traverse"],
+        ]);
 
         const start = metric.length;
         if (tool.slug === "length-converter" || tool.slug === "weight-converter") {
@@ -100,7 +108,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Calculate", exact: true }).click();
             await expect(page.locator("#percentage-result-value")).toHaveText("0.5%");
         } else if (tool.slug === "temperature-converter") {
-            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert emits one identity-only execution.
             await page.locator("#temperature-to").selectOption("k");
             await page.locator("#temperature-swap").click();
             await page.locator("#temperature-swap").click();
@@ -108,7 +116,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#temperature-result-value")).toHaveText("123729.15 K");
         } else if (tool.slug === "volume-converter") {
-            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert emits one identity-only execution.
             await page.locator("#volume-to").selectOption("imp-fl-oz");
             await page.locator("#volume-swap").click();
             await page.locator("#volume-swap").click();
@@ -116,7 +124,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#volume-result-value")).toHaveText("4345043.7628819491 imp fl oz");
         } else if (tool.slug === "area-converter") {
-            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert emits one identity-only execution.
             await page.locator("#area-to").selectOption("acre");
             await page.locator("#area-swap").click();
             await page.locator("#area-swap").click();
@@ -124,7 +132,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#area-result-value")).toHaveText("30.5066419744103645 ac");
         } else if (tool.slug === "speed-converter") {
-            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert emits one identity-only execution.
             await page.locator("#speed-to").selectOption("knot");
             await page.locator("#speed-swap").click();
             await page.locator("#speed-swap").click();
@@ -132,7 +140,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#speed-result-value")).toHaveText("66660.9071274298056 kn");
         } else if (tool.slug === "data-storage-converter") {
-            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert emits one identity-only execution.
             await page.locator("#data-storage-to").selectOption("TiB");
             await page.locator("#data-storage-swap").click();
             await page.locator("#data-storage-swap").click();
@@ -140,7 +148,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#data-storage-result-value")).toHaveText("112.2825779020786285400390625 TiB");
         } else if (tool.slug === "pressure-converter") {
-            // Editing, changing units and Swap emit nothing; Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert emits one identity-only execution.
             await page.locator("#pressure-to").selectOption("torr");
             await page.locator("#pressure-swap").click();
             await page.locator("#pressure-swap").click();
@@ -149,7 +157,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#pressure-result-value")).toHaveText("925996.150999259808 Torr");
         } else if (tool.slug === "energy-converter") {
-            // Editing, changing units and Swap emit nothing; Convert of a signed amount emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert of a signed amount emits one identity-only execution.
             await page.locator("#energy-to").selectOption("btu-it");
             await page.locator("#energy-swap").click();
             await page.locator("#energy-swap").click();
@@ -158,7 +166,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#energy-result-value")).toHaveText("-421249357.459443198 BTU (IT)");
         } else if (tool.slug === "power-converter") {
-            // Editing, changing units and Swap emit nothing; Convert of a signed power emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  Convert of a signed power emits one identity-only execution.
             await page.locator("#power-to").selectOption("hp-metric");
             await page.locator("#power-swap").click();
             await page.locator("#power-swap").click();
@@ -167,7 +175,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#power-result-value")).toHaveText("-167853.446385870812 hp (metric)");
         } else if (tool.slug === "fuel-economy-converter") {
-            // Editing, changing units, Swap and a rejected nonpositive value emit nothing; one successful Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  one successful Convert emits one identity-only execution.
             await page.locator("#fuel-economy-to").selectOption("km-l");
             await page.locator("#fuel-economy-swap").click();
             await page.locator("#fuel-economy-swap").click();
@@ -180,7 +188,7 @@ for (const tool of toolCase) {
             await page.getByRole("button", { name: "Convert", exact: true }).click();
             await expect(page.locator("#fuel-economy-result-value")).toHaveText("7196.78241069599044 mpg (US)");
         } else if (tool.slug === "angle-converter") {
-            // Editing, changing units, Swap and a rejected symbolic value emit nothing; one successful Convert emits one identity-only execution.
+            // Edits and rejected submissions do not admit work.  one successful Convert emits one identity-only execution.
             await page.locator("#angle-to").selectOption("gon");
             await page.locator("#angle-swap").click();
             await page.locator("#angle-swap").click();
@@ -199,9 +207,12 @@ for (const tool of toolCase) {
         await settle(page);
         expect(opens()).toHaveLength(4);
         const computation = metric.slice(start).filter(item => item.type === "analytic-event");
-        expect(computation).toHaveLength(1);
+        const automatic = ["length-converter", "weight-converter", "time-arithmetic"].includes(tool.slug);
+        expect(computation.map(item => item.event)).toEqual(automatic
+            ? ["tool_interacted", "tool_calculation_ready"]
+            : ["tool_interacted", "tool_execution_attempted", "tool_execution_succeeded"]);
         for (const item of computation) {
-            expect(item).toMatchObject({ event: "tool_executed", prop: { toolId: tool.slug, slug: tool.slug } });
+            expect(item).toMatchObject({ schemaVersion: 2, prop: { toolId: tool.slug, slug: tool.slug } });
             if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
         }
         if (tool.slug === "age-calculator") {
@@ -213,7 +224,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(JSON.stringify(metric)).not.toContain("1234-05-06");
@@ -228,7 +239,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -245,7 +256,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -261,7 +272,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -277,7 +288,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -293,7 +304,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -309,7 +320,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -324,7 +335,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -339,7 +350,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -354,7 +365,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -369,7 +380,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -385,7 +396,7 @@ for (const tool of toolCase) {
             const copied = metric.slice(copyStart).filter(item => item.type === "analytic-event");
             expect(copied).toHaveLength(1);
             for (const item of copied) {
-                expect(item).toMatchObject({ event: "tool_result_copied" });
+                expect(item).toMatchObject({ event: "tool_result_copied", schemaVersion: 2 });
                 if (item.type === "analytic-event") expect(item.prop).toEqual({ toolId: tool.slug, slug: tool.slug });
             }
             expect(metric.some(item => item.type === "analytic-event" && item.event === "tool_mode_changed")).toBe(false);
@@ -398,7 +409,7 @@ for (const tool of toolCase) {
 }
 
 // B5 integrated journey: the shared converter presentation must not duplicate, drop or cross-attribute any event.
-test("the five new converters emit exactly one open, one execution and one copy each, identity only, in one document", async ({ page }) => {
+test("five converters emit one opening, deliberate interaction, admitted success and copy each in one document", async ({ page }) => {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     const metric: MetricRequest[] = [];
     await page.route("**/api/metric", async route => {
@@ -406,7 +417,7 @@ test("the five new converters emit exactly one open, one execution and one copy 
         await route.fulfill({ status: 204 });
     });
     await page.route("**/api/log", route => route.fulfill({ status: 204 }));
-    const toolEvent = () => metric.flatMap(item => item.type === "analytic-event" && item.event.startsWith("tool_") ? [{ event: item.event, prop: item.prop, pathname: item.pathname }] : []);
+    const toolEvent = () => metric.flatMap(item => item.type === "analytic-event" && item.event.startsWith("tool_") ? [{ event: item.event, prop: item.prop, pathname: item.pathname, schemaVersion: item.schemaVersion }] : []);
 
     const journey = [
         { slug: "temperature-converter", prefix: "temperature", enter: "123.456" },
@@ -424,7 +435,7 @@ test("the five new converters emit exactly one open, one execution and one copy 
         await page.getByRole("main").locator(`a[href="/tool/${step.slug}"]`).first().click();
         await page.waitForURL(`**/tool/${step.slug}`);
         await settle(page);
-        // An invalid explicit submit, edits and unit changes emit nothing.
+        // An invalid submit emits no attempt or outcome.
         await page.locator(`#${step.prefix}-value`).fill("not a number");
         await page.locator(`#${step.prefix}-convert`).click();
         await expect(page.locator(`#${step.prefix}-value-error`)).toBeVisible();
@@ -441,8 +452,8 @@ test("the five new converters emit exactly one open, one execution and one copy 
         await settle(page);
     }
 
-    const expected = journey.flatMap(step => ["tool_opened", "tool_executed", "tool_result_copied"].map(event => ({
-        event, prop: { toolId: step.slug, slug: step.slug }, pathname: `/tool/${step.slug}`,
+    const expected = journey.flatMap(step => ["tool_opened", "tool_interacted", "tool_execution_attempted", "tool_execution_succeeded", "tool_result_copied"].map(event => ({
+        event, schemaVersion: 2, prop: { toolId: step.slug, slug: step.slug }, pathname: `/tool/${step.slug}`,
     })));
     expect(toolEvent()).toEqual(expected);
     expect(await page.evaluate(() => Reflect.get(window, "telemetryDocument"))).toBe("same-document");
@@ -464,26 +475,31 @@ async function observeUtilityMetrics(page: Page, slug: string) {
         log.push(route.request().postDataJSON());
         await route.fulfill({ status: 204 });
     });
-    function expected(event: "tool_opened" | "tool_executed") {
-        return { event, pathname, prop: { toolId: slug, slug } };
+    function expected(event: string) {
+        return { event, pathname, schemaVersion: 2, prop: { toolId: slug, slug } };
     }
     function actual() {
         return metric.flatMap(item => item.type === "analytic-event" ? [
-            { event: item.event, pathname: item.pathname, prop: item.prop },
+            { event: item.event, pathname: item.pathname, prop: item.prop, schemaVersion: item.schemaVersion },
         ] : []);
     }
     await page.goto(pathname);
     await waitForHydration(page);
     await expect.poll(actual).toEqual([expected("tool_opened")]);
     return {
-        async expectOpenOnly() {
+        async expectPreflight(ready = false) {
             await settle(page);
-            expect(actual()).toEqual([expected("tool_opened")]);
+            const events = [expected("tool_opened"), expected("tool_interacted")];
+            if (ready) events.push(expected("tool_calculation_ready"));
+            expect(actual()).toEqual(events);
         },
         async expectExecution(privateValue: string[]) {
-            await expect.poll(actual).toEqual([expected("tool_opened"), expected("tool_executed")]);
+            const events = [expected("tool_opened"), expected("tool_interacted")];
+            if (slug === "exif-viewer-remover") events.push(expected("tool_calculation_ready"));
+            events.push(expected("tool_execution_attempted"), expected("tool_execution_succeeded"));
+            await expect.poll(actual).toEqual(events);
             await settle(page);
-            expect(actual()).toEqual([expected("tool_opened"), expected("tool_executed")]);
+            expect(actual()).toEqual(events);
             expect(metric.every(isMetricRequest), "Only fields in the admitted telemetry contract are sent").toBe(true);
             expect(log).toEqual([{
                 level: "info",
@@ -509,14 +525,14 @@ test("enabled operation telemetry: EXIF removal sends only its identity", async 
     const telemetry = await observeUtilityMetrics(page, "exif-viewer-remover");
     await uploadFixture(page, "Choose JPEG image", "private-invalid-exif.jpg", "image/jpeg", "exif-metadata/A10h-png-exif-chunk.png");
     await expect(page.getByRole("alert").filter({ hasText: "does not have a JPEG signature" })).toBeVisible();
-    await telemetry.expectOpenOnly();
+    await telemetry.expectPreflight();
 
     const filename = "private-exif-geo-canary.jpg";
     const bytes = await uploadFixture(page, "Choose JPEG image", filename, "image/jpeg", "exif-metadata/A03-gps.jpg");
     const summary = page.getByRole("region", { name: "Original JPEG metadata" });
     await expect(summary.getByText("CANARY-MODEL-X1")).toBeVisible();
     await expect(summary.getByRole("region", { name: "GPS (EXIF)" })).toBeVisible();
-    await telemetry.expectOpenOnly();
+    await telemetry.expectPreflight(true);
 
     await page.getByRole("button", { name: "Remove metadata" }).click();
     await expect(page.getByRole("link", { name: "Download JPEG" })).toBeVisible({ timeout: 32_000 });
@@ -531,7 +547,7 @@ test("enabled operation telemetry: OCR sends only its identity", async ({ page }
         hasText: /Choose a (?:JPEG, PNG or WebP the browser can open|nonempty image up to 25 MiB)\./,
     })).toBeVisible();
     await expect(page.getByRole("button", { name: "Recognize text" })).toBeDisabled();
-    await telemetry.expectOpenOnly();
+    await telemetry.expectPreflight();
 
     const filename = "private-ocr-invoice-canary.png";
     const bytes = await uploadFixture(page, "Choose image", filename, "image/png", "image-ocr/B01.png");
@@ -548,7 +564,7 @@ test("enabled operation telemetry: Background Remover sends only its identity", 
     await uploadFixture(page, "Choose image", "private-invalid-background.png", "image/png", "background-removal/c08-empty.png");
     await expect(page.getByRole("alert").filter({ hasText: "Choose a non-empty JPEG, PNG or WebP" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Remove background" })).toBeDisabled();
-    await telemetry.expectOpenOnly();
+    await telemetry.expectPreflight();
 
     const filename = "private-foreground-canary.png";
     const bytes = await uploadFixture(page, "Choose image", filename, "image/png", "background-removal/c01-isolated.png");
@@ -567,7 +583,7 @@ test("enabled operation telemetry: MP4 to MP3 sends only its identity", async ({
     const convert = page.getByRole("button", { name: "Convert", exact: true });
     await convert.click();
     await expect(page.getByRole("alert").filter({ hasText: /no audio stream/i })).toBeVisible();
-    await telemetry.expectOpenOnly();
+    await telemetry.expectPreflight();
 
     const filename = "private-audio-video-canary.mp4";
     const bytes = await uploadFixture(page, "Choose MP4 file", filename, "video/mp4", "mp4-to-mp3/D01-aac-short.mp4");
@@ -588,7 +604,7 @@ test("enabled operation telemetry: Currency Converter sends only its identity", 
     await amount.fill("private-invalid-amount");
     await convert.click();
     await expect(page.locator("#currency-value-error")).toBeVisible();
-    await telemetry.expectOpenOnly();
+    await telemetry.expectPreflight();
 
     await amount.fill("137.46925");
     await convert.click();

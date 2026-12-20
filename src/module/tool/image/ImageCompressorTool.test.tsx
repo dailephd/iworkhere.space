@@ -45,11 +45,11 @@ describe("Image Compressor local lifecycle and telemetry", () => {
     });
 
     it("emits exactly one metadata-free event per successful compress and never opens or writes queries", async () => {
-        expect(operation.track).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         await select(); await submit(); await submit();
-        expect(operation.track.mock.calls).toEqual([
-            ["tool_executed", { toolId: "image-compressor", slug: "image-compressor" }],
-            ["tool_executed", { toolId: "image-compressor", slug: "image-compressor" }],
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([
+            ["tool_execution_succeeded", { toolId: "image-compressor", slug: "image-compressor" }],
+            ["tool_execution_succeeded", { toolId: "image-compressor", slug: "image-compressor" }],
         ]);
         expect(setQuery).not.toHaveBeenCalled();
         expect(revokeUrl).toHaveBeenCalledWith("blob:local-2");
@@ -61,7 +61,7 @@ describe("Image Compressor local lifecycle and telemetry", () => {
         expect(host.textContent).toContain("No smaller file produced");
         expect(host.querySelector("a")).toBeNull();
         expect(createUrl).toHaveBeenCalledTimes(1);
-        expect(operation.track.mock.calls).toEqual([["tool_executed", { toolId: "image-compressor", slug: "image-compressor" }]]);
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "image-compressor", slug: "image-compressor" }]]);
         expect(setQuery).not.toHaveBeenCalled();
     });
 
@@ -73,7 +73,7 @@ describe("Image Compressor local lifecycle and telemetry", () => {
         await act(async () => [...host.querySelectorAll("button")].find(button => button.textContent === "Reset")!.click());
         await act(async () => complete(new Blob(["small"], { type: "image/jpeg" })));
         expect(host.querySelector("img")).toBeNull();
-        expect(operation.track).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(createUrl).toHaveBeenCalledTimes(1);
         expect(revokeUrl).toHaveBeenCalledWith("blob:local-1");
     });
@@ -86,7 +86,7 @@ describe("Image Compressor local lifecycle and telemetry", () => {
         await act(async () => complete({ width: 80, height: 60 }));
         expect(host.querySelector("img")).toBeNull();
         expect(createUrl).not.toHaveBeenCalled();
-        expect(operation.track).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(host.querySelector<HTMLInputElement>('input[type="range"]')).toBeNull();
     });
 
@@ -94,7 +94,7 @@ describe("Image Compressor local lifecycle and telemetry", () => {
         await select(); operation.compress.mockRejectedValueOnce(new Error("private browser details")); await submit();
         expect(host.querySelector('[role="alert"]')?.textContent).toContain("unexpected browser error occurred while compressing");
         expect(host.textContent).not.toContain("private browser details");
-        expect(operation.track).not.toHaveBeenCalled(); expect(setQuery).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(setQuery).not.toHaveBeenCalled();
         expect(createUrl).toHaveBeenCalledTimes(1);
     });
 });

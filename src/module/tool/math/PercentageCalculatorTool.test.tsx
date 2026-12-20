@@ -31,7 +31,7 @@ const fieldAlert = (id: string) => $(`#${id}-error`)?.textContent ?? null;
 const statusText = () => resultSurface().querySelector('[role="status"]')!.textContent;
 const copyAlertText = () => resultSurface().querySelector(':scope > [role="alert"]')!.textContent;
 const button = (name: string) => [...host.querySelectorAll("button")].find(value => value.textContent === name) ?? null;
-const executedEvents = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_executed");
+const executedEvents = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded");
 const copiedEvents = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_result_copied");
 
 async function type(element: HTMLInputElement, value: string) {
@@ -127,7 +127,7 @@ describe("modes", () => {
         expect(comparison()).toBe(direction);
         expect(roundedNotice()).toBe(rounded);
         expect(formula()).toBe(formulaExpected);
-        expect(executedEvents()).toEqual([["tool_executed", IDENTITY]]);
+        expect(executedEvents()).toEqual([["tool_execution_succeeded", IDENTITY]]);
     });
 
     it("shows Decrease and No change for percentage change", async () => {
@@ -269,7 +269,7 @@ describe("interaction", () => {
         await type(inputB(), "240");
         await submitWithEnter();
         expect(resultValue()).toBe("36");
-        expect(executedEvents()).toEqual([["tool_executed", IDENTITY]]);
+        expect(executedEvents()).toEqual([["tool_execution_succeeded", IDENTITY]]);
     });
 
     it("never calculates automatically while typing or changing mode or direction", async () => {
@@ -280,7 +280,7 @@ describe("interaction", () => {
         await choose(modeSelect(), "adjust-by-percent");
         await choose(directionSelect()!, "decrease");
         expect(resultValue()).toBeNull();
-        expect(obs.trackEvent).not.toHaveBeenCalled();
+        expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
     });
 
     it("clears the result, errors and copy notices when an operand is edited", async () => {
@@ -350,7 +350,7 @@ describe("interaction", () => {
         await choose(modeSelect(), "adjust-by-percent");
         await choose(directionSelect()!, "decrease");
         await click("Reset");
-        expect(obs.trackEvent).not.toHaveBeenCalled();
+        expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
         expect(obs.trackEvent.mock.calls.some(([event]) => event === "tool_mode_changed" || event === "tool_opened")).toBe(false);
     });
 

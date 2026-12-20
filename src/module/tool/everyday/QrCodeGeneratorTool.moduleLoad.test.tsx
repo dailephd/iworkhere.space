@@ -102,7 +102,7 @@ describe("QR Code Generator dynamic module loading", () => {
     it("requests the encoder only when the QR component renders and uses no payload, event or error for the preload", async () => {
         expect(gate.requested).toBe(0);
         await mount();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(mocks.capture).not.toHaveBeenCalled();
         expect(alertText()).toBe("");
         expect(host.querySelector("img")).toBeNull();
@@ -115,11 +115,11 @@ describe("QR Code Generator dynamic module loading", () => {
         await click("Generate QR code");
         expect(toDataUrl).not.toHaveBeenCalled();
         expect(createUrl).not.toHaveBeenCalled();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         await releaseModule();
         await vi.waitFor(() => expect(createUrl).toHaveBeenCalledTimes(1));
         expect(host.querySelector("a[download]")?.getAttribute("download")).toBe("qr-code.png");
-        expect(mocks.track.mock.calls).toEqual([["tool_executed", { toolId: "qr-code-generator", slug: "qr-code-generator" }]]);
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "qr-code-generator", slug: "qr-code-generator" }]]);
     });
 
     it("ignores a module-load continuation after the input is edited", async () => {
@@ -132,7 +132,7 @@ describe("QR Code Generator dynamic module loading", () => {
         expect(toDataUrl).not.toHaveBeenCalled();
         expect(createUrl).not.toHaveBeenCalled();
         expect(host.querySelector("a[download]")).toBeNull();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
 
     it("ignores a module-load continuation after Reset", async () => {
@@ -144,7 +144,7 @@ describe("QR Code Generator dynamic module loading", () => {
         await releaseModule();
         expect(toDataUrl).not.toHaveBeenCalled();
         expect(input().value).toBe("");
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
 
     it("lets only the newest of two generations started during module load continue", async () => {
@@ -169,9 +169,20 @@ describe("QR Code Generator dynamic module loading", () => {
         await releaseModule();
         expect(toDataUrl).not.toHaveBeenCalled();
         expect(createUrl).not.toHaveBeenCalled();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(consoleError).not.toHaveBeenCalled();
         root = createRoot(host);
+    });
+
+    it("does not admit oversized input even if loading the encoder fails", async () => {
+        gate.failure = new Error("Synthetic chunk failure");
+        await mount();
+        await type("a".repeat(2049));
+        await click("Generate QR code");
+        await vi.waitFor(() => expect(alertText()).not.toBe(""));
+        expect(mocks.track.mock.calls).toEqual([
+            ["tool_interacted", { toolId: "qr-code-generator", slug: "qr-code-generator" }],
+        ]);
     });
 
     it("shows a bounded error without payload or success event when the module fails to load", async () => {
@@ -185,7 +196,7 @@ describe("QR Code Generator dynamic module loading", () => {
         expect(host.querySelector("img")).toBeNull();
         expect(host.querySelector("a[download]")).toBeNull();
         expect(toDataUrl).not.toHaveBeenCalled();
-        expect(mocks.track).not.toHaveBeenCalled();
+        expect(mocks.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(mocks.capture).toHaveBeenCalledTimes(1);
         expect(mocks.capture.mock.calls[0][1]).toEqual({ toolId: "qr-code-generator", boundary: "QrCodeGeneratorTool.loadQrCodeModule" });
         expect(JSON.stringify(mocks.capture.mock.calls[0][1])).not.toContain("SECRET");

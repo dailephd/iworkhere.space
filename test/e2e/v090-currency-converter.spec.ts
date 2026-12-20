@@ -285,7 +285,7 @@ if (process.env.B4_CURRENCY_CANARY_TEST === "1") {
         expect((await recovered).status()).toBe(200);
         await convert(page, "EUR", "USD", "100", "107.54 USD");
         await expect.poll(() => metrics).toContainEqual(expect.objectContaining({
-            event: "tool_executed", pathname: tool, prop: { toolId: "currency-converter", slug: "currency-converter" },
+            event: "tool_execution_succeeded", pathname: tool, prop: { toolId: "currency-converter", slug: "currency-converter" },
         }));
         expect(await acquisitions()).toEqual([
             { url: provider, method: "GET", exact: true, fixture: "unavailable" },

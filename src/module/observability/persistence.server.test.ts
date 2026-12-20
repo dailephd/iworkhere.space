@@ -14,7 +14,12 @@ const base = { timestamp: "1900-01-01T00:00:00Z", pathname: "/" };
 describe("durable observability projection", () => {
     it("normalizes absent viewport and never persists client timestamp or vital identifiers", async () => {
         const metric = { ...base, type: "web-vital" as const, name: "LCP", value: 500, delta: 5, id: "v5-1" };
-        expect(eventRecord(metric)).toEqual({ kind: "web-vital", pathname: "/", toolId: null, eventName: null, metricName: "LCP", metricValue: 500, metricRating: null, failureCategory: null, deviceClass: "unknown", referrerHost: null, navigationType: null });
+        expect(eventRecord(metric)).toEqual({
+            kind: "web-vital", pathname: "/", toolId: null, eventName: null, metricName: "LCP", metricValue: 500,
+            metricRating: null, failureCategory: null, deviceClass: "unknown", referrerHost: null, navigationType: null,
+            measurementVersion: 1, deploymentEnvironment: "unknown", activityContext: "unknown", trafficClass: "unknown",
+            workflowId: null, acquisitionCategory: "unknown",
+        });
         await persistMetric(metric);
         expect(sql).toHaveBeenCalledTimes(1);
         const args = sql.mock.calls[0];

@@ -67,7 +67,7 @@ it("never turns the result into a link or navigates", async () => {
 
 it("does not convert until an explicit action", async () => {
     await type("a b");
-    expect(output().value).toBe(""); expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(output().value).toBe(""); expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("shows a neutral prompt, not an error, for empty input", async () => {
@@ -75,7 +75,7 @@ it("shows a neutral prompt, not an error, for empty input", async () => {
     expect(alertText()).toBe("Enter text to convert."); expect(output().value).toBe("");
     expect(host.querySelector('[data-tone="error"]')).toBeNull();
     await click("Decode"); expect(alertText()).toBe("Enter text to convert.");
-    expect(obs.trackEvent).not.toHaveBeenCalled(); expect(button("Copy result")).toHaveProperty("disabled", true);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(button("Copy result")).toHaveProperty("disabled", true);
 });
 
 it("shows fixed messages for each failure and leaves no output", async () => {
@@ -129,7 +129,7 @@ it("reports a clipboard failure safely without exposing content", async () => {
     expect(obs.captureError).toHaveBeenCalledWith(expect.any(Error), { toolId: "url-encoder-decoder", boundary: "UrlCodecTool.handleCopy" });
     expect(obs.captureError.mock.calls[0][0].message).toBe("Clipboard write failed");
     expect(everythingObserved()).not.toContain(SECRET);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded"]);
 });
 
 it("resets input, output, error, copied state and mode, and refocuses the input", async () => {
@@ -149,7 +149,7 @@ it("keeps URL text local: no network, storage, query or URL state, and identity-
     expect(location.search).toBe(""); expect(location.hash).toBe("");
     expect(sessionStorage.length).toBe(0); expect(localStorage.length).toBe(0);
     for (const call of obs.trackEvent.mock.calls) expect(call[1]).toEqual(IDENTITY);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed", "tool_result_copied", "tool_executed"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded", "tool_result_copied", "tool_execution_succeeded"]);
     expect(obs.trackEvent.mock.calls.map(call => call[0])).not.toContain("tool_opened");
     expect(obs.captureError).not.toHaveBeenCalled(); expect(obs.logEvent).not.toHaveBeenCalled();
     expect(everythingObserved()).not.toContain(SECRET);

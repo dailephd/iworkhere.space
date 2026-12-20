@@ -3,7 +3,7 @@
 One Neon Postgres database serves the public writer and independent read-only
 dashboard. Nothing in this directory provisions resources or embeds credentials.
 
-Numbered migrations apply in deterministic filename order, one transaction per file. Applied `001-schema.sql` remains unchanged; additive repeatable `002-diagnostic-error.sql` creates diagnostic storage and pruning. It creates only objects in the
+Numbered migrations apply in deterministic filename order, one advisory-locked transaction for the entire set. Applied `001-schema.sql` remains unchanged; additive repeatable `002-diagnostic-error.sql` creates diagnostic storage and pruning. It creates only objects in the
 `observability` schema, revokes PUBLIC schema/table/sequence/function access,
 and never runs automatically at application startup. Run it explicitly:
 
@@ -12,11 +12,15 @@ and never runs automatically at application startup. Run it explicitly:
 npm run observability:migrate
 ```
 
-The runner uses Neon parameterized queries in one transaction per numbered migration. Statement-break
+The runner uses Neon parameterized queries in one advisory-locked transaction for the entire set. Statement-break
 comments separate commands without splitting PL/pgSQL bodies. Missing
 configuration or connection/privilege failures exit nonzero with safe messages;
 the connection string and SQL diagnostics are never printed. Use a development
 database first. No production migration was run during implementation.
+
+Migration 004 adds traffic and acquisition dimensions to raw events and daily
+count aggregates, retaining historical version 1 defaults. It extends the
+existing rollup key while preserving retention and all-traffic vital statistics.
 
 ## Tables and semantics
 
@@ -101,8 +105,36 @@ in finally. Unique reports live at `test-report/observability-db-<RUN_ID>/`.
 
 ## Diagnostic hotfix
 
-error_diagnostic is created only by additive 002. Received timestamp governs strict 30-day pruning; exact boundary remains. Its UUID/fingerprint/path/tool/time fields are indexed. Bounded JSONB is diagnostic-only. Migration runner discovers explicit three-digit numbered SQL filenames in order and uses one transaction per file; never at startup. Reapply dashboard-role.sql after migration: table SELECT only, no write/DDL/ownership/functions. Existing metric retention/rollups remain unchanged.
+error_diagnostic is created only by additive 002. Received timestamp governs strict 30-day pruning; exact boundary remains. Its UUID/fingerprint/path/tool/time fields are indexed. Bounded JSONB is diagnostic-only. Migration runner discovers explicit three-digit numbered SQL filenames in order and uses one advisory-locked transaction for the entire set; never at startup. Reapply dashboard-role.sql after migration: table SELECT only, no write/DDL/ownership/functions. Existing metric retention/rollups remain unchanged.
 
 ## Durable operational evidence
 
 The hosted collector, seven-day schema003 retention, fixed aggregate health function, restricted roles, protected secret provisioning, coverage/recovery rules and corrected historical findings are specified in [OBSERVABILITY.md](../../docs/OBSERVABILITY.md#durable-operational-evidence-003). Reporting uses the existing restricted reader and strict DTO. No platform token is added to the MCP runtime. Run the existing package verify and hosted PostgreSQL permission fixture; production activation requires reviewed migration and protected collector configuration. Missing coverage remains insufficient evidence.
+## Reporting role for schema version 2
+
+The manual `reporting-role.sql` provisions the restricted login after migration
+004. Install the separately approved `health-role.sql` grants as applicable.
+Use `reporting-role-v2-upgrade.sql` for an existing predecessor login. The
+upgrade requires its established health-summary access, preserves the role
+identity and connection defaults, and audits both sides of the same transaction
+under the maintenance advisory lock. Run it with psql `ON_ERROR_STOP=1` as the
+database owner. It accepts the complete predecessor or the already compliant
+v2 role. The upgrade permits a Neon administrative grant of the Reporting role
+to the current database owner by `cloud_admin` only with ADMIN enabled and
+both INHERIT and SET disabled. Outgoing Reporting memberships and all other
+incoming memberships are rejected. Unexpected privileges, ownership, or
+membership require operator review.
+
+The extension adds column-level `SELECT` on `measurement_version`,
+`traffic_class`, `workflow_id`, and `acquisition_category` on each of
+`observability.event` and `observability.daily_event`. The application still
+enforces the aggregate-only query and response boundary. Raw identifiers, hosts,
+diagnostic and support records, and operational correlation identifiers remain
+outside the reader contract.
+
+1. Verify the production database and existing role identity.
+2. Apply migration 004 under its separate authorization.
+3. Run the separately authorized audit and role upgrade.
+4. Independently verify the effective privileges.
+5. Deploy the compatible Reporting implementation.
+6. Verify authenticated production requests for both schema versions.

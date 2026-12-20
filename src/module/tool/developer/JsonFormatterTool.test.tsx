@@ -104,7 +104,7 @@ it("keeps JSON local: no network, storage or query state, and identity-only obse
     expect(fetchMock).not.toHaveBeenCalled(); expect(setItem).not.toHaveBeenCalled(); expect(setQuery).not.toHaveBeenCalled();
     expect(location.search).toBe("");
     for (const call of obs.trackEvent.mock.calls) expect(call[1]).toEqual({ toolId: "json-formatter", slug: "json-formatter" });
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed", "tool_executed", "tool_result_copied"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded", "tool_execution_succeeded", "tool_result_copied"]);
     expect(obs.captureError).not.toHaveBeenCalled(); expect(obs.logEvent).not.toHaveBeenCalled();
     expect(everythingObserved()).not.toContain(SECRET);
 });

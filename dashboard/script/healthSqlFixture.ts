@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { monitoringQuery, monitoringFromRow } from "../src/lib/reportingMonitoringQuery";
+import { assessReportingHealth, type DatabaseEvidence } from "../src/lib/reportingHealth";
 import type { Query } from "../src/lib/query";
 
 export interface HealthFixtureDatabase {
@@ -59,10 +60,28 @@ export async function verifyHealthFixture(db:HealthFixtureDatabase,directory:str
     assert.equal(full.observedAt,end.toISOString());
     assert.ok(!JSON.stringify(full).includes(id));
     checks.push("two independent matching observations span complete24h; health snapshot uses bounded older cutoff; no IDs exposed");
+    await db.execute(`WITH clock AS (
+        SELECT timestamptz '${full.observedAt}' AS at, date_trunc('day', timestamptz '${full.observedAt}', 'UTC') AS midnight
+      ), fixture AS (
+        SELECT gen_random_uuid() AS id, greatest(at - interval '23 hours', midnight + interval '2 hours 15 minutes'
+            - CASE WHEN at < midnight + interval '3 hours 15 minutes' THEN interval '24 hours' ELSE interval '0 hours' END) AS started_at
+        FROM clock
+      )
+      INSERT INTO observability.health_operation(attempt_id,operation,status,started_at,recorded_at,received_at,request_status)
+      SELECT id,'maintenance',phase,started_at,started_at+elapsed,started_at+elapsed+interval '30 seconds',204 FROM fixture
+      CROSS JOIN (VALUES ('attempt',interval '0 seconds'),('success',interval '1 second')) result(phase,elapsed);`);
+    const idle = monitoringFromRow((await db.query(monitoringQuery(new Date()),true))[0],new Date());
+    const empty: DatabaseEvidence = { observedAt: idle.observedAt, retainedFrom: new Date(Date.parse(idle.observedAt) - 86_400_000).toISOString(),
+        recentEventCount: 0, missingCompletedDays: 0, mismatchedCompletedDays: 0, pendingGraceDays: 0, lastRawReceived: null, lastRollupDay: null };
+    assert.equal(idle.cron,"succeeded");
+    assert.equal(idle.detail?.maximumDeliverySeconds,30);
+    assert.equal(assessReportingHealth(idle.observedAt,empty,idle).state,"NO_RECENT_TRAFFIC");
+    checks.push("continuous verified idle with durable maintenance and measured delivery delay");
     await db.execute(`INSERT INTO observability.health_collection(run_id,window_start,window_end,started_at,completed_at,outcome,reason,request_count)
       VALUES(gen_random_uuid(),'${start.toISOString()}','${end.toISOString()}',now(),now(),'failed','source_unavailable',0);`);
     const gap=monitoringFromRow((await db.query(monitoringQuery(new Date()),true))[0],new Date());
     assert.equal(gap.coverage,"partial");assert.ok((gap.detail?.failedCollectionCount??0)>0);
+    assert.equal(assessReportingHealth(gap.observedAt,{...empty,observedAt:gap.observedAt},gap).state,"INSUFFICIENT_EVIDENCE");
     checks.push("provider/collector failure revokes earlier continuity; interior gap visible");
     const failedRecord=[{...record,httpStatus:503},{...record,httpStatus:503,status:"failure",timestamp:new Date(start.getTime()+2000).toISOString()}];
     await db.execute(`SELECT observability.begin_health_collection('${run}','${start.toISOString()}','${end.toISOString()}');
@@ -71,9 +90,10 @@ export async function verifyHealthFixture(db:HealthFixtureDatabase,directory:str
     assert.equal(failed.failed,1);assert.equal(failed.coverage,"partial");
     checks.push("observed ingestion failures remain visible with partial source coverage");
     await db.execute(`SELECT observability.begin_health_collection('10000000-0000-4000-8000-000000000003','${start.toISOString()}','${end.toISOString()}');
-      SELECT observability.finish_health_collection('10000000-0000-4000-8000-000000000003','${start.toISOString()}','partial','source_unavailable',0,repeat('e',64),'[]',2,2,0);`);
+      SELECT observability.finish_health_collection('10000000-0000-4000-8000-000000000003','${start.toISOString()}','partial','source_unavailable',0,repeat('e',64),'[]',3,2,1);`);
     const counterOnly=monitoringFromRow((await db.query(monitoringQuery(new Date()),true))[0],new Date());
     assert.equal(counterOnly.failed,2); assert.equal(counterOnly.coverage,"partial");
+    assert.equal(assessReportingHealth(counterOnly.observedAt,null,counterOnly).state,"INGESTION_AND_ROLLUP_UNHEALTHY");
     await db.execute(`DO $test$ BEGIN
       BEGIN PERFORM observability.finish_health_collection('${run}','${start.toISOString()}','partial','source_unreconciled',1,repeat('d',64),${literal(failedRecord.map(r=>({...r,safe:{support:"private"}})))}); RAISE EXCEPTION 'private replay accepted'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='private replay accepted' THEN RAISE; END IF; END;
     END $test$;`);

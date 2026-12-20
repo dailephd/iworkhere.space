@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ToolComponentProp, ToolQueryOption } from "@/module/tool/type";
 import { logEvent, captureError, trackEvent } from "@/module/observability";
@@ -19,9 +19,13 @@ export function ToolClientFrame(prop: ToolClientFrameProp) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
+    const lastOpening = useRef("");
 
     // Single owner of page-open telemetry; tool components track operations only.
     useEffect(() => {
+        const opening = toolId + ":" + pathname;
+        if (lastOpening.current === opening) return;
+        lastOpening.current = opening;
         logEvent("Tool opened", { toolId, pathname });
         trackEvent("tool_opened", { toolId, slug: pathname.split("/").pop() || "" });
     }, [toolId, pathname]);
@@ -41,9 +45,6 @@ export function ToolClientFrame(prop: ToolClientFrameProp) {
 
     const setQuery = useCallback(
         (next: Record<string, string>, option?: ToolQueryOption) => {
-            logEvent("Tool execution start", { toolId });
-            trackEvent("tool_executed", { toolId, slug: pathname.split("/").pop() || "" });
-
             try {
                 const sp = new URLSearchParams(searchParams.toString());
 

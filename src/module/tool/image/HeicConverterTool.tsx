@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatImageFileBytes, validateImageFileSize } from "./imageFile";
 import { HEIC_DEFAULT_OUTPUT, HEIC_DEFAULT_QUALITY, HEIC_OUTPUT, heicFilename, type HeicConverterTarget } from "./heicConverter";
 import { startHeicOperation, type HeicOperation } from "./heicConverter.client";
@@ -15,6 +15,7 @@ interface HeicOutcome { bytes: number; target: HeicConverterTarget; url: string;
 const SURFACE_CLASS = toolSurfaceClassName("work", "space-y-4");
 
 export function HeicConverterTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "heic-converter");
     const [state, setState] = useState<HeicConverterState>("idle");
     const [source, setSource] = useState<HeicSource | null>(null);
     const [outcome, setOutcome] = useState<HeicOutcome | null>(null);
@@ -105,11 +106,13 @@ export function HeicConverterTool({ toolId }: ToolComponentProp) {
 
     async function convert(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (!source || reading || active.current) return;
         clearOutcome();
         setError("");
         const token = ++generation.current;
         setState("processing");
+        measurement.attempt();
         try {
             const operation = startHeicOperation({ id: token, operation: "convert", file: source.file, target: output,
                 ...(output === "jpeg" ? { quality } : {}) });
@@ -123,16 +126,17 @@ export function HeicConverterTool({ toolId }: ToolComponentProp) {
             resultUrl.current = url;
             setOutcome({ bytes: response.blob.size, target: output, url, filename: heicFilename(source.file.name, output), width: response.sourceWidth, height: response.sourceHeight });
             setState("success");
-            trackEvent("tool_executed", { toolId, slug: "heic-converter" });
+            measurement.succeed();
         } catch (failure) {
             if (token !== generation.current) return;
+            measurement.fail();
             setError(failure instanceof HeicProcessingError ? failure.message : "An unexpected browser error occurred while converting this HEIC image. Reset the tool and try again.");
             setState("processing failure");
         } finally { if (token === generation.current) active.current = null; }
     }
 
     const busy = state === "processing";
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Processed locally in your browser. Your image is not uploaded.</p>
         <p className="text-sm text-text-muted">
             <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt">HEIC decoder licenses</a> · <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/corresponding-source.tar.gz">Corresponding source</a> · <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/recipient-materials.tar.gz">Recipient materials</a> · <a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/heic-to-1.5.2-rebuild.1/REBUILD.txt">Rebuild instructions</a>
@@ -200,7 +204,7 @@ export function HeicConverterTool({ toolId }: ToolComponentProp) {
                 <div><dt className="text-text-muted">Source size</dt><dd>{formatImageFileBytes(source.file.size)} ({source.file.size} bytes)</dd></div>
                 <div><dt className="text-text-muted">Output size</dt><dd>{formatImageFileBytes(outcome.bytes)} ({outcome.bytes} bytes)</dd></div>
             </dl>
-            <a href={outcome.url} download={outcome.filename} className="tool-action-primary">Download converted image</a>
+            <a href={outcome.url} download={outcome.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === outcome.url) measurement.download(); }} className="tool-action-primary">Download converted image</a>
         </ToolSurface>}
         </div>
         </div>

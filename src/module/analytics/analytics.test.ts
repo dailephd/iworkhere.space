@@ -162,6 +162,18 @@ describe("local analytics provider", () => {
         consoleSpy.mockRestore()
     })
 
+    it("keeps workflow lifecycle measurements out of the local counter", () => {
+        const prop = { workflowId: "prepare-image-for-upload" } as const
+        provider.track("workflow_opened", prop)
+        provider.track("workflow_interacted", prop)
+        provider.track("workflow_execution_attempted", prop)
+        provider.track("workflow_execution_succeeded", prop)
+        expect(localStorage.setItem).not.toHaveBeenCalled()
+
+        provider.track("tool_opened", { toolId: "calculator", slug: "calculator" })
+        expect(localStorage.setItem).toHaveBeenCalledWith("analytic_event_count", '{"tool_opened":1}')
+    })
+
     it("enable resumes tracking after disable", () => {
         provider.disable()
         provider.enable()

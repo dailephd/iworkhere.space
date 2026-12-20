@@ -123,7 +123,7 @@ it("calculates only on explicit Calculate age and shows coherent primary and sec
     const labels = [...resultSurface().querySelectorAll("dt")].map(dt => dt.textContent);
     expect(labels).toEqual(["Years", "Months", "Days", "Completed calendar months", "Completed weeks", "Elapsed days", "Next birthday", "Days until birthday"]);
     expect(copyButton()!.textContent).toBe("Copy summary");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("submits with Enter using the exact current field values", async () => {
@@ -133,7 +133,7 @@ it("submits with Enter using the exact current field values", async () => {
     await submitWithEnter();
     expect([result("years"), result("months"), result("days")]).toEqual(["0", "1", "0"]);
     expect($("#age-result-heading")!.textContent).toBe("Age on 2025-02-28");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it.each([
@@ -158,7 +158,7 @@ it.each([
     expect(result("years")).toBeNull();
     expect(copyButton()).toBeNull();
     expect(resultSurface().textContent).not.toMatch(/\b0 years\b/);
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
     expect(obs.captureError).not.toHaveBeenCalled();
 });
 
@@ -170,7 +170,7 @@ it("removes a stale result when a later submission is invalid", async () => {
     await click("Calculate age");
     expect(result("years")).toBeNull();
     expect(fieldAlert("age-reference-date")).toBe("The Age on date must be the same as or later than the date of birth.");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it.each([
@@ -203,10 +203,10 @@ it("Use today sets today's date without calculating or reporting an execution", 
     expect(birthInput().value).toBe("2000-01-01");
     expect(result("years")).toBeNull();
     expect(copyButton()).toBeNull();
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
     await click("Calculate age");
     expect($("#age-result-heading")!.textContent).toBe("Age on 2026-12-04");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("keeps the selected Age on date when the clock passes midnight", async () => {
@@ -229,7 +229,7 @@ it("Reset clears the birth date and results, resamples today and focuses the bir
     expect(result("years")).toBeNull();
     expect(copyButton()).toBeNull();
     expect(document.activeElement).toBe(birthInput());
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
 });
 
 it("presents a birthday on the selected Age on date", async () => {
@@ -269,7 +269,7 @@ it("copies the exact summary without the date of birth and reports one identity-
     expect(payload).not.toContain("1990-06-15");
     expect(copyButton()!.textContent).toBe("Copied");
     expect(statusText()).toBe("Summary copied to the clipboard.");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY], ["tool_result_copied", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY], ["tool_result_copied", IDENTITY]]);
 });
 
 it("copies ungrouped integers and the unavailable-birthday wording", async () => {
@@ -298,7 +298,7 @@ it("keeps the result and gives fixed manual-copy feedback when the clipboard fai
     const [error, meta] = obs.captureError.mock.calls[0];
     expect((error as Error).message).toBe("Clipboard write failed");
     expect(JSON.stringify(meta)).not.toContain("2000-01-01");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("ignores a clipboard success that settles after an edit", async () => {
@@ -311,7 +311,7 @@ it("ignores a clipboard success that settles after an edit", async () => {
     await act(async () => { pending.resolve(); await pending.promise; });
     expect(statusText()).toBe("");
     expect(copyButton()).toBeNull();
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("ignores a clipboard failure that settles after a new calculation", async () => {
@@ -325,7 +325,7 @@ it("ignores a clipboard failure that settles after a new calculation", async () 
     expect(copyAlertText()).toBe("");
     expect(copyButton()!.textContent).toBe("Copy summary");
     expect(obs.captureError).not.toHaveBeenCalled();
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY], ["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY], ["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("ignores a clipboard success that settles after Reset", async () => {
@@ -337,7 +337,7 @@ it("ignores a clipboard success that settles after Reset", async () => {
     await click("Reset");
     await act(async () => { pending.resolve(); await pending.promise; });
     expect(statusText()).toBe("");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("ignores a clipboard operation still pending at unmount", async () => {
@@ -348,7 +348,7 @@ it("ignores a clipboard operation still pending at unmount", async () => {
     await copy();
     await act(async () => root.unmount());
     await act(async () => { pending.resolve(); await pending.promise; });
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
     expect(obs.captureError).not.toHaveBeenCalled();
     root = createRoot(host);
 });

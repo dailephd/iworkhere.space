@@ -20,3 +20,6 @@ reporting
 
 # This cross-application test imports the two excluded app directories.
 script/verificationRunner.test.ts
+
+# Cross-application database acceptance runs outside the Public image.
+script/observabilityDbSmoke.ts

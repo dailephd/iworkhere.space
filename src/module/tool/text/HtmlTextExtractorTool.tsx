@@ -3,10 +3,10 @@
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
 import {
-    DEFAULT_HTML_TO_TEXT_OPTIONS, DEFAULT_TEXT_TO_HTML_OPTIONS, TEXT_HTML_MAX_INPUT_BYTES,
+    DEFAULT_HTML_TO_TEXT_OPTIONS, DEFAULT_TEXT_TO_HTML_OPTIONS, TEXT_HTML_MAX_INPUT_BYTES, validateTextHtmlInput,
     type HtmlToTextOptions, type TextHtmlDirection, type TextHtmlErrorCode, type TextToHtmlOptions,
 } from "./textHtml.workerType";
 import { startTextHtmlOperation } from "./textHtmlRunner.client";
@@ -38,6 +38,7 @@ const GENERATION_OPTIONS = [
 ] as const;
 
 export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactElement {
+    const measurement = useToolMeasurement(toolId, SLUG);
     const inputId = "html-input";
     const outputId = "text-output";
     const directionId = useId();
@@ -80,11 +81,14 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
     }
 
     async function convert() {
+        measurement.interact();
         const current = invalidate();
         if (!input.trim()) {
             setError(extracting ? "Enter HTML to extract text." : "Enter plain text to convert.");
             return;
         }
+        const admitted = !validateTextHtmlInput(input);
+        if (admitted) measurement.attempt();
         const operation = startTextHtmlOperation(extracting
             ? { direction, source: input, options: extract }
             : { direction, source: input, options: generate });
@@ -96,9 +100,10 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
             if (current !== revision.current) return;
             setOutput(result);
             setNotice(extracting && result.length === 0 ? "No readable text was found in this HTML." : "Conversion complete.");
-            trackEvent("tool_executed", { toolId, slug: SLUG });
+            if (admitted) measurement.succeed();
         } catch (failure) {
             if (current !== revision.current) return;
+            if (admitted && !(failure instanceof DOMException && failure.name === "AbortError")) measurement.fail();
             const code = failure instanceof Error && "category" in failure ? failure.category : null;
             setError(typeof code === "string" && Object.hasOwn(ERROR_MESSAGE, code)
                 ? ERROR_MESSAGE[code as TextHtmlErrorCode] : ERROR_MESSAGE.protocol);
@@ -164,6 +169,7 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
             anchor.download = extracting ? "extracted-text.txt" : "converted.html";
             document.body.append(anchor);
             anchor.click();
+            measurement.download();
             setNotice("Download requested.");
         } catch {
             setError("Could not download the result.");
@@ -180,6 +186,7 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
             <div className="space-y-1">
                 <label className="block text-sm font-medium" htmlFor={directionId}>Conversion direction</label>
                 <select id={directionId} className="tool-control" value={direction} onChange={event => {
+                    measurement.interact();
                     invalidate();
                     setDirection(event.target.value === "text-to-html" ? "text-to-html" : "html-to-text");
                 }}>
@@ -197,6 +204,7 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
                     {extracting ? EXTRACTION_OPTIONS.map(([key, label]) => (
                         <label key={key} className="flex items-start gap-2 text-sm">
                             <input type="checkbox" checked={extract[key]} onChange={event => {
+                                measurement.interact();
                                 invalidate();
                                 setExtract({ ...extract, [key]: event.target.checked });
                             }} />
@@ -205,6 +213,7 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
                     )) : GENERATION_OPTIONS.map(([key, label]) => (
                         <label key={key} className="flex items-start gap-2 text-sm">
                             <input type="checkbox" checked={generate[key]} onChange={event => {
+                                measurement.interact();
                                 invalidate();
                                 setGenerate({ ...generate, [key]: event.target.checked });
                             }} />
@@ -217,7 +226,7 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
                 <div className="min-w-0 space-y-1">
                     <label htmlFor={inputId} className="block text-sm font-medium">{extracting ? "HTML input" : "Plain text input"}</label>
                     <textarea id={inputId} ref={inputRef} rows={8} value={input} className="tool-control min-w-0 max-w-full font-mono"
-                        onChange={event => { invalidate(); setInput(event.target.value); }} />
+                        onChange={event => { measurement.interact(); invalidate(); setInput(event.target.value); }} />
                 </div>
                 <div className="min-w-0 space-y-1">
                     <label htmlFor={outputId} className="block text-sm font-medium">{extracting ? "Plain text output" : "HTML output"}</label>
@@ -226,6 +235,7 @@ export function HtmlTextExtractorTool({ toolId }: ToolComponentProp): ReactEleme
             </div>
             <input ref={fileRef} aria-label="Source file" type="file" hidden accept={extracting ? ".html,.htm" : ".txt"}
                 onChange={event => {
+                    measurement.interact();
                     const file = event.currentTarget.files?.[0];
                     event.currentTarget.value = "";
                     void importFile(file);

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { ImageSourcePanel } from "@/component/tool/image/ImageSourcePanel";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { DEFAULT_QUALITY, imageCompressorFilename, imageCompressorSavings, validateImageCompressorQuality,
     type ImageCompressorSavings } from "./imageCompressor";
 import { IMAGE_FILE_ENCODING as IMAGE_COMPRESSOR_ENCODING, formatImageFileBytes as formatImageCompressorBytes,
@@ -19,6 +19,7 @@ interface ImageCompressorOutcome extends ImageCompressorSavings { outputBytes: n
 const SURFACE_CLASS = toolSurfaceClassName("work", "space-y-4");
 
 export function ImageCompressorTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "image-compressor");
     const [state, setState] = useState<ImageCompressorState>("idle");
     const [source, setSource] = useState<ImageCompressorSource | null>(null);
     const [outcome, setOutcome] = useState<ImageCompressorOutcome | null>(null);
@@ -97,6 +98,7 @@ export function ImageCompressorTool({ toolId }: ToolComponentProp) {
 
     async function compress(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (!source || selecting || compressing.current) return;
         clearOutcome();
         setError("");
@@ -105,6 +107,7 @@ export function ImageCompressorTool({ toolId }: ToolComponentProp) {
         const token = ++generation.current;
         compressing.current = true;
         setState("processing");
+        measurement.attempt();
         try {
             const blob = await compressImage(source.file, source.format, quality);
             if (token !== generation.current) return;
@@ -113,16 +116,17 @@ export function ImageCompressorTool({ toolId }: ToolComponentProp) {
             resultUrl.current = url;
             setOutcome({ ...savings, outputBytes: blob.size, url, filename: imageCompressorFilename(source.file.name, source.format) });
             setState("success");
-            trackEvent("tool_executed", { toolId, slug: "image-compressor" });
+            measurement.succeed();
         } catch (failure) {
             if (token !== generation.current) return;
+            measurement.fail();
             setError(failure instanceof ImageCompressorError ? failure.message : "An unexpected browser error occurred while compressing this image. Reset the tool and try again.");
             setState("processing failure");
         } finally { if (token === generation.current) compressing.current = false; }
     }
 
     const busy = state === "processing";
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Processed locally in your browser. Your image is not uploaded.</p>
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:items-start">
         <div className="contents order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none lg:flex lg:flex-col lg:gap-4">
@@ -171,7 +175,7 @@ export function ImageCompressorTool({ toolId }: ToolComponentProp) {
             </dl>
             {!outcome.reduced && <p>This browser and these settings did not produce a smaller file. {source.format === "png" ? "Native lossless PNG re-encoding cannot reduce every PNG." : "Try lowering Quality."}</p>}
             {outcome.reduced && outcome.url && <>
-                <a href={outcome.url} download={outcome.filename} className="tool-action-primary">Download compressed image</a>
+                <a href={outcome.url} download={outcome.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === outcome.url) measurement.download(); }} className="tool-action-primary">Download compressed image</a>
             </>}
         </ToolSurface>}
         </div>

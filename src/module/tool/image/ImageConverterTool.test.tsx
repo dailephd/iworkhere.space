@@ -45,11 +45,11 @@ describe("Image Converter local lifecycle and telemetry", () => {
     });
 
     it("emits exactly one metadata-free event per successful convert and never opens or writes queries", async () => {
-        expect(operation.track).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         await select(); await submit(); await submit();
-        expect(operation.track.mock.calls).toEqual([
-            ["tool_executed", { toolId: "image-converter", slug: "image-converter" }],
-            ["tool_executed", { toolId: "image-converter", slug: "image-converter" }],
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([
+            ["tool_execution_succeeded", { toolId: "image-converter", slug: "image-converter" }],
+            ["tool_execution_succeeded", { toolId: "image-converter", slug: "image-converter" }],
         ]);
         expect(setQuery).not.toHaveBeenCalled();
         expect(revokeUrl).toHaveBeenCalledWith("blob:local-2");
@@ -95,7 +95,7 @@ describe("Image Converter local lifecycle and telemetry", () => {
         operation.format.mockRejectedValueOnce(new Error("private details"));
         await select(); await submit();
         expect(host.querySelector('[role="alert"]')).not.toBeNull();
-        expect(operation.track).not.toHaveBeenCalled(); expect(createUrl).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(createUrl).not.toHaveBeenCalled();
     });
 
     it("does not adopt or track a stale encode after Reset", async () => {
@@ -106,7 +106,7 @@ describe("Image Converter local lifecycle and telemetry", () => {
         await act(async () => [...host.querySelectorAll("button")].find(button => button.textContent === "Reset")!.click());
         await act(async () => complete(new Blob(["small"], { type: "image/png" })));
         expect(host.querySelector("img")).toBeNull();
-        expect(operation.track).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(createUrl).toHaveBeenCalledTimes(1);
         expect(revokeUrl).toHaveBeenCalledWith("blob:local-1");
     });
@@ -119,7 +119,7 @@ describe("Image Converter local lifecycle and telemetry", () => {
         await act(async () => complete({ width: 80, height: 60 }));
         expect(host.querySelector("img")).toBeNull();
         expect(createUrl).not.toHaveBeenCalled();
-        expect(operation.track).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
         expect(host.querySelector<HTMLInputElement>('input[type="range"]')).toBeNull();
     });
 
@@ -127,7 +127,7 @@ describe("Image Converter local lifecycle and telemetry", () => {
         await select(); operation.convert.mockRejectedValueOnce(new Error("private browser details")); await submit();
         expect(host.querySelector('[role="alert"]')?.textContent).toContain("unexpected browser error occurred while converting");
         expect(host.textContent).not.toContain("private browser details");
-        expect(operation.track).not.toHaveBeenCalled(); expect(setQuery).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(setQuery).not.toHaveBeenCalled();
         expect(createUrl).toHaveBeenCalledTimes(1);
     });
 });

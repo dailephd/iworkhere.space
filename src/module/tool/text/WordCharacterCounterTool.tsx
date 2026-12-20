@@ -1,15 +1,20 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { measureText } from "./textMetric";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 
 const UNAVAILABLE = "—";
 
 export function WordCharacterCounterTool() {
+    const measurement = useToolMeasurement("word-character-counter", "word-character-counter");
     const [text, setText] = useState("");
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const result = useMemo(() => measureText(text), [text]);
+    useEffect(() => {
+        if (result.ok) measurement.ready();
+    }, [measurement, result]);
 
     const metric = result.ok ? result.metric : null;
     const display = (value: number | undefined): string => (value === undefined ? UNAVAILABLE : String(value));
@@ -36,7 +41,7 @@ export function WordCharacterCounterTool() {
                     id="counter-input"
                     ref={inputRef}
                     value={text}
-                    onChange={(e) => setText(e.target.value)}
+                    onChange={(e) => { measurement.interact(); setText(e.target.value); }}
                     placeholder="Type or paste text here..."
                     spellCheck={false}
                     aria-invalid={result.ok ? undefined : true}

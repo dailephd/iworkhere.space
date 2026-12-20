@@ -1,5 +1,6 @@
 "use client"
 
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { useCallback, useMemo, useState } from "react"
 import type { ToolComponentProp } from "../type"
 import { ToolSurface } from "@/component/tool/ToolSurface"
@@ -9,7 +10,8 @@ type RunState =
     | { ok: false; error: string }
     | null
 
-export function CalculatorTool({ query, setQuery }: ToolComponentProp) {
+export function CalculatorTool({ toolId, query, setQuery }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "calculator");
     const exprFromQuery = useMemo(() => {
         const v = query?.expr
         return typeof v === "string" ? v : ""
@@ -37,31 +39,35 @@ export function CalculatorTool({ query, setQuery }: ToolComponentProp) {
 
     const setExprAll = useCallback(
         (next: string) => {
+            measurement.interact()
             setExpr(next)
             pushQuery(next)
         },
-        [pushQuery]
+        [measurement, pushQuery]
     )
 
     const run = useCallback(() => {
+        measurement.interact()
         const cleaned = expr.trim()
         if (!cleaned) {
             setRunState({ ok: false, error: "Enter an expression to calculate." })
             return
         }
 
+        let admitted = false
         try {
-            const out = evalExpr(cleaned)
-            if (!Number.isFinite(out)) {
-                setRunState({ ok: false, error: "Result is not finite." })
-                return
-            }
+            const out = evalExpr(cleaned, () => {
+                admitted = true
+                measurement.attempt()
+            })
             setRunState({ ok: true, value: formatNumber(out) })
+            measurement.succeed()
         } catch (e) {
             const msg = e instanceof Error ? e.message : "Invalid expression."
+            if (admitted) measurement.fail()
             setRunState({ ok: false, error: msg })
         }
-    }, [expr])
+    }, [expr, measurement])
 
     const clear = useCallback(() => {
         setExprAll("")
@@ -189,9 +195,10 @@ type Token =
     | { kind: "lp" }
     | { kind: "rp" }
 
-function evalExpr(input: string): number {
+function evalExpr(input: string, onAdmitted: () => void): number {
     const token = tokenize(input)
     let pos = 0
+    let nonFinite = false
     let depth = 0
 
     function peekOp(...allowed: string[]): "+" | "-" | "*" | "/" | null {
@@ -206,7 +213,7 @@ function evalExpr(input: string): number {
         else if (op === "-") out = a - b
         else if (op === "*") out = a * b
         else out = a / b
-        if (!Number.isFinite(out)) throw new Error("Result is not finite.")
+        if (!Number.isFinite(out)) nonFinite = true
         return out
     }
 
@@ -264,11 +271,20 @@ function evalExpr(input: string): number {
         throw new Error("Invalid expression.")
     }
 
-    const value = parseExpression()
-    if (pos < token.length) {
-        if (token[pos].kind === "rp") throw new Error("Mismatched parentheses.")
-        throw new Error("Invalid expression.")
+    let value: number
+    try {
+        value = parseExpression()
+        if (pos < token.length) {
+            if (token[pos].kind === "rp") throw new Error("Mismatched parentheses.")
+            throw new Error("Invalid expression.")
+        }
+    } catch (error) {
+        // Keep the first error shown by the original left-to-right evaluator.
+        if (nonFinite) throw new Error("Result is not finite.")
+        throw error
     }
+    onAdmitted()
+    if (nonFinite || !Number.isFinite(value)) throw new Error("Result is not finite.")
     return value
 }
 

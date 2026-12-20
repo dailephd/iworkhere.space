@@ -70,7 +70,7 @@ it("starts empty with labeled controls, disabled copy actions and the warning", 
 it("does not decode until the explicit action", async () => {
     await type(SIGNED_TOKEN);
     expect(header().value).toBe(""); expect(payload().value).toBe("");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("decodes with the real decoder and shows header, payload, signature and verification status", async () => {
@@ -91,7 +91,7 @@ it("reports an empty signature segment", async () => {
 it("shows a neutral prompt, not an error, for empty input", async () => {
     await click("Decode token");
     expect(alertText()).toBe("Paste a token to decode."); expect(host.querySelector('[data-tone="error"]')).toBeNull();
-    expect(obs.trackEvent).not.toHaveBeenCalled(); expect(button("Copy header")).toHaveProperty("disabled", true);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(button("Copy header")).toHaveProperty("disabled", true);
     expect(warning()).toBe(WARNING);
 });
 
@@ -170,7 +170,7 @@ it("copies exactly the displayed header or payload JSON", async () => {
     expect(writeText).toHaveBeenLastCalledWith(HEADER_PRETTY); expect(button("Copied!")).toBeDefined();
     await click("Copy payload");
     expect(writeText).toHaveBeenLastCalledWith(PAYLOAD_PRETTY); expect(writeText).toHaveBeenCalledTimes(2);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed", "tool_result_copied", "tool_result_copied"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded", "tool_result_copied", "tool_result_copied"]);
 });
 
 it("offers no copy-token or copy-signature action and never writes the signature to the clipboard", async () => {
@@ -198,7 +198,7 @@ it("reports a clipboard failure visibly without exposing content", async () => {
     expect(obs.captureError).toHaveBeenCalledWith(expect.any(Error), { toolId: "jwt-decoder", boundary: "JwtDecoderTool.handleCopy" });
     expect(obs.captureError.mock.calls[0][0].message).toBe("Clipboard write failed");
     expect(everythingObserved()).not.toContain(SECRET_CLAIM);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded"]);
 });
 
 it("resets input, results, status and errors, refocuses the input and keeps the warning", async () => {
@@ -219,7 +219,7 @@ it("keeps the token local: no network, storage, query or URL state, and identity
     expect(location.search).toBe(""); expect(location.hash).toBe("");
     expect(sessionStorage.length).toBe(0); expect(localStorage.length).toBe(0);
     for (const call of obs.trackEvent.mock.calls) expect(call[1]).toEqual(IDENTITY);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed", "tool_result_copied", "tool_result_copied"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded", "tool_result_copied", "tool_result_copied"]);
     expect(obs.trackEvent.mock.calls.map(call => call[0])).not.toContain("tool_opened");
     expect(obs.captureError).not.toHaveBeenCalled(); expect(obs.logEvent).not.toHaveBeenCalled();
     const observed = everythingObserved();
@@ -230,7 +230,7 @@ it("keeps the token local: no network, storage, query or URL state, and identity
 
 it("emits no telemetry for failed decodes", async () => {
     await type("nope"); await click("Decode token");
-    expect(obs.trackEvent).not.toHaveBeenCalled(); expect(everythingObserved()).not.toContain("nope");
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(everythingObserved()).not.toContain("nope");
 });
 
 it("cleans up on unmount", async () => {

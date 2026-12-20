@@ -85,7 +85,7 @@ it("converts a timestamp only on explicit Convert and reports one identity-only 
     expect(result("seconds")).toBe("1704067200");
     expect(result("milliseconds")).toBe("1704067200000");
     expect(result("local")).toMatch(LOCAL_PATTERN);
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("submits with Enter and converts negative fractional seconds exactly", async () => {
@@ -104,7 +104,7 @@ it("converts a date with an explicit offset to a timestamp", async () => {
     await click("Convert");
     expect(result("utc")).toBe("2024-01-01T00:00:00.000Z");
     expect(result("seconds")).toBe("1704067200");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it.each([
@@ -123,7 +123,7 @@ it.each([
     expect($("#timestamp-input")!.getAttribute("aria-describedby")).toBe("timestamp-input-error timestamp-input-hint");
     expect(document.activeElement).toBe($("#timestamp-input"));
     expect(result("utc")).toBeNull();
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
     expect(JSON.stringify(obs.captureError.mock.calls)).not.toContain(text || "never-empty");
 });
 
@@ -146,7 +146,7 @@ it.each([
     expect(document.activeElement).toBe($(`#${id}`));
     expect(host.querySelectorAll('p[role="alert"]')).toHaveLength(1);
     expect(result("utc")).toBeNull();
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
 });
 
 it("clears a previous result, errors and copy notices on input edits and unit changes", async () => {
@@ -180,7 +180,7 @@ it("resets both input sets on mode changes without converting or emitting a mode
     expect($<HTMLSelectElement>("#timestamp-unit")!.value).toBe("seconds");
     await choose("#timestamp-mode", "date-to-timestamp");
     expect($("#timestamp-date")!.value).toBe(""); expect($("#timestamp-offset")!.value).toBe("Z");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
 });
 
 it("Reset restores every default and focuses the timestamp input", async () => {
@@ -194,7 +194,7 @@ it("Reset restores every default and focuses the timestamp input", async () => {
     expect($("#timestamp-input")!.value).toBe("");
     expect(result("utc")).toBeNull();
     expect(document.activeElement).toBe($("#timestamp-input"));
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
 });
 
 /** Clicks Use now while every clock read (including React's own scheduling reads) returns a later instant. */
@@ -218,7 +218,7 @@ it.each(["seconds", "milliseconds"])("Use now in %s populates the input and ever
     expect($("#timestamp-input")!.value).toBe(unit === "seconds" ? secondsText : String(used));
     expect(result("seconds")).toBe(secondsText);
     expect(result("utc")).toBe(new Date(used).toISOString());
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("Use now in date mode fills UTC date, time with milliseconds and Z from one sampled instant", async () => {
@@ -234,7 +234,7 @@ it("Use now in date mode fills UTC date, time with milliseconds and Z from one s
     expect($("#timestamp-date")!.value).toBe("1969-12-31");
     expect($("#timestamp-offset")!.value).toBe("Z");
     expect(result("utc")).toBe(iso);
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("copies exactly each displayed value and reports one identity-only copy event each", async () => {
@@ -274,7 +274,7 @@ it("keeps the result and offers manual selection when the clipboard rejects", as
     expect(copyAlertText()).toBe("Copying failed. Select the value above and copy it manually.");
     expect(result("seconds")).toBe("1704067200");
     expect($("#timestamp-result-seconds")!.className).toContain("select-all");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
     expect(obs.captureError).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(obs.captureError.mock.calls)).not.toContain("1704067200");
     expect((obs.captureError.mock.calls[0][0] as Error).message).toBe("Clipboard write failed");
@@ -290,7 +290,7 @@ it("ignores a clipboard success that settles after the input changed", async () 
     await act(async () => { pending.resolve(); await pending.promise; });
     expect(statusText()).toBe("");
     expect(copyButton("Unix seconds")!.textContent).toBe("Copy");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
 });
 
 it("ignores a clipboard failure that settles after Reset", async () => {
@@ -310,7 +310,7 @@ it("ignores a clipboard completion after unmount", async () => {
     await copy("Unix seconds");
     await act(async () => root.unmount());
     await act(async () => { pending.resolve(); await pending.promise; });
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([]);
     root = createRoot(host);
 });
 
@@ -324,7 +324,7 @@ it("ignores supplied query state and never persists, shares or sends input", asy
     expect(setItem).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(obs.logEvent).not.toHaveBeenCalled();
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed", "tool_result_copied"]);
+    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_interacted", "tool_execution_attempted", "tool_execution_succeeded", "tool_result_copied"]);
     expect(obs.trackEvent.mock.calls.every(call => JSON.stringify(call[1]) === JSON.stringify(IDENTITY))).toBe(true);
     expect(obs.trackEvent.mock.calls.some(call => call[0] === "tool_opened")).toBe(false);
 });

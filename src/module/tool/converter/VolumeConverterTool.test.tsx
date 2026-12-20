@@ -32,7 +32,7 @@ const errorText = (id: string) => $(`#${id}-error`)?.textContent ?? null;
 const copyButton = () => $<HTMLButtonElement>("#volume-copy");
 const button = (name: string) => [...host.querySelectorAll("button")].find(value => value.textContent === name)!;
 const alertText = () => [...host.querySelectorAll('[role="alert"]')].map(element => element.textContent).join("");
-const executed = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_executed");
+const executed = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded");
 const copied = () => obs.trackEvent.mock.calls.filter(([event]) => event === "tool_result_copied");
 
 async function type(value: string) {
@@ -111,7 +111,7 @@ it("converts only on Convert and shows the exact result with one identity-only e
     expect(result()).toBe("1 US liquid gal");
     expect(roundedNotice()).toBeNull();
     expect($("#volume-result-value")!.closest('[role="status"]')).not.toBeNull();
-    expect(executed()).toEqual([["tool_executed", IDENTITY]]);
+    expect(executed()).toEqual([["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("converts on form submission, which is what Enter performs, and counts each successful submission", async () => {
@@ -324,5 +324,5 @@ it("never reads or writes the page query, storage or the network, and sends no v
     expect(setItem).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(obs.logEvent).not.toHaveBeenCalled();
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY], ["tool_result_copied", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event !== "tool_interacted")).toEqual([["tool_execution_attempted", IDENTITY], ["tool_execution_succeeded", IDENTITY], ["tool_result_copied", IDENTITY]]);
 });

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatImageFileBytes } from "../image/imageFile";
 import { ImageFileError } from "../image/imageFile.client";
 import { inspectImagesToPdfFile } from "./imagesToPdf.client";
@@ -15,8 +15,13 @@ import { verifyPdfLibOutput } from "./pdfLibVerification.client";
 interface ImagesToPdfResult { url: string; filename: string; pageCount: number; size: number }
 const PANEL = toolSurfaceClassName("work", "space-y-4");
 const SECONDARY = "tool-action-secondary";
+const subscribeToHydration = () => () => {};
+const browserSnapshot = () => true;
+const serverSnapshot = () => false;
 
 export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
+    const inputReady = useSyncExternalStore(subscribeToHydration, browserSnapshot, serverSnapshot);
+    const measurement = useToolMeasurement(toolId, "images-to-pdf");
     const [item, setItem] = useState<OrderedFileItem<ImagesToPdfSource>[]>([]);
     const [result, setResult] = useState<ImagesToPdfResult | null>(null);
     const [selecting, setSelecting] = useState(false);
@@ -78,12 +83,14 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
     function remove(id: string) { invalidate(); setItem(removeOrderedFile(item, id)); fileInput.current?.focus(); }
     async function create(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (item.length < 1 || selecting || processing || operation.current) return;
         invalidate();
         const token = generation.current;
         const abort = new AbortController(); controller.current = abort;
         setProcessing(true);
         let stage = "processing";
+        measurement.attempt();
         try {
             const work = startImagesToPdfOperation(item.map(value => value.metadata)); operation.current = work;
             const bytes = await work.promise;
@@ -95,18 +102,22 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
             const blob = new Blob([bytes.slice().buffer], { type: "application/pdf" });
             const url = URL.createObjectURL(blob); resultUrl.current = url;
             setResult({ url, filename: "images-to-pdf.pdf", pageCount: expected.length, size: blob.size });
-            trackEvent("tool_executed", { toolId, slug: "images-to-pdf" });
+            measurement.succeed();
         } catch {
             if (token !== generation.current || abort.signal.aborted) return;
+            measurement.fail();
             setError(stage === "verification" ? "The created PDF could not be independently verified. No download was kept. Try different JPEG or PNG images." : "PDF creation could not complete within the browser runtime. Try fewer or smaller images, or reload and try again.");
         } finally { if (token === generation.current) { operation.current = null; controller.current = null; setProcessing(false); } }
     }
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Images are read locally and the PDF is created in your browser. Source images are not uploaded for conversion.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="images-pdf-source-title">
             <h2 id="images-pdf-source-title" className="tool-heading">Source images</h2>
             <label htmlFor="images-pdf-source" className="block font-medium">Choose JPEG or PNG images</label>
-            <input id="images-pdf-source" ref={fileInput} type="file" multiple accept="image/jpeg,image/png,.jpg,.jpeg,.png" onChange={select} className="tool-file-input" />
+            <input id="images-pdf-source" ref={fileInput} type="file" multiple accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                onChange={select} disabled={!inputReady}
+                aria-describedby={!inputReady ? "images-pdf-input-status" : undefined} className="tool-file-input" />
+            {!inputReady && <p id="images-pdf-input-status" role="status">Preparing file selection…</p>}
             <p className="text-sm text-text-muted">1–20 JPEG/PNG images; 25 MiB combined and at most 30 megapixels per image. You can add more images after choosing the first batch.</p>
             <ol aria-label="Image page order" className="space-y-3">{item.map((value, index) => <li key={value.id} className="min-w-0 space-y-2 rounded-lg border border-panel-border p-3">
                 <p className="break-all">{index + 1}. {value.file.name}</p>
@@ -130,7 +141,7 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
         {result && <ToolSurface kind="result" aria-labelledby="images-pdf-result-title">
             <h2 id="images-pdf-result-title" ref={resultHeading} tabIndex={-1} className="font-semibold">PDF ready</h2>
             <p role="status">{result.pageCount} pages · {formatImageFileBytes(result.size)}</p>
-            <a href={result.url} download={result.filename} className="tool-action-primary">Download PDF</a>
+            <a href={result.url} download={result.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === result.url) measurement.download(); }} className="tool-action-primary">Download PDF</a>
         </ToolSurface>}
     </div>;
 }

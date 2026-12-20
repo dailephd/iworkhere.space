@@ -117,12 +117,15 @@ describe("LengthConverterTool", () => {
     });
 
     it("tracks only tool identity, never the entered value", async () => {
+        expect(trackEvent).not.toHaveBeenCalled();
         await enter("123456");
+        await enter("12");
+        expect(trackEvent.mock.calls.map(([event]) => event)).toEqual(["tool_interacted", "tool_calculation_ready"]);
         for (const call of trackEvent.mock.calls) {
             expect(call[1]).toEqual({ toolId: "length-converter", slug: "length-converter" });
         }
         // Page openings belong to ToolClientFrame, not the standalone tool.
         expect(trackEvent).not.toHaveBeenCalledWith("tool_opened", expect.anything());
-        expect(trackEvent).toHaveBeenCalledWith("tool_executed", expect.anything());
+        expect(trackEvent).toHaveBeenCalledWith("tool_calculation_ready", expect.anything());
     });
 });

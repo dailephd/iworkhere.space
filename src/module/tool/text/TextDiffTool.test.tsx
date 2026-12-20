@@ -82,7 +82,7 @@ it("mounts empty with associated labels and actions in keyboard order", () => {
     expect(rows()).toEqual([]);
     expect(region("status")).toBe("");
     expect(region("alert")).toBe("");
-    expect(observability.trackEvent).not.toHaveBeenCalled();
+    expect(observability.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("renders ordered changes with visible labels and both line-number positions", async () => {
@@ -170,8 +170,8 @@ it("reports one safe execution and performs no URL, storage or network side effe
     await click();
     expect(region("alert")).toBe("Each input is limited to 128 KiB of UTF-8 text.");
     expect(rows()).toEqual([]);
-    expect(observability.trackEvent.mock.calls).toEqual([
-        ["tool_executed", { toolId: "word-character-counter", slug: "text-diff" }],
+    expect(observability.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([
+        ["tool_execution_succeeded", { toolId: "word-character-counter", slug: "text-diff" }],
     ]);
     expect(observability.logEvent).not.toHaveBeenCalled();
     expect(observability.captureError).not.toHaveBeenCalled();
@@ -191,5 +191,5 @@ it("removes the rendered UI and handlers on unmount", async () => {
     root = null;
     expect(host.childElementCount).toBe(0);
     await act(async () => compare.click());
-    expect(observability.trackEvent).toHaveBeenCalledTimes(1);
+    expect(observability.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });

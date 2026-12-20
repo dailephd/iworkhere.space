@@ -1,11 +1,19 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
-import type { MetricRequest } from "./metric";
+import { canonicalMetricPath, type MetricRequest } from "./metric";
+import { acquisitionCategory, classifyTraffic, deploymentEnvironment, type AcquisitionCategory, type DeploymentEnvironment, type TrafficClass } from "./classification.server";
+import type { ActivityContext } from "@/module/analytics/type";
 import type { ErrorDiagnostic } from "./diagnostic";
 
 export interface EventRecord {
     kind: MetricRequest["type"];
     pathname: string;
+    measurementVersion: 1 | 2;
+    deploymentEnvironment: DeploymentEnvironment;
+    activityContext: ActivityContext;
+    trafficClass: TrafficClass;
+    workflowId: string | null;
+    acquisitionCategory: AcquisitionCategory;
     toolId: string | null;
     eventName: string | null;
     metricName: string | null;
@@ -29,10 +37,19 @@ function database() {
 
 /** Explicit durable projection; diagnostic data and client times never enter SQL. */
 export function eventRecord(metric: MetricRequest): EventRecord {
+    const versioned = metric.schemaVersion === 2;
+    const environment = versioned ? deploymentEnvironment(process.env.VERCEL_ENV, process.env.NODE_ENV, process.env.VERCEL) : "unknown";
+    const activity = versioned ? metric.activityContext : "unknown";
     return {
         kind: metric.type,
-        pathname: metric.pathname,
-        toolId: metric.type === "analytic-event" ? metric.prop.toolId : metric.type === "client-error" ? metric.toolId ?? null : null,
+        measurementVersion: versioned ? 2 : 1,
+        deploymentEnvironment: environment,
+        activityContext: activity,
+        trafficClass: classifyTraffic(environment, activity),
+        workflowId: metric.type === "analytic-event" && "workflowId" in metric.prop ? metric.prop.workflowId : null,
+        acquisitionCategory: acquisitionCategory(metric),
+        pathname: versioned ? canonicalMetricPath(metric.pathname) : metric.pathname,
+        toolId: metric.type === "analytic-event" ? ("toolId" in metric.prop ? metric.prop.toolId : null) : metric.type === "client-error" ? metric.toolId ?? null : null,
         eventName: metric.type === "analytic-event" ? metric.event : null,
         metricName: metric.type === "web-vital" ? metric.name : null,
         metricValue: metric.type === "web-vital" ? metric.value : null,
@@ -49,8 +66,11 @@ export async function persistMetric(metric: MetricRequest): Promise<void> {
         const sql = database();
         const e = eventRecord(metric);
         await sql`INSERT INTO observability.event
-            (kind, pathname, tool_id, event_name, metric_name, metric_value, metric_rating, failure_category, device_class, referrer_host, navigation_type)
-            VALUES (${e.kind}, ${e.pathname}, ${e.toolId}, ${e.eventName}, ${e.metricName}, ${e.metricValue}, ${e.metricRating}, ${e.failureCategory}, ${e.deviceClass}, ${e.referrerHost}, ${e.navigationType})`;
+            (kind, pathname, tool_id, event_name, metric_name, metric_value, metric_rating, failure_category, device_class, referrer_host, navigation_type,
+             measurement_version, deployment_environment, activity_context, traffic_class, workflow_id, acquisition_category)
+            VALUES (${e.kind}, ${e.pathname}, ${e.toolId}, ${e.eventName}, ${e.metricName}, ${e.metricValue}, ${e.metricRating},
+                ${e.failureCategory}, ${e.deviceClass}, ${e.referrerHost}, ${e.navigationType}, ${e.measurementVersion},
+                ${e.deploymentEnvironment}, ${e.activityContext}, ${e.trafficClass}, ${e.workflowId}, ${e.acquisitionCategory})`;
     });
 }
 

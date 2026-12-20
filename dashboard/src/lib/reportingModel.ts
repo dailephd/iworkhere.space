@@ -1,5 +1,5 @@
 import identity from "./reportingIdentity.json";
-import { RANGE, rangePlan, type Range } from "./range";
+import { RANGE, rangePlan, type Range, type RangePlan } from "./range";
 import { array, count, databaseCount, invalid, measurement, member, object, ReportingUnavailable, timestamp } from "./reportingContract";
 import { assessReportingHealth, validateDatabaseEvidence, validateReportingHealth, type DatabaseEvidence, type MonitoringEvidence, type ReportingHealth } from "./reportingHealth";
 
@@ -82,19 +82,7 @@ export function validateReportingResponse(value: unknown): ReportingResponse {
     for (const item of errors) { const error = object(item, ["category", "count"]); member(error.category, ERROR_CATEGORY); count(error.count); }
     unique(errors, item => (item as ClientError).category);
     if (count((errors as ClientError[]).reduce((sum, item) => sum + item.count, 0)) !== row.clientErrorCount) return invalid();
-    const vitals = array(row.vital, VITAL_NAME.length);
-    if (vitals.length !== VITAL_NAME.length) return invalid();
-    for (const item of vitals) {
-        const vital = object(item, ["name", "value", "unit", "sampleCount", "statistic"]);
-        const name = member(vital.name, VITAL_NAME); count(vital.sampleCount);
-        if (vital.unit !== (name === "CLS" ? "unitless" : "ms") || vital.statistic !== (plan.source === "raw" ? "range_p75" : "typical_daily_p75")) return invalid();
-        if (vital.sampleCount === 0 ? vital.value !== null : vital.value === null) return invalid();
-        if (vital.value !== null) measurement(vital.value);
-    }
-    unique(vitals, item => (item as ReportingVital).name);
-    const health = validateReportingHealth(row.health); if (health.observedAt > end || Date.parse(end)-Date.parse(health.observedAt)>1800000) return invalid();
-    if(health.monitoring?.lastCollectedAt && health.monitoring.lastCollectedAt>end) return invalid();
-    if(health.observedAt!==end && !health.monitoring) return invalid();
+    validateReportingGlobals(row.vital, row.health, plan);
     const limitation = array(row.limitation, LIMITATION.length); limitation.forEach(item => member(item, LIMITATION));
     if (limitation.length !== LIMITATION.length || new Set(limitation).size !== LIMITATION.length) return invalid();
     const limited = object(row.limited, ["limit", "omittedActivityTools", "omittedExecutionTools", "omittedRoutes"]);
@@ -108,6 +96,22 @@ export function validateReportingResponse(value: unknown): ReportingResponse {
     // Bound the complete DTO, never truncate JSON strings or totals.
     if (Buffer.byteLength(JSON.stringify(value), "utf8") > MAX_REPORTING_BYTES) throw new ReportingUnavailable("size_limit");
     return value as ReportingResponse;
+}
+
+export function validateReportingGlobals(vitalValue: unknown, healthValue: unknown, plan: RangePlan): void {
+    const vitals = array(vitalValue, VITAL_NAME.length), end = plan.end;
+    if (vitals.length !== VITAL_NAME.length) return invalid();
+    for (const item of vitals) {
+        const vital = object(item, ["name", "value", "unit", "sampleCount", "statistic"]);
+        const name = member(vital.name, VITAL_NAME); count(vital.sampleCount);
+        if (vital.unit !== (name === "CLS" ? "unitless" : "ms") || vital.statistic !== (plan.source === "raw" ? "range_p75" : "typical_daily_p75")) return invalid();
+        if (vital.sampleCount === 0 ? vital.value !== null : vital.value === null) return invalid();
+        if (vital.value !== null) measurement(vital.value);
+    }
+    unique(vitals, item => (item as ReportingVital).name);
+    const health = validateReportingHealth(healthValue); if (health.observedAt > end || Date.parse(end)-Date.parse(health.observedAt)>1800000) return invalid();
+    if(health.monitoring?.lastCollectedAt && health.monitoring.lastCollectedAt>end) return invalid();
+    if(health.observedAt!==end && !health.monitoring) return invalid();
 }
 export function serializeReportingResponse(value: unknown): string { return JSON.stringify(validateReportingResponse(value)); }
 
@@ -144,7 +148,17 @@ export function reportingModel(requestValue: unknown, dataValue: unknown, now: D
     const ranked = [...tool].sort((a, b) => (b.opens + b.executions + b.errors) - (a.opens + a.executions + a.errors) || byId(a, b));
     const execution = [...tool].sort((a, b) => b.executions - a.executions || byId(a, b));
     route.sort((a, b) => b.count - a.count || (a.route ?? "").localeCompare(b.route ?? ""));
-    const vitalRows = array(data.vital, VITAL_NAME.length);
+    const vital = reportingVitals(data.vital, plan);
+    const health = assessReportingHealth(monitoring?.observedAt ?? plan.end, reportingDatabaseEvidence(data.evidence), monitoring);
+    return validateReportingResponse({ schemaVersion: 1, operation: "observability_report", range: request.range, start: plan.start, end: plan.end, timezone: "UTC", source: plan.source === "raw" ? "raw" : "daily_and_current_raw",
+        semantics: { clock: "server_receipt", count: "events", toolRanking: "opens_plus_executions_plus_errors", executionRanking: "executions", routeRanking: "navigations", completeness: "selected_source_only" },
+        navigationCount: total.navigation, toolOpenCount: total.opens, toolExecutionCount: total.executions, clientErrorCount: total.errors,
+        toolActivity: ranked.slice(0, TOP_LIMIT), executionActivity: execution.slice(0, TOP_LIMIT), routeActivity: route.slice(0, TOP_LIMIT), clientError, vital, health,
+        limitation: [...LIMITATION], limited: { limit: TOP_LIMIT, omittedActivityTools: Math.max(0, tool.length - TOP_LIMIT), omittedExecutionTools: Math.max(0, tool.length - TOP_LIMIT), omittedRoutes: Math.max(0, route.length - TOP_LIMIT) } });
+}
+
+export function reportingVitals(value: unknown, plan: RangePlan): ReportingVital[] {
+    const vitalRows = array(value, VITAL_NAME.length);
     const vitalMap = new Map<string, { sampleCount: number; value: number }>();
     for (const item of vitalRows) {
         const row = object(item, ["metric_name", "sample_count", "value"]), name = member(row.metric_name, VITAL_NAME);
@@ -153,11 +167,5 @@ export function reportingModel(requestValue: unknown, dataValue: unknown, now: D
         // Neon returns percentile_cont as double precision (number).
         vitalMap.set(name, { sampleCount, value: measurement(row.value) });
     }
-    const vital: ReportingVital[] = VITAL_NAME.map(name => ({ name, value: vitalMap.get(name)?.value ?? null, sampleCount: vitalMap.get(name)?.sampleCount ?? 0, unit: name === "CLS" ? "unitless" : "ms", statistic: plan.source === "raw" ? "range_p75" : "typical_daily_p75" }));
-    const health = assessReportingHealth(monitoring?.observedAt ?? plan.end, reportingDatabaseEvidence(data.evidence), monitoring);
-    return validateReportingResponse({ schemaVersion: 1, operation: "observability_report", range: request.range, start: plan.start, end: plan.end, timezone: "UTC", source: plan.source === "raw" ? "raw" : "daily_and_current_raw",
-        semantics: { clock: "server_receipt", count: "events", toolRanking: "opens_plus_executions_plus_errors", executionRanking: "executions", routeRanking: "navigations", completeness: "selected_source_only" },
-        navigationCount: total.navigation, toolOpenCount: total.opens, toolExecutionCount: total.executions, clientErrorCount: total.errors,
-        toolActivity: ranked.slice(0, TOP_LIMIT), executionActivity: execution.slice(0, TOP_LIMIT), routeActivity: route.slice(0, TOP_LIMIT), clientError, vital, health,
-        limitation: [...LIMITATION], limited: { limit: TOP_LIMIT, omittedActivityTools: Math.max(0, tool.length - TOP_LIMIT), omittedExecutionTools: Math.max(0, tool.length - TOP_LIMIT), omittedRoutes: Math.max(0, route.length - TOP_LIMIT) } });
+    return VITAL_NAME.map(name => ({ name, value: vitalMap.get(name)?.value ?? null, sampleCount: vitalMap.get(name)?.sampleCount ?? 0, unit: name === "CLS" ? "unitless" : "ms", statistic: plan.source === "raw" ? "range_p75" : "typical_daily_p75" }));
 }

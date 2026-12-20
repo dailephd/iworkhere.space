@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import {
     convertTimestampDate,
     formatUnixSeconds,
@@ -77,6 +77,7 @@ const RESULT_LABEL: Record<ResultField, string> = {
 };
 
 export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     // Query state is deliberately ignored: this tool never reads or writes the page address.
     const [mode, setMode] = useState<Mode>("timestamp-to-date");
     const [unit, setUnit] = useState<TimestampUnit>("seconds");
@@ -109,6 +110,7 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
     }, [invalidateCopy]);
 
     const applyConversion = useCallback((input: TimestampDateInput) => {
+        measurement.interact();
         clearResult();
         const conversion = convertTimestampDate(input);
         if (!conversion.ok) {
@@ -116,9 +118,10 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
             requestFocus(conversion.field);
             return;
         }
+        measurement.attempt();
         setResult(conversion.value);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [clearResult, requestFocus, toolId]);
+        measurement.succeed();
+    }, [clearResult, requestFocus, measurement]);
 
     const handleSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -128,6 +131,7 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
     }, [applyConversion, date, mode, offset, time, timestamp, unit]);
 
     const handleUseNow = useCallback(() => {
+        measurement.interact();
         // The device clock is sampled exactly once; both the populated input and the result come from this instant.
         const now = Date.now();
         if (!isSupportedEpochMilliseconds(now)) {
@@ -148,7 +152,7 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
         setTime(utc.time);
         setOffset(DEFAULT_OFFSET);
         applyConversion({ mode, date: utc.date, time: utc.time, offset: DEFAULT_OFFSET });
-    }, [applyConversion, clearResult, mode, requestFocus, unit]);
+    }, [applyConversion, clearResult, measurement, mode, requestFocus, unit]);
 
     const handleModeChange = useCallback((value: Mode) => {
         setMode(value);
@@ -197,7 +201,7 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
                     date and time with an explicit UTC offset to a Unix timestamp. Nothing is converted until you select
                     Convert or Use now.
                 </p>
-                <form noValidate onSubmit={handleSubmit} className="space-y-4">
+                <form noValidate onChangeCapture={measurement.interact} onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2 sm:max-w-xs">
                         <label htmlFor="timestamp-mode" className="text-sm text-[var(--text-muted)]">
                             Conversion mode

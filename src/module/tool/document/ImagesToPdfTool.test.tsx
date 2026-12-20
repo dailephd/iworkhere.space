@@ -48,7 +48,7 @@ it("adds additional batches and intentional duplicates, displays metadata, and u
     expect(document.activeElement?.textContent).toBe("PDF ready"); expect(host.querySelector("a")!.download).toBe("images-to-pdf.pdf");
     await click("Move up image 2: one.png"); expect(host.querySelector("a")).toBeNull(); expect(revokeUrl).toHaveBeenCalledOnce();
     await click("Remove image 3: one.png"); expect(host.querySelectorAll("li")).toHaveLength(2); expect(document.activeElement).toBe(input());
-    expect(work.track.mock.calls).toEqual([["tool_executed", { toolId: "images-to-pdf", slug: "images-to-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
+    expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "images-to-pdf", slug: "images-to-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
 });
 it("rejects count/aggregate limits before decoding, including the accepted 20-image boundary", async () => {
     await select(Array(20).fill(file())); expect(host.querySelectorAll("li")).toHaveLength(20);
@@ -82,16 +82,16 @@ it.each(["move", "remove", "add", "reset", "unmount"])("cancels generation and r
     else if (mutation === "add") await select();
     else if (mutation === "reset") await click("Reset");
     else await act(async () => root.unmount());
-    expect(work.cancel).toHaveBeenCalledOnce(); await act(async () => done(bytes)); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+    expect(work.cancel).toHaveBeenCalledOnce(); await act(async () => done(bytes)); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 it("aborts stale independent verification without adopting a URL", async () => {
     await select(); let done!: () => void; work.verify.mockReturnValueOnce(new Promise<void>(resolve => { done = resolve; })); await submit();
     const signal = work.verify.mock.calls[0][2] as AbortSignal; await click("Reset"); expect(signal.aborted).toBe(true);
-    await act(async () => done()); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+    await act(async () => done()); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 it.each(["worker", "verification"])("bounds %s failures and exposes no download or telemetry", async stage => {
     await select();
     if (stage === "worker") work.start.mockReturnValueOnce({ promise: Promise.reject(new Error("PRIVATE diagnostic")), cancel: work.cancel });
     else work.verify.mockRejectedValueOnce(new Error("PRIVATE diagnostic"));
-    await submit(); expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(host.textContent).not.toContain("PRIVATE diagnostic"); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+    await submit(); expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(host.textContent).not.toContain("PRIVATE diagnostic"); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });

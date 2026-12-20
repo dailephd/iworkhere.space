@@ -11,7 +11,7 @@ import {
     type UrlCodecErrorCode,
     type UrlCodecMode,
 } from "./urlCodec";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 const slug = "url-encoder-decoder";
 
@@ -26,6 +26,7 @@ const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
 const EMPTY_INPUT_MESSAGE = "Enter text to convert.";
 
 export function UrlCodecTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
     const [mode, setMode] = useState<UrlCodecMode>("component");
@@ -55,6 +56,7 @@ export function UrlCodecTool({ toolId }: ToolComponentProp): React.ReactElement 
     }, [clearResult]);
 
     const handleConvert = useCallback((action: UrlCodecAction) => {
+        measurement.interact();
         invalidateCopy();
         setNotice(null);
         if (input === "") {
@@ -70,9 +72,10 @@ export function UrlCodecTool({ toolId }: ToolComponentProp): React.ReactElement 
             return;
         }
         setError(null);
+        measurement.attempt();
         setOutput(result.value);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [input, mode, toolId, invalidateCopy]);
+        measurement.succeed();
+    }, [input, mode, measurement, invalidateCopy]);
 
     const handleCopy = useCallback(() => {
         if (!output) return;
@@ -103,7 +106,7 @@ export function UrlCodecTool({ toolId }: ToolComponentProp): React.ReactElement 
                 <select
                     id="url-mode"
                     value={mode}
-                    onChange={(e) => handleModeChange(e.target.value as UrlCodecMode)}
+                    onChange={(e) => { measurement.interact(); handleModeChange(e.target.value as UrlCodecMode); }}
                     className="tool-control"
                 >
                     <option value="component">Component</option>
@@ -120,7 +123,7 @@ export function UrlCodecTool({ toolId }: ToolComponentProp): React.ReactElement 
                         id="url-input"
                         ref={inputRef}
                         value={input}
-                        onChange={(e) => handleInputChange(e.target.value)}
+                        onChange={(e) => { measurement.interact(); handleInputChange(e.target.value); }}
                         placeholder="Enter text or percent-encoded text here..."
                         spellCheck={false}
                         autoComplete="off"

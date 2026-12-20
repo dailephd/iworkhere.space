@@ -1,5 +1,11 @@
 # TESTING
 
+The telemetry browser lane exercises the privacy preference across document
+reloads and distinguishes canonical route transitions from calculator query
+updates. The isolated PostgreSQL 17 observability smoke tests versioned
+ingestion, traffic filters, legacy compatibility, atomic migration replay and
+the existing rollup and retention invariants with synthetic data.
+
 ## v0.6.1 M6 test reliability, coverage and verification integrity
 
 ### Waits
@@ -9,6 +15,13 @@ A browser journey that types or chooses files first calls `waitForHydration`
 results, but input made before React attaches is ignored. A journey that starts
 load-dependent work waits for the application's own completion signal, bounded by
 the test timeout. Do not add retries, sleeps or a larger global timeout.
+
+Image Resizer and Images to PDF keep their file inputs disabled until their
+own React controls hydrate. Use `waitForFileInput` before automating selection
+on these routes because `setInputFiles` can act on a disabled input. The guide
+suite holds the client scripts to verify the initial disabled state, then uses
+the native file chooser to verify keyboard access, invalid-file recovery and
+successful selection after hydration.
 
 ### Modifier-clicked new tabs (CI-R1, DEF-21)
 
@@ -235,9 +248,12 @@ other external provider. Every Playwright test runs inside two boundaries:
   that reaches a local sentinel, refused HTTP, HTTPS, image and `fetch`
   attempts, an unisolated manual context, pages, popups and navigations, a
   conflicting broad `continue()` route, per-lane loader tables, lane resolution,
-  and a served-identity mismatch. It also checks that all 40 tools render the
-  AdSense double exactly where eligible and that the 22 ineligible tools never
-  observe the loader across history, reload and fresh documents.
+  and a served-identity mismatch. It checks all 45 tool routes against the
+  AdSense and TinyAdz inventories, covers the ordinary non-tool route families,
+  and records rendered tool instructions and guide topics. The AdSense
+  eligibility spec uses a synthetic Calculator value to verify same-document
+  loader access and exercises four eligibility transitions, including an
+  online service-worker navigation and same-path query and hash changes.
 - **Not covered.** Requests a service worker makes itself may bypass Playwright
   context routes; they still go through the network boundary. Docker-dependent lanes
   (`test:support-e2e` database journeys, Reporting `test:permissions`) need a
@@ -275,9 +291,14 @@ runtime smokes. The M2 rules below still apply, with these additions:
 ## v0.6.1 M2 response security headers (DEF-02)
 
 Owners: `test/e2e/security-headers.spec.ts` (public app),
-`dashboard/script/runtimeSmoke.ts` (`npm run test:runtime`) and
-`reporting/script/runtimeSmoke.ts` (`npm run test:runtime`). Expected values
+`dashboard/script/runtimeSmoke.ts` (`npm --prefix dashboard run test:runtime`) and
+`reporting/script/runtimeSmoke.ts` (`npm --prefix reporting run test:runtime`). Expected values
 are written independently of the `next.config.ts` files.
+
+Run `npm run test:security` for the focused Public, Dashboard, and Reporting
+security suites. Each suite writes its standard Vitest reports under its own
+`test-report` directory. The separate real PostgreSQL permission checks,
+runtime smoke tests, and browser isolation gates still apply.
 
 - **Header surface.** These responses are checked:
   - pages, 404s and a 308 redirect
@@ -1295,8 +1316,10 @@ identity-only events.
 
 ## Current-inventory expectations
 
-Browser release guards state the inventory independently of the registry: 40
-tools and 58 sitemap URLs (v0.8.0; v0.7.0 had 35 and 53, after 34 and 52 at its B3, 33 and 51 at B2 and 31 and 49 at B1; v0.6.x shipped 30 and 48). When the catalog changes, update every such guard,
+The v0.9.0 registry and browser release guards cover the current inventory of
+45 tools; the sitemap contract comprises 64 canonical URLs. Historical counts:
+v0.8.0 had 40 tools and 58 URLs; v0.7.0 had 35 and 53, after 34 and 52 at its
+B3, 33 and 51 at B2 and 31 and 49 at B1; v0.6.x shipped 30 and 48. When the catalog changes, update every such guard,
 including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.
@@ -1412,3 +1435,24 @@ served Background Remover worker with its admitted size and digest, with
 no dependency on a generated host asset.
 
 Historical first failures remain part of the acceptance record. R1 corrected the Background Remover picker and module-worker intent, MP4 engine entry binding and the Currency browser fetch receiver. R2 replaced the emitted classic bootstrap with the prepared native module. R3 repaired isolated Currency fixtures and diagnostic correlation, catalog and presentation expectations, hydration barriers and telemetry assertions. OCR has isolated deadline and native cancellation proof. Two subsequent default-off Windows desktop Chromium cases on the same retained build used a debugger pause at the native recognition call and a same-origin HTTP 200 response with a partial core-script body. The unchanged deadlines produced safe errors, one worker termination each and successful fresh attempts. These focused registrations are separate from the B3 counts. The response-body case requires the isolated loopback fixture and skips when it is absent. Exact embedded WASM byte corruption and vendor-diagnostic canary coverage remain unverified.
+
+## Producer measurement acceptance
+
+Run `npm run test:e2e:telemetry` against the isolated production build. Its
+headless browser captures the actual version 2 requests before they reach durable
+persistence. Exercise registry-backed openings, deliberate inputs, explicit
+processing and verified downloads, along with route and preference behavior.
+For asynchronous owners, use the existing family tests to exercise result
+invalidation, cancellation, stale work and failure without changing the
+processing contract. Run the native container gate after Public runtime changes.
+## Reporting v2 acceptance
+
+`npm --prefix reporting run test:permissions` uses a disposable PostgreSQL
+container ID and the actual restricted login. It audits the predecessor and
+upgraded roles, tests transaction rollback and compares the seven range
+coverage queries and all 35 range and traffic combinations. The Reporting
+suite tests both authenticated schemas, DTO bounds, and provider isolation.
+The isolated runtime test can use the same container with
+`REPORTING_RUNTIME_DB_FIXTURE` set to its full ID. It runs the real SDK auth
+and MCP path on loopback with fixture OAuth, the restricted PostgreSQL login,
+and controlled Vercel responses.

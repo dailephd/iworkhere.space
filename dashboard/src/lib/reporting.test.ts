@@ -86,7 +86,7 @@ describe("fixed read-only query boundary", () => {
         expect(query.activity.text).toContain("jsonb_array_elements_text");
         expect(query.evidence.text).toContain("missing AND overdue");
         expect(query.evidence.text).toContain("NOT EXISTS");
-        expect(query.evidence.text).toContain("interval '90 days'");
+        expect(query.evidence.text).toContain("interval '2160 hours'");
         expect(query.evidence.text).toContain("interval '3 hours 15 minutes'");
         expect(query.evidence.parameter).toEqual([now.toISOString(), "2026-10-01T00:00:00.000Z"]);
     });

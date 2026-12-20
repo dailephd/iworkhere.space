@@ -44,12 +44,15 @@ describe("Image Resizer local lifecycle and telemetry", () => {
         await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();
     });
 
-    it("emits exactly one metadata-free event per successful resize and never opens or writes queries", async () => {
+    it("emits one metadata-free attempt and success per successful resize and never opens or writes queries", async () => {
         expect(operation.track).not.toHaveBeenCalled();
         await select(); await submit(); await submit();
         expect(operation.track.mock.calls).toEqual([
-            ["tool_executed", { toolId: "image-resizer", slug: "image-resizer" }],
-            ["tool_executed", { toolId: "image-resizer", slug: "image-resizer" }],
+            ["tool_interacted", { toolId: "image-resizer", slug: "image-resizer" }],
+            ["tool_execution_attempted", { toolId: "image-resizer", slug: "image-resizer" }],
+            ["tool_execution_succeeded", { toolId: "image-resizer", slug: "image-resizer" }],
+            ["tool_execution_attempted", { toolId: "image-resizer", slug: "image-resizer" }],
+            ["tool_execution_succeeded", { toolId: "image-resizer", slug: "image-resizer" }],
         ]);
         expect(setQuery).not.toHaveBeenCalled();
         expect(revokeUrl).toHaveBeenCalledWith("blob:local-2");
@@ -64,7 +67,7 @@ describe("Image Resizer local lifecycle and telemetry", () => {
         await act(async () => complete({ width: 80, height: 60 }));
         expect(host.querySelector("img")).toBeNull();
         expect(createUrl).not.toHaveBeenCalled();
-        expect(operation.track).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls).toEqual([["tool_interacted", { toolId: "image-resizer", slug: "image-resizer" }]]);
         expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.value).toBe("");
     });
 
@@ -83,11 +86,15 @@ describe("Image Resizer local lifecycle and telemetry", () => {
         expect(host.textContent).not.toContain("fixed quality of 92");
     });
 
-    it("keeps unexpected browser operation failures recoverable without telemetry or query writes", async () => {
+    it("keeps failures recoverable and records only their identity", async () => {
         await select(); operation.resize.mockRejectedValueOnce(new Error("private browser details")); await submit();
         expect(host.querySelector('[role="alert"]')?.textContent).toContain("unexpected browser error occurred while resizing");
         expect(host.textContent).not.toContain("private browser details");
-        expect(operation.track).not.toHaveBeenCalled(); expect(setQuery).not.toHaveBeenCalled();
+        expect(operation.track.mock.calls).toEqual([
+            ["tool_interacted", { toolId: "image-resizer", slug: "image-resizer" }],
+            ["tool_execution_attempted", { toolId: "image-resizer", slug: "image-resizer" }],
+            ["tool_execution_failed", { toolId: "image-resizer", slug: "image-resizer" }],
+        ]); expect(setQuery).not.toHaveBeenCalled();
         expect(createUrl).toHaveBeenCalledTimes(1);
     });
 });

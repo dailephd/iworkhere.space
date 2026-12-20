@@ -17,10 +17,17 @@ export async function collectWindow(window: CollectionWindow, database: Collecto
     const run=randomUUID();
     await database.begin(run,window);
     let result: WindowResult;
+    let unavailableReason = "source_unavailable";
     try {
         const [logs,counter]=await Promise.allSettled([provider.logs(window),provider.counts(window)]);
         let counts:Map<string,number> | null=null;
-        if(counter.status==="fulfilled") { try{counts=invocationCount(counter.value,window);}catch{/* Still retain valid log evidence. */} }
+        const truncated = (error: unknown) => error instanceof Error && error.message === "source_truncated";
+        if ([logs,counter].some(source => source.status === "rejected" && truncated(source.reason))) unavailableReason = "source_truncated";
+        if (counter.status === "fulfilled") {
+            try { counts = invocationCount(counter.value, window); }
+            catch (error) { if (truncated(error)) unavailableReason = "source_truncated"; }
+        }
+        if (logs.status === "rejected" && counts === null) throw new Error(unavailableReason);
         const observedAt=clock().toISOString();
         try {
             result=reconcileWindow(window,observedAt,logs.status==="fulfilled"?logs.value:"",counts??new Map());
@@ -33,13 +40,12 @@ export async function collectWindow(window: CollectionWindow, database: Collecto
             result.reason="invalid_record";
         }
         if(logs.status!=="fulfilled" || counts===null) {
-            const truncated=[logs,counter].some(source=>source.status==="rejected"
-                && source.reason instanceof Error && source.reason.message==="source_truncated");
-            result.outcome="partial";result.reason=truncated ? "source_truncated" : "source_unavailable";
+            result.outcome="partial";result.reason=unavailableReason === "source_truncated" ? "source_truncated" : "source_unavailable";
             if(counts===null) { result.independentRequestCount=null;result.independentFailureCount=0;result.independentMaintenanceFailureCount=0; }
         }
     } catch(error) {
-        const reason=error instanceof Error && error.message==="source_truncated" ? "source_truncated" : "source_unavailable";
+        const reason=unavailableReason === "source_truncated" || (error instanceof Error && error.message === "source_truncated")
+            ? "source_truncated" : "source_unavailable";
         await database.finish(run,window,null,reason);
         return "failed";
     }

@@ -59,7 +59,7 @@ it("does not generate on mount or while editing options", async () => {
     const spy = vi.spyOn(globalThis.crypto, "getRandomValues");
     await setLength("30"); await toggle("symbol");
     expect(spy).not.toHaveBeenCalled(); expect(output().value).toBe("");
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("generates a masked password only on explicit action and reports success", async () => {
@@ -71,7 +71,7 @@ it("generates a masked password only on explicit action and reports success", as
     expect(statusText()).toContain("hidden"); expect(alertText()).toBe("");
     expect(button("Show")).toHaveProperty("disabled", false);
     expect(button("Copy password")).toHaveProperty("disabled", false);
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", IDENTITY]]);
 });
 
 it("shows and hides explicitly and masks again after each new generation", async () => {
@@ -98,7 +98,7 @@ it.each([["7"], ["129"], ["8.5"], [""], ["1e2"], ["-20"], ["0"], ["abc"]])("reje
     expect(output().value).toBe(""); expect(host.querySelector('[role="alert"] [data-tone="error"]')).not.toBeNull();
     expect(lengthInput().getAttribute("aria-invalid")).toBe("true");
     expect(button("Copy password")).toHaveProperty("disabled", true);
-    expect(obs.trackEvent.mock.calls).toHaveLength(1);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toHaveLength(1);
 });
 
 it("requires at least one character class", async () => {
@@ -115,7 +115,7 @@ it("reports unavailable secure randomness without falling back or producing outp
     await click("Generate password");
     expect(alertText()).toBe("Secure password generation is unavailable in this browser.");
     expect(output().value).toBe(""); expect(random).not.toHaveBeenCalled();
-    expect(obs.trackEvent).not.toHaveBeenCalled();
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });
 
 it("clears the result, visibility and copied state when any option changes", async () => {
@@ -133,7 +133,7 @@ it("copies exactly the generated password and tracks identity only", async () =>
     await click("Copy password");
     expect(writeText).toHaveBeenCalledTimes(1); expect(writeText).toHaveBeenCalledWith(value);
     expect(button("Copied!")).toBeDefined(); expect(statusText()).toBe("Password copied to the clipboard.");
-    expect(obs.trackEvent.mock.calls).toEqual([["tool_executed", IDENTITY], ["tool_result_copied", IDENTITY]]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", IDENTITY], ["tool_result_copied", IDENTITY]]);
 });
 
 it("never auto-copies", async () => {
@@ -151,7 +151,7 @@ it("reports a clipboard failure visibly without exposing the password", async ()
     expect(obs.captureError).toHaveBeenCalledWith(expect.any(Error), { toolId: "password-generator", boundary: "PasswordGeneratorTool.handleCopy" });
     expect(obs.captureError.mock.calls[0][0].message).toBe("Clipboard write failed");
     expect(everythingObserved()).not.toContain(value);
-    expect(obs.trackEvent.mock.calls.map(call => call[0])).toEqual(["tool_executed"]);
+    expect(obs.trackEvent.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied").map(call => call[0])).toEqual(["tool_execution_succeeded"]);
 });
 
 it("does not copy without a result", async () => {

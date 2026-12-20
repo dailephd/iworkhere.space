@@ -28,11 +28,11 @@ it("enables only after inspection and exposes actual size/savings, PDF download 
     expect(action().disabled).toBe(true); await select(); expect(action().disabled).toBe(false); await submit();
     expect(host.textContent).toContain("100 B"); expect(host.textContent).toContain("60 B"); expect(host.textContent).toContain("40 bytes"); expect(host.textContent).toContain("40.00%");
     const link = host.querySelector('a')!; expect(link.download).toBe("PRIVATE-compressed.pdf"); expect(link.href).toBe("blob:result"); expect(createUrl.mock.calls[0][0].type).toBe("application/pdf");
-    expect(document.activeElement?.textContent).toBe("Smaller PDF ready"); expect(work.track.mock.calls).toEqual([["tool_executed", { toolId: "compress-pdf", slug: "compress-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
+    expect(document.activeElement?.textContent).toBe("Smaller PDF ready"); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([["tool_execution_succeeded", { toolId: "compress-pdf", slug: "compress-pdf" }]]); expect(setQuery).not.toHaveBeenCalled();
 });
 it("announces neutral no reduction with no URL/download/telemetry and retains source", async () => {
     work.compress.mockResolvedValue({ status: "no-reduction" }); await select(); await submit();
-    expect(document.activeElement?.textContent).toBe("NO REDUCTION ACHIEVED"); expect(host.querySelector('[role="alert"]')).toBeNull(); expect(host.querySelector('a')).toBeNull(); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled(); expect(action().disabled).toBe(false); expect(host.textContent).toContain("PRIVATE.pdf"); await reset(); expect(host.textContent).not.toContain("NO REDUCTION ACHIEVED"); expect(document.activeElement).toBe(input());
+    expect(document.activeElement?.textContent).toBe("NO REDUCTION ACHIEVED"); expect(host.querySelector('[role="alert"]')).toBeNull(); expect(host.querySelector('a')).toBeNull(); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(action().disabled).toBe(false); expect(host.textContent).toContain("PRIVATE.pdf"); await reset(); expect(host.textContent).not.toContain("NO REDUCTION ACHIEVED"); expect(document.activeElement).toBe(input());
 });
 it.each(["source", "reset", "unmount", "new-compression"])("revokes successful result on %s", async mutation => {
     await select(); await submit();
@@ -44,7 +44,7 @@ it.each(["source", "reset", "unmount"])("cancels pending work and ignores stale 
         await select(); let done!: (value: CompressPdfOutcome) => void; work.compress.mockReturnValueOnce(new Promise(resolve => { done = resolve; })); await submit();
         const signal = work.compress.mock.calls.at(-1)![1] as AbortSignal; expect(action().disabled).toBe(true); expect(host.querySelector('[role="status"]')!.textContent).toContain("Compressing");
         if (mutation === "source") await select(); else if (mutation === "reset") await reset(); else await act(async () => root.unmount());
-        expect(signal.aborted).toBe(true); await act(async () => done(output)); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled(); expect(host.textContent).not.toContain("NO REDUCTION ACHIEVED");
+        expect(signal.aborted).toBe(true); await act(async () => done(output)); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]); expect(host.textContent).not.toContain("NO REDUCTION ACHIEVED");
         if (mutation === "unmount") break;
     }
 });
@@ -56,5 +56,5 @@ it.each(["encrypted", "malformed", "signature", "source-limit", "page-limit"] as
     work.inspect.mockRejectedValueOnce(new PdfFileError(category)); await select(); expect(action().disabled).toBe(true); expect(document.activeElement).toBe(host.querySelector('[role="alert"]')); expect(createUrl).not.toHaveBeenCalled();
 });
 it.each([new CompressPdfVerificationError(), new Error("private pointer /input.pdf")])("keeps source on bounded operation failure", async failure => {
-    await select(); work.compress.mockRejectedValueOnce(failure); await submit(); expect(document.activeElement).toBe(host.querySelector('[role="alert"]')); expect(host.textContent).not.toContain("private pointer"); expect(host.textContent).toContain("PRIVATE.pdf"); expect(action().disabled).toBe(false); expect(createUrl).not.toHaveBeenCalled(); expect(work.track).not.toHaveBeenCalled();
+    await select(); work.compress.mockRejectedValueOnce(failure); await submit(); expect(document.activeElement).toBe(host.querySelector('[role="alert"]')); expect(host.textContent).not.toContain("private pointer"); expect(host.textContent).toContain("PRIVATE.pdf"); expect(action().disabled).toBe(false); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
 });

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatPdfBytes, MAX_OUTPUT_IMAGES_PER_OPERATION } from "./pdfFile";
 import { inspectPdfFile, type PdfFileInspection } from "./pdfFile.client";
 import { parsePageSelection } from "./pageSelection";
@@ -15,6 +15,7 @@ const INPUT = "tool-control";
 const SECONDARY = "tool-action-secondary";
 
 export function PdfToImageTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "pdf-to-image");
     const [source, setSource] = useState<PdfToImageSource | null>(null);
     const [expression, setExpression] = useState("");
     const [format, setFormat] = useState<PdfImageFormat>("png");
@@ -60,9 +61,11 @@ export function PdfToImageTool({ toolId }: ToolComponentProp) {
     const valid = !!source && parsed.ok && validPdfToImageOption(option);
     async function convert(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (!source || !valid || !parsed.ok || selecting || processing || controller.current) return;
         invalidate(); const token = generation.current, abort = new AbortController(); controller.current = abort; setProcessing(true);
         const created: string[] = [];
+        measurement.attempt();
         try {
             const output = await convertPdfToImages(source.bytes, parsed.page, option, abort.signal);
             if (token !== generation.current || abort.signal.aborted) return;
@@ -70,13 +73,16 @@ export function PdfToImageTool({ toolId }: ToolComponentProp) {
                 const url = URL.createObjectURL(value.blob); created.push(url);
                 return { pageNumber: value.pageNumber, format: value.format, width: value.width, height: value.height, size: value.blob.size, url, filename: pdfToImageFilename(source.file.name, value.pageNumber, value.format) };
             });
-            resultUrl.current = created; setResult(outcome); trackEvent("tool_executed", { toolId, slug: "pdf-to-image" });
+            resultUrl.current = created; setResult(outcome); measurement.succeed();
         } catch (failure) {
             for (const url of created) URL.revokeObjectURL(url);
-            if (token === generation.current && !abort.signal.aborted) setError(pdfToImageErrorMessage(failure));
+            if (token === generation.current && !abort.signal.aborted) {
+                measurement.fail();
+                setError(pdfToImageErrorMessage(failure));
+            }
         } finally { if (token === generation.current) { controller.current = null; setProcessing(false); } }
     }
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">Your PDF is processed locally in your browser. Page images are not uploaded.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="pdf-image-source-title">
             <h2 id="pdf-image-source-title" className="tool-heading">Source PDF</h2>
@@ -109,7 +115,7 @@ export function PdfToImageTool({ toolId }: ToolComponentProp) {
         {result.length > 0 && <ToolSurface kind="result" aria-labelledby="pdf-image-result-title">
             <h2 id="pdf-image-result-title" ref={resultHeading} tabIndex={-1} className="font-semibold">Page images ready</h2>
             <p role="status">{result.length === 1 ? "1 image verified" : `${result.length} images verified`}. Download {result.length === 1 ? "the image" : "each image individually"}.</p>
-            <ol className="space-y-4">{result.map(value => <li key={value.pageNumber} className="min-w-0 space-y-2"><p className="break-all">{value.filename}</p><p>Page {value.pageNumber} · {value.format === "jpeg" ? "JPG" : "PNG"} · {value.width} × {value.height} px · {formatPdfBytes(value.size)}</p><a href={value.url} download={value.filename} className="tool-action-primary">Download page {value.pageNumber}</a></li>)}</ol>
+            <ol className="space-y-4">{result.map(value => <li key={value.pageNumber} className="min-w-0 space-y-2"><p className="break-all">{value.filename}</p><p>Page {value.pageNumber} · {value.format === "jpeg" ? "JPG" : "PNG"} · {value.width} × {value.height} px · {formatPdfBytes(value.size)}</p><a href={value.url} download={value.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current.includes(value.url)) measurement.download(); }} className="tool-action-primary">Download page {value.pageNumber}</a></li>)}</ol>
         </ToolSurface>}
     </div>;
 }

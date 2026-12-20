@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ToolComponentProp } from "../type";
 import { toolSurfaceClassName, ToolSurface } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import { formatPdfBytes, PdfFileError } from "./pdfFile";
 import { inspectPdfFile, type PdfFileInspection } from "./pdfFile.client";
 import { addOrderedFile, moveOrderedFile, removeOrderedFile, type OrderedFileItem } from "./orderedFile";
@@ -16,6 +16,7 @@ const PANEL = toolSurfaceClassName("work", "space-y-4");
 const SECONDARY = "tool-action-secondary";
 
 export function MergePdfTool({ toolId }: ToolComponentProp) {
+    const measurement = useToolMeasurement(toolId, "merge-pdf");
     const [item, setItem] = useState<OrderedFileItem<PdfFileInspection>[]>([]);
     const [result, setResult] = useState<MergePdfResult | null>(null);
     const [selecting, setSelecting] = useState(false);
@@ -79,12 +80,14 @@ export function MergePdfTool({ toolId }: ToolComponentProp) {
     function remove(id: string) { invalidate(); setItem(removeOrderedFile(item, id)); fileInput.current?.focus(); }
     async function merge(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        measurement.interact();
         if (item.length < 2 || selecting || processing || operation.current) return;
         invalidate();
         const token = generation.current;
         const abort = new AbortController(); controller.current = abort;
         setProcessing(true);
         let stage = "processing";
+        measurement.attempt();
         try {
             const work = startMergePdfOperation(item.map(value => value.metadata.bytes)); operation.current = work;
             const bytes = await work.promise;
@@ -96,13 +99,14 @@ export function MergePdfTool({ toolId }: ToolComponentProp) {
             const blob = new Blob([bytes.slice().buffer], { type: "application/pdf" });
             const url = URL.createObjectURL(blob); resultUrl.current = url;
             setResult({ url, filename: mergePdfFilename(item[0].file.name), pageCount: expected.length, size: blob.size });
-            trackEvent("tool_executed", { toolId, slug: "merge-pdf" });
+            measurement.succeed();
         } catch {
             if (token !== generation.current || abort.signal.aborted) return;
+            measurement.fail();
             setError(stage === "verification" ? "The merged PDF could not be independently verified. No download was kept. Try different source PDFs." : "PDF merging could not complete within the browser runtime. Try fewer or smaller PDFs, or reload and try again.");
         } finally { if (token === generation.current) { operation.current = null; controller.current = null; setProcessing(false); } }
     }
-    return <div className="min-w-0 space-y-4">
+    return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">PDF processing stays in your browser. Your PDF is not uploaded for processing.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="merge-source-title">
             <h2 id="merge-source-title" className="tool-heading">Source PDFs</h2>
@@ -131,7 +135,7 @@ export function MergePdfTool({ toolId }: ToolComponentProp) {
         {result && <ToolSurface kind="result" aria-labelledby="merge-result-title">
             <h2 id="merge-result-title" ref={resultHeading} tabIndex={-1} className="font-semibold">Merged PDF ready</h2>
             <p role="status">{result.pageCount} pages · {formatPdfBytes(result.size)}</p>
-            <a href={result.url} download={result.filename} className="tool-action-primary">Download merged PDF</a>
+            <a href={result.url} download={result.filename} onClick={event => { if (!event.defaultPrevented && resultUrl.current === result.url) measurement.download(); }} className="tool-action-primary">Download merged PDF</a>
         </ToolSurface>}
     </div>;
 }

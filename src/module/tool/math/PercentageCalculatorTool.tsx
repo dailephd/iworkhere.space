@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import {
     calculatePercentage,
     type AdjustmentDirection,
@@ -204,6 +204,7 @@ function OperandField({ field, label, value, errorMessage, onChange }: OperandFi
 }
 
 export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     // Query state is deliberately ignored: this tool never reads or writes the page address or storage.
     const [mode, setMode] = useState<PercentageMode>(DEFAULT_MODE);
     const [direction, setDirection] = useState<AdjustmentDirection>(DEFAULT_DIRECTION);
@@ -237,6 +238,7 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
 
     const handleSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        measurement.interact();
         clearResult();
         const calculation = calculatePercentage(buildInput(mode, a, b, direction));
         if (!calculation.ok) {
@@ -244,10 +246,13 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
                 setError({ field: calculation.field, message: fieldMessage(calculation.code, mode, calculation.field) });
                 requestFocus(calculation.field);
             } else {
+                measurement.attempt();
+                measurement.fail();
                 setGeneralError(calculation.code === "unsupported-arithmetic" ? UNSUPPORTED_MESSAGE : OUT_OF_RANGE_MESSAGE);
             }
             return;
         }
+        measurement.attempt();
         setOutcome({
             mode,
             direction,
@@ -256,8 +261,8 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
             rounded: calculation.rounded,
             comparison: calculation.comparison,
         });
-        trackEvent("tool_executed", { toolId, slug });
-    }, [a, b, clearResult, direction, mode, requestFocus, toolId]);
+        measurement.succeed();
+    }, [a, b, clearResult, direction, mode, requestFocus, measurement]);
 
     const handleModeChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
         const next = MODE_LIST.find(item => item.id === event.target.value);
@@ -311,7 +316,7 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
                     Choose a calculation type and enter two values. Results use exact decimal arithmetic and are rounded only
                     for display. Nothing is calculated until you select Calculate.
                 </p>
-                <form noValidate onSubmit={handleSubmit} className="space-y-4">
+                <form noValidate onChangeCapture={measurement.interact} onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="min-w-0 space-y-2">
                             <label htmlFor="percentage-mode" className="text-sm text-[var(--text-muted)]">

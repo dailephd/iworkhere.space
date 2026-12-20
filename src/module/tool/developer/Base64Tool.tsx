@@ -11,7 +11,7 @@ import {
     type Base64Alphabet,
     type Base64ErrorCode,
 } from "./base64Codec";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 const slug = "base64-encoder-decoder";
 
@@ -26,6 +26,7 @@ const EMPTY_INPUT_MESSAGE = "Enter text to convert.";
 const COPY_FAILED_MESSAGE = "Failed to copy to clipboard.";
 
 export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
     const [alphabet, setAlphabet] = useState<Base64Alphabet>("standard");
@@ -55,6 +56,7 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
     }, [clearResult]);
 
     const handleConvert = useCallback((action: "encode" | "decode") => {
+        measurement.interact();
         invalidateCopy();
         setNotice(null);
         if (input === "") {
@@ -72,9 +74,10 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
             return;
         }
         setError(null);
+        measurement.attempt();
         setOutput(result.value);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [input, alphabet, toolId, invalidateCopy]);
+        measurement.succeed();
+    }, [input, alphabet, measurement, invalidateCopy]);
 
     const handleCopy = useCallback(() => {
         if (!output) return;
@@ -102,7 +105,7 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
                 <select
                     id="base64-alphabet"
                     value={alphabet}
-                    onChange={(e) => handleAlphabetChange(e.target.value as Base64Alphabet)}
+                    onChange={(e) => { measurement.interact(); handleAlphabetChange(e.target.value as Base64Alphabet); }}
                     className="tool-control"
                 >
                     <option value="standard">Standard</option>
@@ -119,7 +122,7 @@ export function Base64Tool({ toolId }: ToolComponentProp): React.ReactElement {
                         id="base64-input"
                         ref={inputRef}
                         value={input}
-                        onChange={(e) => handleInputChange(e.target.value)}
+                        onChange={(e) => { measurement.interact(); handleInputChange(e.target.value); }}
                         placeholder="Enter text or Base64 here..."
                         spellCheck={false}
                         autoComplete="off"

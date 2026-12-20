@@ -8,7 +8,7 @@ import { BOUNDARY_HEADER, CANARY_HOST, boundaryLaunchProxy, readBoundaryAttempts
 import { classifyProviderUrl, controlledProviderRequests, createProviderIsolation, installProviderIsolation, laneDoubles, unexpectedProviderRequests } from "./support/providerIsolation";
 import { expectedServedIdentity, readServedIdentity, resolveProviderLane, servedIdentityMismatch, type ProviderLane, type ProviderLaneId, type VariableMap } from "./support/providerLane";
 import { TURNSTILE_WIDGET_SCRIPT } from "./support/turnstileWidget";
-import { AD_INELIGIBLE_TOOL_SLUG, EXPECTED_COUNT, TOOL_SLUG } from "../acceptance/inventory";
+import { AD_INELIGIBLE_TOOL_SLUG, EXPECTED_COUNT, PUBLIC_PATH, TOOL_SLUG } from "../acceptance/inventory";
 
 /*
  * v0.6.1 M2-R2 (DEF-28): executable negative and positive controls for the E2E provider isolation
@@ -380,12 +380,13 @@ test("the lane's controlled loaders genuinely execute only where the lane render
     expect(controlled.filter(provider => provider === "tinyadz").length > 0).toBe(lane.tinyAdz);
 });
 
-test("all forty tools: the twenty-two denied tools never load AdSense, the rest load only the controlled double", async ({ page, request, providerIsolation }) => {
+test("all registered tools render only their permitted controlled advertising", async ({ page, request, providerIsolation }, testInfo) => {
     test.setTimeout(150_000);
     const lane = providerIsolation.lane;
     const tools = await toolPath(request);
     expect([...tools].sort()).toEqual(TOOL_SLUG.map(slug => `/tool/${slug}`).sort());
     const denied = TOOL_DENIED.map(slug => `/tool/${slug}`);
+    const evidence = [];
     expect(new Set(denied).size).toBe(EXPECTED_COUNT.adIneligibleTool);
     for (const path of denied) expect(tools).toContain(path);
     for (const path of tools) {
@@ -397,12 +398,40 @@ test("all forty tools: the twenty-two denied tools never load AdSense, the rest 
         const renders = lane.adsense && !denied.includes(path);
         await expect(page.locator("ins.adsbygoogle"), path).toHaveCount(renders ? 2 : 0);
         await expect(page.locator('script[src*="adsbygoogle.js"]'), path).toHaveCount(renders ? 1 : 0);
+        expect(await doubleCount(page, "tinyadz"), path).toBe(0);
+        await expect(page.locator(".ta-ad-container"), path).toHaveCount(0);
         if (renders) await expect.poll(() => doubleCount(page, "adsense"), path).toBe(1);
         else expect(await doubleCount(page, "adsense"), path).toBe(0);
         const requested = providerIsolation.record.slice(start).filter(entry => entry.provider === "adsense");
         expect(requested.length > 0, path).toBe(renders);
         expect(requested.every(entry => entry.disposition === "controlled"), path).toBe(true);
+        await expect(page.locator("[data-tool-ui]"), path).toHaveCount(1);
+        const publisher = await page.locator("main").evaluate(main => ({
+            heading: main.querySelector("h1")?.textContent?.trim(),
+            description: document.querySelector('meta[name="description"]')?.getAttribute("content"),
+            instructions: [...main.querySelectorAll("[data-tool-guide] li")].map(item => item.textContent?.trim()),
+            topics: [...main.querySelectorAll("[data-tool-reference] h3")].map(item => item.textContent?.trim()),
+            related: main.querySelectorAll("[data-tool-related] a").length,
+        }));
+        expect(publisher.description, path).toBeTruthy();
+        evidence.push({ path, adSense: renders, tinyAdz: false, ...publisher });
     }
+    await testInfo.attach("tool-advertising-and-publisher-inventory", { body: JSON.stringify(evidence, null, 2), contentType: "application/json" });
+});
+
+test("non-tool publisher routes compose only their permitted catalog advertising", async ({ request, providerIsolation }, testInfo) => {
+    const rows = [];
+    for (const path of PUBLIC_PATH.filter(value => !value.startsWith("/tool/"))) {
+        const response = await request.get(path), html = await response.text();
+        expect(response.status(), path).toBe(200);
+        expect(html, path).not.toContain("adsbygoogle.js");
+        expect(html, path).not.toContain("data-ad-slot=");
+        const tinyCandidate = path === "/" || path === "/discover" || path.startsWith("/category/");
+        if (!tinyCandidate) expect(html, path).not.toContain("ta-ad-container");
+        rows.push({ path, status: response.status(), adSense: false, tinyCandidate, lane: providerIsolation.lane.id,
+            title: /<title>([^<]+)<\/title>/.exec(html)?.[1], description: /<meta name="description" content="([^"]+)"/.exec(html)?.[1] });
+    }
+    await testInfo.attach("non-tool-publisher-inventory", { body: JSON.stringify(rows, null, 2), contentType: "application/json" });
 });
 
 test("denied tools stay unobserved across history, reload and a fresh document after an eligible page", async ({ page, providerIsolation }) => {

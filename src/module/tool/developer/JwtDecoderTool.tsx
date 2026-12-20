@@ -6,7 +6,7 @@ import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 import { useClipboardResult } from "@/component/tool/useClipboardResult";
 import { decodeJwt, type JwtDecoded, type JwtErrorCode } from "./jwtDecode";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 
 const slug = "jwt-decoder";
 
@@ -28,6 +28,7 @@ const VERIFICATION_WARNING = "Decoded only. Signature, issuer, expiration and cl
 type CopiedPart = "header" | "payload";
 
 export function JwtDecoderTool({ toolId }: ToolComponentProp): React.ReactElement {
+    const measurement = useToolMeasurement(toolId, slug);
     const [input, setInput] = useState("");
     const [decoded, setDecoded] = useState<JwtDecoded | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -52,6 +53,7 @@ export function JwtDecoderTool({ toolId }: ToolComponentProp): React.ReactElemen
     }, [clearResult]);
 
     const handleDecode = useCallback(() => {
+        measurement.interact();
         clearResult();
         if (input === "") {
             setNotice(EMPTY_INPUT_MESSAGE);
@@ -62,9 +64,10 @@ export function JwtDecoderTool({ toolId }: ToolComponentProp): React.ReactElemen
             setError(JWT_ERROR_MESSAGE[result.code]);
             return;
         }
+        measurement.attempt();
         setDecoded(result.value);
-        trackEvent("tool_executed", { toolId, slug });
-    }, [input, toolId, clearResult]);
+        measurement.succeed();
+    }, [input, measurement, clearResult]);
 
     const handleCopy = useCallback((part: CopiedPart) => {
         if (!decoded) {
@@ -96,7 +99,7 @@ export function JwtDecoderTool({ toolId }: ToolComponentProp): React.ReactElemen
                     id="jwt-input"
                     ref={inputRef}
                     value={input}
-                    onChange={(e) => handleInputChange(e.target.value)}
+                    onChange={(e) => { measurement.interact(); handleInputChange(e.target.value); }}
                     placeholder="Paste a compact JWT here..."
                     spellCheck={false}
                     autoComplete="off"

@@ -2,13 +2,14 @@
 
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { toolSurfaceClassName } from "@/component/tool/ToolSurface";
-import { trackEvent } from "@/module/observability";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
 import type { ToolComponentProp } from "../type";
 import { startMp4Operation, type Mp4Operation } from "./mp4ToMp3.client";
 import { normalizeMp3Progress, safeMp3Message, validateMp4Size, type Mp4FailureCode } from "./mp4ToMp3";
 
 export function Mp4ToMp3Tool({ toolId }: ToolComponentProp): React.JSX.Element {
     const descriptionId = useId();
+    const measurement = useToolMeasurement(toolId, "mp4-to-mp3");
     const picker = useRef<HTMLInputElement>(null);
     const active = useRef<Mp4Operation | null>(null);
     const sequence = useRef(0);
@@ -45,6 +46,7 @@ export function Mp4ToMp3Tool({ toolId }: ToolComponentProp): React.JSX.Element {
     function select(event: ChangeEvent<HTMLInputElement>) {
         const files = event.currentTarget.files;
         if (!files?.length) return;
+        measurement.interact();
         invalidate();
         const file = files.length === 1 ? files[0] : null;
         if (!file) {
@@ -63,12 +65,19 @@ export function Mp4ToMp3Tool({ toolId }: ToolComponentProp): React.JSX.Element {
 
     function convert() {
         if (!source || active.current) return;
+        measurement.interact();
         invalidate();
         const expected = generation.current;
         setBusy(true);
+        let admitted = false;
         const handle = startMp4Operation({
             file: source,
             id: ++sequence.current,
+            onAdmitted() {
+                if (generation.current !== expected || admitted) return;
+                admitted = true;
+                measurement.attempt();
+            },
             onProgress(fraction) {
                 if (generation.current === expected && active.current === handle) {
                     setProgress(previous => normalizeMp3Progress(previous, fraction));
@@ -83,6 +92,7 @@ export function Mp4ToMp3Tool({ toolId }: ToolComponentProp): React.JSX.Element {
             setProgress(null);
             if (!outcome.ok) {
                 setError(outcome.code);
+                if (admitted) measurement.fail();
                 return;
             }
             try {
@@ -91,14 +101,16 @@ export function Mp4ToMp3Tool({ toolId }: ToolComponentProp): React.JSX.Element {
                 setDownload({ url, channels: outcome.value.encoding.channels });
             } catch {
                 setError("download-unavailable");
+                if (admitted) measurement.fail();
                 return;
             }
-            trackEvent("tool_executed", { toolId, slug: "mp4-to-mp3" });
+            if (admitted) measurement.succeed();
         }, () => {
             if (generation.current !== expected || active.current !== handle) return;
             active.current = null;
             setBusy(false);
             setProgress(null);
+            if (admitted) measurement.fail();
         });
     }
 
@@ -150,7 +162,9 @@ export function Mp4ToMp3Tool({ toolId }: ToolComponentProp): React.JSX.Element {
             {download && <section className={toolSurfaceClassName("result")} aria-label="Verified MP3 result">
                 <h2 className="tool-heading">Conversion complete</h2>
                 <p className="text-sm">{download.channels === 1 ? "Mono" : "Stereo"} MP3 at 44.1 kHz, 192 kb/s.</p>
-                <a className="tool-action-primary" href={download.url} download="converted.mp3">Download MP3</a>
+                <a className="tool-action-primary" href={download.url} download="converted.mp3" onClick={event => {
+                    if (!event.defaultPrevented && resultUrl.current === download.url) measurement.download();
+                }}>Download MP3</a>
             </section>}
         </div>
     );

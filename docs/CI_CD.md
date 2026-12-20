@@ -49,7 +49,11 @@ does not deploy. The dashboard owns a local PostCSS boundary for its plain CSS
 and installs/builds without root `node_modules` or the root Tailwind plugin.
 Root jobs do not compile the dashboard application.
 `.github/workflows/observability-db.yaml` independently runs the isolated
-Postgres 17 schema/rollup/query/role smoke and uploads each complete run directory.
+Postgres 17 schema, rollup, query, and role smoke tests after explicitly pulling
+and inspecting the pinned image. It uploads each complete run directory.
+Only registry throttling during the initial pull permits one attempt from the
+same-digest ECR mirror. The harness uses the image that was acquired and
+preserves its own result.
 The six primary public-app workflows define ten jobs before matrix expansion.
 The dashboard and observability database add one job each. The independent
 Reporting MCP workflow adds verification and isolated PostgreSQL permission

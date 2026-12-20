@@ -146,3 +146,23 @@ The 2026-10-03 rollout is complete. `dashboard.iworkhere.space` resolves to Verc
 ## Support reports (v0.4.2 Batch 1)
 
 Set `SUPPORT_DASHBOARD_DATABASE_URL` as a server-only variable in the dashboard project once the `support` schema and `support_dashboard` role exist (`../database/support/README.md`). Without it the `/support` pages show an unavailable state and the observability dashboard is unaffected. Support reports contain free-text narratives and optional contact addresses, so verify Vercel Authentication → All Deployments before connecting this credential. Not provisioned or verified by the code change.
+
+## Optional Vercel Web Analytics reads
+
+The Dashboard reads aggregated Public analytics only when
+`OBSERVABILITY_VERCEL_ANALYTICS_ENABLED=true` and both
+`OBSERVABILITY_VERCEL_ANALYTICS_TOKEN` and
+`OBSERVABILITY_VERCEL_ANALYTICS_PROJECT_ID` are supplied. Set
+`OBSERVABILITY_VERCEL_ANALYTICS_TEAM_ID` for a team-owned project.
+Use an independently authorized server credential scoped to analytics reads on
+the existing Public project. The disabled state needs no provider credentials.
+Analytics failures remain separate from the Dashboard's Neon data.
+
+The reader uses the seven completed UTC dates for the interval count, daily
+trend and bounded referrer aggregate. All three requests share a five-second
+deadline and each response has a 128 KiB bound. The interval count provides
+provider-reported visitors and page views only when its response confirms the
+requested dates. An unavailable count leaves interval visitors unavailable.
+Seven complete daily buckets can still supply an interval page-view total.
+Sessions remain unavailable. Hosted use requires separately authorized runtime
+configuration and read qualification.

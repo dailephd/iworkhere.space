@@ -51,6 +51,7 @@ beforeEach(async () => {
     makeUrl.mockReset().mockReturnValue("blob:verified-media");
     operations = [];
     mock.start.mockImplementation((input: Mp4ClientInput) => {
+        input.onAdmitted?.();
         const result = Promise.withResolvers<Result>();
         const cancel = vi.fn();
         operations.push({ finish: result.resolve, input, cancel });
@@ -129,7 +130,12 @@ it("D-T13-02 D-T14-09/10 displays harmless file text and assigns only a local re
     expect(link()?.getAttribute("href")).toBe("blob:verified-media");
     expect(link()?.download).toBe("converted.mp3");
     expect(makeUrl).toHaveBeenCalledExactlyOnceWith(result.value.blob);
-    expect(mock.track).toHaveBeenCalledExactlyOnceWith("tool_executed", { toolId: "mp4-to-mp3", slug: "mp4-to-mp3" });
+    const identity = { toolId: "mp4-to-mp3", slug: "mp4-to-mp3" };
+    expect(mock.track.mock.calls).toEqual([
+        ["tool_interacted", identity],
+        ["tool_execution_attempted", identity],
+        ["tool_execution_succeeded", identity],
+    ]);
     link()?.addEventListener("click", event => event.preventDefault());
     await act(async () => { link()?.click(); link()?.click(); });
     expect(link()?.getAttribute("href")).toBe("blob:verified-media");
@@ -181,7 +187,12 @@ it("D-T14-18 hides the local URL exception", async () => {
     await finish(0, success());
     expect(alert()?.textContent).toBe("The MP3 download could not be prepared. Try converting again.");
     expect(link()).toBeNull();
-    expect(mock.track).not.toHaveBeenCalled();
+    const identity = { toolId: "mp4-to-mp3", slug: "mp4-to-mp3" };
+    expect(mock.track.mock.calls).toEqual([
+        ["tool_interacted", identity],
+        ["tool_execution_attempted", identity],
+        ["tool_execution_failed", identity],
+    ]);
 });
 
 it("D-T13-03 D-T14-13/19 recovers from safe failure by explicit retry", async () => {

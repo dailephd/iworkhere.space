@@ -332,7 +332,7 @@ test.describe("HEIC converter", () => {
         await instrument(page);
         await page.goto("/tool/heic-converter"); await waitForHydration(page);
         await select(page);
-        const count = await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_executed ?? 0);
+        const count = await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_execution_succeeded ?? 0);
         await page.evaluate(() => { (window as unknown as InstrumentedWindow).heicControl.hold = true; });
         await page.getByRole("button", { name: "Convert image", exact: true }).click();
         await expect.poll(async () => (await snapshot(page)).held).toBe(1);
@@ -342,7 +342,7 @@ test.describe("HEIC converter", () => {
         await page.evaluate(() => { (window as unknown as InstrumentedWindow).heicControl.release(); });
         await expect(page.getByAltText("Converted image preview")).toHaveCount(0);
         await expect(page.getByAltText("Selected HEIC source preview")).toHaveCount(0);
-        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_executed ?? 0)).toBe(count);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("analytic_event_count") ?? "{}").tool_execution_succeeded ?? 0)).toBe(count);
         await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
     });
 
@@ -382,7 +382,10 @@ test.describe("HEIC converter", () => {
         expect(requests.filter(request => !request.url.startsWith("blob:") && new URL(request.url).origin !== applicationOrigin)).toEqual([]);
         expect(requests.filter(request => request.method === "POST").every(request => request.url.endsWith("/api/log") && !request.body.includes("image/heic") && !request.body.includes("480"))).toBe(true);
         const counter = JSON.parse(storageBefore.local.analytic_event_count ?? "{}");
-        const expectedCounter = { ...counter, tool_executed: (counter.tool_executed ?? 0) + 1 };
+        const expectedCounter = { ...counter };
+        for (const event of ["tool_interacted", "tool_execution_attempted", "tool_execution_succeeded"]) {
+            expectedCounter[event] = (expectedCounter[event] ?? 0) + 1;
+        }
         const storageAfter = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
         expect(storageAfter).toEqual({ ...storageBefore, local: { ...storageBefore.local, analytic_event_count: JSON.stringify(expectedCounter) } });
         expect(JSON.stringify(storageAfter)).not.toContain(marker);

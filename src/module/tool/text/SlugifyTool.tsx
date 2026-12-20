@@ -1,12 +1,17 @@
 "use client";
 
-import { useState, type FunctionComponent } from "react";
+import { useToolMeasurement } from "@/component/tool/useToolMeasurement";
+import { useEffect, useState, type FunctionComponent } from "react";
 import type { ToolComponentProp } from "../type";
 import { ToolSurface } from "@/component/tool/ToolSurface";
 
 export const SlugifyTool: FunctionComponent<ToolComponentProp> = function SlugifyTool() {
+    const measurement = useToolMeasurement("slugify", "slugify");
     const [value, setValue] = useState("");
     const slug = slugify(value);
+    useEffect(() => {
+        if (slug) measurement.ready();
+    }, [measurement, slug]);
 
     return (
         <ToolSurface kind="work" aria-label="Slugify text">
@@ -16,7 +21,7 @@ export const SlugifyTool: FunctionComponent<ToolComponentProp> = function Slugif
             <input
                 id="slugify-input"
                 value={value}
-                onChange={(e) => setValue(e.target.value)}
+                onChange={(e) => { measurement.interact(); setValue(e.target.value); }}
                 placeholder="Enter text"
                 className="tool-control"
             />

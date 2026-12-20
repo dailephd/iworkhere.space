@@ -662,11 +662,14 @@ test("A-E2E04 keeps idle pages worker-free and metadata and filenames inside the
     for (const worker of trace.begun) expect(priorRequests).not.toContain(worker);
     const after = await persistence();
     if (process.env.B3_EXPECT_ENABLED_CONTENT_TELEMETRY === "true") {
-        await expect.poll(() => requests.some(data => data.includes('"event":"tool_executed"') && data.includes('"toolId":"exif-viewer-remover"'))).toBe(true);
+        await expect.poll(() => requests.some(data => data.includes('"event":"tool_execution_succeeded"') && data.includes('"toolId":"exif-viewer-remover"'))).toBe(true);
         expect(after).toEqual(before);
     } else {
         const oldCounter = JSON.parse(before.local.analytic_event_count ?? "{}") as Record<string, number>;
-        const expectedCounter = { ...oldCounter, tool_executed: (oldCounter.tool_executed ?? 0) + 1 };
+        const expectedCounter = { ...oldCounter };
+        for (const event of ["tool_interacted", "tool_calculation_ready", "tool_execution_attempted", "tool_execution_succeeded"]) {
+            expectedCounter[event] = (expectedCounter[event] ?? 0) + 1;
+        }
         expect(after).toEqual({ ...before, local: { ...before.local, analytic_event_count: JSON.stringify(expectedCounter) } });
     }
     expect(new URL(page.url()).search + new URL(page.url()).hash).toBe("");
