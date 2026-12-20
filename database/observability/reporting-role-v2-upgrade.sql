@@ -9,6 +9,8 @@ DO $audit$
 DECLARE
     reader pg_roles%ROWTYPE;
     db oid := (SELECT oid FROM pg_database WHERE datname = current_database());
+    db_owner oid := (SELECT datdba FROM pg_database WHERE oid = db);
+    neon_grantor oid := (SELECT oid FROM pg_roles WHERE rolname = 'cloud_admin');
     health oid := to_regprocedure('observability.health_summary(timestamptz)');
     extension_columns text[] := ARRAY['measurement_version','traffic_class','workflow_id','acquisition_category'];
     spec record;
@@ -22,7 +24,16 @@ BEGIN
        OR reader.rolreplication OR reader.rolinherit OR reader.rolbypassrls THEN
         RAISE EXCEPTION 'Unexpected Reporting role attributes';
     END IF;
-    IF EXISTS (SELECT 1 FROM pg_auth_members WHERE member = reader.oid OR roleid = reader.oid)
+    IF EXISTS (
+        SELECT 1 FROM pg_auth_members m
+        WHERE m.member = reader.oid OR (
+            m.roleid = reader.oid AND (
+                m.member IS DISTINCT FROM db_owner
+                OR m.grantor IS DISTINCT FROM neon_grantor
+                OR NOT m.admin_option OR m.inherit_option OR m.set_option
+            )
+        )
+    )
        OR EXISTS (SELECT 1 FROM pg_shdepend WHERE refclassid = 'pg_authid'::regclass AND refobjid = reader.oid AND deptype = 'o') THEN
         RAISE EXCEPTION 'Unexpected Reporting membership or ownership';
     END IF;

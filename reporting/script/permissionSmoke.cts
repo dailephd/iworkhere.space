@@ -32,7 +32,8 @@ export async function verifyPermissionFixture(database: PermissionFixtureDatabas
         REVOKE CREATE ON SCHEMA public FROM PUBLIC;
         CREATE SCHEMA support; REVOKE ALL ON SCHEMA support FROM PUBLIC;
         CREATE TABLE support.report (body text); REVOKE ALL ON support.report FROM PUBLIC;
-        CREATE SEQUENCE observability.permission_fixture_seq; CREATE ROLE permission_fixture_member;`);
+        CREATE SEQUENCE observability.permission_fixture_seq; CREATE ROLE permission_fixture_member;
+        CREATE ROLE cloud_admin NOLOGIN;`);
     await database.execute(readFileSync(path.join(root, "reporting-role.sql"), "utf8").replaceAll(':"database_name"', '"postgres"'));
     const identity = await database.query({ text: "SELECT current_user AS name", parameter: [] }, true);
     assert.equal(identity[0].name, "observability_reporting");
@@ -117,9 +118,25 @@ export async function verifyPermissionFixture(database: PermissionFixtureDatabas
     await assert.rejects(database.query(smokeQuery[0], true), /42501/);
     await assert.rejects(database.query(smokeQuery[3], true), /42501/);
     check.push("predecessor SQLSTATE 42501 on the final v2 aggregate and coverage queries");
+    // PostgreSQL attributes superuser grants to the bootstrap role. Model Neon's
+    // recorded grantor in the disposable catalog without adding a second membership.
+    const neonMembership = `GRANT observability_reporting TO postgres WITH ADMIN TRUE, INHERIT FALSE, SET FALSE;
+        UPDATE pg_auth_members SET grantor = 'cloud_admin'::regrole
+        WHERE roleid = 'observability_reporting'::regrole AND member = 'postgres'::regrole;`;
+    const revokeNeonMembership = `UPDATE pg_auth_members SET grantor = 'postgres'::regrole
+        WHERE roleid = 'observability_reporting'::regrole AND member = 'postgres'::regrole;
+        REVOKE observability_reporting FROM postgres;`;
     for (const [prepare, undo, error] of [
         ["ALTER TABLE observability.event RENAME COLUMN acquisition_category TO fixture_hidden", "ALTER TABLE observability.event RENAME COLUMN fixture_hidden TO acquisition_category", /Migration 004 Reporting columns/],
         ["GRANT permission_fixture_member TO observability_reporting", "REVOKE permission_fixture_member FROM observability_reporting", /membership or ownership/],
+        [neonMembership.replaceAll("postgres", "permission_fixture_member"),
+            revokeNeonMembership.replace("member = 'postgres'", "member = 'permission_fixture_member'").replace("FROM postgres", "FROM permission_fixture_member"), /membership or ownership/],
+        ["GRANT observability_reporting TO postgres WITH ADMIN TRUE, INHERIT FALSE, SET FALSE",
+            "REVOKE observability_reporting FROM postgres", /membership or ownership/],
+        [neonMembership.replace("INHERIT FALSE", "INHERIT TRUE"), revokeNeonMembership, /membership or ownership/],
+        [neonMembership.replace("SET FALSE", "SET TRUE"), revokeNeonMembership, /membership or ownership/],
+        [neonMembership.replace("ADMIN TRUE", "ADMIN FALSE"), revokeNeonMembership, /membership or ownership/],
+        ["ALTER TABLE support.report OWNER TO observability_reporting", "ALTER TABLE support.report OWNER TO postgres", /membership or ownership/],
         ["GRANT SELECT (referrer_host) ON observability.event TO PUBLIC", "REVOKE SELECT (referrer_host) ON observability.event FROM PUBLIC", /column privileges/],
         ["GRANT SELECT ON observability.error_diagnostic TO observability_reporting", "REVOKE SELECT ON observability.error_diagnostic FROM observability_reporting", /table or sequence privileges/],
     ] as const) {
@@ -135,10 +152,16 @@ export async function verifyPermissionFixture(database: PermissionFixtureDatabas
     assert.deepEqual(await database.query(grantInventory, true), predecessor);
     check.push("post-grant assertion failure rolled back every new column read");
     await database.execute(upgrade);
+    assert.deepEqual(await database.query(grantInventory, true), fresh);
+    check.push("membership-free upgrade applied exactly eight column reads");
+    await database.execute(`REVOKE SELECT (${columns.join(",")}) ON observability.event, observability.daily_event FROM observability_reporting;`);
+    await database.execute(neonMembership);
+    assert.deepEqual(await database.query(grantInventory, true), predecessor);
+    await database.execute(upgrade);
     await database.execute(upgrade);
     assert.deepEqual(await database.query(grantInventory, true), fresh);
     assert.deepEqual(await database.query(roleOid, true), originalOid);
-    check.push("fresh and repeated upgrade inventories agree; eight SELECT columns only; same login role OID");
+    check.push("exact Neon owner membership accepted on initial and repeated upgrade; eight SELECT columns only; same login role OID");
     const parity = await reportingParity(database);
     check.push("35 rows agree with Dashboard and independent scalar oracles; seven coverage/global comparisons");
     return { check, parity, baselineGrantCount: predecessor.length, finalGrantCount: fresh.length, authorizedGrantDelta };

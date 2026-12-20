@@ -119,7 +119,11 @@ upgrade requires its established health-summary access, preserves the role
 identity and connection defaults, and audits both sides of the same transaction
 under the maintenance advisory lock. Run it with psql `ON_ERROR_STOP=1` as the
 database owner. It accepts the complete predecessor or the already compliant
-v2 role. Unexpected privileges, ownership, or membership require operator review.
+v2 role. The upgrade permits a Neon administrative grant of the Reporting role
+to the current database owner by `cloud_admin` only with ADMIN enabled and
+both INHERIT and SET disabled. Outgoing Reporting memberships and all other
+incoming memberships are rejected. Unexpected privileges, ownership, or
+membership require operator review.
 
 The extension adds column-level `SELECT` on `measurement_version`,
 `traffic_class`, `workflow_id`, and `acquisition_category` on each of
