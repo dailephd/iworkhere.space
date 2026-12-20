@@ -149,7 +149,7 @@ Set `SUPPORT_DASHBOARD_DATABASE_URL` as a server-only variable in the dashboard 
 
 ## Optional Vercel Web Analytics reads
 
-The candidate Dashboard reads aggregated Public analytics only when
+The Dashboard reads aggregated Public analytics only when
 `OBSERVABILITY_VERCEL_ANALYTICS_ENABLED=true` and both
 `OBSERVABILITY_VERCEL_ANALYTICS_TOKEN` and
 `OBSERVABILITY_VERCEL_ANALYTICS_PROJECT_ID` are supplied. Set

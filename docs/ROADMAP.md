@@ -4,11 +4,11 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The current application version is `0.9.0` — Advanced Utilities, published and
-deployed on 2026-12-17. It contains 45 tools, eight categories, 13 converters,
-four operational workflows and 64 canonical sitemap URLs. The owner confirmed
-post-release cleanup complete. The owner has prioritized observability and
-advertising review before the [existing-tool upgrade program](#existing-tool-upgrade-program). The next version is v0.10.0 Observability, Visitor Analytics and Advertising Review. Image conversion and photo preparation follow in v0.11.0. All future upgrades are planned, not implemented.
+The application version is `0.10.0` — Observability, Visitor Analytics and
+Advertising Review. It contains 45 tools, eight categories, 13 converters,
+four operational workflows and 64 canonical sitemap URLs. The [existing-tool
+upgrade program](#existing-tool-upgrade-program) continues with Image Conversion
+and Photo Preparation in v0.11.0. Future upgrades remain planned.
 
 Deployment and numbered GitHub Release publication are tracked separately:
 v0.8.0 was published and deployed on 2026-12-14,
@@ -942,7 +942,7 @@ recommendations remain explicitly different evidence classes.
 ### Priority and delivery rationale
 
 Observability and advertising review precede the utility upgrades. The v0.10.0
-candidate distinguishes marked internal activity from ordinary production events.
+measurement contract distinguishes marked internal activity from ordinary production events.
 Historical totals retain their original coverage and unknown provenance.
 Image conversion is the first utility upgrade, followed by animation, documents,
 and text/structured data. Calculation and time retain their strong direct
@@ -1017,7 +1017,7 @@ there does not silently commit the whole candidate table to one release.
 
 ## Version 0.10.0 — Observability, Visitor Analytics and Advertising Review
 
-**Status: planned; next implementation version.**
+**Status: release scope.** Production operation and independent monitoring require separate verification.
 
 ### Goal and selected scope
 
@@ -1695,7 +1695,7 @@ v0.8.0  Converter Utility Expansion (Wave 2) (released 2026-12-14)
         ↓
 v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complete)
         ↓
-v0.10.0 Observability, Visitor Analytics and Advertising Review (planned)
+v0.10.0 Observability, Visitor Analytics and Advertising Review
         ↓
 v0.11.0 Image Conversion and Photo Preparation (planned)
         ↓
@@ -1797,16 +1797,12 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-Current checkpoint (2026-12-18): v0.9.0 is published and deployed, and the owner
-has confirmed cleanup complete. The owner-approved delivery order prioritizes
-v0.10.0 Observability, Visitor Analytics and Advertising Review. Prepare its private plan
-using current bounded repository retrieval. Freeze the traffic attribution,
-measurement/privacy, dashboard/reporting, operational completeness and advertising
-review contracts before implementation. The [45-tool decisions](UTILITY_UPGRADES.md)
+The next planned product version is v0.11.0 Image Conversion and Photo Preparation.
+The [45-tool decisions](UTILITY_UPGRADES.md)
 and [complete research](UTILITY_RESEARCH.md) retain the selected utility scope.
 The broader bidirectional image program is explicitly assigned across v0.11.0,
 v0.12.0 and v0.19.0; it is not reduced to SVG/ICO or an undated qualification list.
-This documentation update does not implement or release any proposed capability.
+Future utility capabilities remain subject to their own implementation and qualification.
 
 Previous checkpoint: v0.8.0 delivered the second converter wave (40 tools,
 seven categories, 58 sitemap URLs) on 2026-12-14. v0.7.0 was published,

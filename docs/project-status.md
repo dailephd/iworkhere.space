@@ -3,6 +3,15 @@
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 
+## v0.10.0 Observability, Visitor Analytics and Advertising Review
+
+The Public application package is `0.10.0`; Dashboard and Reporting retain
+their independent `0.1.0` versions. This release provides versioned traffic
+measurement, shared Dashboard and Reporting aggregation, and an advertising
+eligibility review. See [observability](OBSERVABILITY.md) and the
+[changelog](../CHANGELOG.md). Production migration, deployment, measurement
+cutover and continuous monitoring require separate operational verification.
+
 ## v0.9.0 Advanced Utilities
 
 **Published and deployed 2026-12-17.** [PR #86](https://github.com/dailephd/iworkhere.space/pull/86)
@@ -13,7 +22,7 @@ was published at 20:31:19 UTC. The release Production deployment is
 at the same commit; later documentation commits may advance master without
 changing the numbered release identity.
 
-The public application source package is `0.9.0`. It contains 45 tools, eight
+The v0.9.0 public application source package is `0.9.0`. It contains 45 tools, eight
 categories, 13 converters, 64 canonical sitemap URLs and 27 advertising-ineligible
 tools. The [changelog](../CHANGELOG.md) lists the five new utilities and the
 corrective HEIC replacement. The [testing record](TESTING.md#v090-private-acceptance)
@@ -41,7 +50,7 @@ supersedes the narrow future scope introduced by PR #87. The
 [research companion](UTILITY_RESEARCH.md) distinguish measured additional-task
 demand, parent-task evidence, provisional rankings and selected delivery scope.
 
-On December 18 the owner revised the delivery order. The next version is
+On December 18 the owner revised the delivery order. The next version was
 **v0.10.0 Observability, Visitor Analytics and Advertising Review**: distinguish
 internal/test traffic from defensibly attributed external activity and unknowns,
 resolve monitoring/reporting gaps, and review existing advertising exclusions
@@ -51,9 +60,8 @@ direction matrix, including real tracing, animation, TIFF/TGA/PSD/JPEG XL and a
 HEIC-encoding decision, remains assigned across v0.11.0, v0.12.0 and v0.19.0.
 All 45 tools retain upgrades; research candidates are not all shipping promises.
 The site is already live; no artificial v1.0.0 milestone is scheduled.
-The v0.10.0 implementation candidate is undergoing integrated validation.
-v0.9.0 remains the released version. Production migration, deployment,
-measurement cutover and monitoring acceptance remain separate.
+Production migration, deployment, measurement cutover and monitoring acceptance
+remain separately verified operations.
 
 ## v0.8.0 Converter Utility Expansion (Wave 2)
 

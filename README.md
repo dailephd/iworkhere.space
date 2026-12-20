@@ -3,7 +3,7 @@
 Documentation-first utility tools built with Next.js, React, TypeScript, and
 Tailwind CSS. For local setup and validation commands, see [Getting Started](#getting-started).
 
-The application source version is **v0.9.0 — Advanced Utilities**. It adds
+The application source version is **v0.10.0 — Observability, Visitor Analytics and Advertising Review**. The catalog includes
 EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and
 Currency Converter. The catalog has 45 tools across eight categories, including
 13 converters, with 64 canonical sitemap URLs and 27 advertising-ineligible
@@ -11,7 +11,7 @@ tools. The HEIC Converter uses the rebuilt decoder with its corresponding
 source and recipient materials. See [project status](docs/project-status.md)
 and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
-The unreleased v0.10.0 candidate preserves this catalog and its four operational workflows. See [observability](docs/OBSERVABILITY.md) for candidate measurement and reporting contracts and [advertising](docs/ADVERTISING.md) for the eligibility review.
+The release preserves this catalog and its four operational workflows. See [observability](docs/OBSERVABILITY.md) for the measurement and reporting contracts and [advertising](docs/ADVERTISING.md) for the eligibility review. Production migration, deployment and monitoring require separate operational verification.
 
 v0.8.0 adds five converters to the Converters category:
 

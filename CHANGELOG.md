@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased — v0.10.0 implementation candidate
+## v0.10.0 — Observability, Visitor Analytics and Advertising Review — 2026-12-20
 
-- Versioned application measurement distinguishes ordinary production activity, owner and test activity, and unknown provenance.
-- The private Dashboard and MCP report v2 share classified aggregates. MCP v1 preserves legacy execution counts.
-- Advertising eligibility stays at 18 inherited candidates and 27 exclusions. Both providers stay off and 14 candidates require a privacy decision before activation.
+- Privacy-preserving traffic classification distinguishes external candidates, owner and test activity, known automation and unknown provenance. Navigation and tool lifecycle measurement are corrected, and Privacy provides an owner activity preference.
+- Version 1 historical measurements and MCP execution-count semantics remain compatible. Version 2 measurement and Reporting share aggregation with the Dashboard's Overview, Acquisition, Tools and workflows, Reliability and Data quality views.
+- Additive migration 004 preserves historical data, and an audited Reporting role-extension template grants the eight required column-level reads when applied. Operational health reports missing or incomplete independent evidence rather than inferring continuity.
+- Optional independent Vercel analytics retain separate availability and credentials; sessions and unverified Search Console data remain unavailable. Advertising review retains 18 inherited candidates, 27 exclusions, 14 activation deferrals and 45 TinyAdz-excluded tool routes. Both live providers default to disabled.
 
 ## v0.9.0 — Advanced Utilities — 2026-12-17
 

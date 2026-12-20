@@ -15,13 +15,13 @@ trusted positive evidence, which the current ingestion path does not supply.
 The four disjoint traffic filters sum to all traffic for the same dataset.
 Web Vitals retain the existing all-traffic percentile definitions.
 
-## Unreleased v0.10.0 candidate
+## v0.10.0 measurement and reporting
 
 The [roadmap](ROADMAP.md#version-0100--observability-visitor-analytics-and-advertising-review)
 prioritizes defensible traffic attribution and operational completeness across the
 existing Public, Dashboard and Reporting owners. Current aggregate events cannot
 establish unique external human visitors or separate all owner/development/test
-activity. Unknown provenance remains unknown. The candidate implements the
+activity. Unknown provenance remains unknown. The release implements the
 versioned measurement and reporting contracts below. Production measurement
 cutover and continuous monitoring still require verified hosted evidence.
 
@@ -132,7 +132,7 @@ tablet 768–1023px, desktop >=1024px, missing/invalid viewport unknown. The
 central metric sender adds it; existing requests may omit it and persistence
 normalizes to unknown. Metric records use no User-Agent or identity. Separate diagnostics include bounded User-Agent, viewport, online/visibility context, per-diagnostic UUID and error-grouping fingerprint; these never identify a user/session. Dashboard terminology is “Viewport class”.
 
-## v0.10.0 private analytics candidate
+## v0.10.0 private analytics
 
 The protected Dashboard root has Overview, Acquisition, Tools and workflows,
 Reliability, and Data quality views. View, range, traffic, sort, subject, and
@@ -165,7 +165,7 @@ unknown identities and absent measurement evidence are explicit. Web Vitals
 and operational health retain all-traffic semantics. The independent Vercel
 summary carries its own seven-day interval, observation time, and availability.
 
-## v0.10.0 candidate measurement coverage
+## v0.10.0 measurement coverage
 
 The shared measurement query pairs traffic-filtered counts with range-wide
 coverage evidence. Daily ranges use marked closed UTC days and current-day raw
