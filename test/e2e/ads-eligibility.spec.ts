@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./support/fixture";
 import { getConsoleFailure } from "./support/browserDiagnostic";
 import { waitForHydration } from "./support/hydration";
+import { interceptTurnstileWidget } from "./support/turnstileWidget";
 import { resolveProviderLane } from "./support/providerLane";
 
 /* Categories live in the header Categories disclosure (desktop) or the Menu panel (narrow screens), not in the always-visible primary links. */
@@ -72,7 +73,7 @@ test("same-document input remains observable to the controlled script and relate
 });
 
 test("disabled mode emits no advertising on tools, navigation pages or errors", async ({ page, request }) => {
-    test.skip(lane.adsense || lane.tinyAdz, "This scenario runs only in a lane where no advertising provider renders.");
+    test.skip(lane.adsense, "This scenario runs only in a lane where no advertising provider renders.");
 
     const routes: Array<[string, number]> = [
         ["/tool/json-formatter", 200],
@@ -317,7 +318,6 @@ declare global {
 }
 
 test("tool render failures remove ads atomically and retry and navigation recover safely", async ({ createIsolatedContext }, testInfo) => {
-    test.skip(lane.tinyAdz, "TinyAdz renders its own advertising areas on the catalog routes this scenario visits.");
     test.setTimeout(90_000);
     // A separate context keeps deliberately handled exceptions out of the default
     // fixture's zero-error contract. Unexpected errors still fail this scenario.
@@ -451,7 +451,7 @@ test("tool render failures remove ads atomically and retry and navigation recove
         const unknownResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/__f02-missing-route" && response.status() === 404);
         await navigate("/__f02-missing-route");
         expect((await unknownResponse).status()).toBe(404);
-        await expect(page.getByText("This page could not be found.")).toBeVisible();
+        await expect(page.getByRole("heading", { name: /page (?:could not be found|not found)/i })).toBeVisible();
         await expectNoFrame();
         // Unknown routes may require a new document. Do not misrepresent a fresh
         // runtime after a full navigation as unloading an executed script.
@@ -469,4 +469,35 @@ test("tool render failures remove ads atomically and retry and navigation recove
         expect(handledDiagnostics.length).toBeGreaterThan(0);
         await testInfo.attach("controlled-error-diagnostics", { body: JSON.stringify(handledDiagnostics), contentType: "application/json" });
     } finally { await context.close(); }
+});
+
+test("the shared support form remains available and suppresses AdSense", async ({ page }) => {
+    test.skip(lane.id !== "support", "Requires a support-enabled build with AdSense requested");
+    const unexpectedTurnstile = await interceptTurnstileWidget(page.context());
+    const submissions: string[] = [];
+    await page.context().route("**/api/support/**", async route => {
+        if (route.request().method() === "POST") {
+            submissions.push(new URL(route.request().url()).pathname);
+            await route.abort();
+            return;
+        }
+        await route.fallback();
+    });
+    const requests: string[] = [];
+    await page.route("https://pagead2.googlesyndication.com/**", route => {
+        requests.push(route.request().url());
+        return route.abort();
+    });
+    for (const path of ["/", "/tool/json-formatter"]) {
+        await page.goto(path);
+        const report = page.getByRole("button", { name: /report a problem or suggestion/i });
+        await report.click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await expect(page.getByRole("dialog").locator('[data-test-turnstile-rendered="true"]')).toHaveCount(1);
+        await page.getByRole("dialog").locator("textarea").first().fill("Synthetic support message");
+        await expect(page.locator("#google-adsense, ins.adsbygoogle")).toHaveCount(0);
+    }
+    expect(requests).toEqual([]);
+    expect(unexpectedTurnstile).toEqual([]);
+    expect(submissions).toEqual([]);
 });

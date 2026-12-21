@@ -43,7 +43,6 @@ describe("public document nonce proxy", () => {
     it("allows scripts only from the origin and the request nonce in the default production build", () => {
         vi.stubEnv("NODE_ENV", "production");
         vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "false");
-        vi.stubEnv("TINYADZ_MODE", "off");
         vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "false");
         expect(policyOf()).toEqual({
             "default-src": "'self'",
@@ -65,11 +64,10 @@ describe("public document nonce proxy", () => {
     it("widens sources only for enabled providers and never adds inline or string-evaluation permission", () => {
         vi.stubEnv("NODE_ENV", "production");
         vi.stubEnv("NEXT_PUBLIC_ADSENSE_ENABLED", "true");
-        vi.stubEnv("TINYADZ_MODE", "demo");
         vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "true");
         const policy = policyOf();
-        expect(policy["script-src"]).toBe("'self' 'nonce' 'strict-dynamic' https://cdn.apitiny.net https://challenges.cloudflare.com");
-        expect(policy["connect-src"]).toBe("'self' blob: https: https://cdn.apitiny.net");
+        expect(policy["script-src"]).toBe("'self' 'nonce' 'strict-dynamic' https://challenges.cloudflare.com");
+        expect(policy["connect-src"]).toBe("'self' blob: https:");
         expect(policy["img-src"]).toBe("'self' blob: data: https:");
         expect(policy["frame-src"]).toBe("https: https://challenges.cloudflare.com");
         expect(Object.values(policy).join(" ")).not.toMatch(/'unsafe-eval'|'wasm-unsafe-eval'/);

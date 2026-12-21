@@ -171,12 +171,12 @@ test.describe("category task guidance", () => {
     test("Math states its two tools' honest limits, Time states its three tools' limits, and the historical converter route still redirects", async ({ page, request }) => {
         await page.goto("/category/math");
         expect(await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/calculator", "/tool/percentage-calculator"]);
-        await expect(page.getByRole("main")).toContainText("The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed.");
-        await expect(page.getByRole("main")).toContainText("not general symbolic or arbitrary-precision calculators");
+        await expect(page.getByRole("main")).toContainText("Calculator can show small rounding errors. Percentage Calculator uses exact decimals and rounds only for display.");
+        await expect(page.getByRole("main")).toContainText("Neither tool solves symbolic equations or handles unlimited precision");
         await page.goto("/category/time");
         expect(await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(list => list.map(a => a.getAttribute("href")))).toEqual(["/tool/time-arithmetic", "/tool/timestamp-date-converter", "/tool/age-calculator"]);
         await expect(page.getByRole("main")).toContainText("Time Arithmetic handles durations only.");
-        await expect(page.getByRole("main")).toContainText("named-zone wall-clock input and leap seconds are unsupported");
+        await expect(page.getByRole("main")).toContainText("Named time zones and leap seconds are unsupported");
         await expect(page.getByRole("main")).toContainText("Age uses Gregorian calendar dates and the stated leap-day convention.");
         const redirect = await request.get("/category/everyday", { maxRedirects: 0 });
         expect(redirect.status()).toBe(308);

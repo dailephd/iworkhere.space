@@ -5,7 +5,7 @@ import { getSiteInformation } from "@/module/content/siteInformation";
 
 export const metadata = buildPageMetadata({
     title: "Contact Us",
-    description: "Send a general question or comment to the iworkhere.space operator by email, and learn how it differs from reporting a problem with a tool.",
+    description: "Contact dailephd LLC with questions, feedback or suggestions about iworkhere.space.",
     canonicalPath: "/contact",
 });
 
@@ -25,13 +25,13 @@ export default function ContactPage() {
 
             <section aria-labelledby="contact-form-heading" className="space-y-3">
                 <h2 id="contact-form-heading" className="text-xl font-semibold">Send a message</h2>
-                <p className="text-sm text-text-muted">Sending a message requires JavaScript. Please do not include passwords, secret tokens or private documents. We do not promise a reply by a particular time.</p>
+                <p className="text-sm text-text-muted">This form requires JavaScript. Please leave out passwords, private documents and other sensitive details.</p>
                 <ContactForm />
             </section>
 
             <section aria-labelledby="contact-privacy-heading" className="space-y-3">
                 <h2 id="contact-privacy-heading" className="text-xl font-semibold">What happens to your message</h2>
-                <p>Your message is sent through Resend to the operator&apos;s email inbox and is not stored in a site database or in the problem-report system. See the <Link className={linkStyle} href="/privacy">Privacy Policy</Link> for details, or learn <Link className={linkStyle} href="/about">about the site</Link>.</p>
+                <p>Resend delivers your email address, title and message to the site operator. We use your address to reply. We do not store your message in a site database. See the <Link className={linkStyle} href="/privacy">Privacy Policy</Link> for details, or learn <Link className={linkStyle} href="/about">about the site</Link>.</p>
             </section>
         </article>
     );

@@ -24,7 +24,7 @@ export interface E2eLane {
 
 const PROVIDER_SPEC = [
     "ads-eligibility", "browser-launch", "production-integration", "provider-isolation", "security-headers",
-    "site-title-navigation", "theme", "tinyadz", "v050-discovery-privacy", "v060-catalog-privacy",
+    "site-title-navigation", "theme", "v050-discovery-privacy", "v060-catalog-privacy",
     "v070-catalog-privacy", "v080-catalog-privacy",
 ];
 const SUPPORT_SITE_KEY = "e2e-site-key";
@@ -34,11 +34,9 @@ const SUPPORT = { NEXT_PUBLIC_SUPPORT_ENABLED: "true", NEXT_PUBLIC_SUPPORT_TURNS
 export const E2E_LANE: readonly E2eLane[] = [
     { name: "support-only", providerLane: "support-only", build: SUPPORT, test: { E2E_SUPPORT_RUN: "true" }, spec: ["browser-launch", "footer-flow", "v0.4.2-integration", "v0.4.3-contact-footer"] },
     { name: "adsense", providerLane: "adsense", build: ADSENSE, test: { E2E_ADS_ENABLED: "true" }, spec: [...PROVIDER_SPEC, "sitewide-tool-theme"] },
-    { name: "tinyadz-demo", providerLane: "tinyadz-demo", build: { TINYADZ_MODE: "demo" }, test: { E2E_TINYADZ_MODE: "demo" }, spec: [...PROVIDER_SPEC, "sitewide-tool-theme"] },
-    { name: "coexist", providerLane: "coexist", build: { ...ADSENSE, TINYADZ_MODE: "demo" }, test: { E2E_TINYADZ_MODE: "coexist" }, spec: [...PROVIDER_SPEC, "sitewide-tool-theme"] },
     // Preview denies advertising and indexing; it is the only execution of the preview robots boundary.
     { name: "preview", providerLane: "preview", build: { ...ADSENSE, VERCEL_ENV: "preview" }, test: {}, spec: [...PROVIDER_SPEC, "sitewide-tool-theme"] },
-    { name: "support-providers", providerLane: "support", build: { ...ADSENSE, ...SUPPORT, TINYADZ_MODE: "demo" }, test: { E2E_TINYADZ_MODE: "support" }, spec: [...PROVIDER_SPEC, "v0.4.3-contact-footer"] },
+    { name: "support-providers", providerLane: "support", build: { ...ADSENSE, ...SUPPORT }, test: { E2E_SUPPORT_RUN: "true", E2E_ADS_ENABLED: "true" }, spec: [...PROVIDER_SPEC, "v0.4.3-contact-footer"] },
     // Isolated enabled-transport tests. The OCR canary needs this build without repeating the ordinary OCR suite.
     {
         name: "discovery-enabled",

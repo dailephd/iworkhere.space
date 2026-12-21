@@ -103,11 +103,11 @@ export function MergePdfTool({ toolId }: ToolComponentProp) {
         } catch {
             if (token !== generation.current || abort.signal.aborted) return;
             measurement.fail();
-            setError(stage === "verification" ? "The merged PDF could not be independently verified. No download was kept. Try different source PDFs." : "PDF merging could not complete within the browser runtime. Try fewer or smaller PDFs, or reload and try again.");
+            setError(stage === "verification" ? "We couldn't verify the merged PDF. Try a different set of files." : "Couldn't merge these PDFs. Try fewer or smaller files.");
         } finally { if (token === generation.current) { operation.current = null; controller.current = null; setProcessing(false); } }
     }
     return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
-        <p className="text-sm text-text-muted">PDF processing stays in your browser. Your PDF is not uploaded for processing.</p>
+        <p className="text-sm text-text-muted">Your browser processes the files without uploading them.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="merge-source-title">
             <h2 id="merge-source-title" className="tool-heading">Source PDFs</h2>
             <label htmlFor="merge-source" className="block font-medium">Choose PDFs</label>
@@ -130,7 +130,7 @@ export function MergePdfTool({ toolId }: ToolComponentProp) {
             </div>
             <p className="text-sm text-text-muted">Static pages only. Metadata, bookmarks, forms and signatures may not be preserved.</p>
         </form>
-        {(selecting || processing) && <p role="status">{selecting ? "Inspecting PDFs…" : "Merging and verifying PDF…"}</p>}
+        {(selecting || processing) && <p role="status">{selecting ? "Inspecting PDFs…" : "Merging PDFs…"}</p>}
         {error && <p ref={alert} tabIndex={-1} role="alert" data-tone="error" className="tool-feedback break-words">{error}</p>}
         {result && <ToolSurface kind="result" aria-labelledby="merge-result-title">
             <h2 id="merge-result-title" ref={resultHeading} tabIndex={-1} className="font-semibold">Merged PDF ready</h2>

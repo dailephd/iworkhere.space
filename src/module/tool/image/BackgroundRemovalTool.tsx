@@ -211,7 +211,7 @@ export function BackgroundRemovalTool({ toolId }: ToolComponentProp) {
     const visibleError = capacity === "reload-required" ? RELOAD_MESSAGE : error;
     return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
         <p className="text-sm text-text-muted">
-            Isolate the main subject and download a transparent PNG at the source dimensions. Fine detail such as hair may be lost, and edges may look soft.
+            The PNG keeps the original image dimensions. Fine detail such as hair may be lost, and edges may look soft.
         </p>
         <p className="text-sm text-text-muted"><a className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]" href="/licenses/u2netp/NOTICE.txt">U2NETP and ONNX Runtime notices</a></p>
         <ToolSurface kind="work" title="Source image">

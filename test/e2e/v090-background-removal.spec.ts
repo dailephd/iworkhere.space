@@ -796,7 +796,7 @@ test("C-E2E08 synthetic filename stays local through responsive keyboard downloa
     const link = downloadLink(page);
     await expect(link).toBeVisible({ timeout: 125_000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.locator('script[src*="adsbygoogle.js"], ins.adsbygoogle, [data-synthetic-tinyadz]')).toHaveCount(0);
+    await expect(page.locator('script[src*="adsbygoogle.js"], ins.adsbygoogle')).toHaveCount(0);
     const [download] = await Promise.all([page.waitForEvent("download"), link.press("Enter")]);
     expect((await readFile(await download.path())).length).toBeGreaterThan(0);
     const storageAndLocation = await page.evaluate(() => JSON.stringify({

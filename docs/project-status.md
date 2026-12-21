@@ -9,8 +9,12 @@ The Public application package is `0.10.0`; Dashboard and Reporting retain
 their independent `0.1.0` versions. This release provides versioned traffic
 measurement, shared Dashboard and Reporting aggregation, and an advertising
 eligibility review. See [observability](OBSERVABILITY.md) and the
-[changelog](../CHANGELOG.md). Production migration, deployment, measurement
-cutover and continuous monitoring require separate operational verification.
+[changelog](../CHANGELOG.md). Migration 004 and the restricted Reporting read
+permissions are in production. The initial v0.10.0 deployment verified durable
+version 2 measurements, owner activity classification, the Dashboard and
+Reporting v1. Authenticated Reporting v2, routine version 2 rollups and
+independent monitoring have separate acceptance requirements. The consolidated
+candidate awaits deployment and numbered GitHub Release publication.
 
 ## v0.9.0 Advanced Utilities
 

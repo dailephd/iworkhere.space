@@ -52,7 +52,7 @@ test("production routes and discovery expose the exact integrated catalog", asyn
         await page.goto(`/tool/${slug}`);
         await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
         await expect(page.locator(`nav[aria-label="Breadcrumb"] a[href="/category/${category}"]`)).toHaveCount(1);
-        await expect(page.locator("ins.adsbygoogle, [data-tinyadz-slot]")).toHaveCount(0);
+        await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
 });

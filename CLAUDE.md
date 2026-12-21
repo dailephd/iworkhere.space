@@ -11,7 +11,7 @@ npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
 npm run verify       # Aggregate local validation with shared reports
 
-Nine validation workflows define fourteen job definitions and eighteen expanded application jobs on pull requests and pushes to
+Nine validation workflows define fourteen job definitions and seventeen expanded application jobs on pull requests and pushes to
 `main`, `master`, and `validation/**`. The public app runs typecheck, lint,
 unit tests, build, container acceptance, and browser and telemetry validation.
 E2E also runs independent support navigation, a provider and preview lane matrix,
@@ -200,7 +200,7 @@ The Guide finder is owned by `src/module/content/toolFinder.ts` (frozen decision
 
 ### Layout composition
 
-AppShell provides the responsive grid and existing header, footer, left and right banner slots. src/app/navData.ts defines four primary links. layout.tsx derives the separate category items and passes them as categoryNavItem. HeaderSearch focuses the existing #tool-search input. UtilityCard is a presentation-only whole-card link used by the Home catalog and must not import registry or category modules. The root layout wraps pages in AppShell, with TinyAdz composed through the existing slots when eligible.
+AppShell provides the responsive grid and existing header, footer, left and right banner slots. src/app/navData.ts defines four primary links. layout.tsx derives the separate category items and passes them as categoryNavItem. HeaderSearch focuses the existing #tool-search input. UtilityCard is a presentation-only whole-card link used by the Home catalog and must not import registry or category modules. The root layout wraps pages in AppShell, with AdSenseShell managing cross-path navigation when ads are enabled.
 
 ### URL state sharing
 

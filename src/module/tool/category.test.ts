@@ -124,13 +124,13 @@ describe("category guidance", () => {
             task: "Choose a calculator for arithmetic or percentage calculations.",
             choice: [
                 { toolId: "calculator", when: "Evaluate expressions with addition, subtraction, multiplication, division and parentheses." },
-                { toolId: "percentage-calculator", when: "Calculate a percentage, change, adjustment or difference using explicit inputs." },
+                { toolId: "percentage-calculator", when: "Find a percentage, compare two values or apply an increase or decrease." },
             ],
-            limitation: "The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed. These tools are not general symbolic or arbitrary-precision calculators.",
+            limitation: "Calculator can show small rounding errors. Percentage Calculator uses exact decimals and rounds only for display. Neither tool solves symbolic equations or handles unlimited precision.",
         })
         // The limitation states the Calculator's real floating-point precision and denies arbitrary precision for both tools.
-        expect(getToolCategoryDefinition("math").guidance.limitation).toMatch(/JavaScript numbers/)
-        expect(getToolCategoryDefinition("math").guidance.limitation).toMatch(/not general symbolic or arbitrary-precision/)
+        expect(getToolCategoryDefinition("math").guidance.limitation).toMatch(/rounding errors/)
+        expect(getToolCategoryDefinition("math").guidance.limitation).toMatch(/Neither tool solves symbolic equations or handles unlimited precision/)
         expect(tool_definition_list.filter((tool) => tool.category === "math").map((tool) => tool.id)).toEqual(["calculator", "percentage-calculator"])
         expect(getToolCategoryDefinition("time").guidance).toEqual({
             task: "Choose a tool for durations, timestamps and dates, or age and birthdays.",
@@ -139,7 +139,7 @@ describe("category guidance", () => {
                 { toolId: "timestamp-date-converter", when: "Convert Unix seconds or milliseconds and calendar dates with an explicit UTC offset." },
                 { toolId: "age-calculator", when: "Calculate calendar age and the next birthday on a chosen reference date." },
             ],
-            limitation: "Time Arithmetic handles durations only. Timestamp conversion requires explicit units and offsets; named-zone wall-clock input and leap seconds are unsupported. Age uses Gregorian calendar dates and the stated leap-day convention.",
+            limitation: "Time Arithmetic handles durations only. Choose seconds or milliseconds for timestamps. For dates, enter a UTC offset. Named time zones and leap seconds are unsupported. Age uses Gregorian calendar dates and the stated leap-day convention.",
         })
         expect(JSON.stringify(getToolCategoryDefinition("time"))).not.toMatch(/percentage-calculator/i)
         // "percentage-calculator" contains "age-calculator" as a substring, so match the exact quoted identity.
@@ -150,17 +150,17 @@ describe("category guidance", () => {
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/do not get smaller/)
         expect(getToolCategoryDefinition("document").guidance.limitation).toMatch(/not full PDF editors/)
         expect(getToolCategoryDefinition("image").guidance.limitation).toMatch(/does not recover detail/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/US and Imperial gallons differ/)
         // Fuel economy is now covered, so the limitation no longer claims it is unsupported.
         expect(getToolCategoryDefinition("converter").guidance.limitation).not.toMatch(/no [^,;]*fuel economy/)
         expect(getToolCategoryDefinition("converter").guidance.choice.map(one => one.toolId)).toContain("fuel-economy-converter")
         // Angle is covered; the limitation separates the precision regimes instead of claiming every result is exact.
         expect(getToolCategoryDefinition("converter").guidance.choice.map(one => one.toolId)).toContain("angle-converter")
         expect(getToolCategoryDefinition("converter").guidance.limitation).not.toMatch(/no [^,;]*angle/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Length and weight results are rounded to at most six decimal places using ordinary numbers/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/exact rational arithmetic: a result is shown exactly when its decimal expansion ends and is otherwise rounded to 18 significant digits/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Fuel economy converts distance per volume and volume per distance reciprocally/)
-        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Conversions between radians and other angle units involve pi, which is irrational, so they are approximate/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Length and weight results use up to six decimal places/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/exact fractions.*18 significant digits/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Fuel economy uses a reciprocal conversion/)
+        expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/radians are approximate except at zero/)
         expect(getToolCategoryDefinition("converter").guidance.limitation).toMatch(/Currency estimates are for information only/)
         expect(getToolCategoryDefinition("developer").guidance.limitation).toMatch(/do not run, debug or compile code/)
     })

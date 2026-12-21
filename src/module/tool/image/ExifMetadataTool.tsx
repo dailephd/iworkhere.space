@@ -16,8 +16,8 @@ interface ExifDownload { url: string; name: string; retention: ExifRetention }
 
 const retryable = new Set<ExifErrorCode>(["read", "start", "runtime", "protocol", "deadline", "output"]);
 const structureFeedback = "This JPEG contains an unsupported structure. Choose another JPEG.";
-const preservationFeedback = "Safe orientation or color preservation could not be verified. Choose another JPEG.";
-const workerFeedback = "The local JPEG worker could not complete. Try again.";
+const preservationFeedback = "We couldn't confirm that the image would keep its orientation or colors. Choose another JPEG.";
+const workerFeedback = "Couldn't finish processing this JPEG. Try again.";
 const errorFeedback: Record<ExifErrorCode, string> = {
     empty: "The file is empty. Choose a nonempty JPEG up to 25 MiB.",
     size: "This JPEG exceeds the 25 MiB source limit. Choose a smaller JPEG.",
@@ -35,7 +35,7 @@ const errorFeedback: Record<ExifErrorCode, string> = {
     "color-transform": preservationFeedback,
     start: workerFeedback,
     runtime: workerFeedback,
-    protocol: "The local JPEG worker returned an invalid response. Try again.",
+    protocol: workerFeedback,
     deadline: "Processing reached its 30-second limit. Try a smaller JPEG.",
     output: "The local JPEG result could not be prepared for download. Try removing metadata again.",
 };

@@ -29,7 +29,7 @@ export const tool_category_definition_list = [
         title: "PDF Tools",
         description: "Merge, split, convert and compress PDF files in your browser.",
         guidance: {
-            task: "Join, split, convert and shrink PDF files: merge several PDFs into one, split chosen pages into separate PDFs, combine JPEG and PNG images into a PDF, export selected pages as JPG or PNG images, or rewrite a PDF's structure to try to reduce its size.",
+            task: "Choose whether you want a single document, separate files or images of individual pages.",
             choice: [
                 { toolId: "merge-pdf", when: "You have 2 to 10 PDFs to join in a chosen order." },
                 { toolId: "split-pdf", when: "You need chosen pages of one PDF as separate PDFs." },
@@ -45,7 +45,7 @@ export const tool_category_definition_list = [
         title: "Text Tools",
         description: "Create slugs, convert between text and HTML, count text, compare lines, or convert between Markdown and HTML.",
         guidance: {
-            task: "Prepare text: make a URL slug, extract readable text from HTML or generate HTML from plain text, count words and characters, compare lines, or convert between Markdown and HTML source.",
+            task: "Choose the format you need, or compare two versions of a document line by line.",
             choice: [
                 { toolId: "slugify", when: "You need a lowercase, hyphenated, ASCII slug for a URL or file name." },
                 { toolId: "html-text-extractor", when: "You need to extract readable text from HTML or generate escaped HTML from plain text." },
@@ -64,9 +64,9 @@ export const tool_category_definition_list = [
             task: "Choose a calculator for arithmetic or percentage calculations.",
             choice: [
                 { toolId: "calculator", when: "Evaluate expressions with addition, subtraction, multiplication, division and parentheses." },
-                { toolId: "percentage-calculator", when: "Calculate a percentage, change, adjustment or difference using explicit inputs." },
+                { toolId: "percentage-calculator", when: "Find a percentage, compare two values or apply an increase or decrease." },
             ],
-            limitation: "The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed. These tools are not general symbolic or arbitrary-precision calculators.",
+            limitation: "Calculator can show small rounding errors. Percentage Calculator uses exact decimals and rounds only for display. Neither tool solves symbolic equations or handles unlimited precision.",
         },
     },
     {
@@ -74,7 +74,7 @@ export const tool_category_definition_list = [
         title: "Converters",
         description: "Convert units of measure and estimate currency conversions using ECB reference rates.",
         guidance: {
-            task: "Convert a measurement between units of the same kind: a length such as miles to kilometers, a weight such as pounds to kilograms, a temperature such as Celsius to Fahrenheit, a volume such as litres to US liquid gallons, an area such as square metres to square feet, a speed such as kilometres per hour to miles per hour, a data storage amount such as gigabytes to gibibytes, a pressure such as psi to kilopascals, an energy amount such as kilowatt-hours to megajoules, a power such as mechanical horsepower to kilowatts, a fuel economy figure such as US miles per gallon to litres per 100 kilometres, or an angle such as degrees to radians. Use the Currency Converter for informational estimates from ECB reference rates.",
+            task: "Choose what you are measuring. For example, use Volume for gallons to liters or Fuel Economy for miles per gallon to liters per 100 kilometers. Currency Converter uses European Central Bank reference rates.",
             choice: [
                 { toolId: "length-converter", when: "You have a distance or size in m, km, cm, mm, inches, feet, yards or miles." },
                 { toolId: "weight-converter", when: "You have a mass in g, kg, lb or oz." },
@@ -90,7 +90,7 @@ export const tool_category_definition_list = [
                 { toolId: "angle-converter", when: "You have a positive, negative or multi-turn angle in degrees, radians, gradians, turns, arcminutes or arcseconds." },
                 { toolId: "currency-converter", when: "You need an informational estimate using available ECB reference rates." },
             ],
-            limitation: "Only length, weight, temperature, volume, area, speed, data storage, pressure, energy, power, fuel economy and angles are covered alongside ECB reference-rate estimates. Currency estimates are for information only. There are no dry or cup measures, no US survey units, no Mach numbers or pace, no data transfer rates or transfer times, no gauge pressure or millimetres of mercury, no electrical or boiler horsepower, no conversion between power and energy, no trip fuel quantity, fuel cost or emissions calculations, and no electricity cost or food energy calculations; angles are not entered as degrees-minutes-seconds or pi, wrapped to one revolution or used for trigonometry. Length and weight results are rounded to at most six decimal places using ordinary numbers. Temperature, volume, area, speed, data storage, pressure, energy, power and fuel economy conversions, and angle conversions that do not cross between radians and other units, use exact rational arithmetic: a result is shown exactly when its decimal expansion ends and is otherwise rounded to 18 significant digits; a result too long to display is reported as out of range instead. Fuel economy converts distance per volume and volume per distance reciprocally, not by one scale factor. Conversions between radians and other angle units involve pi, which is irrational, so they are approximate results rounded to 18 significant digits, although a zero angle converts to exactly zero. No result establishes the accuracy of a measurement.",
+            limitation: "Check the unit labels carefully. US and Imperial gallons differ, and data storage units measure size, not transfer speed. Length and weight results use up to six decimal places. Other unit converters use exact fractions where possible and round repeating decimals to 18 significant digits. Conversions involving radians are approximate except at zero. Fuel economy uses a reciprocal conversion between distance per volume and volume per distance. Currency estimates are for information only.",
         },
     },
     {
@@ -104,7 +104,7 @@ export const tool_category_definition_list = [
                 { toolId: "timestamp-date-converter", when: "Convert Unix seconds or milliseconds and calendar dates with an explicit UTC offset." },
                 { toolId: "age-calculator", when: "Calculate calendar age and the next birthday on a chosen reference date." },
             ],
-            limitation: "Time Arithmetic handles durations only. Timestamp conversion requires explicit units and offsets; named-zone wall-clock input and leap seconds are unsupported. Age uses Gregorian calendar dates and the stated leap-day convention.",
+            limitation: "Time Arithmetic handles durations only. Choose seconds or milliseconds for timestamps. For dates, enter a UTC offset. Named time zones and leap seconds are unsupported. Age uses Gregorian calendar dates and the stated leap-day convention.",
         },
     },
     {
@@ -112,7 +112,7 @@ export const tool_category_definition_list = [
         title: "Image Tools",
         description: "Resize, compress and convert images, inspect JPEG metadata, recognize text or remove a background in your browser.",
         guidance: {
-            task: "Prepare a picture for sharing or upload: set its pixel dimensions, reduce its file size, switch its format, or turn a HEIC photo into a more widely supported format. Inspect JPEG metadata, recognize printed English with OCR or separate a foreground from its background.",
+            task: "Choose an image tool based on what you need to change. For printed English text, use optical character recognition (OCR).",
             choice: [
                 { toolId: "image-resizer", when: "You need specific pixel dimensions; the file format stays the same." },
                 { toolId: "image-compressor", when: "You want a smaller JPEG, PNG or WebP file." },
@@ -147,11 +147,11 @@ export const tool_category_definition_list = [
                 { toolId: "json-formatter", when: "You have JSON text to pretty-print, minify or check for syntax errors." },
                 { toolId: "qr-code-generator", when: "You need a downloadable QR code for a piece of text or a URL." },
                 { toolId: "password-generator", when: "You need a random password with chosen length and character classes." },
-                { toolId: "uuid-generator", when: "You need one or several random version 4 UUID identifiers." },
+                { toolId: "uuid-generator", when: "You need one or more random version 4 UUIDs." },
                 { toolId: "base64-encoder-decoder", when: "You need strict standard or URL-safe Base64 encoding or decoding for UTF-8 text." },
                 { toolId: "url-encoder-decoder", when: "You need percent encoding or decoding for a URL component or a complete URI." },
                 { toolId: "jwt-decoder", when: "You want to inspect JWT header and payload data without verifying it." },
-                { toolId: "regex-tester", when: "You want to test JavaScript regular-expression matches in a bounded worker." },
+                { toolId: "regex-tester", when: "You want to see which parts of a text match a JavaScript regular expression." },
                 { toolId: "hash-generator", when: "You need a SHA-256, SHA-384 or SHA-512 digest of UTF-8 text." },
             ],
             limitation: "These tools do not run, debug or compile code. JWT decoding does not verify the token or its claims; text hashes are not password-storage protection. Regex processing, text size and generation counts are bounded.",

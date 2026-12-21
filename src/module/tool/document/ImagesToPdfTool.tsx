@@ -106,7 +106,7 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
         } catch {
             if (token !== generation.current || abort.signal.aborted) return;
             measurement.fail();
-            setError(stage === "verification" ? "The created PDF could not be independently verified. No download was kept. Try different JPEG or PNG images." : "PDF creation could not complete within the browser runtime. Try fewer or smaller images, or reload and try again.");
+            setError(stage === "verification" ? "We couldn't verify the PDF. Try a different set of JPEG or PNG images." : "Couldn't create the PDF. Try fewer or smaller images.");
         } finally { if (token === generation.current) { operation.current = null; controller.current = null; setProcessing(false); } }
     }
     return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
@@ -136,7 +136,7 @@ export function ImagesToPdfTool({ toolId }: ToolComponentProp) {
             </div>
             <p className="text-sm text-text-muted">One image per page, without margins. Image pixel dimensions become PDF points. Metadata preservation is not promised.</p>
         </form>
-        {(selecting || processing) && <p role="status">{selecting ? "Inspecting images…" : "Creating and verifying PDF…"}</p>}
+        {(selecting || processing) && <p role="status">{selecting ? "Inspecting images…" : "Creating PDF…"}</p>}
         {error && <p ref={alert} tabIndex={-1} role="alert" data-tone="error" className="tool-feedback break-words">{error}</p>}
         {result && <ToolSurface kind="result" aria-labelledby="images-pdf-result-title">
             <h2 id="images-pdf-result-title" ref={resultHeading} tabIndex={-1} className="font-semibold">PDF ready</h2>

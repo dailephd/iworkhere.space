@@ -1,8 +1,7 @@
 # Production observability
 
 Versioned first-party measurements distinguish marked owner, preview,
-development, test, external-candidate and unknown activity. The browser can
-store the Owner activity preference through Privacy. External candidates are
+development, test, external-candidate and unknown activity. Maintainers can label a browser using the [local preference](#label-activity-in-a-maintainer-browser). External candidates are
 ordinary production measurements and can include unrecognized automation.
 Navigation counts measure distinct route transitions and initial entries.
 Search referrals identify an allowlisted referring host. Vercel Web Analytics
@@ -503,3 +502,7 @@ operation/counter contracts before persistence. Missing pages, capped or truncat
 results, private/invalid records and inaccessible APIs remain partial/unavailable.
 Only fixed source failure categories are logged. The MCP application receives no
 platform credential and still reads only the approved Neon aggregate summary.
+
+## Label activity in a maintainer browser
+
+In browser developer tools, open the site's local storage for the exact origin. Set `iworkhere:analytics:owner-activity` to the JSON boolean `true` to label activity as owner traffic. Set it to `false` or remove the key to restore ordinary activity. Use lowercase values without quotation marks. Reload to include the initial navigation. This preference applies only to this browser profile and origin. It grants no access and proves no identity.

@@ -16,7 +16,7 @@ const ERROR_MESSAGE: Record<TextHtmlErrorCode, string> = {
     "input-too-large": "Input exceeds the 128 KiB UTF-8 limit.",
     "output-too-large": "The result exceeds the supported output limit.",
     "invalid-unicode": "Input contains an invalid Unicode sequence.",
-    "tree-limit": "HTML exceeds the supported tree size or depth.",
+    "tree-limit": "This HTML has too many or deeply nested elements. Try a smaller section.",
     "processing-failed": "Could not complete the conversion.",
     "worker-unavailable": "Conversion is unavailable in this browser.",
     timeout: "Conversion exceeded the three-second time limit.",

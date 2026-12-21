@@ -1,11 +1,12 @@
 # Changelog
 
-## v0.10.0 — Observability, Visitor Analytics and Advertising Review — 2026-12-20
+## v0.10.0 — Observability, Visitor Analytics and Advertising Review
 
-- Privacy-preserving traffic classification distinguishes external candidates, owner and test activity, known automation and unknown provenance. Navigation and tool lifecycle measurement are corrected, and Privacy provides an owner activity preference.
-- Version 1 historical measurements and MCP execution-count semantics remain compatible. Version 2 measurement and Reporting share aggregation with the Dashboard's Overview, Acquisition, Tools and workflows, Reliability and Data quality views.
-- Additive migration 004 preserves historical data, and an audited Reporting role-extension template grants the eight required column-level reads when applied. Operational health reports missing or incomplete independent evidence rather than inferring continuity.
-- Optional independent Vercel analytics retain separate availability and credentials; sessions and unverified Search Console data remain unavailable. Advertising review retains 18 inherited candidates, 27 exclusions, 14 activation deferrals and 45 TinyAdz-excluded tool routes. Both live providers default to disabled.
+- Privacy-preserving traffic classification distinguishes potential external visitors, owner and test activity, known automation, and traffic of unknown origin. Navigation and tool activity are measured separately.
+- Version 2 measurements and Reporting share aggregate definitions with the Dashboard's Overview, Acquisition, Tools and workflows, Reliability, and Data quality views. Version 1 historical measurements and MCP execution counts remain compatible.
+- Additive migration 004 preserves historical data. Reporting uses eight additional column-level read permissions. Operational health reports incomplete monitoring evidence explicitly.
+- Optional Vercel Web Analytics has separate availability and credentials. Reports do not infer sessions or include unverified Search Console data.
+- The advertising review retains 18 AdSense candidates, 27 exclusions, and 14 activation deferrals. AdSense remains disabled.
 
 ## v0.9.0 — Advanced Utilities — 2026-12-17
 

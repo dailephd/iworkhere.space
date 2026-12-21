@@ -103,8 +103,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # TinyAdz Demo is qualified separately before activation.
-        lane: [adsense, coexist, preview, support-providers, discovery-enabled]
+        lane: [adsense, preview, support-providers, discovery-enabled]
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.my-dev-kit-workflow/playwright-browsers
       npm_config_cache: ${{ github.workspace }}/.my-dev-kit-workflow/npm-cache
@@ -182,7 +181,6 @@ jobs:
       SUPPORT_E2E_PROJECT: ""
       E2E_RUN_ID: support-database-${{ github.run_id }}-${{ github.run_attempt }}
       NEXT_PUBLIC_ADSENSE_ENABLED: "false"
-      TINYADZ_MODE: "off"
       RESEND_API_KEY: ""
       CONTACT_TO_EMAIL: ""
       CONTACT_FROM_EMAIL: ""

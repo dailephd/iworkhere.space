@@ -1,5 +1,3 @@
-import { isToolCategory } from "@/module/tool/category";
-
 export const ADSENSE_CLIENT = "ca-pub-7976885058339852";
 export const ADSENSE_SLOT = { header: "4100977160", right: "2496999884" } as const;
 export const ADSENSE_SCRIPT = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
@@ -19,40 +17,4 @@ export function adsenseEnabled(flag = process.env.NEXT_PUBLIC_ADSENSE_ENABLED, m
 export function adsensePageEnabled(): boolean {
     return process.env.NEXT_PUBLIC_SUPPORT_ENABLED !== "true" &&
         adsenseEnabled(process.env.NEXT_PUBLIC_ADSENSE_ENABLED, process.env.NODE_ENV, process.env.VERCEL_ENV);
-}
-
-export const TINYADZ_SCRIPT = "https://cdn.apitiny.net/scripts/v2.0/main.js";
-export const TINYADZ_SITE_ID = "6b0edcc96d8c8bff56d27588";
-export type TinyAdzMode = "off" | "demo" | "live";
-
-interface TinyAdzEnvironment {
-    mode?: string;
-    nodeEnvironment?: string;
-    deploymentEnvironment?: string;
-    supportEnabled?: boolean;
-    consentVerified?: boolean;
-}
-
-export function resolveTinyAdzMode({
-    mode,
-    nodeEnvironment,
-    deploymentEnvironment,
-    supportEnabled,
-    consentVerified,
-}: TinyAdzEnvironment): TinyAdzMode {
-    // The support dialog can collect private input directly in the shared shell.
-    if (supportEnabled) return "off";
-    if (mode === "demo" && (deploymentEnvironment === undefined || deploymentEnvironment === "development")) return "demo";
-    if (mode === "live" && nodeEnvironment === "production" && deploymentEnvironment === "production" && consentVerified === true) return "live";
-    return "off";
-}
-
-export function tinyAdzDocumentAllowed(mode: TinyAdzMode, hostname: string): boolean {
-    return mode === "live" || (mode === "demo" && ["localhost", "127.0.0.1", "[::1]"].includes(hostname));
-}
-
-export function isTinyAdzRoute(pathname: string): boolean {
-    if (pathname === "/" || pathname === "/discover") return true;
-    const category = /^\/category\/([^/]+)$/.exec(pathname)?.[1];
-    return category !== undefined && isToolCategory(category);
 }

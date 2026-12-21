@@ -129,7 +129,7 @@ describe("Split PDF local ownership", () => {
     it("never publishes a partial set if any verification fails", async () => {
         await select(); await edit(0, "1"); await click("Add output group"); await edit(1, "2");
         work.verify.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("PRIVATE diagnostic")); await submit();
-        expect(host.textContent).toContain("could not all be independently verified"); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
+        expect(host.querySelector('[role="alert"]')?.textContent).toMatch(/verify every split PDF/i); expect(createUrl).not.toHaveBeenCalled(); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);
     });
     it.each(["encrypted", "malformed", "source-limit", "page-limit"] as const)("announces bounded %s source failure", async category => {
         work.inspect.mockRejectedValueOnce(new PdfFileError(category)); await select(); expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(document.activeElement).toBe(host.querySelector('[role="alert"]')); expect(work.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded" || event === "tool_result_copied")).toEqual([]);

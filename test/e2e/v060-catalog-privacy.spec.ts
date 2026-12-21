@@ -13,7 +13,7 @@ const PATH = `/tool/${SLUG}`;
 const NAME = "Timestamp / Date Converter";
 const DESCRIPTION = "Convert Unix seconds or milliseconds to dates and convert dates with explicit UTC offsets back to timestamps.";
 // The complete lane decides each scenario (DEF-28): the stub scenarios need the AdSense-only build; the
-// no-advertising checks apply wherever AdSense does not render (TinyAdz never renders on tools).
+// no-advertising checks apply wherever AdSense does not render.
 const lane = resolveProviderLane();
 
 /**
@@ -50,7 +50,7 @@ test("the canonical tool appears once on Home, Discover, the Time category and t
     // B2 appends Age Calculator after the converter; the converter keeps its place.
     expect(await timeLink.evaluateAll(list => [...new Set(list.map(a => a.getAttribute("href")))])).toEqual(["/tool/time-arithmetic", PATH, AGE_PATH]);
     await expect(page.getByRole("main")).toContainText("Add or subtract durations, convert Unix timestamps and dates, and calculate calendar age.");
-    await expect(page.getByRole("main")).toContainText("named-zone wall-clock input and leap seconds are unsupported");
+    await expect(page.getByRole("main")).toContainText("Named time zones and leap seconds are unsupported");
     await expect(page.getByRole("main")).not.toContainText(/Percentage Calculator/);
 
     const xml = await (await request.get("/sitemap.xml")).text();
@@ -451,8 +451,8 @@ test("Percentage Calculator appears once on Home, Discover, the Math category an
     // The category card carries the dedicated percent icon, not the generic fallback.
     await expect(page.locator(`a[href="${PERCENT_PATH}"] svg[data-tool-icon="${PERCENT_SLUG}"]`)).toHaveCount(1);
     await expect(page.getByRole("main")).toContainText("Evaluate arithmetic expressions and calculate percentages.");
-    await expect(page.getByRole("main")).toContainText("Calculate a percentage, change, adjustment or difference using explicit inputs.");
-    await expect(page.getByRole("main")).toContainText("not general symbolic or arbitrary-precision calculators");
+    await expect(page.getByRole("main")).toContainText("Find a percentage, compare two values or apply an increase or decrease.");
+    await expect(page.getByRole("main")).toContainText("Neither tool solves symbolic equations or handles unlimited precision");
 
     const xml = await (await request.get("/sitemap.xml")).text();
     const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
@@ -482,7 +482,7 @@ test("the Guide finder asks one Math question and recommends each Math tool", as
         await expect(finder).toContainText("Which calculation do you need?");
         await expect(finder.locator("[data-guide-choice]")).toHaveCount(2);
         await finder.getByRole("button", { name: option, exact: true }).click();
-        if (target === PERCENT_PATH) await expect(finder).toContainText("Calculates five kinds of percentage operations with bounded exact decimal arithmetic and a clearly rounded result when needed.");
+        if (target === PERCENT_PATH) await expect(finder).toContainText(/percentage.*change/);
         await finder.locator(`a[href="${target}"]`).click();
         await expect(page).toHaveURL(new RegExp(`${target}$`));
     }

@@ -6,7 +6,7 @@ import { interceptTurnstileWidget } from "./support/turnstileWidget";
 
 // These scenarios exercise the real header, footer and SupportDialog together. They need a support-enabled build (see footer-flow.spec.ts);
 // a public build exposes no reporting entry, so the scenario asserts that absence instead.
-// Support is enabled in both support lanes (E2E_SUPPORT_RUN or E2E_TINYADZ_MODE=support); M2-R2, DEF-28.
+// Support is enabled in both support lanes; M2-R2, DEF-28.
 const supportEnabled = resolveProviderLane().turnstile;
 const reportName = "Report Issues — report a problem or suggestion";
 const reportDialogName = "Report a problem or suggestion";

@@ -174,8 +174,7 @@ export function AgeCalculatorTool({ toolId }: ToolComponentProp): React.ReactEle
         <div className="space-y-4">
             <ToolSurface kind="work" aria-label="Age calculator" className="space-y-4">
                 <p className="text-sm text-[var(--text)]">
-                    Enter a date of birth and the date to measure the age on. Nothing is calculated until you select
-                    Calculate age.
+                    Enter a birth date and the date you want to check, then select Calculate age.
                 </p>
                 <form noValidate onChangeCapture={measurement.interact} onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

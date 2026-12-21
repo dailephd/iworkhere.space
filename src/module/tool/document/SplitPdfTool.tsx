@@ -125,11 +125,11 @@ export function SplitPdfTool({ toolId }: ToolComponentProp) {
             for (const url of created) URL.revokeObjectURL(url);
             if (token !== generation.current || abort.signal.aborted) return;
             measurement.fail();
-            setError(stage === "verification" ? "The split PDFs could not all be independently verified. No downloads were kept. Try another source PDF." : "PDF splitting could not complete within the browser runtime. Try fewer groups or a smaller PDF, or reload and try again.");
+            setError(stage === "verification" ? "We couldn't verify every split PDF. No downloads are available. Try a different PDF." : "Couldn't split this PDF. Try fewer groups or a smaller file.");
         } finally { if (token === generation.current) { operation.current = null; controller.current = null; setProcessing(false); } }
     }
     return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
-        <p className="text-sm text-text-muted">PDF processing stays in your browser. Your PDF is not uploaded for processing.</p>
+        <p className="text-sm text-text-muted">Your browser processes the files without uploading them.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="split-source-title">
             <h2 id="split-source-title" className="tool-heading">Source PDF</h2>
             <label htmlFor="split-source" className="block font-medium">Choose PDF</label>
@@ -155,7 +155,7 @@ export function SplitPdfTool({ toolId }: ToolComponentProp) {
                 <button type="button" className={SECONDARY} onClick={reset}>Reset</button>
             </div>
         </form>
-        {(selecting || processing) && <p role="status">{selecting ? "Inspecting PDF…" : "Splitting and verifying PDFs…"}</p>}
+        {(selecting || processing) && <p role="status">{selecting ? "Inspecting PDF…" : "Splitting PDF…"}</p>}
         {error && <p ref={alert} tabIndex={-1} role="alert" data-tone="error" className="tool-feedback break-words">{error}</p>}
         {result.length > 0 && <ToolSurface kind="result" aria-labelledby="split-result-title">
             <h2 id="split-result-title" ref={resultHeading} tabIndex={-1} className="font-semibold">Split PDFs ready</h2>

@@ -39,7 +39,7 @@ export class ToolErrorBoundary extends Component<Props, State> {
                 <div className="p-6 rounded-lg border border-danger/20 bg-danger/5 text-center">
                     <h3 className="text-lg font-semibold text-danger mb-2">Something went wrong</h3>
                     <p className="text-textMuted mb-4">
-                        The tool encountered an unexpected error and could not continue.
+                        This tool stopped working. Try again to restart it. You may need to re-enter your information.
                     </p>
                     <button
                         onClick={() => this.setState({ hasError: false })}

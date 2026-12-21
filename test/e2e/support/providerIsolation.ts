@@ -1,5 +1,5 @@
 import type { BrowserContext, Route } from "@playwright/test";
-import { ADSENSE_SCRIPT, TINYADZ_SCRIPT } from "../../../src/module/ad/config";
+import { ADSENSE_SCRIPT } from "../../../src/module/ad/config";
 import { expectedPublicationDate, type CurrencyRatesResponse } from "../../../src/module/tool/converter/currencyRates";
 import { isDirectHost } from "./networkBoundary";
 import type { ProviderLane } from "./providerLane";
@@ -20,7 +20,7 @@ import { TURNSTILE_WIDGET_DOUBLE, TURNSTILE_WIDGET_SCRIPT } from "./turnstileWid
  * reaches the network, where the deny-by-default proxy (networkBoundary.ts) refuses and records it.
  */
 
-export type ProviderId = "adsense" | "tinyadz" | "turnstile";
+export type ProviderId = "adsense" | "turnstile";
 
 export interface ProviderRequestRecord {
     /** The provider the destination belongs to, or "external" for any other non-local host. */
@@ -45,7 +45,6 @@ interface ProviderDouble {
 
 // The doubles count their own execution so positive controls can prove a loader really ran.
 const ADSENSE_DOUBLE = "window.adsbygoogle = window.adsbygoogle || []; window.__e2eProviderDouble = Object.assign(window.__e2eProviderDouble || {}, { adsense: ((window.__e2eProviderDouble || {}).adsense || 0) + 1 });";
-const TINYADZ_DOUBLE = "window.__e2eProviderDouble = Object.assign(window.__e2eProviderDouble || {}, { tinyadz: ((window.__e2eProviderDouble || {}).tinyadz || 0) + 1 });";
 
 export const CURRENCY_RATES_PATH = "/api/currency-rates";
 
@@ -64,7 +63,6 @@ function controlledCurrencyRates(now: number): CurrencyRatesResponse {
 
 const PROVIDER_HOST: Record<ProviderId, string[]> = {
     adsense: ["googlesyndication.com", "doubleclick.net", "googleadservices.com", "googletagservices.com", "adtrafficquality.google", "fundingchoicesmessages.google.com", "adservice.google.com"],
-    tinyadz: ["apitiny.net"],
     turnstile: ["challenges.cloudflare.com"],
 };
 
@@ -86,7 +84,6 @@ export function classifyProviderUrl(url: URL): ProviderId | null {
 export function laneDoubles(lane: ProviderLane): ProviderDouble[] {
     const doubles: ProviderDouble[] = [];
     if (lane.adsense) doubles.push({ provider: "adsense", url: ADSENSE_SCRIPT, body: ADSENSE_DOUBLE });
-    if (lane.tinyAdz) doubles.push({ provider: "tinyadz", url: TINYADZ_SCRIPT, body: TINYADZ_DOUBLE });
     if (lane.turnstile) doubles.push({ provider: "turnstile", url: TURNSTILE_WIDGET_SCRIPT, body: TURNSTILE_WIDGET_DOUBLE });
     return doubles;
 }

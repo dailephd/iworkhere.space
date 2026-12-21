@@ -136,8 +136,6 @@ by the proxy widen it only when enabled:
   policies and documents no origin list. Under `'strict-dynamic'` the browser
   ignores `'self'` and host sources, and a script created through DOM APIs by
   already-running script inherits trust. Injected markup stays blocked.
-- `TINYADZ_MODE=demo|live` adds `https://cdn.apitiny.net` to scripts and
-  connections; the loader fetches its campaign data from that origin.
 - `NEXT_PUBLIC_SUPPORT_ENABLED=true` adds
   `https://challenges.cloudflare.com` to scripts and frames (Turnstile).
 
@@ -163,7 +161,7 @@ Recorded limitations, still open under DEF-02:
 
 - Per-worker narrowing is impossible while all workers share one bootstrap URL
   (BLOCKED_WORKER_RESOURCE_IDENTITY, an M3 dependency).
-- With AdSense, TinyAdz or Turnstile enabled, the sources were verified against
+- With AdSense or Turnstile enabled, the sources were verified against
   local provider doubles only. The `'strict-dynamic'` trust propagation in
   AdSense builds is an open provider-security decision for AdSense activation.
 - Reporting pages use `script-src 'self' 'nonce-N' 'strict-dynamic'` and leave
@@ -516,8 +514,7 @@ inconclusive inspection stops publication. Do not remove settings as part of
 the check. Verify that the exact release source uses the approved HTTPS
 defaults `https://api.github.com`, `https://api.resend.com` and
 `https://challenges.cloudflare.com/turnstile/v0/siteverify`. Verify the
-applicable advertising-denial and consent boundaries. Both live advertising
-providers stay disabled for this maintenance release.
+applicable advertising-denial and consent boundaries. Keep AdSense disabled.
 
 Keep a redacted receipt with project, target, observation timestamp, inventory
 completeness, each override's presence or absence, approved defaults, exact

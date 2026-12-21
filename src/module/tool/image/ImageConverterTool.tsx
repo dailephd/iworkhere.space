@@ -85,7 +85,7 @@ export function ImageConverterTool({ toolId }: ToolComponentProp) {
             setState("selected");
         } catch (failure) {
             if (token !== generation.current) return;
-            setError(failure instanceof ImageFileError ? failure.message : "An unexpected browser error occurred while reading this image. Reset the tool and try again.");
+            setError(failure instanceof ImageFileError ? failure.message : "Couldn't open this image. Choose it again or try a different file.");
             setState("validation failure");
         } finally { if (token === generation.current) setSelecting(false); }
     }
@@ -132,7 +132,7 @@ export function ImageConverterTool({ toolId }: ToolComponentProp) {
         } catch (failure) {
             if (token !== generation.current) return;
             measurement.fail();
-            setError(failure instanceof ImageFileError ? failure.message : "An unexpected browser error occurred while converting this image. Reset the tool and try again.");
+            setError(failure instanceof ImageFileError ? failure.message : "Couldn't convert this image. Reset the tool and try again.");
             setState("processing failure");
         } finally { if (token === generation.current) converting.current = false; }
     }

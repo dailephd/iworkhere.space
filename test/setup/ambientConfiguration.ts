@@ -8,7 +8,7 @@
  */
 
 export const AMBIENT_PREFIX: readonly string[] = [
-    "CONTACT_", "E2E_", "IWORKHERE_", "NEXT_PUBLIC_", "OBSERVABILITY_", "RESEND_", "SUPPORT_", "TINYADZ_", "VERCEL",
+    "CONTACT_", "E2E_", "IWORKHERE_", "NEXT_PUBLIC_", "OBSERVABILITY_", "RESEND_", "SUPPORT_", "VERCEL",
 ];
 
 export const AMBIENT_NAME: readonly string[] = ["CRON_SECRET", "NEXT_RUNTIME"];

@@ -16,7 +16,7 @@ export const workflow_definition_list: readonly WorkflowDefinition[] = [
     {
         slug: "prepare-image-for-upload",
         title: "Prepare an Image for Upload",
-        description: "Convert, resize and compress one JPEG, PNG or WebP image in your browser until it meets the format, dimension and byte limits you set, then verify the result before you download it.",
+        description: "Set a target format, dimensions and file size for a JPEG, PNG or WebP image. Check the result before you download it.",
         status: "operational",
         stageList: ["validate", "inspect", "convert", "resize", "compress", "verify", "complete"],
         canonicalPath: "/workflows/prepare-image-for-upload",
@@ -24,7 +24,7 @@ export const workflow_definition_list: readonly WorkflowDefinition[] = [
     {
         slug: "heic-photos-to-pdf",
         title: "HEIC Photos to PDF",
-        description: "Turn up to 20 HEIC photos into one PDF in the order you choose. Every photo is converted and checked in your browser, then you download a single verified PDF.",
+        description: "Arrange up to 20 HEIC photos and save them as a single PDF.",
         status: "operational",
         stageList: ["validate", "inspect", "convert", "assemble", "verify", "complete"],
         canonicalPath: "/workflows/heic-photos-to-pdf",
@@ -32,7 +32,7 @@ export const workflow_definition_list: readonly WorkflowDefinition[] = [
     {
         slug: "assemble-pdf-packet",
         title: "Assemble a PDF Packet",
-        description: "Combine chosen pages from PDFs and images into one PDF in the exact order you set, repeat pages where you need them, optionally compress it without quality loss, and verify the result before you download it.",
+        description: "Choose pages from PDFs and images, arrange or repeat them, then save one PDF. You can also try lossless compression.",
         status: "operational",
         stageList: ["validate", "inspect", "select-pages", "assemble", "compress", "verify", "complete"],
         canonicalPath: "/workflows/assemble-pdf-packet",
@@ -40,7 +40,7 @@ export const workflow_definition_list: readonly WorkflowDefinition[] = [
     {
         slug: "pdf-pages-for-slides",
         title: "PDF Pages for Slides",
-        description: "Export chosen PDF pages as PNG or JPEG slide images at 72, 150 or 300 DPI, in the order you set. Each image is measured against your settings before you download it.",
+        description: "Choose PDF pages in slide order and export each as a PNG or JPEG at 72, 150 or 300 DPI.",
         status: "operational",
         stageList: ["validate", "inspect", "select-pages", "render", "verify", "complete"],
         canonicalPath: "/workflows/pdf-pages-for-slides",

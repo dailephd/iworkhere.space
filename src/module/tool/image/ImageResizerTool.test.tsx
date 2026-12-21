@@ -88,7 +88,7 @@ describe("Image Resizer local lifecycle and telemetry", () => {
 
     it("keeps failures recoverable and records only their identity", async () => {
         await select(); operation.resize.mockRejectedValueOnce(new Error("private browser details")); await submit();
-        expect(host.querySelector('[role="alert"]')?.textContent).toContain("unexpected browser error occurred while resizing");
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain("Couldn't resize this image");
         expect(host.textContent).not.toContain("private browser details");
         expect(operation.track.mock.calls).toEqual([
             ["tool_interacted", { toolId: "image-resizer", slug: "image-resizer" }],

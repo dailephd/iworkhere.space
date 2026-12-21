@@ -20,7 +20,6 @@ import { OFFLINE_GENERATION_HEADER, readOfflineGeneration } from "./app/sw.js/wo
  */
 
 const SELF = "'self'";
-const TINYADZ_ORIGIN = "https://cdn.apitiny.net";
 const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 // Google documents no AdSense origin list. Its loader is trusted through the nonce ('strict-dynamic');
 // its frames, images and connections need any HTTPS origin.
@@ -28,7 +27,6 @@ const ADSENSE_SOURCE = "https:";
 
 interface ProviderFlag {
     adsense: boolean;
-    tinyAdz: boolean;
     turnstile: boolean;
     development: boolean;
 }
@@ -36,7 +34,6 @@ interface ProviderFlag {
 function readProviderFlag(): ProviderFlag {
     return {
         adsense: process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true",
-        tinyAdz: process.env.TINYADZ_MODE === "demo" || process.env.TINYADZ_MODE === "live",
         turnstile: process.env.NEXT_PUBLIC_SUPPORT_ENABLED === "true",
         development: process.env.NODE_ENV === "development",
     };
@@ -60,11 +57,6 @@ function buildDocumentPolicy(nonce: string, flag: ProviderFlag): string {
         connectSource.push(ADSENSE_SOURCE);
         imageSource.push(ADSENSE_SOURCE);
         frameSource.push(ADSENSE_SOURCE);
-    }
-    if (flag.tinyAdz) {
-        // The TinyAdz loader requests its campaign data from its own origin (/api/gsc).
-        scriptSource.push(TINYADZ_ORIGIN);
-        connectSource.push(TINYADZ_ORIGIN);
     }
     if (flag.turnstile) {
         scriptSource.push(TURNSTILE_ORIGIN);

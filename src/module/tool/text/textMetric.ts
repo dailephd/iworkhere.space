@@ -25,7 +25,7 @@ export type TextMetricResult =
 
 const ERROR_MESSAGE: Record<TextMetricErrorCode, string> = {
     "input-too-large": "Text is larger than the 1 MiB limit.",
-    "segmenter-unavailable": "This browser does not support the Unicode character segmentation required by this tool.",
+    "segmenter-unavailable": "This browser cannot count Unicode characters reliably. Update your browser or try another one.",
 };
 
 const WORD_PATTERN = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;

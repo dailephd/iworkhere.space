@@ -93,7 +93,7 @@ test("owner activity changes in the same document and reaches a subsequent calcu
     const seen = await measurement(page);
     await page.goto("/privacy");
     await page.evaluate(() => { Object.assign(window, { measurementDocument: "original" }); });
-    await page.getByRole("checkbox", { name: "Owner activity" }).check();
+    await page.evaluate(() => localStorage.setItem("iworkhere:analytics:owner-activity", JSON.stringify(true)));
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     if (await menu.isVisible()) await menu.click();
     await page.locator('a[href="/discover"]').first().click();

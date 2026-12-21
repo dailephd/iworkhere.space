@@ -22,18 +22,14 @@ export const SPEC_OUTSIDE_ORDINARY: Readonly<Record<string, string>> = {
  * not listed fails the contract. Viewport skips are separate: the desktop-chromium project executes them.
  */
 export const SKIP_OWNER: Readonly<Record<string, readonly string[]>> = {
-    "This scenario needs the enabled AdSense loader and its document navigation policy.": ["adsense", "coexist"],
+    "This scenario needs the enabled AdSense loader and its document navigation policy.": ["adsense"],
     "This scenario runs only in a lane where no advertising provider renders.": ["ordinary"],
     "This scenario runs with NEXT_PUBLIC_ADSENSE_ENABLED=true and a non-production VERCEL_ENV in both build and runtime.": ["preview"],
     "This scenario runs with the controlled AdSense-only production build.": ["adsense"],
-    "TinyAdz renders its own advertising areas on the catalog routes this scenario visits.": ["ordinary"],
     "Requires a lane in which AdSense does not render (same-document App Router navigation)": ["ordinary"],
     "Requires a lane in which AdSense does not render on tools": ["ordinary"],
     "Needs a lane that renders AdSense on eligible tools.": ["adsense"],
-    "Requires a lane in which TinyAdz does not render": ["ordinary"],
-    "Requires a support-enabled build with both advertising providers requested": ["support-providers"],
-    "Requires a loopback production build with both providers requested": ["coexist"],
-    "Requires a loopback production build with TINYADZ_MODE=demo": ["tinyadz-demo"],
+    "Requires a support-enabled build with AdSense requested": ["support-providers"],
     "Skipped so a test never sends through a configured provider or a remote deployment.": ["ordinary"],
     "The report trigger exists only in a support-enabled build.": ["support-only", "support-providers"],
     "This scenario runs in a lane where AdSense does not render.": ["ordinary"],
@@ -46,7 +42,6 @@ export const SKIP_OWNER: Readonly<Record<string, readonly string[]>> = {
     "Requires the task-owned streamed loopback fixture.": ["v090-loopback-faults"],
     "Requires the retained enabled telemetry build": ["v090-enabled-telemetry"],
     "Requires the enabled OCR diagnostic transport": ["discovery-enabled"],
-    "Requires the controlled TinyAdz demo build": ["tinyadz-demo"],
     "Only AdSense builds carry 'strict-dynamic'": ["adsense"],
     "'strict-dynamic' (AdSense builds) trusts scripts created by running script; covered by the injected-markup control and the recorded residual": ["ordinary"],
     "AdSense builds allow https: connections; the loopback control is http and stays blocked, but the lane is not representative": ["ordinary"],

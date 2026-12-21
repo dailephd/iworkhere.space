@@ -96,7 +96,7 @@ describe("HEIC photos to PDF client", () => {
         expect(statusText()).toContain("Nothing has run yet");
         expect(host.querySelector("[data-workflow-download]")).toBeNull();
         expect(host.querySelector("[data-workflow-empty]")?.textContent).toBe("No photos yet.");
-        expect(host.textContent).toContain("Everything happens in your browser");
+        expect(host.textContent).toContain("Your files stay in your browser");
     });
 
     it("labels every control and shows the quality slider only for JPEG", async () => {

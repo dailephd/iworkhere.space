@@ -1,6 +1,6 @@
 import { createContext } from "react";
 import { captureError } from "@/module/observability";
-import { adsenseEnabled, isTinyAdzRoute, type AdPlacement } from "./config";
+import { adsenseEnabled, type AdPlacement } from "./config";
 
 declare global { interface Window { adsbygoogle?: object[] } }
 const initialized = new WeakSet<HTMLElement>();
@@ -18,9 +18,9 @@ export function initializeAdSlot(element: HTMLElement, placement: AdPlacement): 
 /** Returns true when the navigation was delegated to the browser. */
 export const AdvertisingDocumentNavigation = createContext<(href: string) => boolean>(() => false);
 
-export function requiresAdvertisingDocument(current: URL, destination: URL, adsense: boolean, tinyAdz: boolean): boolean {
+export function requiresAdvertisingDocument(current: URL, destination: URL, adsense: boolean): boolean {
     if (destination.origin !== current.origin || destination.pathname === current.pathname) return false;
-    return adsense || (tinyAdz && isTinyAdzRoute(destination.pathname) !== isTinyAdzRoute(current.pathname));
+    return adsense;
 }
 
 /** Capture before Next Link can turn the activation into a client-side transition. */

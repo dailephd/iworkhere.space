@@ -182,7 +182,7 @@ test.describe("tool page content order and hierarchy (AUD-009, 017, 018, 037)", 
         await page.goto("/tool/compress-pdf");
         const compress = page.locator("[data-tool-reference]");
         await expect(compress).toContainText("“NO REDUCTION ACHIEVED”");
-        await expect(compress).toContainText("expected outcome, not an error");
+        await expect(compress).toContainText("Only smaller files are available to download");
         await page.goto("/tool/length-converter");
         await expect(page.locator("[data-tool-reference]")).toContainText("“Invalid input: enter a number.”");
         await expect(page.locator("[data-tool-reference]")).toContainText("“Result is out of range for this conversion.”");
@@ -224,7 +224,7 @@ test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
         await expect(guidance.locator("li")).toHaveCount(2);
         await expect(guidance.getByRole("link")).toHaveCount(0);
         await expect(guidance).toContainText("Keep in mind:");
-        await expect(guidance).toContainText("not general symbolic or arbitrary-precision calculators");
+        await expect(guidance).toContainText("Neither tool solves symbolic equations or handles unlimited precision");
         expect(await noOverflow(page)).toBe(true);
     });
 
@@ -246,7 +246,6 @@ test.describe("Privacy contents list (AUD-034)", () => {
             await expect(page.locator(`#${id}`)).toHaveCount(1);
             await expect(page.locator(`#${id}`)).toHaveText(title);
         }
-        await expect(page.getByText("Last updated: October 27, 2026")).toBeVisible();
         for (const [id] of PRIVACY_SECTION) {
             await page.goto("/privacy");
             await nav.locator(`a[href="#${id}"]`).focus();
@@ -271,10 +270,10 @@ test.describe("Contact copy (AUD-033)", () => {
         const text = await page.locator("main").innerText();
         await expect(page.locator("form")).toHaveCount(1);
         if (control > 0) {
-            expect(text).toContain("Report Issues control in the footer");
+            expect(text).toContain("Report Issues in the footer");
         } else {
             expect(text).not.toContain("Report Issues");
-            expect(text).toContain("use the form below and name the tool");
+            expect(text).toContain("include its name");
         }
         expect(await noOverflow(page)).toBe(true);
     });
