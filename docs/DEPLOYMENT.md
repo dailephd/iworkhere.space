@@ -618,6 +618,22 @@ See [project status](project-status.md) for the Production acceptance scope and
 limitations. This records the release deployment identities, not a permanent
 claim that later documentation-only deployments cannot supersede them.
 
+## v0.10.0 production record (2026-12-21)
+
+All three applications were deployed from
+`7d4d2c89a778900c03bcf9502085e1667b46df53` and confirmed Ready on 2026-12-21.
+
+| Application | Production deployment |
+| --- | --- |
+| Public | `dpl_DNE6ZNYtNXS9K7fGKdGpB4iZaYkv` |
+| Dashboard | `dpl_7nJFEwkrW1ha8P95dGyLZLQmiJwJ` |
+| Reporting | `dpl_AoboejFY8KxxsrkJuTbPUEmcgoTD` |
+
+Migration 004 and the Reporting role extension are applied. AdSense is disabled
+and no TinyAdz configuration remains in the application. See
+[project status](project-status.md#current-state-v0100) for acceptance results
+and limitations. Later commits to `master` create newer deployments.
+
 ## v0.9.0 worker preparation and distribution
 
 `script/build.ts` verifies advanced-utility byte identities through `script/advancedUtilityAssets.ts`, prepares the Background Remover module, and verifies the generated artifact before Next builds. `script/prepareBackgroundRemovalWorker.ts` bundles `src/module/tool/image/backgroundRemoval.worker.ts` and its admitted local dependency closure using the existing locked tsx 4.21.0 / esbuild 0.27.2 pair. It emits `public/vendor/background-removal-worker/0.9.0/worker.mjs`. The accepted R2 output was 33,583 bytes, SHA256 `d441d9310f322606b7940024753ac471bff7da997a1b1856bd29157690c6279f`. The browser constructs a native same-origin module worker from that URL. The existing worker-response CSP governs the asset and the same-origin ONNX import. Standalone runtime assembly and the container copy the public tree, with an HTTP identity and policy check in the private acceptance evidence.

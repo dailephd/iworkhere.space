@@ -1306,6 +1306,9 @@ identity-only events.
 
 ## Current-inventory expectations
 
+TinyAdz and `tinyadz.spec.ts` were removed in v0.10.0. References to them below
+and in the v0.6.1 release evidence are historical and are not activation gates.
+
 The v0.9.0 registry and browser release guards cover the current inventory of
 45 tools; the sitemap contract comprises 64 canonical URLs. Historical counts:
 v0.8.0 had 40 tools and 58 URLs; v0.7.0 had 35 and 53, after 34 and 52 at its

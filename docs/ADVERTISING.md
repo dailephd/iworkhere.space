@@ -161,13 +161,11 @@ does not supply executable acceptance for this page.
 
 ## Owner-side prerequisites for live delivery
 
-- `CONTROLLED_PROVIDER_ACCEPTANCE` = applicable final v0.6.1 PR and master
-  lanes passed with isolated doubles; the dedicated TinyAdz Demo lane was
-  excluded from publication by the Step 7D owner decision. R9 and later
-  native failures remain in the maintenance ledger.
-  GP-07 verified production AdSense false and TinyAdz default-off before merge.
+- AdSense is disabled in Production. TinyAdz was retired in v0.10.0.
+- `CONTROLLED_PROVIDER_ACCEPTANCE` = the AdSense and preview lanes run with
+  isolated doubles. This is not live-provider acceptance.
 - `LIVE_PROVIDER_ACCEPTANCE` = blocked on the owner-side prerequisites below.
-- `ADVERTISING_ACTIVATION_AUTHORIZED=false` for v0.6.1 maintenance and v0.7.0.
+- `ADVERTISING_ACTIVATION_AUTHORIZED=false`.
 
 ### AdSense
 

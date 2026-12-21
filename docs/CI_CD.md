@@ -83,7 +83,10 @@ the dashboard, observability database, both Reporting jobs and required CodeQL
 checks must pass.
 If any job fails, merge is blocked.
 
-The v0.10.0 matrix uses four provider lanes. Master ruleset 29116025 still lists the retired `e2e-provider (coexist)` check. Its removal preserves the 17 current application checks and the CodeQL rules.
+The v0.10.0 matrix uses four provider lanes. Master ruleset 29116025 requires
+the 17 current application checks and CodeQL (security threshold
+`high_or_higher`, alerts `errors`). The retired `e2e-provider (coexist)` check
+is no longer required.
 
 The Delivery 2 production launch on master SHA
 c8406412301ff382dcf4e10e00789e93caad6f39 satisfied all eight required
@@ -246,7 +249,7 @@ warnings/errors. See TESTING.md for report ownership and diagnostic discipline.
 
 Pull requests must:
 
-1. Pass the six public application gates and the separate dashboard and database workflows
+1. Pass the 17 required application checks and CodeQL
 2. Not skip tests or suppress type errors
 3. Include tests for new logic (see TESTING.md)
 4. Not introduce direct layer violations
@@ -347,9 +350,9 @@ in [deployment policy](DEPLOYMENT.md).
 R9 passed 18 of 19 jobs on the accepted implementation SHA. The Step 7D owner
 decision defers the dedicated TinyAdz Demo lane and all TinyAdz-specific
 acceptance to separately authorized activation. The historical failures
-retain their original outcomes. Master ruleset 29116025 requires the other
-18 application checks, including ordinary E2E and Coexist, and CodeQL at the
-existing thresholds. Require actual release-head results and effective master
+retain their original outcomes. At v0.6.1, master ruleset 29116025 required
+the other 18 application checks, including ordinary E2E and Coexist, and CodeQL
+at the existing thresholds. Require actual release-head results and effective master
 protection before release PR merge. Use `preview/full/**`
 for separately authorized full previews. Apply the
 [production configuration gate](DEPLOYMENT.md#production-configuration-gate-for-release)
@@ -357,9 +360,9 @@ before a production-triggering action.
 
 ### Verified v0.6.1 integration and governance (2026-12-09)
 
-CodeQL default setup analyzes JavaScript/TypeScript and Actions. Active
+CodeQL default setup analyzed JavaScript/TypeScript and Actions. On that date,
 [master ruleset 29116025](https://github.com/dailephd/iworkhere.space/rules/29116025)
-requires PR-only integration, resolved conversations, 18 application checks
+required PR-only integration, resolved conversations, 18 application checks
 (bound to GitHub Actions integration 15368) and CodeQL (security threshold
 high_or_higher, diagnostics errors). Force pushes and deletion are prohibited;
 there are no routine bypass actors. The TinyAdz Demo activation lane is not

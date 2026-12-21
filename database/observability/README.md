@@ -21,6 +21,8 @@ database first. No production migration was run during implementation.
 Migration 004 adds traffic and acquisition dimensions to raw events and daily
 count aggregates, retaining historical version 1 defaults. It extends the
 existing rollup key while preserving retention and all-traffic vital statistics.
+Migration 004 and the Reporting role extension were applied to Production for
+v0.10.0.
 
 ## Tables and semantics
 

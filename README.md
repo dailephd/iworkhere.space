@@ -11,7 +11,7 @@ tools. The HEIC Converter uses the rebuilt decoder with its corresponding
 source and recipient materials. See [project status](docs/project-status.md)
 and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
-Version 0.10.0 adds privacy-preserving traffic classification and versioned usage measurements. Dashboard and Reporting use the same aggregate definitions. The four workflows remain available, and AdSense stays disabled. See [observability](docs/OBSERVABILITY.md) and [advertising](docs/ADVERTISING.md).
+Version 0.10.0 adds privacy-preserving traffic classification and versioned usage measurements. Dashboard and Reporting use the same aggregate definitions. The four workflows remain available, and AdSense stays disabled. It was [published](https://github.com/dailephd/iworkhere.space/releases/tag/v0.10.0) on 2026-12-21. See [observability](docs/OBSERVABILITY.md) and [advertising](docs/ADVERTISING.md).
 
 v0.8.0 adds five converters to the Converters category:
 

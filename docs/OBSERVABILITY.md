@@ -21,10 +21,20 @@ prioritizes defensible traffic attribution and operational completeness across t
 existing Public, Dashboard and Reporting owners. Current aggregate events cannot
 establish unique external human visitors or separate all owner/development/test
 activity. Unknown provenance remains unknown. The release implements the
-versioned measurement and reporting contracts below. Production measurement
-cutover and continuous monitoring still require verified hosted evidence.
+versioned measurement and reporting contracts below. Durable version 2
+measurements are verified in Production. A measurement cutover and continuous
+monitoring still require verified hosted evidence.
 
-## Current production status — 2026-11-18
+## Current production status — 2026-12-21
+
+v0.10.0 is deployed. Migration 004 and the Reporting role extension are
+committed with historical data preserved. Reporting schema versions 1 and 2 and
+all five Dashboard sections are accepted. The 2026-12-20 UTC rollup matched 10
+raw buckets to 10 daily buckets with no mismatches. Independent monitoring still
+returns `INSUFFICIENT_EVIDENCE`, optional external analytics is unverified, and
+version 2 coverage quality was `PARTIAL` with no verified cutover.
+
+## Earlier production status — 2026-11-18
 
 Application metrics and diagnostics are retained separately in the existing
 Neon observability database. The dashboard reads through its own restricted
@@ -505,4 +515,4 @@ platform credential and still reads only the approved Neon aggregate summary.
 
 ## Label activity in a maintainer browser
 
-In browser developer tools, open the site's local storage for the exact origin. Set `iworkhere:analytics:owner-activity` to the JSON boolean `true` to label activity as owner traffic. Set it to `false` or remove the key to restore ordinary activity. Use lowercase values without quotation marks. Reload to include the initial navigation. This preference applies only to this browser profile and origin. It grants no access and proves no identity.
+The site has no public control for this setting. In browser developer tools, open the site's local storage for the exact origin. Set `iworkhere:analytics:owner-activity` to the JSON boolean `true` to label activity as owner traffic. Set it to `false` or remove the key to restore ordinary activity. Use lowercase values without quotation marks. Reload to include the initial navigation. This preference applies only to this browser profile and origin. It grants no access and proves no identity.

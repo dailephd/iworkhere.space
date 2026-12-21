@@ -1017,7 +1017,7 @@ there does not silently commit the whole candidate table to one release.
 
 ## Version 0.10.0 — Observability, Visitor Analytics and Advertising Review
 
-**Status:** The v0.10.0 scope is implemented. Reporting v2, routine production rollups and independent monitoring have separate acceptance records.
+**Status: published and deployed 2026-12-21.** Reporting v2 and the routine production rollup are accepted. Independent monitoring remains deferred. See [project status](project-status.md#current-state-v0100).
 
 ### Goal and selected scope
 
@@ -1418,12 +1418,12 @@ and [Reporting authentication](../reporting/README.md).
 
 ## Planned operational maintenance — development storage lifecycle
 
-**Status: proposed preventive improvements; v0.6.1 and v0.7.0 closeouts complete.**
+**Status: proposed preventive improvements. The procedure below is applied at each version closeout.**
 The accepted v0.6.1 compaction report reduced the whole project from 25.80 GB
 to 4.97 GB logical (5.26 GB allocated). Do not reopen that completed cleanup
 campaign. The 2026-12-12 v0.7.0 closeout reduced allocation from 8.21 GB to
-6.22 GB. Retiring the separately protected v0.6.1 verification environment
-requires an explicit change to its retention contract.
+6.22 GB. The separately protected v0.6.1 verification environment was retired
+by the 2026-12-17 v0.9.0 closeout.
 
 Storage is managed by artifact lifecycle, not by size (policy corrected
 2026-12-11). The earlier planning thresholds (5 GB target, 6 GB warning, 8 GB
@@ -1693,7 +1693,7 @@ v0.8.0  Converter Utility Expansion (Wave 2) (released 2026-12-14)
         ↓
 v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complete)
         ↓
-v0.10.0 Observability, Visitor Analytics and Advertising Review
+v0.10.0 Observability, Visitor Analytics and Advertising Review (released 2026-12-21)
         ↓
 v0.11.0 Image Conversion and Photo Preparation (planned)
         ↓
