@@ -3,18 +3,53 @@
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 
-## v0.10.0 Observability, Visitor Analytics and Advertising Review
+## Current state: v0.10.0
 
-The Public application package is `0.10.0`; Dashboard and Reporting retain
-their independent `0.1.0` versions. This release provides versioned traffic
-measurement, shared Dashboard and Reporting aggregation, and an advertising
-eligibility review. See [observability](OBSERVABILITY.md) and the
-[changelog](../CHANGELOG.md). Migration 004 and the restricted Reporting read
-permissions are in production. The initial v0.10.0 deployment verified durable
-version 2 measurements, owner activity classification, the Dashboard and
-Reporting v1. Authenticated Reporting v2, routine version 2 rollups and
-independent monitoring have separate acceptance requirements. The consolidated
-candidate awaits deployment and numbered GitHub Release publication.
+**Published and deployed 2026-12-21.** [PR #95](https://github.com/dailephd/iworkhere.space/pull/95)
+merged as [`7d4d2c89a778900c03bcf9502085e1667b46df53`](https://github.com/dailephd/iworkhere.space/commit/7d4d2c89a778900c03bcf9502085e1667b46df53),
+tree `fff7f34a28a789b52f39142b160626a08aecdf38`. Annotated tag `v0.10.0`
+(`a5ead595c2e93b090f30fc35f1da0ec3d6aa0c3b`) peels to the merge commit. The
+[v0.10.0 GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.10.0)
+was published at 20:23:24 UTC.
+
+The public application package is `0.10.0`. Dashboard and Reporting retain
+their independent `0.1.0` versions. The catalog is unchanged from v0.9.0.
+This release adds versioned traffic measurement, shared Dashboard and
+Reporting aggregation and an advertising eligibility review.
+
+| Application | Production deployment (confirmed 2026-12-21) |
+| --- | --- |
+| Public | `dpl_DNE6ZNYtNXS9K7fGKdGpB4iZaYkv` |
+| Dashboard | `dpl_7nJFEwkrW1ha8P95dGyLZLQmiJwJ` |
+| Reporting | `dpl_AoboejFY8KxxsrkJuTbPUEmcgoTD` |
+
+Accepted in Production:
+
+- Migration 004 and the Reporting role extension are committed. Historical data is preserved.
+- Reporting MCP schema versions 1 and 2 are operational, and all five Dashboard sections are accepted.
+- Durable version 2 telemetry is verified. For 2026-12-20 UTC, 10 raw buckets matched 10 daily buckets with no mismatches.
+- The revised Privacy Policy took effect at 2026-12-21T19:25:31.201Z.
+- AdSense is disabled. TinyAdz is retired.
+- The public owner activity control is removed. See [observability](OBSERVABILITY.md#label-activity-in-a-maintainer-browser).
+
+The merge commit and release head passed all 17 required application checks and
+CodeQL. The obsolete `coexist` provider lane is no longer required.
+
+Outstanding limitations:
+
+- Independent monitoring is deferred and reports `INSUFFICIENT_EVIDENCE`.
+- Optional external analytics is unverified, and Search Console data is unavailable.
+- The code-rot audit is `INCOMPLETE` (exit 2) with 771 coverage gaps and no
+  detected release-blocking finding. The owner deferred it for the exact release
+  candidate only. The deferral does not carry to later versions.
+- Version 2 report coverage was `PARTIAL` at acceptance, with the current UTC
+  day incomplete and no verified cutover.
+- Historical HEIC source correspondence remains a separate obligation.
+
+The next planned version is [v0.11.0 Image Conversion and Photo Preparation](ROADMAP.md#version-0110--image-conversion-and-photo-preparation).
+
+The sections below are dated records. Their present-tense statements describe
+the date of each record.
 
 ## v0.9.0 Advanced Utilities
 
@@ -45,7 +80,7 @@ distribution holds are historical. U2NETP provenance/dataset uncertainty stays
 recorded; historical HEIC source correspondence remains a separate obligation
 through the [contact page](https://iworkhere.space/contact).
 
-### Next product work
+### Scope decisions recorded after v0.9.0
 
 The owner confirmed post-release cleanup complete on 2026-12-17. The revised
 [existing-tool upgrade program](ROADMAP.md#existing-tool-upgrade-program)
@@ -615,9 +650,9 @@ Earlier next action (completed by B1-F1): B1-F1 — bounded Time Arithmetic long
 
 ## Application inventory
 
-The public application package is `0.9.0` and uses Next.js 16.4.6, with 45 tools,
+The public application package is `0.10.0` and uses Next.js 16.4.6, with 45 tools,
 eight categories, 13 converters, 64 canonical sitemap URLs and 27 explicitly
-advertising-ineligible tools (see [v0.9.0 release record](#v090-advanced-utilities)).
+advertising-ineligible tools (see [current state](#current-state-v0100)).
 The v0.8.0 catalog had 40 tools in seven categories and 58 sitemap URLs.
 The v0.7.0 catalog had 35
 tools (seven converters) in seven categories, 53 sitemap URLs, 47 registry
@@ -641,10 +676,8 @@ acceptance, both frozen Home Observer checks, and hosted container and
 database validation. The support database job covers the smoke and full
 submission journey using disposable infrastructure. See [testing](TESTING.md).
 
-TinyAdz is implemented and defaults off. Live activation remains disabled.
-Real demo delivery, creative fit within the 176 px rail, fill after resize,
-and inline-only publisher dashboard setup await manual verification. Step 9
-found AdSense script persistence on its original candidate. The correction
+TinyAdz was retired in v0.10.0 and AdSense remains disabled. The v0.5.0 Step 9
+review found AdSense script persistence on its original candidate. The correction
 reuses the existing advertising navigation boundary to separate AdSense
 documents from protected routes. See [advertising](ADVERTISING.md).
 

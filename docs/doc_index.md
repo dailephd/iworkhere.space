@@ -240,7 +240,8 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The application source is v0.10.0 Observability, Visitor Analytics and Advertising Review.
+The application source is v0.10.0 Observability, Visitor Analytics and Advertising Review,
+published on 2026-12-21.
 It has 45 tools, eight categories, 13 converters, four operational workflows
 and 64 canonical sitemap URLs. The next planned version is v0.11.0 Image Conversion
 and Photo Preparation. GitHub Release and deployment

@@ -30,8 +30,9 @@ tool. The application filter applies to measured events. Web Vitals,
 operational health, and independent analytics keep their own scope. Null
 signals an unavailable count. A recorded zero requires sufficient evidence.
 
-Version 2 needs migration 004 and the narrow Reporting role extension. Apply
-the manual upgrade to the existing role before deploying the v2 implementation.
+Version 2 needs migration 004 and the narrow Reporting role extension. Both are
+applied in Production as of v0.10.0. For any other environment, apply the manual
+upgrade to the existing role before deploying the v2 implementation.
 See [the operator order and permission audit](../database/observability/README.md#reporting-role-for-schema-version-2).
 
 Optional Vercel analytics is disabled by default. Enable it with exact `true`

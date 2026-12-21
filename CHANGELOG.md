@@ -1,12 +1,15 @@
 # Changelog
 
-## v0.10.0 — Observability, Visitor Analytics and Advertising Review
+## v0.10.0 — Observability, Visitor Analytics and Advertising Review — 2026-12-21
+
+Published as [GitHub Release v0.10.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.10.0).
 
 - Privacy-preserving traffic classification distinguishes potential external visitors, owner and test activity, known automation, and traffic of unknown origin. Navigation and tool activity are measured separately.
 - Version 2 measurements and Reporting share aggregate definitions with the Dashboard's Overview, Acquisition, Tools and workflows, Reliability, and Data quality views. Version 1 historical measurements and MCP execution counts remain compatible.
 - Additive migration 004 preserves historical data. Reporting uses eight additional column-level read permissions. Operational health reports incomplete monitoring evidence explicitly.
 - Optional Vercel Web Analytics has separate availability and credentials. Reports do not infer sessions or include unverified Search Console data.
 - The advertising review retains 18 AdSense candidates, 27 exclusions, and 14 activation deferrals. AdSense remains disabled.
+- The TinyAdz integration is removed.
 
 ## v0.9.0 — Advanced Utilities — 2026-12-17
 
