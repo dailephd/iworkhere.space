@@ -1386,6 +1386,34 @@ or a concrete user workflow warrants it; record that decision rather than quietl
 changing the matrix.
 
 
+## Planned operational maintenance — first-party observability
+
+**Status: planned after v0.9.0; independent of the 45-tool product upgrade
+assignments.** The owner's observability service is the primary product
+measurement system. Vercel Analytics is an optional cross-check with
+plan-dependent limitations; it does not replace first-party instrumentation,
+Neon, the protected Dashboard or aggregate Reporting MCP.
+
+| Milestone | Delivery priority | Required outcome |
+| --- | --- | --- |
+| OBS-1 — Event correctness and coverage | First, alongside v0.10.0 preparation and affected tool upgrades | Audit all 45 tool contracts; distinguish opens, meaningful operations, terminal outcomes and result actions; separate synthetic and production provenance. |
+| OBS-2 — Collection integrity and health | Parallel operational work starting with OBS-1; finish before claiming trustworthy health | Reliable, explicitly covered ingestion/rollups/collection; source disagreement and missing intervals visible; route/release performance with sample counts. |
+| OBS-3 — First-party dashboard and MCP analytics | After its OBS-1/OBS-2 data contracts; incremental operational follow-on | Protected all-tool aggregate drill-downs, trends, comparisons, outcome and export reporting with bounded typed contracts. |
+| OBS-4 — Direct Search Console integration | Independent preparation alongside OBS-1; integrate after read-only access and data contract qualification | Official API-derived search visibility, landing pages, query/device/country breakdowns and indexing evidence, without paid intermediary dependence. |
+
+The [observability improvement program](OBSERVABILITY.md#first-party-observability-improvement-program)
+owns the detailed scope, privacy boundaries and acceptance outcomes. Use its
+evidence to refine subsequent tool priorities alongside external demand research.
+Preserve the nine numbered product releases and full image-conversion matrix.
+OBS milestones are cross-version platform work, not new tool assignments or a
+requirement to delay unrelated feature delivery until every analytics upgrade
+ships. Existing mandatory release gates remain unchanged; newly affected
+instrumentation, database, permission and reporting behavior must be verified
+before that behavior is released.
+
+No implementation, production migration, credential provisioning, vendor
+subscription, or deployment is authorized by this planning update.
+
 ## Planned operational maintenance — persistent isolated staging
 
 **Status: proposed, not provisioned.** Prioritize this before requiring another
