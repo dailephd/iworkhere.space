@@ -302,7 +302,7 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
 
     return (
         <div className="min-w-0 space-y-4" data-workflow={slug}>
-            <p className="text-sm text-text-muted">Everything happens in your browser. Your image is not uploaded and is not stored.</p>
+            <p className="text-sm text-text-muted">Your image stays in your browser. We do not upload or store it.</p>
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] lg:items-start">
                 <form onSubmit={process} noValidate className={toolSurfaceClassName("work", "space-y-4")} aria-labelledby="workflow-form-title">
                     <h2 id="workflow-form-title" className="tool-heading">Your image and requirements</h2>
@@ -617,7 +617,7 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
 
     return (
         <div className="min-w-0 space-y-4" data-workflow={slug}>
-            <p className="text-sm text-text-muted">Everything happens in your browser. Your files are not uploaded and are not stored.</p>
+            <p className="text-sm text-text-muted">Your files stay in your browser. We do not upload or store them.</p>
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(280px,420px)_minmax(0,1fr)] lg:items-start">
                 <form onSubmit={process} noValidate className={toolSurfaceClassName("work", "space-y-4")} aria-labelledby="workflow-form-title">
                     <h2 id="workflow-form-title" className="tool-heading">{copy.formTitle}</h2>

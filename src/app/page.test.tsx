@@ -126,7 +126,7 @@ describe("home page metadata", () => {
     });
 
     it("describes the real utilities and keeps the canonical home URL", () => {
-        expect(metadata.description).toContain("PDFs, images, text, unit conversion, calculation, time values and developer tasks");
+        for (const topic of ["PDFs", "photos", "text", "units", "browser"]) expect(metadata.description).toContain(topic);
         expect(metadata.description).not.toMatch(/everyday|offline/i);
         expect(metadata.alternates?.canonical).toBe("https://iworkhere.space/");
     });

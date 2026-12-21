@@ -44,9 +44,9 @@ const registered_tool = defineTool([
     },
     {
         id: "compress-pdf", slug: "compress-pdf", name: "Compress PDF",
-        description: "Reduce a PDF's size by restructuring it, without rasterizing pages.",
+        description: "Try to shrink a PDF without turning its pages into images.",
         category: "document",
-        seo: { title: "Compress PDF Files Online", description: "Compress PDF structure locally in your browser with lossless QPDF optimization.", canonicalPath: "/tool/compress-pdf" },
+        seo: { title: "Compress PDF Files Online", description: "Try lossless PDF compression in your browser. Download a copy only if it is smaller.", canonicalPath: "/tool/compress-pdf" },
         capability: ["client-only", "offline"],
         tag: ["pdf", "document", "compress", "optimize", "utility"],
         statePolicy: { persist: "none", shareableQuery: false },
@@ -71,7 +71,7 @@ const registered_tool = defineTool([
         id: "calculator",
         slug: "calculator",
         name: "Calculator",
-        description: "Evaluate an arithmetic expression with + - * / and parentheses.",
+        description: "Add, subtract, multiply and divide. Use parentheses to group calculations.",
         category: "math",
         seo: {
             title: "Online Calculator",
@@ -144,7 +144,7 @@ const registered_tool = defineTool([
         id: "time-arithmetic",
         slug: "time-arithmetic",
         name: "Time Arithmetic",
-        description: "Add or subtract two HH:MM durations to get a new duration.",
+        description: "Add or subtract two durations in hours and minutes (HH:MM).",
         category: "time",
         seo: {
             title: "Add and Subtract Time",
@@ -238,7 +238,7 @@ const registered_tool = defineTool([
         id: "word-character-counter",
         slug: "word-character-counter",
         name: "Word / Character Counter",
-        description: "Count words, characters, characters without whitespace and lines in text.",
+        description: "Count words and lines, and compare character counts with and without whitespace.",
         category: "text",
         seo: {
             title: "Word and Character Counter",
@@ -268,7 +268,7 @@ const registered_tool = defineTool([
         id: "password-generator",
         slug: "password-generator",
         name: "Password Generator",
-        description: "Generate random passwords with selected character classes in your browser.",
+        description: "Generate random passwords with the length and character types you choose.",
         category: "developer",
         seo: {
             title: "Password Generator",
@@ -284,7 +284,7 @@ const registered_tool = defineTool([
         id: "uuid-generator",
         slug: "uuid-generator",
         name: "UUID Generator",
-        description: "Generate one or more random version 4 UUID identifiers.",
+        description: "Generate one or more random version 4 UUIDs.",
         category: "developer",
         seo: {
             title: "UUID Generator",
@@ -331,7 +331,7 @@ const registered_tool = defineTool([
         id: "jwt-decoder",
         slug: "jwt-decoder",
         name: "JWT Decoder",
-        description: "Inspect JWT header and payload JSON without verifying trust.",
+        description: "Read the header and payload of a JWT. This tool does not verify the signature.",
         category: "developer",
         seo: {
             title: "JWT Decoder",
@@ -347,11 +347,11 @@ const registered_tool = defineTool([
         id: "regex-tester",
         slug: "regex-tester",
         name: "Regex Tester",
-        description: "Test JavaScript regular expressions with bounded worker execution.",
+        description: "Test a JavaScript regular expression against sample text and review the matches.",
         category: "developer",
         seo: {
             title: "Regex Tester",
-            description: "Test JavaScript regular-expression matches in an isolated browser worker with a time limit and match details.",
+            description: "Try a JavaScript regular expression on sample text and inspect match positions and captured groups.",
             canonicalPath: "/tool/regex-tester",
         },
         capability: ["client-only", "offline"],
@@ -399,7 +399,7 @@ const registered_tool = defineTool([
         category: "text",
         seo: {
             title: "Markdown and HTML Converter",
-            description: "Convert between CommonMark Markdown and HTML source locally in your browser, with bounded worker processing and no live preview.",
+            description: "Convert CommonMark Markdown to HTML or turn HTML into Markdown. Review and copy the source in your browser.",
             canonicalPath: "/tool/markdown-to-html",
         },
         capability: ["client-only", "offline"],

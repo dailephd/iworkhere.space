@@ -1017,7 +1017,7 @@ there does not silently commit the whole candidate table to one release.
 
 ## Version 0.10.0 — Observability, Visitor Analytics and Advertising Review
 
-**Status: release scope.** Production operation and independent monitoring require separate verification.
+**Status:** The v0.10.0 scope is implemented. Reporting v2, routine production rollups and independent monitoring have separate acceptance records.
 
 ### Goal and selected scope
 
@@ -1636,11 +1636,9 @@ duplicating canonical tool events.
 
 ### Advertising provider integration
 
-AdSense and TinyAdz integration capabilities exist; both live providers remain
-disabled. The [advertising contract](ADVERTISING.md) owns current eligibility,
-privacy and loading boundaries. Live activation, consent, provider-specific
-security and acceptance remain separate unassigned operational work, not
-implemented or approved activation.
+AdSense remains disabled. The [advertising contract](ADVERTISING.md) describes
+current eligibility, privacy and loading boundaries. Live activation requires
+separate approval and verification of consent and provider readiness.
 
 ### Server-side storage backend
 

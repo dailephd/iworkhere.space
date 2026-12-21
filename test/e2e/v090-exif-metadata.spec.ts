@@ -476,8 +476,8 @@ test("A-E2E01 A-E2E02 refuses unsupported coding, damaged structures, ICC and no
         { bytes: fixture("A10h-png-exif-chunk.png"), text: "does not have a JPEG signature" },
         { bytes: fixture("A08c-eoi-missing-only.jpg"), text: "structure could not be read safely" },
         { bytes: fixture("A10e-jumbf-app11.jpg"), text: "contains an unsupported structure" },
-        { bytes: fixture("A10c-conflicting-orientation.jpg"), text: "orientation or color preservation could not be verified" },
-        { bytes: invalidIcc, text: "orientation or color preservation could not be verified" },
+        { bytes: fixture("A10c-conflicting-orientation.jpg"), text: /orientation or colors.*choose another JPEG/i },
+        { bytes: invalidIcc, text: /orientation or colors.*choose another JPEG/i },
         ...["progressive", "restart", "cmyk"].map(code => ({
             bytes: fixture(`B3-A-${code}.jpg`), text: "JPEG encoding is unsupported",
         })),
@@ -620,7 +620,7 @@ isolatedTest("A-I01 A-E2E03 contains an unavailable actual worker asset and reco
         blockedPath = worker.pathname + worker.search;
 
         await choose(page, fixture(jpeg.gps), "fault.jpg");
-        await expect(toolAlert(page)).toContainText("local JPEG worker could not complete");
+        await expect(toolAlert(page)).toContainText(/couldn.t finish processing this JPEG/i);
         expect(withheld).toBe(1);
         expect((await resources(page)).ended).toBe(2);
         await expect(resultLink(page)).toHaveCount(0);

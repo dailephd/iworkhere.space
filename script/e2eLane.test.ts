@@ -9,7 +9,7 @@ import { WITNESS_FILE, withWitness, witnessed } from "./e2eTransition";
 
 // Synthetic leftovers of another lane and of a hosting platform.
 const parent = {
-    PATH: "p", NODE_ENV: "development", VERCEL_ENV: "preview", VERCEL: "1", TINYADZ_MODE: "demo", E2E_TINYADZ_MODE: "coexist",
+    PATH: "p", NODE_ENV: "development", VERCEL_ENV: "preview", VERCEL: "1",
     E2E_ADS_ENABLED: "true", NEXT_PUBLIC_SUPPORT_ENABLED: "true", V050_ADS_BASE_URL: "https://elsewhere.invalid",
     OBSERVABILITY_DATABASE_URL: "postgres://synthetic", E2E_RUN_ID: "chosen-run",
 };
@@ -22,7 +22,7 @@ describe("configured browser lanes", () => {
         expect(parent).toEqual(before);
         expect(environment.PATH).toBe("p");
         expect(environment.E2E_RUN_ID).toBe("chosen-run");
-        for (const name of ["NODE_ENV", "VERCEL_ENV", "VERCEL", "TINYADZ_MODE", "E2E_TINYADZ_MODE", "E2E_ADS_ENABLED", "V050_ADS_BASE_URL", "OBSERVABILITY_DATABASE_URL"]) {
+        for (const name of ["NODE_ENV", "VERCEL_ENV", "VERCEL", "E2E_ADS_ENABLED", "V050_ADS_BASE_URL", "OBSERVABILITY_DATABASE_URL"]) {
             expect(environment[name], name).toBeUndefined();
         }
         expect(environment).toMatchObject({ NEXT_PUBLIC_SUPPORT_ENABLED: "true", NEXT_PUBLIC_ADSENSE_ENABLED: "false", OBSERVABILITY_PERSISTENCE_ENABLED: "false" });
@@ -36,12 +36,10 @@ describe("configured browser lanes", () => {
     });
 
     it("covers every provider lane the test side defines except the default build", () => {
-        expect([...new Set(E2E_LANE.map(lane => lane.providerLane))].sort()).toEqual(["adsense", "coexist", "preview", "support", "support-only", "tinyadz-demo"]);
+        expect([...new Set(E2E_LANE.map(lane => lane.providerLane))].sort()).toEqual(["adsense", "preview", "support", "support-only"]);
     });
 
     it("detects a misconfigured provider lane (negative control)", () => {
-        const coexist = findLane("coexist");
-        expect(resolveProviderLane(laneEnvironment({}, coexist.build)).id).not.toBe(coexist.providerLane);
         expect(() => resolveProviderLane(laneEnvironment({}, { ...findLane("preview").build, E2E_ADS_ENABLED: "true" }))).toThrow("Inconsistent provider lane");
         expect(() => findLane("advertising")).toThrow("Unknown E2E lane");
     });

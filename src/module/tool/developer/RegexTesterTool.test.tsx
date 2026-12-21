@@ -72,7 +72,7 @@ it("mounts accessible controls without running and submits the canonical flag or
     expect(flags().every(node => !node.checked)).toBe(true);
     expect(button("Cancel").disabled).toBe(true);
     expect(button("Reset")).toBeDefined();
-    expect(host.textContent).toContain("Matching runs in an isolated browser worker with a two-second time limit.");
+    expect(host.textContent).toContain("Matching stops after two seconds.");
     await click(flags()[4]);
     await click(flags()[0]);
     await edit(pattern(), PATTERN);

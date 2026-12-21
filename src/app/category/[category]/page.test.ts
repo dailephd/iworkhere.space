@@ -138,8 +138,8 @@ describe("category task guidance", () => {
         expect(math.indexOf('href="/tool/calculator"')).toBeLessThan(math.indexOf('href="/tool/percentage-calculator"'));
         expect(math).toContain('data-tool-icon="percentage-calculator"');
         expect(math).toContain("Choosing a tool");
-        expect(math).toContain("The general Calculator uses JavaScript numbers; Percentage Calculator uses bounded exact decimal arithmetic with rounded display when needed.");
-        expect(math).toContain("not general symbolic or arbitrary-precision calculators");
+        expect(math).toContain("Calculator can show small rounding errors. Percentage Calculator uses exact decimals and rounds only for display.");
+        expect(math).toContain("Neither tool solves symbolic equations or handles unlimited precision");
         expect(math).not.toMatch(/href="\/tool\/age-calculator"|timestamp-date-converter/);
         expect(time).toContain('href="/tool/time-arithmetic"');
         expect(time).toContain('href="/tool/timestamp-date-converter"');
@@ -147,7 +147,7 @@ describe("category task guidance", () => {
         expect(time.indexOf('href="/tool/timestamp-date-converter"')).toBeLessThan(time.indexOf('href="/tool/age-calculator"'));
         expect(time).toContain('data-tool-icon="age-calculator"');
         expect(time).toContain("Time Arithmetic handles durations only.");
-        expect(time).toContain("named-zone wall-clock input and leap seconds are unsupported");
+        expect(time).toContain("Named time zones and leap seconds are unsupported");
         expect(time).toContain("Age uses Gregorian calendar dates and the stated leap-day convention.");
         for (const category of ["math", "time"]) {
             const metadata = await generateMetadata({ params: Promise.resolve({ category }) });

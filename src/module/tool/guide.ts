@@ -14,7 +14,7 @@ export interface ToolGuide {
 
 const privacy = "Your image is processed in this browser and is not uploaded. Site analytics and diagnostics never receive your files or results; the Privacy Policy lists what is collected. Keep the page open until processing and the download finish.";
 const documentPrivacy = "Your PDF is processed in this browser and is not uploaded. Site analytics and diagnostics never receive your files or results; the Privacy Policy lists what is collected. Keep the page open until processing and the download finish.";
-const documentFidelity = "The supported boundary is static pages: page order, dimensions, rotation, visible content and extractable text. Preservation of metadata, bookmarks, attachments, complex interactive forms, accessibility structure and digital signatures or their cryptographic validity is not guaranteed.";
+const documentFidelity = "Check the page order, size, rotation, text and appearance before sharing. Keep the original if you need bookmarks, attachments, metadata, interactive forms, accessibility tags or valid digital signatures. These features may be lost.";
 
 /** Exact inputs shown in the worked examples; guideExample.test.tsx runs each one through the real tool logic. */
 export const JSON_GUIDE_MEMBER = ["\"id\":12345678901234567890", "\"n\":1.50E+2", String.raw`"s":"\u00e9"`, "\"s\":2"];
@@ -25,29 +25,29 @@ export const QR_GUIDE_EXAMPLE = "https://iworkhere.space/tool/qr-code-generator"
 
 const guideById: Partial<Record<ToolId, ToolGuide>> = {
     "slugify": {
-        instruction: ["Enter text in the Text input.", "Read the generated slug below the input; it updates as you type.", "Edit the input if the result needs different wording."],
+        instruction: ["Type or paste a title.", "Check the URL slug below. It updates as you type.", "Edit the input if the result needs different wording."],
         section: [
-            { heading: "Turn a title into a slug", text: "A slug is a short text identifier often used in a URL path. Uppercase English letters become lowercase. Runs of spaces, punctuation and other characters outside a–z and 0–9 become one hyphen; leading and trailing hyphens are removed. Hello World! becomes hello-world, and Ready... Set / Go! becomes ready-set-go." },
+            { heading: "Turn a title into a slug", text: "A slug is the readable part of a web address that identifies a page. Uppercase English letters become lowercase. Runs of spaces, punctuation and other characters outside a–z and 0–9 become one hyphen; leading and trailing hyphens are removed. Hello World! becomes hello-world, and Ready... Set / Go! becomes ready-set-go." },
             { heading: "ASCII handling and empty results", text: "This tool does not transliterate accented or non-Latin characters into Latin equivalents. For example, Café 東京 becomes caf. Empty input or unsupported-only input such as 東京 or !!! produces an empty slug. If you need those characters, type an English spelling instead." },
             { heading: "Check the destination", text: "The result is a text suggestion, not a uniqueness check. Different titles can produce the same slug; check existing names and the destination's URL rules before using it." },
         ],
         relatedToolId: ["html-text-extractor", "word-character-counter"],
     },
     "length-converter": {
-        instruction: ["Enter a number in Value.", "Choose the input unit in From and the desired output unit in To.", "Read Result with its destination-unit abbreviation; changing the value or either unit updates it immediately."],
+        instruction: ["Enter a number in Value.", "Choose the original unit under From and the new unit under To.", "The result updates as you change the value or either unit."],
         section: [
             { heading: "Convert a length", text: "Use this tool to express the same length in another unit. From describes the value you entered; To describes the result. For example, Value 1 with From Meters (m) and To Feet (ft) displays 3.28084 ft. Switching To to Centimeters (cm) displays 100 cm." },
             { heading: "Supported length units", text: "Choose meters (m), kilometers (km), centimeters (cm), millimeters (mm), inches (inch), feet (ft), yards (yd) or miles (mile). Conversion goes through meters; an inch is 0.0254 meters and a mile is 1609.344 meters. Other length units are not available; use the Area Converter for areas and the Volume Converter for volumes." },
-            { heading: "Rounding and numeric input", text: "Results are rounded to at most six decimal places, with trailing zeros removed. Very small results can round to zero. The calculation uses ordinary JavaScript numbers, not arbitrary-precision arithmetic; displayed decimals do not guarantee measurement accuracy. The whole value must be a number: a blank value displays “Invalid input: enter a number.”, and a value too large to represent displays “Invalid input: the number is too large.” If the converted result is too large to represent, such as 1e308 miles in millimeters, the tool shows “Result is out of range for this conversion.” instead of a number; converting a very large value to the same unit still works, so 1e308 meters stays 1e+308 m. Rounding is only a display choice: it does not make a measurement more or less accurate, so check the selected units and the precision of your source value." },
+            { heading: "Rounding and numeric input", text: "Results show up to six decimal places. Very small values can round to zero. If you see “Invalid input: enter a number.”, check the Value field. “Result is out of range for this conversion.” means the converted number is too large to display." },
         ],
         relatedToolId: ["weight-converter", "calculator"],
     },
     "weight-converter": {
-        instruction: ["Enter a number in Value.", "Choose the input unit in From and the desired output unit in To.", "Read Result with its destination-unit abbreviation; it updates when the value or either unit changes."],
+        instruction: ["Enter a number in Value.", "Choose the original unit under From and the new unit under To.", "The result updates as you change the value or either unit."],
         section: [
             { heading: "Convert a mass", text: "Although named Weight Converter, this tool converts mass units rather than physical force. From is the unit of the value you enter; To is the unit of the result. Value 1 with From Kilograms (kg) and To Pounds (lb) displays 2.204623 lb. Switching To to Grams (g) displays 1000 g." },
             { heading: "Supported mass units", text: "Choose grams (g), kilograms (kg), pounds (lb) or ounces (oz). Conversion goes through grams, using 453.59237 grams per pound and 28.349523125 grams per ounce. These are ordinary avoirdupois pounds and ounces, not troy units or fluid ounces. No other units or force conversions are offered." },
-            { heading: "Rounding and numeric input", text: "Results are rounded to at most six decimal places and trailing zeros are removed. Very small results can round to zero. Ordinary JavaScript numbers have finite precision; this display does not provide arbitrary precision or establish the accuracy of a measurement. The whole value must be a number: a blank value displays “Invalid input: enter a number.”, and a value too large to represent displays “Invalid input: the number is too large.” If the converted result is too large to represent, such as 1e308 kilograms in grams, the tool shows “Result is out of range for this conversion.” instead of a number; converting a very large value to the same unit still works, so 1e308 grams stays 1e+308 g. Rounding is only a display choice: it does not make a measurement more or less accurate, so check the selected units and the precision of your source value." },
+            { heading: "Rounding and numeric input", text: "Results show up to six decimal places. Very small values can round to zero. If you see “Invalid input: enter a number.”, check the Value field. “Result is out of range for this conversion.” means the converted number is too large to display." },
         ],
         relatedToolId: ["length-converter", "calculator"],
     },
@@ -239,18 +239,18 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         section: [
             { heading: "HTML extraction", text: "Extract readable body text from HTML structure, with options for line breaks, whitespace, page metadata, hyperlink destinations and image alternative text. This is structural extraction, not an exact reconstruction of browser-rendered visibility." },
             { heading: "Plain text to HTML", text: "Generate escaped HTML source using paragraphs or line breaks, with optional HTTP and HTTPS hyperlinks and a complete HTML document wrapper. Extracted plain text cannot reconstruct the original HTML formatting." },
-            { heading: "Local files and privacy", text: "Processing runs locally in a bounded browser worker. Supported UTF-8 files can be imported without uploading them, and results can be copied or downloaded. Generated HTML is displayed as source text, not executed as a live preview." },
+            { heading: "Local files and privacy", text: "Open a UTF-8 file directly in your browser, then copy or download the result. Your file stays on your device. Generated HTML is displayed as source text, not executed as a live preview." },
         ],
         relatedToolId: ["markdown-to-html", "word-character-counter"],
     },
     "compress-pdf": {
         instruction: ["Choose one PDF.", "Select Compress PDF.", "Wait while the PDF is compressed and checked in your browser.", "If the verified result is smaller, download it.", "If no smaller output is produced, keep the original."],
         section: [
-            { heading: "What this compression does", text: "QPDF restructures and compresses PDF objects and streams. Pages are not rasterized. This mode is lossless with respect to the supported static-page semantics; image quality is not intentionally reduced. There is one mode: lossless structural compression." },
-            { heading: "No reduction is normal", text: "Many PDFs are already compact, so a lossless pass cannot always make them smaller; a result can even come out the same size or slightly larger. A download is offered only when the checked result is actually smaller. When that happens the tool shows “NO REDUCTION ACHIEVED”. This is an expected outcome, not an error: nothing is wrong with your file, the new copy is discarded, and your original, which is already the smaller one, stays as it is." },
+            { heading: "What this compression does", text: "QPDF uses lossless compression to reorganize the file without turning pages into images or lowering image quality." },
+            { heading: "No reduction is normal", text: "If the new file is the same size or larger, you will see “NO REDUCTION ACHIEVED”. Keep your original. Only smaller files are available to download." },
             { heading: "Supported PDFs and limits", text: "Choose one valid PDF no larger than 10 MiB and with at most 100 pages. Encrypted or password-protected PDFs are unsupported. Malformed PDFs cannot be safely processed; this tool does not offer repair." },
-            { heading: "Fidelity boundary", text: `${documentFidelity} Smaller results independently verify page geometry, rotation, extractable text and representative visible content before download. Arbitrary PDF extensions are outside this boundary.` },
-            { heading: "Local processing", text: `${documentPrivacy} Compression runs in a short-lived browser worker using QPDF compiled to WebAssembly, so no document bytes leave your device.` },
+            { heading: "What to check before sharing", text: `${documentFidelity} The tool checks page sizes, rotation, extractable text and samples of visible content before offering a download.` },
+            { heading: "Local processing", text: `${documentPrivacy}` },
         ],
         relatedToolId: ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image"],
     },
@@ -305,7 +305,7 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         relatedToolId: ["image-compressor", "image-converter", "heic-converter"],
     },
     "image-compressor": {
-        instruction: ["Choose a JPEG, PNG or WebP image.", "For JPEG or WebP, choose Quality; PNG uses lossless browser re-encoding.", "Select Compress image and compare the byte counts. Download is offered only when the result is smaller."],
+        instruction: ["Choose a JPEG, PNG or WebP image.", "Adjust Quality for JPEG or WebP. PNG compression is lossless.", "Select Compress image and compare the file sizes. You can download the new image if it is smaller."],
         section: [
             { heading: "Reduce bytes without resizing", text: "Compression keeps the source dimensions and format. Lower JPEG or WebP quality can reduce bytes at the cost of visible detail. There is no target-file-size control, and the tool processes one image at a time." },
             { heading: "Supported images and limits", text: "Inputs and outputs are JPEG, PNG or WebP. Non-empty source files are limited to 25 MiB and 30 megapixels. PNG has no quality slider; native lossless re-encoding does not reduce every file. A larger candidate is reported honestly and is not offered as a compressed download." },
@@ -325,9 +325,9 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
     "heic-converter": {
         instruction: ["Choose a supported HEIC or HEIF image and wait for its decoded preview.", "Choose JPEG or PNG. JPEG offers Quality and uses a white background for transparent pixels.", "Select Convert image, review the output dimensions and size, then download."],
         section: [
-            { heading: "Make a HEIC image easier to use", text: "The local decoder runs in a short-lived browser worker. Conversion creates JPEG or PNG at the decoded source dimensions. JPEG is useful for ordinary photo destinations; PNG avoids the JPEG quality control, but can be substantially larger." },
+            { heading: "Make a HEIC image easier to use", text: "Choose JPEG for a smaller photo or PNG to avoid JPEG compression. Both formats keep the original pixel dimensions." },
             { heading: "Supported images and limits", text: "Supported HEIC and HEIF inputs must be non-empty, no larger than 25 MiB, and no larger than 30 megapixels. Outputs are JPEG or PNG only. Complex or unsupported HEIF content may fail to decode; this is a single-image workflow, not a bulk converter." },
-            { heading: "Local processing and caveats", text: `${privacy} Metadata, color-profile and auxiliary-image preservation are not guaranteed. There is no universal HEIC transparency-preservation guarantee. Reset or replacing the source cancels the active worker.` },
+            { heading: "Local processing and caveats", text: `${privacy} The converted image may lose metadata, color profiles, extra images or transparency. Select Reset or choose a different file to cancel.` },
         ],
         relatedToolId: ["image-converter", "image-resizer", "image-compressor"],
     },
@@ -365,13 +365,13 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         relatedToolId: ["json-formatter", "slugify"],
     },
     "calculator": {
-        instruction: ["Enter an expression in Expression, typing on the keyboard or using the on-screen keypad.", "Press Enter or = on the keyboard, or select the = button, to evaluate it.", "Read the answer in the Result area; if the expression cannot be evaluated, an error message appears there instead.", "Select C to clear the expression, or ⌫ to remove its last character."],
+        instruction: ["Type a calculation in the Expression field or use the on-screen keypad.", "Press Enter or = to calculate.", "The Result area shows the answer or explains what to fix.", "Select C to clear the expression, or ⌫ to remove its last character."],
         section: [
             { heading: "Basic arithmetic", text: "The calculator handles whole and decimal numbers with addition (+), subtraction (-), multiplication (*) and division (/). The keypad buttons × and ÷ insert * and /. Spaces are ignored. 2 + 3 * 4 gives 14, 7 / 2 gives 3.5 and 0.5 + 0.25 gives 0.75." },
             { heading: "Operator precedence and parentheses", text: "Multiplication and division are done before addition and subtraction, and operators of equal rank are applied from left to right. So 2 + 3 * 4 is 2 + 12 = 14. Parentheses group part of an expression so it is calculated first: (2 + 3) * 4 gives 20. Parentheses can be nested. Write multiplication explicitly; 2(3) is not read as 2 * 3 and produces an error." },
-            { heading: "Negative numbers", text: "A plus or minus sign directly in front of a number, a parenthesis or another sign is a sign, not a subtraction, and it is applied before multiplication and division: -5 + 2 gives -3, 2 * -3 gives -6, 2 / -2 gives -1, 1--2 gives 3, -(2 + 3) gives -5 and --2 gives 2. Parentheses are optional, so 2 * (-3) also gives -6." },
+            { heading: "Negative numbers", text: "Put a minus sign before a number or a group. For example, -5 + 2 gives -3 and -(2 + 3) gives -5. Parentheses can make negative numbers easier to read. For example, 2 * -3 gives -6, just like 2 * (-3). Similarly, 2 / -2 gives -1. Two negatives cancel, so 1--2 gives 3 and --2 gives 2." },
             { heading: "Invalid expressions and numeric limits", text: "Characters other than digits, a decimal point, spaces, + - * / and parentheses are rejected, for example Invalid character: \"&\". Pressing = on an empty expression gives “Enter an expression to calculate.” An incomplete expression such as 2 + gives “Invalid expression.”, unbalanced parentheses such as (2 + 3 give “Mismatched parentheses.”, and dividing by zero or any result too large to represent gives “Result is not finite.” There are no functions, exponents, percentages, units, symbolic algebra or arbitrary-precision arithmetic. Numbers use ordinary finite-precision floating-point arithmetic, and a fractional result is shown rounded to at most 12 decimal places: 1 / 3 shows 0.333333333333, and 0.1 + 0.2 shows 0.3. Treat results as practical approximations, not exact mathematics for very large, very small or highly precise values." },
-            { heading: "Sharing expressions and privacy", text: "The calculator runs in this browser, but the expression is also written to the page address as an expr query parameter as you type, so a copied address can reproduce it. Anyone or any service that receives or records that address, such as a person you send it to or browser history, can see the expression. Do not enter sensitive information such as account numbers, salaries or private figures if you plan to share or save the address. Select C to clear the expression from the address." },
+            { heading: "Sharing expressions and privacy", text: "The address bar updates as you type. Anyone with the link can see your calculation, and your browser may keep it in history. Avoid entering sensitive information. Select C to clear the expression from the address." },
         ],
         relatedToolId: ["time-arithmetic", "length-converter", "weight-converter"],
     },
@@ -539,8 +539,8 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         instruction: [
             "Enter a JavaScript regular-expression pattern and choose supported flags.",
             "Paste the text to test and select Run test.",
-            "Review match offsets, captured groups and bounded result counts.",
-            "Edit the pattern or text to cancel stale processing and start a new test.",
+            "Check where each match starts and which groups it captures.",
+            "Changing the pattern or text cancels the current test. Select Run test again to see the new matches.",
         ],
         section: [
             {
@@ -549,7 +549,7 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
             },
             {
                 heading: "Safety limits",
-                text: "Pattern length, test-text size, capture count and result size are bounded. Matching happens in a terminable browser worker, with a two-second timeout that stops pathological evaluations rather than freezing the main interface.",
+                text: "The tool limits the pattern, sample text, captures and results. If matching takes longer than two seconds, try a shorter sample or simplify nested repetitions.",
             },
         ],
         relatedToolId: ["text-diff", "json-formatter"],
@@ -586,8 +586,8 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
                 text: "This tool compares complete lines, treats CRLF and CR line endings like LF, and otherwise preserves case, spaces and Unicode. It does not compare individual words or edit either input.",
             },
             {
-                heading: "Bounded processing",
-                text: "Each side accepts up to 128 KiB of UTF-8 and 600 lines, with a bounded comparison matrix. Removed and added text is identified by labels as well as color, including on mobile screens.",
+                heading: "Text limits and change labels",
+                text: "Each version can contain up to 600 lines and 128 KiB of UTF-8 text. Use the labels beside each line to distinguish additions from deletions.",
             },
         ],
         relatedToolId: ["word-character-counter", "regex-tester"],
@@ -606,7 +606,7 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
             },
             {
                 heading: "Local processing and limits",
-                text: "Both directions run in a bounded browser worker with a three-second time limit. Output is displayed only as source text, not executed or rendered as a live preview. Review copied output before using it elsewhere.",
+                text: "Conversion stops after three seconds. If it times out, try a shorter passage. Review the source before using it on a website. This tool does not render a live preview.",
             },
         ],
         relatedToolId: ["html-text-extractor", "text-diff"],
@@ -650,7 +650,7 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
         instruction: ["Wait for the reference rates to load.", "Enter an amount and select the source and target currencies.", "Convert and review the reference date before using the estimate."],
         section: [
             { heading: "Source and use", text: "Conversions are calculated from European Central Bank (ECB) euro foreign exchange reference rates. Rates are for information only and should not be used for transactions.", link: { label: "ECB euro foreign exchange reference rates", href: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" } },
-            { heading: "Rate availability", text: "A network connection is needed to acquire rates. The tool shows the reference date and acquisition time, marks stale rates while they are usable, and disables conversion when a selected rate is unavailable." },
+            { heading: "Rate availability", text: "Connect to the internet to load rates. Check the reference date and the time the rates were retrieved. Older rates carry a warning. If a rate is missing, you cannot convert that currency." },
             { heading: "Privacy", text: "Only a shared reference-rate snapshot is requested. The amount and currencies you choose stay in your browser." },
         ],
         relatedToolId: ["percentage-calculator"],

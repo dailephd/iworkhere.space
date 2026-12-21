@@ -18,10 +18,9 @@ are separate. Docker is optional for normal development. Active CI uses Node 24;
 production Docker packaging uses Next standalone output. Do not bypass the
 container gate for deployment-runtime changes. Normal development uses
 `npm run dev`; Docker preview is opt-in through `npm run dev:docker`.
-Nine validation workflows define 18 required application jobs on pull requests
+Nine validation workflows define 17 application jobs on pull requests
 and pushes to `main`, `master`, and `validation/**`. Active master ruleset
-29116025 also requires CodeQL. Dedicated TinyAdz Demo qualification is a
-separately authorized activation gate, not a v0.6.1 publication gate. See
+29116025 also requires CodeQL. See
 `docs/CI_CD.md` for the current check policy. The public app runs typecheck, lint,
 unit tests, build, container acceptance, and browser and telemetry validation.
 E2E also runs independent support navigation, a provider and preview lane matrix,
@@ -206,7 +205,7 @@ another date framework.
 
 ### Layout composition
 
-AppShell provides the responsive grid and existing header, footer, left and right banner slots. src/app/navData.ts defines four primary links. layout.tsx derives the separate category items and passes them as categoryNavItem. HeaderSearch focuses the existing #tool-search input. UtilityCard is a presentation-only whole-card link used by the Home catalog and must not import registry or category modules. The root layout wraps pages in AppShell, with TinyAdz composed through the existing slots when eligible.
+AppShell provides the responsive grid and existing header, footer, left and right banner slots. src/app/navData.ts defines four primary links. layout.tsx derives the separate category items and passes them as categoryNavItem. HeaderSearch focuses the existing #tool-search input. UtilityCard is a presentation-only whole-card link used by the Home catalog and must not import registry or category modules. The root layout wraps pages in AppShell, with AdSenseShell managing cross-path navigation when ads are enabled.
 
 ### URL state sharing
 

@@ -37,7 +37,7 @@ export default function DiscoverPage() {
                     All tools
                 </h1>
                 <p className="text-[var(--text-muted)]">
-                    Search by tool name or task, for example resize image or merge PDF, or browse by category below.
+                    Search by tool name or task. Try &ldquo;resize image&rdquo; or &ldquo;merge PDF&rdquo;, or browse by category below.
                 </p>
             </section>
 

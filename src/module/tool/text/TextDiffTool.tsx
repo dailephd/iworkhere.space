@@ -9,7 +9,7 @@ import { compareTextLines, type DiffResult } from "./textDiff";
 const DIFF_ERROR_MESSAGE = {
     "input-too-large": "Each input is limited to 128 KiB of UTF-8 text.",
     "too-many-lines": "Each input is limited to 600 lines.",
-    "complexity-limit": "This comparison exceeds the supported complexity limit."
+    "complexity-limit": "These texts are too complex to compare at once. Try comparing shorter sections."
 } as const;
 
 const DIFF_LABEL = { equal: "Unchanged", delete: "Removed", insert: "Added" } as const;

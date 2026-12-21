@@ -7,68 +7,15 @@ includes a review of all 45 utilities. The review retained the 27 exclusions
 and the 18 inherited AdSense declarations. Four inherited tools remain
 candidates for qualification. Fourteen need a separate privacy decision before
 activation because they accept files, flexible text or a shareable expression.
-Both providers remain disabled. The investigation recovered historical
-exclusion decisions. The historical roadmap records a publisher-reported
+AdSense was disabled during the review and remains disabled. The review
+preserves the historical exclusion decisions. The historical roadmap records a publisher-reported
 “Low value content” rejection. The underlying cause and any applicable minimum
 traffic threshold remain unverified. Publisher and site review, consent, and
 activation each require separate evidence.
 
-## TinyAdz
-
-The provider is integrated in local development. The intercepted browser
-acceptance verified placements and isolation. Real demo delivery, creative
-fit in the existing rail, provider fill after resize and the inline-only
-publisher-dashboard setting remain unverified. Live delivery is disabled.
-
-The deployment and mode gate is in `src/module/ad/config.ts`.
-`TinyAdzShell` connects the existing AppShell slots, `TinyAdzScript` loads
-the provider once per eligible document, and `TinyAdzSlot` labels each
-`ta-ad-container`. Script failure records a fixed diagnostic and leaves
-navigation and search available. Header and left slots remain inactive.
-
-For v0.6.1 production, TinyAdz stays off. The owner deferred all TinyAdz-specific
-release verification and further test corrections to a separately authorized
-activation task. Historical failures remain recorded. Existing advertising
-denial, privacy, consent and provider-isolation checks remain release coverage.
-v0.7.0 activates no advertising: both live providers stay disabled.
-
-The default mode is `TINYADZ_MODE=off`. Empty and invalid values also resolve
-to off. The setting is resolved by the root layout and may be captured in
-prerendered pages. Rebuild after changing it for production, or restart the
-local development server. To roll back, set it to `off` and rebuild.
-
-For the controlled localhost demo, run
-`npm run test:e2e:lane -- tinyadz-demo`. It builds with `TINYADZ_MODE=demo`
-and an unset `VERCEL_ENV`, verifies served lane identity and intercepts the
-exact loader URL through the provider-isolation fixture. The application
-uses `data-test-mode="true"` in demo mode. The hostname gate restricts demo
-to loopback and the deployment gate denies it on Vercel preview and production.
-
-
-One asynchronous script serves the existing AppShell footer and right slots on
-Home, Discover and the canonical category pages. The footer remains in normal
-flow immediately before the site footer. The right rail is 176 px at the
-existing 1280 px breakpoint. Only the footer container mounts at narrower widths.
-On resize the right container follows the breakpoint. A fresh desktop document
-is the supported way to test initial right-rail fill, as the provider exposes
-no verified refresh method for the newly mounted container.
-
-The shared advertising navigation policy uses a fresh document when navigation
-crosses the TinyAdz catalog boundary. With AdSense effectively enabled, it uses
-a fresh document for every same-origin cross-path navigation. The header Search
-button follows this policy. Same-path query and fragment changes remain
-in-document. Both providers are suppressed when the shared support form is
-enabled. AdSense keeps its existing tool eligibility and does not share a
-TinyAdz catalog document.
-
-Live delivery would use `data-test-mode="false"` and requires explicit
-`TINYADZ_MODE=live`, a verified Vercel production deployment, eligible pages,
-and a verified visitor consent decision. The current deployment boundary has no
-verified TinyAdz consent signal and keeps live delivery off. Before activation,
-verify actual provider privacy requirements and publisher settings, update
-disclosures where needed, and confirm creatives fit the existing 176 px rail.
-
 ## Google AdSense
+
+When AdSense is enabled, AdSenseShell loads a new document for same-origin navigation to a different path. This isolates eligible pages from excluded pages. A change to a query or fragment on the same path stays in the document. Support forms suppress advertising.
 
 ## v0.4.4 review safeguards
 
@@ -141,7 +88,6 @@ Angle Converters (22 total). v0.9.0 adds EXIF Viewer / Remover, Image-to-Text,
 Background Remover, MP4-to-MP3 and Currency Converter (27 total).
 Eighteen tools omit the flag, including the general Calculator and UUID
 Generator. Their inherited eligibility is subject to the deployment gate.
-All 45 utility routes are excluded from TinyAdz.
 Registry tests assert eligibility by tool identity, never by list position. Both providers use the shared document
 navigation policy when they are effectively enabled.
 
@@ -219,7 +165,6 @@ does not supply executable acceptance for this page.
   lanes passed with isolated doubles; the dedicated TinyAdz Demo lane was
   excluded from publication by the Step 7D owner decision. R9 and later
   native failures remain in the maintenance ledger.
-  TinyAdz-specific verification remains outstanding for separate activation.
   GP-07 verified production AdSense false and TinyAdz default-off before merge.
 - `LIVE_PROVIDER_ACCEPTANCE` = blocked on the owner-side prerequisites below.
 - `ADVERTISING_ACTIVATION_AUTHORIZED=false` for v0.6.1 maintenance and v0.7.0.
@@ -255,36 +200,9 @@ does not supply executable acceptance for this page.
    actual delivery hosts and trust delegation before authorizing live execution.
 6. Obtain explicit production deployment and activation authorization.
 
-### TinyAdz
-
-1. Confirm publisher account readiness, registration of the exact site, site
-   approval and provider authorization for live delivery. Confirm the site
-   ID, approved loader version and permitted formats.
-   [TinyAdz publisher setup](https://tinyadz.com/publishers),
-   [TinyAdz publisher terms](https://tinyadz.com/terms-and-conditions)
-2. Obtain an approved integration that supplies a verified visitor consent
-   decision to the existing live gate. The current layout supplies no such
-   signal. Update disclosures for actual visitor data collection and choices.
-   [TinyAdz privacy policy](https://tinyadz.com/privacy-policy)
-3. Verify inline-only settings, eligible catalog routes, desktop and mobile
-   creative fit and resize behavior, and actual remote script/CSP compatibility
-   under separate authorization. The policy gives the TinyAdz loader origin a
-   script and connection allowance. Review actual remote requirements with
-   the security owner before live use.
-4. Obtain explicit production deployment and activation authorization.
-
-The M2-R1 request-specific nonce policy and worker policy remain the
-application baseline. A provider that needs an unapproved expansion of script
-or network permissions remains blocked until the security owner accepts a
-compatible integration. Controlled doubles qualify the application contract
-with synthetic loaders. Remote-loader behavior requires separate evidence.
-[Application observability](OBSERVABILITY.md) records technical effects.
-AdSense owns business ad performance reporting.
-
 ## Validation and production packaging
 
-Use the [isolated browser lanes](TESTING.md) for controlled AdSense, TinyAdz
-demo, combined, preview, support and enabled-discovery acceptance. Run
+Use the [isolated browser lanes](TESTING.md) for controlled AdSense, preview, support and enabled-discovery acceptance. Run
 `npm run test:e2e:lane -- <lane>` using a name from `script/e2eLane.ts`.
 Default-off tests use the canonical build and ordinary browser command.
 The shared fixture supplies only the lane's exact loader doubles and the
@@ -295,10 +213,8 @@ The unit contracts cover frame and slot eligibility, initialization and
 tool-error fallback. Browser contracts cover invalid routes, support
 suppression, placement, absence of reserved space, provider failure and
 navigation privacy boundaries. The v0.9.0 registry guard identifies 27 excluded
-tools (22 in v0.8.0, 17 in v0.7.0, 13 at its B1 checkpoint, 12 in v0.6.1),
-and the TinyAdz browser guard enumerates all 45 utility routes. The five v0.8.0
-converters remain `adsEligible: false`. Both live advertising providers remain
-disabled under the documented release configuration.
+tools (22 in v0.8.0, 17 in v0.7.0, 13 at its B1 checkpoint, 12 in v0.6.1). The five v0.8.0
+converters remain `adsEligible: false`. AdSense remains disabled under the documented release configuration.
 The 2026-10-27 controlled layout review used three tools at 1280x720 and
 390x844 and recorded the labeled top unit, desktop rail and no horizontal
 overflow. The container gate uses disabled advertising defaults and verifies

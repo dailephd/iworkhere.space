@@ -197,9 +197,7 @@ export function TimestampDateConverterTool({ toolId }: ToolComponentProp): React
         <div className="space-y-4">
             <ToolSurface kind="work" aria-label="Timestamp and date converter" className="space-y-4">
                 <p className="text-sm text-[var(--text)]">
-                    Convert a Unix timestamp in explicitly chosen seconds or milliseconds to a date, or convert a calendar
-                    date and time with an explicit UTC offset to a Unix timestamp. Nothing is converted until you select
-                    Convert or Use now.
+                    Check whether your timestamp uses seconds or milliseconds. Select Use now for the current time.
                 </p>
                 <form noValidate onChangeCapture={measurement.interact} onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2 sm:max-w-xs">

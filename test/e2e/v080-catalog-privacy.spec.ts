@@ -234,7 +234,6 @@ test("default-off build renders no advertising on the Pressure Converter", async
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -370,7 +369,6 @@ test("default-off build renders no advertising on the Energy Converter", async (
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(ENERGY_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -507,7 +505,6 @@ test("default-off build renders no advertising on the Power Converter", async ({
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(POWER_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -647,7 +644,6 @@ test("default-off build renders no advertising on the Fuel Economy Converter", a
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(FUEL_ECONOMY_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -733,7 +729,7 @@ test("the Angle Converter appears once on Home, Discover, the Converters categor
     expect(order.indexOf(ANGLE_PATH)).toBe(order.indexOf(FUEL_ECONOMY_PATH) + 1);
     await expect(page.getByRole("main")).toContainText("You have a positive, negative or multi-turn angle in degrees, radians, gradians, turns, arcminutes or arcseconds.");
     // The category separates exact rational results from the radian approximation instead of calling every result exact.
-    await expect(page.getByRole("main")).toContainText("Conversions between radians and other angle units involve pi, which is irrational, so they are approximate");
+    await expect(page.getByRole("main")).toContainText(/radians[^.]*approximate[^.]*except at zero/i);
 
     const xml = await (await request.get("/sitemap.xml")).text();
     const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
@@ -788,7 +784,6 @@ test("default-off build renders no advertising on the Angle Converter", async ({
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(ANGLE_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();

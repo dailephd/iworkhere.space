@@ -58,8 +58,8 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
         instruction: [
             "Enter a JavaScript regular-expression pattern and choose supported flags.",
             "Paste the text to test and select Run test.",
-            "Review match offsets, captured groups and bounded result counts.",
-            "Edit the pattern or text to cancel stale processing and start a new test.",
+            "Check where each match starts and which groups it captures.",
+            "Changing the pattern or text cancels the current test. Select Run test again to see the new matches.",
         ],
         heading: ["JavaScript semantics", "Safety limits"],
         related: ["text-diff", "json-formatter"],
@@ -81,7 +81,7 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
             "Review unchanged, removed and added lines with line numbers.",
             "Select Reset to clear both passages and the comparison.",
         ],
-        heading: ["Line comparison", "Bounded processing"],
+        heading: ["Line comparison", "Text limits and change labels"],
         related: ["word-character-counter", "regex-tester"],
     },
     "markdown-to-html": {
@@ -351,7 +351,7 @@ describe("server guide and breadcrumb composition", () => {
                 } else {
                     expect(html).toContain("10 MiB"); expect(html).toContain("100 pages");
                     expect(html).toContain("Your PDF is processed in this browser"); expect(related).toHaveLength(tool.id === "compress-pdf" ? 4 : tool.id === "pdf-to-image" ? 3 : 1);
-                    if (tool.id === "compress-pdf") for (const text of ["What this compression does", "No reduction is normal", "NO REDUCTION ACHIEVED", "Supported PDFs and limits", "Fidelity boundary", "Local processing", "short-lived browser worker"]) expect(html).toContain(text);
+                    if (tool.id === "compress-pdf") for (const text of ["What this compression does", "No reduction is normal", "NO REDUCTION ACHIEVED", "Supported PDFs and limits", "What to check before sharing", "Local processing", "lossless compression"]) expect(html).toContain(text);
                     if (tool.id === "pdf-to-image") {
                         for (const text of ["Page selection", "PNG vs JPG", "4096-pixel", "16 MP", "lower DPI", "150 DPI", "0.85", "20 output images", "Convert pages"]) expect(html).toContain(text);
                     }
@@ -422,7 +422,7 @@ describe("server guide and breadcrumb composition", () => {
                 "image-to-text": ["printed English", "2,500 pixels", "Handwriting, PDF input and translation"],
                 "background-remover": ["source alpha", "Thin strands", "transparent preview"],
                 "mp4-to-mp3": ["first audio track", "44.1 kHz, 192 kb/s MP3"],
-                "currency-converter": ["European Central Bank", "information only", "reference date and acquisition time"],
+                "currency-converter": ["European Central Bank", "information only", "reference date and the time"],
             };
             if (advancedGuide[tool.id]) {
                 expect(guide).toBeDefined();
@@ -471,9 +471,9 @@ describe("calculator and time arithmetic guides", () => {
         "calculator": {
             h1: "Calculator",
             headings: ["Basic arithmetic", "Operator precedence and parentheses", "Negative numbers", "Invalid expressions and numeric limits", "Sharing expressions and privacy"],
-            instruction: ["Enter an expression in Expression", "Press Enter or =", "Result area", "Select C to clear"],
+            instruction: ["on-screen keypad", "Press Enter or =", "Result area", "Select C to clear"],
             related: ["time-arithmetic", "length-converter", "weight-converter"],
-            text: ["2 + 3 * 4 gives 14", "(2 + 3) * 4 gives 20", "7 / 2 gives 3.5", "2 * -3 gives -6", "1--2 gives 3", "Enter an expression to calculate.", "Result is not finite.", "expr query parameter", "sensitive information"],
+            text: ["2 + 3 * 4 gives 14", "(2 + 3) * 4 gives 20", "7 / 2 gives 3.5", "2 * -3 gives -6", "1--2 gives 3", "Enter an expression to calculate.", "Result is not finite.", "Anyone with the link", "sensitive information"],
         },
         "time-arithmetic": {
             h1: "Time Arithmetic",

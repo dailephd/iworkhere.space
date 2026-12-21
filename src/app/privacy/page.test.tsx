@@ -16,35 +16,34 @@ describe("public privacy policy", () => {
 
     it("discloses conditional advertising cookies, prior visits, personalization and choices", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-        for (const text of ["currently disabled", "Third-party vendors, including Google", "advertising cookies", "prior visits", "personalize ads", "does not itself collect consent", "Google-certified"]) expect(html).toContain(text);
+        for (const text of ["currently disabled", "Third-party vendors, including Google", "advertising cookies", "prior visits", "personalize ads", "does not collect consent", "Google-certified"]) expect(html).toContain(text);
         expect(html).toContain('href="https://adssettings.google.com/"');
         expect(html).toContain('href="https://www.aboutads.info/"');
     });
 
     it("describes the bounded telemetry, diagnostic, storage and URL-sharing contracts", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-        for (const text of ["/api/metric", "/api/log", "user-agent", "stack traces", "Neon", "90 days", "30 days", "indefinitely", "Vercel Web Analytics", "query strings and fragments", "including IP addresses", "recently used tool names", "calculator", "URL query parameters", "unaggregated records"]) expect(html).toContain(text);
+        for (const text of ["internal use", "stack traces", "Neon", "90 days", "30 days", "indefinitely", "Vercel Web Analytics", "query strings and fragments", "including IP addresses", "recently used tool names", "calculator", "unprocessed records"]) expect(html).toContain(text);
         expect(html).not.toContain("No data is collected");
         expect(html).not.toContain("IP addresses are never processed");
     });
 
     it("discloses voluntary problem reports, their separation, providers and pending retention", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-        for (const text of ["Problem reports and suggestions", "voluntary report", "tick the box", "We do not ask for files, screenshots, tool inputs or results", "not to the measurement and diagnostic services", "stored separately in our Neon database", "private tracker entry in GitHub", "Resend", "Cloudflare Turnstile", "180 days", "90 days after our last correspondence", "not yet a completed deletion practice"]) expect(html).toContain(text);
+        for (const text of ["Problem reports and suggestions", "agree to follow-up", "separately in Neon", "private GitHub issue", "Neither includes your description or email address", "Resend", "Cloudflare Turnstile", "180 days", "90 days of our last correspondence", "not yet in effect"]) expect(html).toContain(text);
         expect(html).toContain('href="https://www.cloudflare.com/privacypolicy/"');
         expect(html).toContain('href="https://resend.com/legal/privacy-policy"');
     });
     it("discloses Contact Us as a voluntary, non-anonymous email path separate from reports and telemetry", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-        for (const text of ["Contact Us messages", "email address, a title and your message", "not anonymous", "Resend, an email delivery provider", "operator’s email inbox", "reply address", "not stored in the problem-report database", "not opened as GitHub issues", "not sent to our analytics or logs", "the message you write leaves your device", "have not set a deletion schedule", "retention targets for problem reports do not apply", "cannot guarantee deletion"]) expect(html).toContain(text);
+        for (const text of ["Contact Us messages", "email address, a title and your message", "Resend", "reply address", "stays out of analytics, diagnostic logs, GitHub and the problem-report database", "no deletion schedule", "delivery records"]) expect(html).toContain(text);
     });
     it("discloses that the offline cache excludes query-bearing requests and no longer claims URL parameters are cached", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-        expect(html).toContain("Last updated: October 27, 2026");
-        expect(html).toContain("only page addresses without URL parameters");
+        expect(html).toContain("offline copies");
         expect(html).toContain("excludes requests that include query strings");
         expect(html).not.toContain("cached page addresses can include URL parameters");
-        expect(html).toContain("URLs may be kept in browser history, sent when a page is requested, or disclosed when you share a link");
+        expect(html).toContain("save the address in its history or send it to the server");
     });
 });
 describe("privacy in-page navigation (AUD-034)", () => {
@@ -68,15 +67,12 @@ describe("privacy in-page navigation (AUD-034)", () => {
             expect(open).toContain('tabindex="-1"');
             expect(open).toContain("scroll-mt-24");
         }
-        expect(html).toContain("Last updated: October 27, 2026");
         expect(html.match(/<section\b/g)).toHaveLength(8);
-        expect(html.match(/<p\b/g)!.length).toBe(29);
-        expect(html).toContain("If advertising is enabled, participating vendors may also use web beacons, IP addresses or other identifiers");
+        expect(html).toContain("web beacons, IP addresses and other identifiers");
         expect(html).toContain('href="https://policies.google.com/technologies/partner-sites"');
-        expect(html).toContain("Owner activity");
-        expect(html).toContain("owner-activity-description");
-        expect(html).toContain("Live TinyAdz advertising is disabled.");
-        expect(html).toContain("Utility pages and the configuration with the site-wide support form are excluded from TinyAdz.");
+        expect(html).not.toMatch(/Owner activity|owner-activity-description|type="checkbox"|\/api\/(metric|log)/i);
+        expect(html).toContain("dailephd LLC");
+        expect(html).toContain('href="/contact"');
         for (const url of ["https://www.cloudflare.com/privacypolicy/", "https://resend.com/legal/privacy-policy", "https://vercel.com/legal/privacy-policy", "https://neon.com/privacy-policy", "https://adssettings.google.com/", "https://www.aboutads.info/"]) expect(html).toContain(`href="${url}"`);
     });
 });

@@ -24,7 +24,6 @@ const NONCE_SOURCE = /^'nonce-([A-Za-z0-9+/]{22}==)'$/;
 const policyFact = expectedServedIdentity(resolveProviderLane());
 const provider = {
     adsense: policyFact.adsensePolicy,
-    tinyAdz: policyFact.tinyAdzPolicy,
     turnstile: policyFact.supportPolicy,
 };
 
@@ -39,10 +38,6 @@ function expectedDocumentPolicy(): Record<string, string[]> {
         connect.push("https:");
         image.push("https:");
         frame.push("https:");
-    }
-    if (provider.tinyAdz) {
-        script.push("https://cdn.apitiny.net");
-        connect.push("https://cdn.apitiny.net");
     }
     if (provider.turnstile) {
         script.push("https://challenges.cloudflare.com");

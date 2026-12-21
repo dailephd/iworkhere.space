@@ -68,7 +68,7 @@ export function CompressPdfTool({ toolId }: ToolComponentProp) {
         } finally { if (token === generation.current) { controller.current = null; setProcessing(false); } }
     }
     return <div onChangeCapture={measurement.interact} className="min-w-0 space-y-4">
-        <p className="text-sm text-text-muted">Your PDF is processed locally in your browser. Document bytes are not uploaded for compression.</p>
+        <p className="text-sm text-text-muted">Your PDF stays on this device.</p>
         <ToolSurface kind="work" className="space-y-4" aria-labelledby="compress-pdf-source-title">
             <h2 id="compress-pdf-source-title" className="tool-heading">Source PDF</h2>
             <label htmlFor="compress-pdf-source" className="block font-medium">Choose PDF</label>
@@ -78,10 +78,10 @@ export function CompressPdfTool({ toolId }: ToolComponentProp) {
         </ToolSurface>
         <form aria-label="Compression actions" onSubmit={compress} className={PANEL} noValidate>
             <h2 className="tool-heading">Lossless structural compression</h2>
-            <p>Optimize PDF objects and streams without rasterizing pages or intentionally reducing image quality. Already optimized PDFs may not become smaller.</p>
+            <p>Compression keeps the original image quality. If the file is already compact, you may see little or no change.</p>
             <div className="flex flex-wrap gap-3"><button type="submit" disabled={!source || selecting || processing} className="tool-action-primary">Compress PDF</button><button type="button" className={SECONDARY} onClick={reset}>Reset</button></div>
         </form>
-        {(selecting || processing) && <p role="status">{selecting ? "Inspecting PDF…" : "Compressing and independently verifying PDF…"}</p>}
+        {(selecting || processing) && <p role="status">{selecting ? "Inspecting PDF…" : "Compressing PDF…"}</p>}
         {error && <p ref={alert} tabIndex={-1} role="alert" data-tone="error" className="tool-feedback break-words">{error}</p>}
         {noReduction && <ToolSurface kind="feedback" tone="warning" aria-labelledby="compress-pdf-no-reduction">
             <h2 id="compress-pdf-no-reduction" ref={resultHeading} tabIndex={-1} className="font-semibold">NO REDUCTION ACHIEVED</h2>

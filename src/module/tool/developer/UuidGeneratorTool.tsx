@@ -83,7 +83,7 @@ export function UuidGeneratorTool({ toolId }: ToolComponentProp): React.ReactEle
     return (
         <ToolSurface kind="work" aria-label="UUID generator" className="flex flex-col gap-4 space-y-0">
             <p className="text-sm text-[var(--text)]">
-                Generates random version 4 UUIDs in your browser.
+                Choose a quantity from 1 to 100. Each UUID appears on a separate line.
             </p>
 
             <div className="flex min-w-0 flex-col gap-2 sm:max-w-xs">

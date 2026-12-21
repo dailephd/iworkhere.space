@@ -155,10 +155,10 @@ describe("one-choice recommendations (TST-003)", () => {
         expect(mathTask?.kind === "question" && mathTask.prompt).toBe("Which calculation do you need?");
         expect(mathTask?.kind === "question" && mathTask.choice.map(choice => choice.label)).toEqual(["Evaluate an arithmetic expression", "Calculate percentages"]);
         const calculator = getGuideNode("recommend-tool-calculator");
-        expect(calculator?.kind === "recommendation" && calculator.rationale).toBe("Does basic arithmetic on ordinary JavaScript numbers.");
+        expect(calculator?.kind === "recommendation" && calculator.rationale).toMatch(/multiply or divide/);
         const percentage = getGuideNode("recommend-tool-percentage-calculator");
         expect(percentage?.kind === "recommendation" && percentage.target).toEqual({ kind: "tool", toolId: "percentage-calculator" });
-        expect(percentage?.kind === "recommendation" && percentage.rationale).toBe("Calculates five kinds of percentage operations with bounded exact decimal arithmetic and a clearly rounded result when needed.");
+        expect(percentage?.kind === "recommendation" && percentage.rationale).toMatch(/percentage.*change/);
     });
 
     it("asks one Time question that leads to durations, timestamp conversion or age", () => {

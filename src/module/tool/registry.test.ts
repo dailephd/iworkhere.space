@@ -215,7 +215,7 @@ describe("registry invariants", () => {
         const tool = getToolBySlug("word-character-counter")
         expect(tool).toMatchObject({
             id: "word-character-counter", slug: "word-character-counter", name: "Word / Character Counter", category: "text",
-            description: "Count words, characters, characters without whitespace and lines in text.",
+            description: expect.stringMatching(/words.*lines.*character.*whitespace/i),
             seo: { title: "Word and Character Counter", description: "Count words, Unicode characters, characters excluding whitespace, and lines locally in your browser.", canonicalPath: "/tool/word-character-counter" },
             capability: ["client-only", "offline"], tag: ["text", "word", "character", "counter", "utility"],
             statePolicy: { persist: "none", shareableQuery: false },

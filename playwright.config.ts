@@ -15,7 +15,7 @@ const mergedDisableFeatureSwitch = process.env[MERGED_SWITCH_VARIABLE];
 const transitionRoot = process.env[TRANSITION_ROOT_VARIABLE];
 const baseURL = externalBaseUrl ?? (transitionRoot ? TRANSITION_ORIGIN : "http://127.0.0.1:3100");
 const dedicatedLane = transitionRoot || process.env.E2E_SUPPORT_RUN === "true" ||
-    process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true" || process.env.E2E_TINYADZ_MODE;
+    process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true";
 const applicationServer = {
     env: { NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED: "false", NEXT_PUBLIC_OBSERVABILITY_ENABLED: "false", OBSERVABILITY_PERSISTENCE_ENABLED: "false", OBSERVABILITY_DATABASE_URL: "" },
     command: "npm run start -- --hostname 127.0.0.1 --port 3100",

@@ -334,10 +334,10 @@ test("the dedicated Text and HTML worker processes inert sources and applies str
     await expect(tool.getByLabel("Plain text output")).toHaveValue("");
     await input.fill("<br>".repeat(32_765));
     await tool.getByRole("button", { name: "Extract text" }).click();
-    await expect(tool.getByRole("alert")).toContainText("tree size or depth");
+    await expect(tool.getByRole("alert")).toContainText(/too many or deeply nested elements/i);
     await input.fill("<div>".repeat(257) + "private");
     await tool.getByRole("button", { name: "Extract text" }).click();
-    await expect(tool.getByRole("alert")).toContainText("tree size or depth");
+    await expect(tool.getByRole("alert")).toContainText(/too many or deeply nested elements/i);
     await tool.getByLabel("Conversion direction").selectOption("text-to-html");
     await tool.getByLabel("Convert HTTP/HTTPS URLs into hyperlinks").check();
     await tool.getByLabel("Generate a complete HTML document").check();

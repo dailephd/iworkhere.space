@@ -1,7 +1,7 @@
 import HomeClient from "./HomeClient"
 import { buildPageMetadata } from "@/lib/seo"
 
-export const metadata = buildPageMetadata({ title: "Browser Tools for PDFs, Images and Text", description: "Browser tools for PDFs, images, text, unit conversion, calculation, time values and developer tasks. PDF and image processing runs locally in your browser.", canonicalPath: "/" })
+export const metadata = buildPageMetadata({ title: "Browser Tools for PDFs, Images and Text", description: "Merge PDFs, resize photos, compare text or convert units. Work with files directly in your browser.", canonicalPath: "/" })
 
 import { getAllTool, getAvailableCategory } from "@/module/tool/metadata"
 import { getToolCategoryLabel, type ToolCategory } from "@/module/tool/category"
@@ -44,7 +44,7 @@ export default function HomePage() {
             Browser utilities for files, text and numbers
           </h1>
           <p className="text-base">
-            Merge PDFs, resize images, count words and convert units; PDF and image files are processed in your browser and are not uploaded.
+            Merge PDFs, resize images, count words and convert units. PDF and image files are processed in your browser and are not uploaded.
           </p>
         </section>
 

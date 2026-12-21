@@ -313,8 +313,7 @@ export function PercentageCalculatorTool({ toolId }: ToolComponentProp): React.R
         <div className="space-y-4">
             <ToolSurface kind="work" aria-label="Percentage calculator" className="space-y-4">
                 <p className="text-sm text-[var(--text)]">
-                    Choose a calculation type and enter two values. Results use exact decimal arithmetic and are rounded only
-                    for display. Nothing is calculated until you select Calculate.
+                    Choose a calculation, enter both values and select Calculate. Only the displayed result is rounded.
                 </p>
                 <form noValidate onChangeCapture={measurement.interact} onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -26,9 +26,9 @@ describe("contact page", () => {
 
     it("explains the channel and separates it from optional issue reporting without a dead link", () => {
         // Reporting is off by default here, so the page must not send visitors to an invisible footer control (AUD-033).
-        for (const text of ["Resend", "site operator", "use the form below and name the tool", "requires JavaScript", "do not promise a reply"]) expect(html).toContain(text);
+        for (const text of ["Resend", "site operator", "include its name", "requires JavaScript", "sensitive details"]) expect(html).toContain(text);
         expect(html).not.toContain("Report Issues");
-        expect(html).not.toContain("separate system");
+        expect(html).not.toContain("email us here");
         expect(html).not.toContain('href="#report"');
         // The only buttons are the form's own Submit and Clear message; there is no report trigger.
         expect(html.match(/<button\b/g)).toHaveLength(2);
@@ -41,10 +41,10 @@ describe("contact page", () => {
         const enabled = renderToStaticMarkup(<ContactPage />);
         vi.stubEnv("NEXT_PUBLIC_SUPPORT_ENABLED", "false");
         const disabled = renderToStaticMarkup(<ContactPage />);
-        expect(enabled).toContain("Report Issues control in the footer");
-        expect(enabled).toContain("separate system");
+        expect(enabled).toContain("Report Issues in the footer");
+        expect(enabled).toContain("email us here");
         expect(disabled).not.toContain("Report Issues");
-        expect(disabled).toContain("use the form below and name the tool");
+        expect(disabled).toContain("include its name");
         for (const markup of [enabled, disabled]) {
             expect(markup).toContain("<form");
             expect(markup.match(/<button\b/g)).toHaveLength(2);

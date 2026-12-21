@@ -27,10 +27,10 @@ export function getSiteInformation(option: SiteInformationOption = {}): SiteInfo
     return {
         publisher: { legalName: "dailephd LLC", productName: "iworkhere.space" },
         contact: {
-            purpose: "Use Contact Us for general questions or comments about iworkhere.space. The email address, title and message you enter are sent by email to the site operator through Resend so that a reply is possible.",
+            purpose: "Send us a question, feedback or a suggestion.",
             reportDistinction: option.reportControlVisible
-                ? "To report a problem with a specific tool or suggest an improvement, use the Report Issues control in the footer. Reports are a separate system with their own handling, and the contact form does not create a report."
-                : "To report a problem with a specific tool or suggest an improvement, use the form below and name the tool. It reaches the site operator by email like any other message.",
+                ? "For a problem with a tool, select Report Issues in the footer. You can also email us here."
+                : "If you need help with a tool, include its name and describe what happened.",
         },
     };
 }

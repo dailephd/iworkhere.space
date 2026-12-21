@@ -105,7 +105,7 @@ export function RegexTesterTool({ toolId }: ToolComponentProp): ReactElement {
 
     return (
         <ToolSurface kind="work" aria-label="Regex tester">
-            <p className="text-sm">Uses JavaScript regular expressions. Matching runs in an isolated browser worker with a two-second time limit.</p>
+            <p className="text-sm">Matching stops after two seconds. If it times out, try a shorter sample or a simpler pattern.</p>
             <div className="min-w-0 space-y-1">
                 <label htmlFor={patternId} className="block text-sm font-medium">Regular expression</label>
                 <input id={patternId} ref={patternRef} className="tool-control min-w-0 max-w-full"

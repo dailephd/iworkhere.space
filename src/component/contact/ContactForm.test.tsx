@@ -202,7 +202,6 @@ describe("submission", () => {
         expect(message().value).toBe("");
         const text = status().textContent!;
         expect(text).toContain("submitted for delivery");
-        expect(text).toContain("do not promise a reply");
         expect(text).not.toMatch(/delivered to your|inbox placement|within \d|will reply|received your/i);
         expect(alertRegion().textContent).toBe("");
     });
@@ -220,7 +219,7 @@ describe("submission", () => {
     it.each([
         [503, { ok: false, error: "unavailable" }, "temporarily unavailable"],
         [502, { ok: false, error: "delivery_failed" }, "may not have been sent"],
-        [403, { ok: false, error: "forbidden" }, "Reload the page"],
+        [403, { ok: false, error: "forbidden" }, "Copy your draft before you reload"],
         [413, { ok: false, error: "too_large" }, "too large"],
         [500, "garbage", "may not have been sent"],
     ])("keeps the draft and offers a retry after a %i response", async (statusCode, body, expected) => {
@@ -229,7 +228,7 @@ describe("submission", () => {
         await fill();
         await submit();
         expect(alertRegion().textContent).toContain(expected);
-        expect(alertRegion().textContent).toContain("text has been kept");
+        if (statusCode !== 403) expect(alertRegion().textContent).toContain("text has been kept");
         expect(status().textContent).toBe("");
         expect(email().value).toBe("visitor@example.com");
         expect(title().value).toBe("A question");
@@ -248,7 +247,8 @@ describe("submission", () => {
         await mount();
         await fill();
         await submit();
-        expect(alertRegion().textContent).toContain("could not reach the server");
+        expect(alertRegion().textContent).toMatch(/confirm that your message was sent/i);
+        expect(alertRegion().textContent).toContain("Your draft is still here");
         expect(alertRegion().textContent).not.toContain("Failed to fetch");
         expect(message().value).toBe(SENTINEL);
     });

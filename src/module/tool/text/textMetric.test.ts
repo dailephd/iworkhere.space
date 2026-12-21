@@ -186,7 +186,7 @@ describe("Intl.Segmenter capability", () => {
         const result = measureText("é 😀")
         expect(result).toEqual({
             ok: false,
-            error: { code: "segmenter-unavailable", message: "This browser does not support the Unicode character segmentation required by this tool." },
+            error: { code: "segmenter-unavailable", message: "This browser cannot count Unicode characters reliably. Update your browser or try another one." },
         })
         expect(result).not.toHaveProperty("metric")
     })

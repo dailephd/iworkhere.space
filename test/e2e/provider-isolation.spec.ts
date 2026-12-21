@@ -1,7 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium, test as rawTest, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { ADSENSE_SCRIPT, TINYADZ_SCRIPT } from "../../src/module/ad/config";
+import { ADSENSE_SCRIPT } from "../../src/module/ad/config";
 import { expect, test } from "./support/fixture";
 import { waitForHydration } from "./support/hydration";
 import { BOUNDARY_HEADER, CANARY_HOST, boundaryLaunchProxy, readBoundaryAttempts, requireNetworkBoundary, startDenyProxy, type DenyProxy } from "./support/networkBoundary";
@@ -29,18 +29,15 @@ const UNSUPPORTED = {
     adsenseClient: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000",
     adsenseFrame: "https://googleads.g.doubleclick.net/pagead/ads?client=synthetic",
     adsenseQuality: "https://ep1.adtrafficquality.google/getconfig/sodar?sv=synthetic",
-    tinyAdzApi: "https://cdn.apitiny.net/api/gsc?siteId=synthetic",
     turnstileOther: "https://challenges.cloudflare.com/turnstile/v0/other.js",
     unlisted: "https://unlisted-provider.invalid/loader.js",
 };
 const LANE: Record<ProviderLaneId, ProviderLane> = {
-    "default-off": { id: "default-off", adsense: false, tinyAdz: false, turnstile: false },
-    "support-only": { id: "support-only", adsense: false, tinyAdz: false, turnstile: true },
-    adsense: { id: "adsense", adsense: true, tinyAdz: false, turnstile: false },
-    "tinyadz-demo": { id: "tinyadz-demo", adsense: false, tinyAdz: true, turnstile: false },
-    coexist: { id: "coexist", adsense: true, tinyAdz: true, turnstile: false },
-    support: { id: "support", adsense: false, tinyAdz: false, turnstile: true },
-    preview: { id: "preview", adsense: false, tinyAdz: false, turnstile: false },
+    "default-off": { id: "default-off", adsense: false, turnstile: false },
+    "support-only": { id: "support-only", adsense: false, turnstile: true },
+    adsense: { id: "adsense", adsense: true, turnstile: false },
+    support: { id: "support", adsense: false, turnstile: true },
+    preview: { id: "preview", adsense: false, turnstile: false },
 };
 
 interface Sentinel {
@@ -167,7 +164,7 @@ rawTest.describe("network boundary controls", () => {
     });
 
     rawTest("a provider request from a manually created context without isolation is refused at the network boundary", async () => {
-        sentinel.page("/provider", scriptPage([ADSENSE_SCRIPT, TINYADZ_SCRIPT]));
+        sentinel.page("/provider", scriptPage([ADSENSE_SCRIPT]));
         const context = await boundaryBrowser.newContext();
         try {
             const page = await context.newPage();
@@ -175,13 +172,13 @@ rawTest.describe("network boundary controls", () => {
             expect(await page.evaluate(() => (window as { __e2eProviderDouble?: unknown }).__e2eProviderDouble)).toBeUndefined();
         } finally { await context.close(); }
         // Recorded by the boundary as escaped attempts; the shared fixture fails a test on any of them.
-        expect(hosts(proxy.attempts)).toEqual(["cdn.apitiny.net", "pagead2.googlesyndication.com"]);
+        expect(hosts(proxy.attempts)).toEqual(["pagead2.googlesyndication.com"]);
         expect(proxy.attempts.every(attempt => attempt.method === "CONNECT")).toBe(true);
         expect(sentinel.received).toEqual(["/provider"]);
     });
 
     rawTest("an isolated context records and blocks provider requests from every page, popup and navigation", async () => {
-        sentinel.page("/provider", scriptPage([ADSENSE_SCRIPT, TINYADZ_SCRIPT]));
+        sentinel.page("/provider", scriptPage([ADSENSE_SCRIPT]));
         sentinel.page("/second", scriptPage([ADSENSE_SCRIPT]));
         const isolation = createProviderIsolation(LANE["default-off"]);
         const context = await boundaryBrowser.newContext();
@@ -203,7 +200,6 @@ rawTest.describe("network boundary controls", () => {
         } finally { await context.close(); }
         const blocked = unexpectedProviderRequests(isolation);
         expect(blocked.filter(entry => entry.provider === "adsense")).toHaveLength(4);
-        expect(blocked.filter(entry => entry.provider === "tinyadz")).toHaveLength(3);
         expect(controlledProviderRequests(isolation)).toEqual([]);
         expect(blocked.every(entry => !entry.path.includes("?"))).toBe(true);
         expect(proxy.attempts).toEqual([]);
@@ -243,14 +239,12 @@ rawTest.describe("network boundary controls", () => {
     const unsupportedCase: { lane: ProviderLaneId; controlled: string[]; executed: Record<string, number> }[] = [
         { lane: "default-off", controlled: [], executed: {} },
         { lane: "adsense", controlled: [ADSENSE_SCRIPT], executed: { adsense: 1 } },
-        { lane: "tinyadz-demo", controlled: [TINYADZ_SCRIPT], executed: { tinyadz: 1 } },
-        { lane: "coexist", controlled: [ADSENSE_SCRIPT, TINYADZ_SCRIPT], executed: { adsense: 1, tinyadz: 1 } },
         { lane: "support", controlled: [TURNSTILE_WIDGET_SCRIPT], executed: {} },
         { lane: "preview", controlled: [], executed: {} },
     ];
     for (const { lane, controlled, executed } of unsupportedCase) {
         rawTest(`lane ${lane}: only the lane's exact loaders are fulfilled; unsupported provider URLs are blocked`, async () => {
-            const source = [ADSENSE_SCRIPT, TINYADZ_SCRIPT, TURNSTILE_WIDGET_SCRIPT, ...Object.values(UNSUPPORTED)];
+            const source = [ADSENSE_SCRIPT, TURNSTILE_WIDGET_SCRIPT, ...Object.values(UNSUPPORTED)];
             sentinel.page("/provider", scriptPage(source));
             const isolation = createProviderIsolation(LANE[lane]);
             const context = await boundaryBrowser.newContext();
@@ -284,7 +278,6 @@ rawTest.describe("isolation configuration contract", () => {
         expect(kind("https://securepubads.g.doubleclick.net/x")).toBe("adsense");
         expect(kind("https://www.google.com/pagead/1p-user-list")).toBe("adsense");
         expect(kind("https://www.google.com/search?q=pagead")).toBeNull();
-        expect(kind(TINYADZ_SCRIPT)).toBe("tinyadz");
         expect(kind(TURNSTILE_WIDGET_SCRIPT)).toBe("turnstile");
         expect(kind("https://googlesyndication.com.attacker.invalid/x")).toBeNull();
         expect(kind("https://example.invalid/?u=pagead2.googlesyndication.com")).toBeNull();
@@ -303,32 +296,24 @@ rawTest.describe("isolation configuration contract", () => {
         expect(id({})).toBe("default-off");
         expect(id({ E2E_ADS_ENABLED: "true" })).toBe("adsense");
         expect(id({ E2E_ADS_ENABLED: "true", VERCEL_ENV: "production", NEXT_PUBLIC_ADSENSE_ENABLED: "true" })).toBe("adsense");
-        expect(id({ E2E_TINYADZ_MODE: "demo" })).toBe("tinyadz-demo");
-        expect(id({ E2E_TINYADZ_MODE: "coexist" })).toBe("coexist");
-        expect(id({ E2E_TINYADZ_MODE: "coexist", E2E_ADS_ENABLED: "true" })).toBe("coexist");
-        expect(id({ E2E_TINYADZ_MODE: "support" })).toBe("support");
-        expect(id({ E2E_TINYADZ_MODE: "support", E2E_SUPPORT_RUN: "true" })).toBe("support");
         expect(id({ E2E_SUPPORT_RUN: "true" })).toBe("support-only");
         expect(id({ NEXT_PUBLIC_ADSENSE_ENABLED: "true", VERCEL_ENV: "preview" })).toBe("preview");
         expect(id({ NEXT_PUBLIC_ADSENSE_ENABLED: "true" })).toBe("default-off");
-        expect(() => id({ E2E_TINYADZ_MODE: "live" })).toThrow(/E2E_TINYADZ_MODE/);
-        expect(() => id({ E2E_ADS_ENABLED: "true", E2E_TINYADZ_MODE: "demo" })).toThrow(/coexist/);
         expect(() => id({ E2E_ADS_ENABLED: "true", NEXT_PUBLIC_ADSENSE_ENABLED: "true", VERCEL_ENV: "preview" })).toThrow(/denies advertising/);
-        expect(() => id({ E2E_SUPPORT_RUN: "true", E2E_ADS_ENABLED: "true" })).toThrow(/suppresses advertising/);
+        expect(id({ E2E_SUPPORT_RUN: "true", E2E_ADS_ENABLED: "true" })).toBe("support");
     });
 
     rawTest("a served build that disagrees with the test lane is refused", () => {
         const policy = (script: string) => `default-src 'self'; script-src ${script}; connect-src 'self'`;
-        expect(readServedIdentity(policy("'self' 'nonce-a' 'strict-dynamic' https://cdn.apitiny.net"), '<script id="google-adsense"'))
-            .toEqual({ adsensePolicy: true, adsenseRendered: true, tinyAdzPolicy: true, supportPolicy: false });
+        expect(readServedIdentity(policy("'self' 'nonce-a' 'strict-dynamic'"), '<script id="google-adsense"'))
+            .toEqual({ adsensePolicy: true, adsenseRendered: true, supportPolicy: false });
         for (const lane of Object.values(LANE)) expect(servedIdentityMismatch(lane, expectedServedIdentity(lane))).toEqual([]);
         // The DEF-28 shape: an AdSense build exercised by a default-off test lane.
         expect(servedIdentityMismatch(LANE["default-off"], expectedServedIdentity(LANE.adsense))).toEqual([
             "adsensePolicy: lane default-off expects false, server reports true",
             "adsenseRendered: lane default-off expects false, server reports true",
         ]);
-        expect(servedIdentityMismatch(LANE["tinyadz-demo"], expectedServedIdentity(LANE.coexist))).toHaveLength(2);
-        expect(servedIdentityMismatch(LANE.support, expectedServedIdentity(LANE.coexist))).toEqual([
+        expect(servedIdentityMismatch(LANE.support, expectedServedIdentity(LANE.adsense))).toEqual([
             "adsenseRendered: lane support expects false, server reports true",
             "supportPolicy: lane support expects true, server reports false",
         ]);
@@ -347,7 +332,7 @@ rawTest.describe("isolation configuration contract", () => {
 
 const TOOL_DENIED = AD_INELIGIBLE_TOOL_SLUG;
 const SENSITIVE = "SYNTHETIC_PRIVATE_M2R2_ISOLATION";
-const doubleCount = (page: Page, provider: "adsense" | "tinyadz") =>
+const doubleCount = (page: Page, provider: "adsense") =>
     page.evaluate(name => (window as { __e2eProviderDouble?: Record<string, number> }).__e2eProviderDouble?.[name] ?? 0, provider);
 
 async function toolPath(request: import("@playwright/test").APIRequestContext): Promise<string[]> {
@@ -371,13 +356,10 @@ test("the lane's controlled loaders genuinely execute only where the lane render
 
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    if (lane.tinyAdz) await expect.poll(() => doubleCount(page, "tinyadz")).toBe(1);
-    else expect(await doubleCount(page, "tinyadz")).toBe(0);
     expect(await doubleCount(page, "adsense")).toBe(0);
 
     const controlled = controlledProviderRequests(providerIsolation).map(entry => entry.provider);
     expect(controlled.filter(provider => provider === "adsense").length > 0).toBe(lane.adsense);
-    expect(controlled.filter(provider => provider === "tinyadz").length > 0).toBe(lane.tinyAdz);
 });
 
 test("all registered tools render only their permitted controlled advertising", async ({ page, request, providerIsolation }, testInfo) => {
@@ -398,8 +380,6 @@ test("all registered tools render only their permitted controlled advertising", 
         const renders = lane.adsense && !denied.includes(path);
         await expect(page.locator("ins.adsbygoogle"), path).toHaveCount(renders ? 2 : 0);
         await expect(page.locator('script[src*="adsbygoogle.js"]'), path).toHaveCount(renders ? 1 : 0);
-        expect(await doubleCount(page, "tinyadz"), path).toBe(0);
-        await expect(page.locator(".ta-ad-container"), path).toHaveCount(0);
         if (renders) await expect.poll(() => doubleCount(page, "adsense"), path).toBe(1);
         else expect(await doubleCount(page, "adsense"), path).toBe(0);
         const requested = providerIsolation.record.slice(start).filter(entry => entry.provider === "adsense");
@@ -414,7 +394,7 @@ test("all registered tools render only their permitted controlled advertising", 
             related: main.querySelectorAll("[data-tool-related] a").length,
         }));
         expect(publisher.description, path).toBeTruthy();
-        evidence.push({ path, adSense: renders, tinyAdz: false, ...publisher });
+        evidence.push({ path, adSense: renders, ...publisher });
     }
     await testInfo.attach("tool-advertising-and-publisher-inventory", { body: JSON.stringify(evidence, null, 2), contentType: "application/json" });
 });
@@ -426,9 +406,7 @@ test("non-tool publisher routes compose only their permitted catalog advertising
         expect(response.status(), path).toBe(200);
         expect(html, path).not.toContain("adsbygoogle.js");
         expect(html, path).not.toContain("data-ad-slot=");
-        const tinyCandidate = path === "/" || path === "/discover" || path.startsWith("/category/");
-        if (!tinyCandidate) expect(html, path).not.toContain("ta-ad-container");
-        rows.push({ path, status: response.status(), adSense: false, tinyCandidate, lane: providerIsolation.lane.id,
+        rows.push({ path, status: response.status(), adSense: false, lane: providerIsolation.lane.id,
             title: /<title>([^<]+)<\/title>/.exec(html)?.[1], description: /<meta name="description" content="([^"]+)"/.exec(html)?.[1] });
     }
     await testInfo.attach("non-tool-publisher-inventory", { body: JSON.stringify(rows, null, 2), contentType: "application/json" });

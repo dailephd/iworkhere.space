@@ -88,10 +88,8 @@ run lanes one at a time and rebuild afterwards.
 | ordinary (`npm run test:e2e`) | default build | E2E `e2e` |
 | `support-only` | support entry enabled | E2E `e2e-support` |
 | `adsense` | AdSense | E2E `e2e-provider` |
-| `tinyadz-demo` | TinyAdz demo | Separately authorized activation qualification via `npm run test:e2e:lane -- tinyadz-demo` |
-| `coexist` | both providers | E2E `e2e-provider` |
 | `preview` | AdSense requested, `VERCEL_ENV=preview` | E2E `e2e-provider` |
-| `support-providers` | support and both providers | E2E `e2e-provider` |
+| `support-providers` | support with AdSense requested | E2E `e2e-provider` |
 | `discovery-enabled` | AdSense and telemetry transport, no persistence | E2E `e2e-provider` |
 | transition (`npm run test:e2e:transition`) | v0.6.0 and three current builds | E2E `e2e-transition` |
 
@@ -230,13 +228,13 @@ other external provider. Every Playwright test runs inside two boundaries:
   non-loopback request. A test fails on any blocked request and on any request
   that escaped to the network boundary during it.
 - **Lanes.** `test/e2e/support/providerLane.ts` resolves the lane from the
-  existing variables (`E2E_ADS_ENABLED`, `E2E_TINYADZ_MODE`, `E2E_SUPPORT_RUN`,
+  existing variables (`E2E_ADS_ENABLED`, `E2E_SUPPORT_RUN`,
   and preview from `NEXT_PUBLIC_ADSENSE_ENABLED` with a non-production
   `VERCEL_ENV`). Inconsistent combinations throw. The global setup compares the
   lane with what the server serves (CSP `script-src` and whether an eligible
   tool renders the AdSense loader) and refuses to run on a mismatch. Specs skip
-  on the complete lane (`lane.adsense`, `lane.tinyAdz`, `lane.id`), never on one
-  variable.
+  according to the provider configuration identified by `lane.id` and its
+  capabilities.
 - **Rules for specs.** Import `test` or `isolatedTest` from `./support/fixture`,
   never the base `@playwright/test` `test`. Make extra contexts only with the
   `createIsolatedContext` fixture. A spec's own catch-all route ends with
@@ -249,7 +247,7 @@ other external provider. Every Playwright test runs inside two boundaries:
   attempts, an unisolated manual context, pages, popups and navigations, a
   conflicting broad `continue()` route, per-lane loader tables, lane resolution,
   and a served-identity mismatch. It checks all 45 tool routes against the
-  AdSense and TinyAdz inventories, covers the ordinary non-tool route families,
+  AdSense inventory, covers the ordinary non-tool route families,
   and records rendered tool instructions and guide topics. The AdSense
   eligibility spec uses a synthetic Calculator value to verify same-document
   loader access and exercises four eligibility transitions, including an
@@ -285,8 +283,6 @@ runtime smokes. The M2 rules below still apply, with these additions:
   PDF.js and text workers run their existing journeys.
 - **Before M2-R1.** On the M2 configuration, 14 of these tests fail (lane
   `v061-M2-R1-baseline`).
-- **Lane variables.** TinyAdz demo builds need `VERCEL_ENV` unset or set to
-  `development`. Under any other value `resolveTinyAdzMode` turns TinyAdz off.
 
 ## v0.6.1 M2 response security headers (DEF-02)
 
@@ -310,8 +306,7 @@ runtime smoke tests, and browser isolation gates still apply.
   and permissions values, and no application HSTS. Content types and immutable
   caching are kept.
 - **Provider modes.** The expected policy follows the existing lane variables:
-  `E2E_ADS_ENABLED`, and `E2E_TINYADZ_MODE` set to `demo`, `coexist` or
-  `support`. Build and runtime must use the same variables.
+  `E2E_ADS_ENABLED` and `E2E_SUPPORT_RUN`. Build and runtime must use the same variables.
 - **Negative controls.** These use `isolatedTest` (their own console policy), against a
   cross-origin loopback control server. The resource must be blocked by the
   browser itself, not only refused inside `page.evaluate`. A security-policy
@@ -579,15 +574,10 @@ The implementation checkpoint uses the four aggregate local gates in
 `npm run verify` and separate desktop and mobile Chromium production
 acceptance. Worker tests cover limits, timeouts, cancellation, stale
 responses and inert parsing. Catalog, metadata, category, Guide and sitemap
-tests check the canonical inventory. TinyAdz tests use intercepted provider
+tests check the canonical inventory. Provider tests use intercepted
 delivery, a separate support-enabled lane, and an existing controlled
 AdSense and telemetry lane. Keep original failures, isolated reruns and
 conditional skips in the acceptance ledger with each build identity.
-
-Disabled TinyAdz acceptance uses the two frozen Home Frontend Observer
-contracts. Enabled geometry uses its preregistered executable Playwright
-contract with synthetic creatives. Real provider delivery and container
-availability have independent acceptance requirements.
 
 Testing in this project is not optional.
 
@@ -1409,7 +1399,7 @@ The final B3-R3 reconciliation records 8,506 root unit passes in 245 files and 3
 
 The ordinary Windows producer was `wTf6OOtIE04gLeOoByw6W` (generation `ce1bc2983f5e881acbfb8d1602ca2ea8`). The Linux container producer was `luubvpPYp6dnNRnxGlSm9` (generation `d59a46d03bb24e822704fb3d38f36c0e`). The enabled telemetry producer was `1UWc9im-0_BsNPIwaRHRi` (generation `be3c8ec7ca3745e86fc676d2d4170406`). The ordinary projects use desktop Chromium with desktop and mobile viewport configurations. Physical phones, tablets, mobile peak memory and other non-desktop device performance remain unverified. The accepted desktop scope treats those device measurements as non-blocking.
 
-Use the isolated providers in `test/e2e/support/fixture.ts`. The controlled advertising-enabled lane requires a producer compiled with the matching public flags through the existing lane runner. A runtime-only flag produced a server/browser mismatch. Authored skips follow each lane's feature and fixture predicates, including the separately authorized TinyAdz Demo activation scope. Refer to [worker preparation and packaging](DEPLOYMENT.md#v090-worker-preparation-and-distribution) before running a local production candidate.
+Use the isolated providers in `test/e2e/support/fixture.ts`. The controlled advertising-enabled lane requires a producer compiled with the matching public flags through the existing lane runner. A runtime-only flag produced a server/browser mismatch. Authored skips follow each lane's feature and fixture predicates. Refer to [worker preparation and packaging](DEPLOYMENT.md#v090-worker-preparation-and-distribution) before running a local production candidate.
 
 The v0.9.0 qualification lanes own five fixture-dependent registrations. The
 desktop resources lane covers Background Remover C-I04 and MP4-to-MP3 D-E2E04.

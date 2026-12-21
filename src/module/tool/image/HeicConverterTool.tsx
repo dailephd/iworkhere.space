@@ -90,7 +90,7 @@ export function HeicConverterTool({ toolId }: ToolComponentProp) {
             setState("selected");
         } catch (failure) {
             if (token !== generation.current) return;
-            setError(failure instanceof HeicProcessingError ? failure.message : "An unexpected browser error occurred while reading this HEIC image. Reset the tool and try again.");
+            setError(failure instanceof HeicProcessingError ? failure.message : "Couldn't open this HEIC image. Choose it again or try a different file.");
             setState("validation failure");
         } finally {
             if (token === generation.current) { active.current = null; setReading(false); }
@@ -130,7 +130,7 @@ export function HeicConverterTool({ toolId }: ToolComponentProp) {
         } catch (failure) {
             if (token !== generation.current) return;
             measurement.fail();
-            setError(failure instanceof HeicProcessingError ? failure.message : "An unexpected browser error occurred while converting this HEIC image. Reset the tool and try again.");
+            setError(failure instanceof HeicProcessingError ? failure.message : "Couldn't convert this HEIC image. Reset the tool and try again.");
             setState("processing failure");
         } finally { if (token === generation.current) active.current = null; }
     }

@@ -289,7 +289,10 @@ for (const viewport of [{ width: 320, height: 844 }, { width: 390, height: 844 }
             await page.locator(selector).scrollIntoViewIfNeeded();
             await expect(page.locator(selector)).toBeInViewport();
         }
-        expect((await box("#fuel-economy-copy")).height).toBeGreaterThanOrEqual(44);
+        const copyHeight = (await box("#fuel-economy-copy")).height;
+        // Chromium can report a 44px box as 43.999969px when subtracting fractional edge coordinates.
+        const roundedCopyHeight = Math.round(copyHeight * 10_000) / 10_000;
+        expect(roundedCopyHeight).toBeGreaterThanOrEqual(44);
         expect(await documentOverflow(page)).toBeLessThanOrEqual(0);
     });
 }

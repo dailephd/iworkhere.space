@@ -8,7 +8,7 @@ import { getToolByIdList } from "@/module/tool/metadata";
 import { getOperationalWorkflow } from "@/module/workflow/registry";
 
 const HUB_TITLE = "Find the Right Tool or Workflow";
-const HUB_DESCRIPTION = "Answer one or two short questions to find the matching browser tool or working workflow on iworkhere. The guide only points you to a page; it never opens, uploads or processes a file.";
+const HUB_DESCRIPTION = "Choose a task to find a tool or workflow for your files, text or calculations.";
 
 export const metadata = buildPageMetadata({ title: HUB_TITLE, description: HUB_DESCRIPTION, canonicalPath: "/guide" });
 
@@ -30,12 +30,12 @@ function resolveTarget(): GuideResolvedTarget[] {
 export default function GuideHubPage() {
     return (
         <div className="min-w-0 space-y-6">
-            <PageHeader title={HUB_TITLE} description="Pick what you want to do and the guide recommends one browser tool or working workflow, with a link to open it.">
-                <p className="text-sm text-text-muted">The finder only recommends a tool or workflow; it does not open or process your files. Routine site analytics still apply, as described in our <Link href="/privacy" className="underline underline-offset-4 hover:no-underline">Privacy Policy</Link>.</p>
+            <PageHeader title={HUB_TITLE} description="Choose a category to narrow down the options.">
+                <p className="text-sm text-text-muted">The guide works without opening a file. Learn about site analytics in our <Link href="/privacy" className="underline underline-offset-4 hover:no-underline">Privacy Policy</Link>.</p>
             </PageHeader>
             <ToolFinderClient node={getAllGuideNode()} resolvedTarget={resolveTarget()} />
             <p className="text-sm text-text-muted">
-                Prefer to browse? See <Link href="/discover" className="underline underline-offset-4 hover:no-underline">all tools</Link> or the <Link href="/workflows" className="underline underline-offset-4 hover:no-underline">working workflows</Link>.
+                Prefer to browse? See <Link href="/discover" className="underline underline-offset-4 hover:no-underline">all tools</Link> or <Link href="/workflows" className="underline underline-offset-4 hover:no-underline">workflows</Link>.
             </p>
         </div>
     );

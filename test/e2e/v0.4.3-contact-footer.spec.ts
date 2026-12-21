@@ -28,7 +28,7 @@ const test = base.extend({
 });
 
 // Same convention as the v0.4.2 specs: this flag marks a build with NEXT_PUBLIC_SUPPORT_ENABLED=true.
-// Support is enabled in both support lanes (E2E_SUPPORT_RUN or E2E_TINYADZ_MODE=support); M2-R2, DEF-28.
+// Support is enabled in both support lanes; M2-R2, DEF-28.
 const supportEnabled = resolveProviderLane().turnstile;
 const reportName = "Report Issues — report a problem or suggestion";
 const SENTINEL = "SENTINEL private narrative that must stay in the field";
@@ -81,7 +81,7 @@ test("About renders the publisher information, links and metadata with no advert
     await expect(page.getByRole("main").getByRole("link", { name: "contact us", exact: true })).toHaveAttribute("href", "/contact");
     await expect(page.getByRole("main").getByRole("link", { name: "Privacy Policy", exact: true })).toHaveAttribute("href", "/privacy");
     await expect(page.getByRole("main").getByRole("link", { name: "All tools", exact: true })).toHaveAttribute("href", "/discover");
-    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(["Tools designed for everyday work", "Working in your browser", "About the publisher"]);
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(["Finding a tool", "Working in your browser", "About the publisher"]);
     await expect(page.getByRole("main")).not.toContainText(/Release history|v0\.4\.2|Who publishes it/);
     await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
     expect(await noHorizontalOverflow(page)).toBe(true);
@@ -167,7 +167,7 @@ test("a failed submission keeps the draft and a retry succeeds, posting the hone
     await expect(formStatus(page)).toHaveText("");
     await submitButton(page).click();
     await expect(formStatus(page)).toContainText("submitted for delivery");
-    await expect(formStatus(page)).toContainText("do not promise a reply");
+    await expect(formStatus(page)).not.toContainText(/will reply|within \d+\s+(?:minutes?|hours?|days?)|was delivered|inbox/i);
     await expect(formAlert(page)).toHaveText("");
     await expect(messageField(page)).toHaveValue("");
     await expect(emailField(page)).toHaveValue("");
@@ -505,7 +505,7 @@ test.describe("without JavaScript", () => {
     test("Contact and the footer stay readable, the footer returns to normal flow and the links remain", async ({ page }) => {
         await page.goto("/contact");
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact Us");
-        await expect(page.getByRole("main")).toContainText("Sending a message requires JavaScript");
+        await expect(page.getByRole("main")).toContainText(/form requires JavaScript/i);
         expect(await page.locator("footer").evaluate(element => getComputedStyle(element).position)).toBe("static");
         await expect(contactLink(page)).toBeVisible();
         await expect(privacyLink(page)).toBeVisible();

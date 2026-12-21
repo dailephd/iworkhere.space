@@ -125,7 +125,6 @@ test("default-off build renders no advertising on the Temperature Converter", as
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -286,7 +285,6 @@ test("default-off build renders no advertising on the Volume Converter", async (
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(VOLUME_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -444,7 +442,6 @@ test("default-off build renders no advertising on the Area Converter", async ({ 
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(AREA_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -602,7 +599,6 @@ test("default-off build renders no advertising on the Speed Converter", async ({
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(SPEED_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -761,7 +757,6 @@ test("default-off build renders no advertising on the Data Storage Converter", a
     expect(html).not.toContain("adsbygoogle");
     expect(html).not.toContain('id="google-adsense"');
     expect(html).not.toContain("Advertisement");
-    expect(html).not.toContain("tinyadz");
     await page.goto(DATA_STORAGE_PATH);
     await expect(page.locator("ins.adsbygoogle, #google-adsense, aside[aria-label*='advertising area']")).toHaveCount(0);
     expect(await page.evaluate(() => window.adsbygoogle)).toBeUndefined();
@@ -926,7 +921,9 @@ test("the five new converters run in one document with no shared input, units, r
         Object.entries(localStorage), Object.entries(sessionStorage), document.cookie,
         "caches" in window ? await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(request => request.url))) : [],
     ]));
-    const observed = [...visited, ...sent, ...diagnostic, stored];
+    // ConsoleProvider prefixes each event with a clock timestamp. Check the complete event payload.
+    const logPayload = diagnostic.map(line => line.replace(/^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\](?= \[(?:DEBUG|INFO|WARN|ERROR)\] )/, ""));
+    const observed = [...visited, ...sent, ...logPayload, stored];
     for (const value of ["123.456", "396.606", "3.785411784", "0.09290304", "1.852", "0.931322574615478515625"]) {
         for (const one of observed) expect(one, value).not.toContain(value);
     }

@@ -1,7 +1,7 @@
 # iworkhere.space
 
-Documentation-first utility tools built with Next.js, React, TypeScript, and
-Tailwind CSS. For local setup and validation commands, see [Getting Started](#getting-started).
+Browser tools for files, images, text, calculations and conversions.
+See [Getting Started](#getting-started) to run the application locally.
 
 The application source version is **v0.10.0 — Observability, Visitor Analytics and Advertising Review**. The catalog includes
 EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and
@@ -11,7 +11,7 @@ tools. The HEIC Converter uses the rebuilt decoder with its corresponding
 source and recipient materials. See [project status](docs/project-status.md)
 and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
-The release preserves this catalog and its four operational workflows. See [observability](docs/OBSERVABILITY.md) for the measurement and reporting contracts and [advertising](docs/ADVERTISING.md) for the eligibility review. Production migration, deployment and monitoring require separate operational verification.
+Version 0.10.0 adds privacy-preserving traffic classification and versioned usage measurements. Dashboard and Reporting use the same aggregate definitions. The four workflows remain available, and AdSense stays disabled. See [observability](docs/OBSERVABILITY.md) and [advertising](docs/ADVERTISING.md).
 
 v0.8.0 adds five converters to the Converters category:
 
@@ -235,14 +235,13 @@ matrix expansion:
 - `lint.yaml` — `npm run lint`
 - `test.yaml` — `npm run test`
 - `build.yaml` — `npm run build`
-- `e2e.yaml` — ordinary E2E and telemetry, the support-only lane, a five-lane provider matrix (AdSense, coexist, preview, support-providers and discovery-enabled), and service-worker transition coverage
+- `e2e.yaml` — ordinary E2E and telemetry, the support-only lane, a four-lane provider matrix (AdSense, preview, support-providers and discovery-enabled), and service-worker transition coverage
 - `e2e-support-database` in `e2e.yaml` runs both native support database and submission checks with disposable PostgreSQL.
 - `container.yaml` — `npm run test:container` (Docker production runtime and browser gate)
 
 Separate dashboard, observability database and reporting workflows add four
-job definitions, yielding fourteen definitions and eighteen expanded application
-jobs across nine validation workflows. The dedicated TinyAdz Demo lane is
-activation-only, not a current required job; CodeQL is a separate required
+job definitions, yielding fourteen definitions and seventeen expanded application
+jobs across nine validation workflows. CodeQL is a separate required
 master protection check. The operational collector is separate. See [CI/CD](docs/CI_CD.md).
 
 All nine validation workflows run on pull requests and pushes to `main`, `master`, and

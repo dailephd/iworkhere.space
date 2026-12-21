@@ -17,6 +17,10 @@ function slugOf(query: string, tag?: string | null): string[] {
 }
 
 describe("searchToolItem", () => {
+    it("finds the counter and password generator for a character search", () => {
+        expect(slugOf("character").sort()).toEqual(["password-generator", "word-character-counter"])
+    })
+
     it("keeps registry order for an empty or punctuation-only query", () => {
         const all = registryItem.map((one) => one.slug)
         expect(slugOf("")).toEqual(all)

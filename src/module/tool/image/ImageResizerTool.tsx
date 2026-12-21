@@ -105,7 +105,7 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
             setState("selected");
         } catch (failure) {
             if (token !== generation.current) return;
-            setError(failure instanceof ImageResizerError ? failure.message : "An unexpected browser error occurred while reading this image. Reset the tool and try again.");
+            setError(failure instanceof ImageResizerError ? failure.message : "Couldn't open this image. Choose it again or try a different file.");
             setState("validation failure");
         } finally {
             if (token === generation.current) setSelecting(false);
@@ -148,7 +148,7 @@ export function ImageResizerTool({ toolId }: ToolComponentProp) {
         } catch (failure) {
             if (token !== generation.current) return;
             measurement.fail();
-            setError(failure instanceof ImageResizerError ? failure.message : "An unexpected browser error occurred while resizing this image. Reset the tool and try again.");
+            setError(failure instanceof ImageResizerError ? failure.message : "Couldn't resize this image. Reset the tool and try again.");
             setState("processing failure");
         } finally {
             if (token === generation.current) resizing.current = false;

@@ -82,7 +82,7 @@ it("keeps over-limit input, shows a bounded error and no stale or misleading met
 it("shows an unsupported-browser message instead of approximate counts when Intl.Segmenter is missing", async () => {
     Object.defineProperty(Intl, "Segmenter", { value: undefined, configurable: true, writable: true });
     await type("é");
-    expect(alertText()).toBe("This browser does not support the Unicode character segmentation required by this tool.");
+    expect(alertText()).toBe("This browser cannot count Unicode characters reliably. Update your browser or try another one.");
     expect(metrics()).toEqual(unavailable); expect(input().value).toBe("é");
     await act(async () => reset().click());
     expect(metrics()).toEqual(zero); expect(alertText()).toBe("");

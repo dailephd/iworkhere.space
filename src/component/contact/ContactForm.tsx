@@ -33,14 +33,14 @@ const PROBLEM_MESSAGE: Record<ContactField, Partial<Record<ContactProblem, strin
 
 const FIELD_ID: Record<ContactField, string> = { senderEmail: "senderEmail", title: "title", message: "message" };
 
-const SUCCESS_MESSAGE = "Thank you. Your message was submitted for delivery to the site operator. We do not promise a reply by a particular time.";
+const SUCCESS_MESSAGE = "Thanks. Your message was submitted for delivery.";
 const SENDING_MESSAGE = "Sending your message…";
 const VALIDATION_MESSAGE = "Some details need attention. Your text has been kept.";
-const NETWORK_MESSAGE = "We could not reach the server. Your message has not been sent. Check your connection and try again.";
+const NETWORK_MESSAGE = "We couldn't confirm that your message was sent. Your draft is still here. Check your connection before you try again.";
 
 /** Fixed copy for each server outcome; provider and configuration detail never reaches the page. */
 function messageForFailure(status: number, code: unknown): string {
-    if (status === 403 || code === "forbidden") return "This message could not be sent from this page. Reload the page and try again. Your text has been kept.";
+    if (status === 403 || code === "forbidden") return "Couldn't send from this page. Copy your draft before you reload and try again.";
     if (status === 413 || code === "too_large") return "Your message is too large. Shorten it and try again. Your text has been kept.";
     if (status === 503 || code === "unavailable") return "Contact is temporarily unavailable. Your message has not been sent, and your text has been kept. Please try again later.";
     if (status === 400) return VALIDATION_MESSAGE;

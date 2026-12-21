@@ -3,29 +3,28 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import AppShell from "./AppShell";
 import { ThemeProvider } from "@/component/common/ThemeProvider";
-import { TinyAdzSlot } from "@/component/common/TinyAdzSlot";
 
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
 
 describe("AppShell", () => {
-    it("uses only the right and footer regions for TinyAdz placements", () => {
+    it("uses only the right and footer regions for supplied banners", () => {
         const html = renderToStaticMarkup(
             <ThemeProvider>
-                <AppShell rightBannerSlot={<TinyAdzSlot placement="right" />} footerBannerSlot={<TinyAdzSlot placement="footer" />}>
+                <AppShell rightBannerSlot={<span aria-label="Advertisement" data-placement="right" />} footerBannerSlot={<span aria-label="Advertisement" data-placement="footer" />}>
                     <h1>Workspace</h1>
                 </AppShell>
             </ThemeProvider>,
         );
-        expect(html.match(/ta-ad-container=""/g)).toHaveLength(2);
+        expect(html.match(/data-placement=/g)).toHaveLength(2);
         expect(html).toContain('aria-label="Advertisement"');
         expect(html).toContain("xl:grid-cols-[minmax(0,1fr)_176px]");
         expect(html).not.toContain("Left advertising area");
         expect(html).not.toContain("border-b border-border bg-surface-alt px-5 py-2 sm:px-6");
         expect(html.match(/<main\b/g)).toHaveLength(1);
         expect(html.match(/<footer\b/g)).toHaveLength(1);
-        expect(html.indexOf('data-tinyadz-placement="right"')).toBeGreaterThan(html.indexOf("Right advertising area"));
-        expect(html.indexOf('data-tinyadz-placement="footer"')).toBeLessThan(html.indexOf("<footer"));
+        expect(html.indexOf('data-placement="right"')).toBeGreaterThan(html.indexOf("Right advertising area"));
+        expect(html.indexOf('data-placement="footer"')).toBeLessThan(html.indexOf("<footer"));
     });
 
     it("omits absent banner regions and preserves the main landmark and skip target", () => {

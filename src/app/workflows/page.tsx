@@ -4,7 +4,7 @@ import { getAllWorkflow } from "@/module/workflow/registry"
 
 export const metadata = buildPageMetadata({
     title: "Workflows",
-    description: "Automated browser workflows for iworkhere.space. Prepare an image for upload, turn HEIC photos into one PDF, assemble a PDF packet or export PDF pages as slide images. Files are processed in your browser and never uploaded.",
+    description: "Prepare an image for upload, combine HEIC photos or documents into a PDF, or export PDF pages as images for slides.",
     canonicalPath: "/workflows",
 })
 
@@ -19,7 +19,7 @@ export default function WorkflowsPage() {
             <section className="space-y-2">
                 <h1 className="text-2xl font-semibold text-[var(--text)]">Workflows</h1>
                 <p data-workflows-status className="text-[var(--text-muted)]">
-                    {operational.length === 1 ? "One workflow is" : `${operational.length} workflows are`} available now and run entirely in your browser.
+                    {operational.length === 1 ? "One workflow is" : `${operational.length} workflows are`} available now. Your files stay in your browser throughout each step.
                     {comingSoon.length > 0 ? ` The other ${comingSoon.length} are being developed and cannot be run yet.` : ""}
                 </p>
             </section>
