@@ -47,6 +47,10 @@ Outstanding limitations:
 - Historical HEIC source correspondence remains a separate obligation.
 
 The next planned version is [v0.11.0 Image Conversion and Photo Preparation](ROADMAP.md#version-0110--image-conversion-and-photo-preparation).
+The later [scientific utility program](BIOINFORMATICS.md) plans 24 tools across
+v0.20.0–v0.24.0, with mandatory method citations, scientific validation, licensing
+and privacy qualification. No scientific tool is implemented or ad-enabled;
+the existing v0.11.0–v0.19.0 assignments and current catalog are unchanged.
 
 The sections below are dated records. Their present-tense statements describe
 the date of each record.

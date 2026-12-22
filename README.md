@@ -284,6 +284,8 @@ Each Vitest run writes JSON and JUnit output under a unique
 - [v0.6.0 catalog architecture checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) — measured before/after results and follow-ups
 - `docs/ROADMAP.md` — canonical version-level goals, scope, dependencies,
   exclusions, acceptance, and deferred work
+- [Scientific utility plan and methodology references](docs/BIOINFORMATICS.md) — planned
+  v0.20.0–v0.24.0 tools, licensing and privacy requirements (not shipped)
 - `docs/project-status.md` — actual current implementation and exact next action
 - `docs/doc_index.md` — documentation ownership and planning/implementation
   reading paths
