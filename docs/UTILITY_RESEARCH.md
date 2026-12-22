@@ -2,7 +2,7 @@
 
 **Research date: December 17, 2026 (America/Chicago). Coverage: 45/45 existing tools; 316 candidate records, including explicit deferrals and rejected promises.**
 
-This companion supplies evidence for [UTILITY_UPGRADES.md](UTILITY_UPGRADES.md) and [ROADMAP.md](ROADMAP.md). It replaces the narrow candidate selection behind PR #87. It is public product research, not an implementation plan, benchmark report or statement that a feature is shipped. The application baseline remains v0.9.0; source/registry and the documented capability review were read at `a50822dfec9f148762f8bbc56433c11c8e52cfc1`. New implementation must verify the specific gap in current source before adding duplicate behavior.
+This companion supplies evidence for [UTILITY_UPGRADES.md](UTILITY_UPGRADES.md) and [ROADMAP.md](ROADMAP.md). It replaces the narrow candidate selection behind PR #87. It is public product research, not an implementation plan, benchmark report or statement that a feature is shipped. The historical December 17 research baseline was v0.9.0; the current application is v0.10.0, which preserves the same 45-tool catalog. Source/registry and the documented capability review for the research were read at `a50822dfec9f148762f8bbc56433c11c8e52cfc1`. New implementation must verify the specific gap in current source before adding duplicate behavior.
 
 ## Method and limits
 

@@ -11,7 +11,9 @@ upgrade program](#existing-tool-upgrade-program) continues with Image Conversion
 and Photo Preparation in v0.11.0. Future upgrades remain planned.
 
 Deployment and numbered GitHub Release publication are tracked separately:
-v0.8.0 was published and deployed on 2026-12-14,
+v0.10.0 was published and deployed on 2026-12-21,
+v0.9.0 on 2026-12-17,
+v0.8.0 on 2026-12-14,
 v0.7.0 on 2026-12-12,
 v0.6.1 on 2026-12-09,
 v0.6.0 on 2026-12-05 and
@@ -211,7 +213,7 @@ Priority C and heavier processing utilities are intentionally outside this concr
 
 Status: Implementation, exact-SHA readiness, integration, and production
 technical launch are complete. Delivery 2 was merged and deployed on 2026-10-04;
-root package metadata remains 0.2.0 and the independent dashboard remains 0.1.0.
+at that release checkpoint, root package metadata was 0.2.0 and the independent dashboard was 0.1.0.
 Manual Google Search Console and Bing Webmaster actions and the later 28-day
 measurement review remain operational follow-up. No ranking or traffic change
 is claimed.
@@ -924,7 +926,7 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: planned after the completed v0.9.0 release and owner-confirmed cleanup.**
+**Status: v0.10.0 platform prerequisite published and deployed; utility upgrades v0.11.0–v0.19.0 remain planned.**
 The December 17 demand-led research supersedes the narrower future program introduced in
 [PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
 its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
@@ -1629,8 +1631,7 @@ The provider and `/api/log` endpoint exist. Startup owner, environment behavior,
 ### Analytics provider swap
 
 The analytics abstraction still supports a future replacement of the provider
-used for application-generated events. That work remains deferred. The planned
-Vercel Web Analytics integration is explicitly additive traffic analytics; it
+used for application-generated events. That work remains deferred. The Vercel Web Analytics integration, shipped in v0.3.1, is explicitly additive traffic analytics; it
 does not authorize replacing the existing analytics/observability providers or
 duplicating canonical tool events.
 
