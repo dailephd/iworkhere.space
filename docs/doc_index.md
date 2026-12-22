@@ -10,6 +10,11 @@ For planned improvements to all 45 existing tools, start with the
 [complete research](UTILITY_RESEARCH.md). These are public product
 scope and research; version implementation plans remain private.
 
+For planned bioinformatics and scientific utilities, see the [scientific utility
+program](ROADMAP.md#scientific-utility-program) and [BIOINFORMATICS.md](BIOINFORMATICS.md)
+for all 24 tool-level methodology references, commercial/redistribution screening,
+reference data and advertising privacy requirements.
+
 ### docs/modules/CalendarDate.md
 
 **Summary:** v0.6.0 B1 private Gregorian calendar primitive for Time tools:
