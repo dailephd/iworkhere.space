@@ -1,12 +1,14 @@
 import {
     BACKGROUND_REMOVAL_DECODE_OPTIONS, BACKGROUND_REMOVAL_ENVELOPE, BACKGROUND_REMOVAL_MASK_POLICY, MODEL_SIDE,
     composeBackgroundRemovalAlphaInWorker, encodeBackgroundRemovalPng, makeU2netpTensor, readBackgroundRemovalHeader,
-    readU2netpMask, sameBackgroundRemovalDimension, validateBackgroundRemovalSource, verifyBackgroundRemovalPng,
+    quantizeBackgroundRemovalMask, readU2netpMask, sameBackgroundRemovalDimension, validateBackgroundRemovalSource, verifyBackgroundRemovalPng,
     validBackgroundRemovalMaskPolicy, yieldBackgroundRemovalTask, type BackgroundRemovalDeflateFactory, type BackgroundRemovalEnvelope,
     type BackgroundRemovalMaskPolicy,
 } from "./backgroundRemoval";
 import {
-    readBackgroundRemovalPacketId, readBackgroundRemovalWorkerRequest, type BackgroundRemovalPhase,
+    readBackgroundRemovalEditableRequest, readBackgroundRemovalPacketId, readBackgroundRemovalWorkerRequest,
+    type AdvancedBackgroundRemovalPhase, type BackgroundRemovalEditableReply, type BackgroundRemovalEditableRequest, type BackgroundRemovalEditableTerminal,
+    type BackgroundRemovalPhase,
     type BackgroundRemovalTerminal, type BackgroundRemovalWorkerErrorCode, type BackgroundRemovalWorkerReply,
     type BackgroundRemovalWorkerRequest,
 } from "./backgroundRemoval.workerType";
@@ -29,7 +31,7 @@ export interface BackgroundRemovalWorkerDependencies {
     createCanvas(width: number, height: number): OffscreenCanvas;
     loadEngine(): Promise<BackgroundRemovalEngine>;
     makeDeflate: BackgroundRemovalDeflateFactory;
-    post(reply: BackgroundRemovalWorkerReply): void;
+    post(reply: BackgroundRemovalWorkerReply | BackgroundRemovalEditableReply, transfer?: Transferable[]): void;
 }
 
 interface OrtMetadata { name: string; isTensor: boolean; type: string; shape: readonly (number | string)[] }
@@ -213,14 +215,23 @@ function closeCanvas(canvas: OffscreenCanvas) {
     canvas.height = 0;
 }
 
-export async function executeBackgroundRemoval(request: Extract<BackgroundRemovalWorkerRequest, { type: "run" }>,
+type RunRequest = Extract<BackgroundRemovalWorkerRequest, { type: "run" }> | BackgroundRemovalEditableRequest;
+
+export function executeBackgroundRemoval(request: Extract<RunRequest, { type: "run" }>,
     dependencies: BackgroundRemovalWorkerDependencies, envelope: BackgroundRemovalEnvelope, maskPolicy: BackgroundRemovalMaskPolicy,
-    signal: AbortSignal): Promise<BackgroundRemovalTerminal> {
+    signal: AbortSignal): Promise<BackgroundRemovalTerminal>;
+export function executeBackgroundRemoval(request: RunRequest,
+    dependencies: BackgroundRemovalWorkerDependencies, envelope: BackgroundRemovalEnvelope, maskPolicy: BackgroundRemovalMaskPolicy,
+    signal: AbortSignal): Promise<BackgroundRemovalTerminal | BackgroundRemovalEditableTerminal>;
+export async function executeBackgroundRemoval(request: RunRequest,
+    dependencies: BackgroundRemovalWorkerDependencies, envelope: BackgroundRemovalEnvelope, maskPolicy: BackgroundRemovalMaskPolicy,
+    signal: AbortSignal): Promise<BackgroundRemovalTerminal | BackgroundRemovalEditableTerminal> {
     const { id, source } = request;
     const drained: BackgroundRemovalTerminal = { id, type: "drained", cleanupAttested: true };
-    const postPhase = (phase: BackgroundRemovalPhase) => {
+    const postPhase = (phase: BackgroundRemovalPhase | AdvancedBackgroundRemovalPhase) => {
         signal.throwIfAborted();
-        dependencies.post({ id, type: "phase", phase });
+        if (phase === "mask") dependencies.post({ id, type: "phase", phase });
+        else dependencies.post({ id, type: "phase", phase });
     };
     let bitmap: ImageBitmap | undefined;
     let large: OffscreenCanvas | undefined;
@@ -228,9 +239,9 @@ export async function executeBackgroundRemoval(request: Extract<BackgroundRemova
     let session: BackgroundRemovalSession | undefined;
     let tensor: BackgroundRemovalTensor | undefined;
     let code: BackgroundRemovalWorkerErrorCode = "decode";
-    let result: BackgroundRemovalTerminal;
+    let result: BackgroundRemovalTerminal | BackgroundRemovalEditableTerminal;
 
-    async function run(): Promise<BackgroundRemovalTerminal> {
+    async function run(): Promise<BackgroundRemovalTerminal | BackgroundRemovalEditableTerminal> {
         if (!validBackgroundRemovalMaskPolicy(maskPolicy)) return failed(id, "unsupported-runtime");
         const header = await readBackgroundRemovalHeader(source, envelope, signal);
         signal.throwIfAborted();
@@ -282,6 +293,13 @@ export async function executeBackgroundRemoval(request: Extract<BackgroundRemova
         const mask = readU2netpMask(tensor, maskPolicy);
         if (mask.kind === "failure") return failed(id, mask.code);
         if (mask.kind === "no-object") return { id, type: "no-object", cleanupAttested: true };
+        if (request.type === "run-editable") {
+            postPhase("mask");
+            const quantized = await quantizeBackgroundRemovalMask(mask.mask, dimension, envelope, signal);
+            if (quantized.kind === "failure") return failed(id, quantized.code);
+            return { id, type: "editable-result", sourceId: request.sourceId, ...dimension, sourceRgba: rgba,
+                baseMask: quantized.mask, cleanupAttested: true };
+        }
         const composed = await composeBackgroundRemovalAlphaInWorker(rgba, dimension, mask.mask, envelope, signal);
         if (composed.kind === "failure") return failed(id, composed.code);
         code = "encode";
@@ -316,7 +334,7 @@ export function serveBackgroundRemovalWorker(dependencies: BackgroundRemovalWork
     let active: { id: number; controller: AbortController } | undefined;
     let used = false;
     return packet => {
-        const request = readBackgroundRemovalWorkerRequest(packet);
+        const request = readBackgroundRemovalWorkerRequest(packet) ?? readBackgroundRemovalEditableRequest(packet);
         if (request?.type === "cancel") {
             if (active?.id === request.id) active.controller.abort();
             return;
@@ -335,14 +353,15 @@ export function serveBackgroundRemovalWorker(dependencies: BackgroundRemovalWork
         active = { id: request.id, controller };
         void executeBackgroundRemoval(request, dependencies, envelope, maskPolicy, controller.signal).then(reply => {
             active = undefined;
-            dependencies.post(reply);
+            if (reply.type === "editable-result") dependencies.post(reply, [reply.sourceRgba.buffer, reply.baseMask.buffer]);
+            else dependencies.post(reply);
         });
     };
 }
 
 interface BackgroundRemovalWorkerScope {
     location: Location;
-    postMessage(reply: BackgroundRemovalWorkerReply): void;
+    postMessage(reply: BackgroundRemovalWorkerReply | BackgroundRemovalEditableReply, transfer: Transferable[]): void;
     onmessage: ((event: MessageEvent<unknown>) => void) | null;
 }
 
@@ -368,7 +387,7 @@ if (typeof self !== "undefined" && typeof document === "undefined" && typeof sel
             return loadAdmittedBackgroundRemovalEngine(scope.location.origin);
         },
         makeDeflate: () => new CompressionStream("deflate"),
-        post: packet => scope.postMessage(packet),
+        post: (packet, transfer = []) => scope.postMessage(packet, transfer),
     }, BACKGROUND_REMOVAL_ENVELOPE, BACKGROUND_REMOVAL_MASK_POLICY);
     scope.onmessage = event => receive(event.data);
 }

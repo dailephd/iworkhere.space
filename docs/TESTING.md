@@ -1,5 +1,9 @@
 # TESTING
 
+## v0.11.0 integrated acceptance
+
+The sealed private standalone candidate passed 73 targeted browser checks and 193 focused unit tests in Step 3.1. Earlier evidence covers unchanged behavior. Step 5 must obtain the 12 MP editable process working-set measurement. Backing-buffer and undo accounting do not establish working set. Full exact-candidate release verification remains a Step 5 responsibility.
+
 The telemetry browser lane exercises the privacy preference across document
 reloads and distinguishes canonical route transitions from calculator query
 updates. The isolated PostgreSQL 17 observability smoke tests versioned

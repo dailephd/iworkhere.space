@@ -1066,7 +1066,7 @@ remain separately authorized. No new utility feature ships in this version.
 
 ## Version 0.11.0 — Image Conversion and Photo Preparation
 
-**Status: planned.**
+**Status: private candidate functionally accepted; release readiness pending.** See [project status](project-status.md#v0110-private-candidate).
 
 ### Selected scope
 
@@ -1695,7 +1695,7 @@ v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complet
         ↓
 v0.10.0 Observability, Visitor Analytics and Advertising Review (released 2026-12-21)
         ↓
-v0.11.0 Image Conversion and Photo Preparation (planned)
+v0.11.0 Image Conversion and Photo Preparation (private candidate)
         ↓
 v0.12.0 Animation and Multipage Images (planned)
         ↓
@@ -1795,7 +1795,7 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-The next planned product version is v0.11.0 Image Conversion and Photo Preparation.
+The next product version, v0.11.0 Image Conversion and Photo Preparation, has a functionally accepted private candidate.
 The [45-tool decisions](UTILITY_UPGRADES.md)
 and [complete research](UTILITY_RESEARCH.md) retain the selected utility scope.
 The broader bidirectional image program is explicitly assigned across v0.11.0,

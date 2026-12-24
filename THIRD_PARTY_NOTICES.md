@@ -40,6 +40,35 @@ engineer it to debug those modifications. The source and recipient package
 cover the derived decoder. The historical heic-to 1.5.2 and libheif notice
 paths remain valid.
 
+## HEIC selected-item successor for v0.11.0
+
+The sealed private candidate includes the matching decoder source, original recipient materials, application integration supplement and production application archive. Local delivery was verified. Equivalent public-origin access and explicit artifact-specific admission remain required. See [distribution admission](docs/DEPLOYMENT.md#v0110-image-tool-distribution).
+
+The applicable software licenses permit commercial use and redistribution of
+the identified implementation, subject to the documented license conditions.
+The candidate is `heic-to 1.5.2-rebuild.2`, based on Hopper Gee's wrapper,
+libheif 1.22.2, libde265 1.0.16 and Emscripten 4.0.15. Its package SHA256 is
+`d04e4f0e84a051806da5b5077a445c01c59039b37b41e55849f7a8e4d6c1dada`.
+
+The retained matching source and recipient materials reproduce the package
+and allow recipients to modify the covered libraries, recombine the application,
+run the modified work, and reverse engineer it to debug those modifications.
+LGPLv3 §4 and GPLv3 §6(d) govern the planned network delivery. The deployed
+worker must be accompanied by prominent notices, applicable LGPL and GPL
+texts, and equivalent access to the exact source and recipient materials.
+The private selected-item candidate has prominent links to the matching source,
+recipient materials, and an application integration supplement. Both recipient
+archives are needed to reproduce and modify the connected application. The
+production worker and its release-specific materials require delivery verification
+and artifact-specific owner admission before public distribution.
+The earlier decoder and its historical source-correspondence obligation have
+their own records. [Deployment requirements](docs/DEPLOYMENT.md#v0110-image-tool-distribution).
+
+GPLv3 §11 provides a limited contributor patent grant. The HEVC Advance
+program discusses downloadable HEVC software, including free downloads.
+Its published terms leave coverage and any fee for this site's browser-local
+still-image decoder unconfirmed. [HEVC Advance FAQ](https://accessadvance.com/faq/).
+
 ## PDF foundation
 
 PDF.js 6.4.299 (Apache-2.0) is distributed with its native worker and the
@@ -50,6 +79,9 @@ at `public/licenses/pdf-lib-1.17.1-LICENSE.md`. Its installed dependencies are
 @pdf-lib/standard-fonts 1.0.0 (MIT), @pdf-lib/upng 1.0.1 (MIT), pako 1.0.11
 (MIT AND Zlib) and tslib 1.14.1 (0BSD). Their unmodified license texts and pako
 zlib-source notices are preserved in `public/licenses/pdf-lib-1.17.1/`.
+Image Compressor's lossless PNG worker reuses the same @pdf-lib/upng 1.0.1
+(MIT) and pako 1.0.11 (MIT AND Zlib) packages and the same license texts
+and zlib-source notices.
 
 Project-owned QPDF 12.4.2 WASM uses the exact pinned Emscripten 4.0.15 recipe
 and native crypto. `public/licenses/qpdf-12.4.2/NOTICE.md` maps distributed
@@ -98,12 +130,12 @@ The Markdown worker uses micromark 4.0.3 and its bundled MIT-licensed dependenci
 ## HTML to Markdown worker
 
 The reverse conversion in the Markdown / HTML Converter uses
-hast-util-from-html 2.0.3, hast-util-to-mdast 10.1.2 and
+hast-util-from-html 2.1.0 (parse5 8.1.1), hast-util-to-mdast 10.1.2 and
 mdast-util-to-markdown 2.1.2. The [HTML to Markdown worker notices](public/licenses/html-to-markdown/NOTICE.md)
 index identifies packages in the production client output and links to
 unmodified upstream license texts.
 
-The Text / HTML Converter also uses the retained hast-util-from-html 2.0.3 parser in its dedicated production worker. Its parser dependency notices are included in the same index.
+The Text / HTML Converter also uses the retained hast-util-from-html 2.1.0 (parse5 8.1.1) parser in its dedicated production worker. Its parser dependency notices are included in the same index.
 ## EXIF Viewer / Remover
 
 EXIF inspection uses [exifr 7.1.3](https://github.com/MikeKovarik/exifr/tree/v7.1.3) under the MIT License. The full [license text](public/licenses/exifr-7.1.3-LICENSE.txt) accompanies the application.
@@ -123,6 +155,13 @@ authors, in the ONNX conversion distributed by rembg, and ONNX Runtime Web
 1.31.1. The [U2NETP and ONNX Runtime notices](public/licenses/u2netp/NOTICE.txt)
 include the citation, exact model identity, Apache License 2.0, MIT license and
 bundled runtime notices.
+
+The v0.11.0 editor reuses these exact model and runtime bytes. The applicable
+software licenses permit commercial use and redistribution of the identified
+implementation, subject to the documented license conditions. The upstream
+grant covers the released weights. The site conveys the converted weights,
+and the training images and annotations are outside the delivery. The
+historical export command and training-data provenance remain uncertain.
 
 ## MP4 to MP3
 
@@ -170,3 +209,47 @@ archives above apply to the derived decoder. Recipients of historical
 versions can use the [site contact page](https://iworkhere.space/contact) to
 ask about historical source correspondence. Include the release or deployment
 identifier if known.
+
+## ImageTracerJS 1.2.6
+
+The extended Image Converter's SVG trace worker uses the raw ImageData entry
+point from [ImageTracerJS](https://github.com/jankovicsandras/imagetracerjs).
+András Jankovics's exact npm package declares the Unlicense, with express
+commercial use and redistribution permission, and includes the
+[upstream license text](public/licenses/imagetracerjs-LICENSE.txt). The
+application uses the package's raw ImageData tracing API in its local worker.
+
+## AVIF encoder candidate for v0.11.0
+
+The local candidate uses only the single-thread encoder module and its WASM
+from @jsquash/avif 2.1.1, bound to upstream revision
+b7fa9ac9ec02f224847ad23d19d115f9e296a368. That recipe links libavif 1.0.1,
+libaom 3.7.0 and libwebp SharpYUV at
+e2c85878f6a33f29948b43d3492d9cdaf801aa54 with Emscripten 3.1.57.
+AVIF decoding uses the installed browser. The worker imports neither the
+package decoder nor the multithreaded wrapper. The locked wrapper dependency
+wasm-feature-detect 1.2.11 is outside the worker import path.
+
+- [Apache-2.0 wrapper license](public/licenses/jsquash-avif-LICENSE.txt)
+- [Third-party notices](public/licenses/jsquash-avif-THIRD-PARTY-NOTICES.txt)
+- [Patent notices](public/licenses/jsquash-avif-PATENTS.txt)
+- [Exact encoder and SDK notices](public/licenses/jsquash-avif-2.1.1/NOTICE.md)
+- [Browser-readable license index](public/licenses/jsquash-avif-2.1.1/NOTICE.html)
+- [Original libaom 3.7.0 patent license](public/licenses/jsquash-avif-2.1.1/AOMedia-PATENTS.txt)
+- [Original SharpYUV patent grant](public/licenses/jsquash-avif-2.1.1/SharpYUV-PATENTS.txt)
+
+The applicable software licenses permit commercial use and redistribution of
+the identified implementation, subject to the documented license conditions.
+The AOM patent license covers its licensors' defined Necessary Claims and
+requires notice reproduction and reciprocity. The listed third-party programs
+do not establish a separate paid license requirement for this browser-local
+still-image offer. Claims outside the grants remain a separate consideration.
+Exact notice and encoder bytes were checked together in private candidate
+delivery. The Global Planner found no known publisher-controlled Necessary
+Claims and no known litigation triggering defensive termination. The license
+terms remain applicable. For the HEVC decoder, the planner established
+software redistribution rights, identified no demonstrated additional paid
+license requirement for this offering, and recorded residual patent
+uncertainty. The owner authorized v0.11.0 with AVIF and HEIC. Exact artifact
+verification and matching delivery of LGPL source, notices and recipient
+materials remain required.

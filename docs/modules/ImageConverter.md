@@ -1,5 +1,35 @@
 # Image Converter
 
+Extended formats belongs to the [private v0.11.0 candidate](../project-status.md#v0110-private-candidate). Still AVIF decode uses the browser. Encoding uses the pinned single-thread `@jsquash/avif 2.1.1` worker with output verification. Animated AVIF and unqualified container variants are refused.
+
+## Extended formats
+
+Basic conversion remains the default. Extended formats uses local, signature-based
+inspection for still JPEG, PNG, WebP, static SVG, PNG-backed ICO and two BMP layouts.
+Choose an ICO frame explicitly. BMP supports padded RGB24 and sRGB BITMAPV4
+RGBA32 with explicit masks. RGB24 and JPEG take an opaque background. ICO output
+uses selected PNG frame sizes with transparent padding. SVG sources render each ICO
+size independently and take explicit pixel dimensions for ordinary raster output.
+
+The static SVG subset accepts geometric shapes, groups and literal presentation
+attributes. It excludes executable content, external references, CSS, fonts,
+embedded images, filters and animation. PNG and JPEG tracing uses local
+ImageTracerJS on a short-lived worker. It produces an approximation with real
+geometric paths. Color count sets the palette size. Noise and smoothing affect
+geometry and transparency can be approximated. The historical R7 browser evidence below predates AVIF.
+
+Extended mode uses the 25 MiB source and 30 MP raster limits. It accepts at
+most 20 ICO entries and verifies supported PNG frames independently. SVG input
+also has a markup complexity limit. Tracing accepts up to 262,144 source pixels
+and displays a resource error if a source exceeds that envelope. A seeded
+512 × 512 trace and a separate 40,000-shape SVG parser case were exercised in
+headless Chromium. Larger raster dimensions remain subject to native allocation.
+
+The isolated desktop and mobile browser suites verify all 18 extended pairs by
+reading actual downloads. The fixtures cover ICO frame order and selection,
+RGB24 rows, explicit V4 alpha masks, and independently rendered SVG geometry.
+The original six Basic conversion pairs remain covered by the same suites.
+
 ## Contract
 
 JPG / PNG / WebP Converter is a client-only, offline image tool registered at
@@ -79,3 +109,23 @@ No HEIC, dependency, server conversion, batch processing or generic image framew
 ## Delivery 2 presentation contract
 
 Reuse the approved Resizer grammar: 280–320px source/settings track beside a flexible preview/result stage at desktop; mobile source, preview, settings, and result actions stack logically. Local source/result previews preserve actual aspect ratio. Existing semantic palette/material classes provide the six-palette Light/Dark/System modes and fixed-dark One Dark; no new shared processing/state owner. Errors, limits, quality/transparency behavior, downloads, cancellation and URL/worker lifecycle remain unchanged. HEIC source composition remains local.
+
+## AVIF in Extended formats (R8)
+
+AVIF input is available for the qualified still-image layout and decodes in
+the browser to normalized 8-bit sRGB RGBA. It can be converted to PNG, JPEG,
+or WebP at the original dimensions. PNG is the default. JPEG uses the
+selected opaque background. The input preview is generated from decoded
+pixels. AVIF sequences, collections, transforms, crop, embedded profiles, and
+unqualified color or bit-depth metadata are refused before decoding. Source
+metadata is discarded. AVIF input is limited to 25 MiB and 30 megapixels.
+
+AVIF output uses a dedicated local encoder worker where available. JPEG, PNG,
+and WebP retain their existing default targets. AVIF quality is an
+encoder-specific setting from 10 to 100 in steps of 5, with a default of 90.
+The encoder uses 8-bit RGB-normalized input, 4:4:4 chroma, and separate
+full-quality alpha encoding. Compare quality within the same encoder.
+Encoding is limited to 2,073,600 pixels and 1,920 pixels on either axis.
+The download becomes available only after container and independent browser
+pixel readback. The preview uses verified PNG bytes. Basic conversion and
+other tools retain their existing format lists.

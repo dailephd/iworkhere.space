@@ -233,6 +233,22 @@ describe("runWorkflow: bounded byte-limit search", () => {
         expect(failure.unmetChecks?.every(check => !check.passed)).toBe(true);
         expect(progress.at(-1)).toMatchObject({ stage: "compress", state: "failed" });
         expect(progress.some(item => item.stage === "verify")).toBe(false);
+        expect(progress.filter(item => item.stage === "compress" && item.state === "running").map(item => item.description)).toEqual([
+            "Searching for a JPEG within 100 bytes",
+            "Re-encoding at quality 70 (3 of 12 encodes)",
+            "Re-encoding at quality 45 (4 of 12 encodes)",
+            "Re-encoding at quality 20 (5 of 12 encodes)",
+            "Trying 600 x 450 pixels (6 of 12 encodes)",
+            "Re-encoding at quality 70 (7 of 12 encodes)",
+            "Re-encoding at quality 45 (8 of 12 encodes)",
+            "Re-encoding at quality 20 (9 of 12 encodes)",
+            "Trying 400 x 300 pixels (10 of 12 encodes)",
+            "Re-encoding at quality 70 (11 of 12 encodes)",
+            "Re-encoding at quality 45 (12 of 12 encodes)",
+        ]);
+        const resize = vi.mocked(adapter.resizeTo).mock.calls;
+        expect(resize.map(call => call[2])).toEqual([{ width: 800, height: 600 }, { width: 600, height: 450 }, { width: 400, height: 300 }]);
+        expect(resize.every(call => call[0] === resize[0][0])).toBe(true);
     });
 
     it("keeps PNG as PNG, never uses a quality control and only tries smaller legal dimensions", async () => {
@@ -260,6 +276,23 @@ describe("runWorkflow: bounded byte-limit search", () => {
         expect(adapter.compressTo).not.toHaveBeenCalled();
         expect(vi.mocked(adapter.resizeTo).mock.calls.length).toBeLessThanOrEqual(12);
         for (const call of vi.mocked(adapter.resizeTo).mock.calls) expect(call[1]).toBe("png");
+    });
+
+    it("I04-T07 cancels a delayed search encode before any next step or final measurement", async () => {
+        wireDefaultAdapter("jpeg");
+        const source = makeFile(150_000, "jpeg", 800, 600);
+        const entered = Promise.withResolvers<void>();
+        const pending = Promise.withResolvers<File>();
+        vi.mocked(adapter.compressTo).mockImplementationOnce(() => { entered.resolve(); return pending.promise; });
+        const controller = new AbortController();
+        const { result } = run(request(source), controller.signal);
+        await entered.promise;
+        controller.abort();
+        pending.resolve(makeFile(50_000, "jpeg", 800, 600));
+        expect(expectFailure(await result)).toMatchObject({ code: "CANCELLED", stage: "compress" });
+        expect(adapter.compressTo).toHaveBeenCalledOnce();
+        expect(adapter.resizeTo).not.toHaveBeenCalled();
+        expect(adapter.measureBlob).not.toHaveBeenCalled();
     });
 });
 

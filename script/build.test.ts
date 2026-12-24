@@ -1,15 +1,20 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { verifyAdvancedUtilityAssets } from "./advancedUtilityAssets";
 import { buildEnvironment, createOfflineGeneration, runBuild } from "./build";
+import { candidateInventoryBytes, candidateInventoryFile, candidateRelease } from "./candidateDistribution";
 import { prepareBackgroundRemovalWorker, type BackgroundRemovalWorkerReceipt } from "./prepareBackgroundRemovalWorker";
+import { assertPublicDistributionAdmitted } from "./verifyAdvancedUtilityDistribution";
 
 vi.mock("node:child_process", () => ({ spawnSync: vi.fn() }));
-vi.mock("node:fs", async importOriginal => ({ ...await importOriginal<typeof import("node:fs")>(), readFileSync: vi.fn() }));
-vi.mock("./advancedUtilityAssets", () => ({ verifyAdvancedUtilityAssets: vi.fn() }));
+vi.mock("node:fs", async importOriginal => ({ ...await importOriginal<typeof import("node:fs")>(), readFileSync: vi.fn(), writeFileSync: vi.fn() }));
+vi.mock("./verifyAdvancedUtilityDistribution", () => ({ assertPublicDistributionAdmitted: vi.fn() }));
+vi.mock("./candidateDistribution", async importOriginal => ({
+    ...await importOriginal<typeof import("./candidateDistribution")>(),
+    candidateInventoryBytes: vi.fn(),
+}));
 vi.mock("./prepareBackgroundRemovalWorker", () => ({ prepareBackgroundRemovalWorker: vi.fn() }));
 
 // v0.6.1 M4 (DEF-04): the canonical build entrypoint gives every build its own offline generation.
@@ -30,7 +35,7 @@ describe("offline generation creation", () => {
 
 describe("T05 canonical build prepares and verifies the module before Next.js", () => {
     const projectRoot = process.cwd();
-    const output = "public/vendor/background-removal-worker/0.9.0/worker.mjs";
+    const output = "public/vendor/background-removal-worker/0.11.0/worker.mjs";
     const workerBytes = Buffer.from("export {};");
     const receipt = { output: { path: output, bytes: workerBytes.length,
         sha256: createHash("sha256").update(workerBytes).digest("hex") } } as BackgroundRemovalWorkerReceipt;
@@ -50,7 +55,7 @@ describe("T05 canonical build prepares and verifies the module before Next.js", 
         const build = runBuild(projectRoot, ["--debug"]);
         await Promise.resolve();
         expect(prepareBackgroundRemovalWorker).toHaveBeenCalledExactlyOnceWith(projectRoot);
-        expect(vi.mocked(verifyAdvancedUtilityAssets).mock.invocationCallOrder[0])
+        expect(vi.mocked(assertPublicDistributionAdmitted).mock.invocationCallOrder[0])
             .toBeLessThan(vi.mocked(prepareBackgroundRemovalWorker).mock.invocationCallOrder[0]);
         expect(readFileSync).not.toHaveBeenCalled();
         expect(spawnSync).not.toHaveBeenCalled();
@@ -59,8 +64,24 @@ describe("T05 canonical build prepares and verifies the module before Next.js", 
         expect(vi.mocked(readFileSync).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(spawnSync).mock.invocationCallOrder[0]);
         expect(spawnSync).toHaveBeenCalledExactlyOnceWith(process.execPath,
             [path.join(projectRoot, "node_modules", "next", "dist", "bin", "next"), "build", "--debug"],
-            { stdio: "inherit", env: expect.objectContaining({ IWORKHERE_OFFLINE_GENERATION: expect.stringMatching(/^[0-9a-f]{32}$/) }) });
+            { cwd: projectRoot, stdio: "inherit", env: expect.objectContaining({ IWORKHERE_OFFLINE_GENERATION: expect.stringMatching(/^[0-9a-f]{32}$/) }) });
         expect(readFileSync).toHaveBeenLastCalledWith(path.join(projectRoot, ".next", "BUILD_ID"), "utf8");
+    });
+
+    it("records v0.11.0 output only after successful compilation and inventory verification", async () => {
+        const inventory = Buffer.from("verified fixture inventory");
+        vi.mocked(assertPublicDistributionAdmitted).mockResolvedValue(candidateRelease);
+        vi.mocked(candidateInventoryBytes).mockResolvedValueOnce(inventory);
+        await runBuild(projectRoot, []);
+        expect(vi.mocked(spawnSync).mock.invocationCallOrder[0])
+            .toBeLessThan(vi.mocked(candidateInventoryBytes).mock.invocationCallOrder[0]);
+        expect(writeFileSync).toHaveBeenCalledExactlyOnceWith(
+            path.join(projectRoot, ".next", candidateInventoryFile), inventory,
+        );
+        vi.mocked(writeFileSync).mockClear();
+        vi.mocked(candidateInventoryBytes).mockRejectedValueOnce(new Error("incomplete distribution output"));
+        await expect(runBuild(projectRoot, [])).rejects.toThrow("incomplete distribution output");
+        expect(writeFileSync).not.toHaveBeenCalled();
     });
 
     it("rejects preparation failure even with an older file available", async () => {
@@ -70,11 +91,11 @@ describe("T05 canonical build prepares and verifies the module before Next.js", 
         expect(spawnSync).not.toHaveBeenCalled();
     });
 
-    it("rejects changed artifact bytes and retains the existing private asset guard", async () => {
+    it("rejects changed worker bytes and prevents compilation after public admission fails", async () => {
         vi.mocked(readFileSync).mockReturnValueOnce(Buffer.from("export { };"));
         await expect(runBuild(projectRoot, [])).rejects.toThrow("Prepared background removal worker identity mismatch.");
         vi.mocked(prepareBackgroundRemovalWorker).mockClear();
-        vi.mocked(verifyAdvancedUtilityAssets).mockRejectedValueOnce(new Error("restricted asset missing"));
+        vi.mocked(assertPublicDistributionAdmitted).mockRejectedValueOnce(new Error("restricted asset missing"));
         await expect(runBuild(projectRoot, [])).rejects.toThrow("restricted asset missing");
         expect(prepareBackgroundRemovalWorker).not.toHaveBeenCalled();
         expect(spawnSync).not.toHaveBeenCalled();

@@ -1,0 +1,92 @@
+HEIC Converter 1.5.2-rebuild.2 recipient rebuild instructions
+
+Use the two archives supplied beside this file.
+
+corresponding-source.tar.gz | 41448908 bytes
+SHA256 7F3805564307D21CF5E7D170193041F12CE89B716F8D44C0DC8187C29C434223
+recipient-materials.tar.gz | 44053 bytes
+SHA256 89D4DC235CB9D0DE72C3EB8A317BBB720CE996201AC2A4A4D1D4320940D144C3
+
+Verify these identities before extraction. Extract each to a new directory.
+This example uses Docker and an amd64 Linux runtime or emulation. Run the
+example in a shell that supports backslash continuations.
+
+  mkdir native-source native-output package-output application
+  tar -xzf corresponding-source.tar.gz -C native-source
+  tar -xzf recipient-materials.tar.gz -C application
+  docker pull --platform=linux/amd64 emscripten/emsdk@sha256:27bc6267cb285223b8aebb7627bfebae7cb3ad2aaa0d5923b8aa5321793033e8
+  docker run --rm --pull=never --platform=linux/amd64 --network=none \
+    --cpus=4 --memory=8g --memory-swap=8g --pids-limit=256 --init \
+    --env HEIC_BUILD_JOBS=4 \
+    --mount "type=bind,source=$PWD/native-source/sources,target=/inputs,readonly" \
+    --mount "type=bind,source=$PWD/native-source/builder,target=/recipe,readonly" \
+    --mount "type=bind,source=$PWD/native-output,target=/output" \
+    --entrypoint timeout \
+    emscripten/emsdk@sha256:27bc6267cb285223b8aebb7627bfebae7cb3ad2aaa0d5923b8aa5321793033e8 \
+    -k 5s 3595s bash /recipe/build.sh
+
+Package the newly generated JavaScript using the supplied wrapper recipe:
+
+  docker run --rm --pull=never --platform=linux/amd64 --network=none \
+    --cpus=2 --memory=2g --memory-swap=2g --pids-limit=128 --init \
+    --env HEIC_WRAPPER_ARCHIVE=heic-to-f37af866-source.tar.gz \
+    --mount "type=bind,source=$PWD/native-source/sources,target=/inputs,readonly" \
+    --mount "type=bind,source=$PWD/native-source/builder,target=/recipe,readonly" \
+    --mount "type=bind,source=$PWD/native-output,target=/native,readonly" \
+    --mount "type=bind,source=$PWD/package-output,target=/output" \
+    --entrypoint timeout \
+    emscripten/emsdk@sha256:27bc6267cb285223b8aebb7627bfebae7cb3ad2aaa0d5923b8aa5321793033e8 \
+    -k 5s 3595s bash /recipe/assemble-package.sh
+
+The wrapper initialization patch and selected-item patches are applied by the included recipes. The decoder package has SHA256
+D04E4F0E84A051806DA5B5077A445C01C59039B37B41E55849F7A8E4D6C1DADA.
+
+The recipe verifies the source it uses before extracting it. It links
+libheif 1.22.2 and libde265 1.0.16 and translates the linked engine to
+JavaScript with Emscripten 4.0.15. For exact inputs, selected components,
+configuration and output flags, see native-source/builder/ and
+native-source/SOURCE-ORIGINS.txt.
+
+To change libde265, create a unified patch named change.patch in a new
+directory. Put paths relative to the libde265 root, prefixed with a/ and b/.
+Add a read-only mount of that directory at /recipient and use a fresh
+output directory. The recipe applies the patch before compilation and
+linking. For libheif or wrapper changes, modify the matching source
+tree, rearchive it with the same layout, update its corresponding digest
+in your local builder/source-sha256.txt and build with another fresh output
+directory, then use those new native bytes with the packaging command
+and a separate fresh package-output directory. Keep the resulting package and its source changes together.
+
+Recombine with the application
+
+Use Python 3.10 or newer and the esbuild 0.27.2 standalone executable for
+your platform. The application's pinned official npm binary archives
+for Linux and Windows amd64 have the following Base64 SHA512 sums.
+
+Linux amd64
+https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.27.2.tgz
+sha512-uwp2Tip5aPmH+NRUwTcfLb+W32WXjpFejTIOWZFw/v7/KnpCDKG66u4DLcurQpiYTiYwQ9B7KOeMJvLCu/OvbA==
+
+Windows amd64
+https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.27.2.tgz
+sha512-sRdU18mcKf7F+YgheI/zGf5alZatMUTKj/jNS6l744f9u3WFu4v7twcUI9vu4mknF4Y9aDlblIie0IM+5xxaqQ==
+
+Extract package/bin/esbuild or package/esbuild.exe from the verified archive.
+Pass that local executable path to the following commands:
+
+  python application/build-recipient-application.py \
+    --decoder package-output/heic-to-1.5.2-rebuild.2.tgz \
+    --esbuild /local/path/to/esbuild --output combined
+  python application/serve-local.py combined/site
+
+Open the printed loopback URL and select Verify HEIC decoding. The page invokes
+the genuine HEIC application client. It loads the real module worker using
+the existing relative worker URL and executes the rebuilt CSP decoder.
+The local runtime uses that output without any account, service credentials,
+signature or authorization key. The delivered terms are in NOTICE.txt and
+in the application archive.
+
+R15 corresponding application update
+For the connected selected-item user interface, verify application-integration.tar.gz and follow APPLICATION-UPDATE.txt in that archive after recombining the original worker.
+application-integration.tar.gz | 35808 bytes
+SHA256 ec39ece3b64e853ec7cb06b5e5e59aef4b51c6b70610d987b66ba134143a71be

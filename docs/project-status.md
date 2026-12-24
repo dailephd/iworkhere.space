@@ -46,7 +46,13 @@ Outstanding limitations:
   day incomplete and no verified cutover.
 - Historical HEIC source correspondence remains a separate obligation.
 
-The next planned version is [v0.11.0 Image Conversion and Photo Preparation](ROADMAP.md#version-0110--image-conversion-and-photo-preparation).
+### v0.11.0 private candidate
+
+[Image Conversion and Photo Preparation](ROADMAP.md#version-0110--image-conversion-and-photo-preparation) passed integrated functional acceptance on build `4YBjZIVW4M14bw3vGHsF3`, inventory SHA256 `dd7916bd78ef40ec7a323c9d279a6df73358e3ec904cacf68226eb652a393321`. It upgrades the existing five image tools without adding catalog entries or workflows. The published v0.10.0 application remains current.
+
+Step 5 must measure working set for the 12 MP editable Background Remover journey (I12-T05 / Q04-T03) and complete exact-candidate CI, hosted CodeQL, container and release-readiness checks. The accepted final-to-R10 cold comparison measured at most 25 bytes additional JavaScript on unrelated routes. The historical R9-to-R10 comparison remains unverified. Lossy palette optimization and the alternative automatic cutout model are deferred.
+
+Public delivery requires publisher-specific AOM Necessary Claims and defensive-termination facts, an HEVC determination and compatible coverage if required, equivalent public-origin delivery of the exact notices and corresponding materials, and an explicit successor owner decision. The existing rebuild.1 admission and the separate historical HEIC source-correspondence issue retain their scope.
 
 The sections below are dated records. Their present-tense statements describe
 the date of each record.
@@ -1293,7 +1299,7 @@ The accepted v0.1.1 development-validation baseline and design reconciliation
 remain in place. Next.js Server pages compose registry-driven client tools.
 ImageFile shares source primitives, ImageSourcePanel shares identical source
 presentation, and operation encoding/state/results/URLs/generations stay local.
-Only the dedicated HEIC worker imports heic-to/next; it activates after source
+Only the dedicated HEIC worker imports heic-to/next in this historical snapshot; it activates after source
 size checks, never on initial routes, and terminates after each operation or
 invalidation. No generic file framework is implemented.
 

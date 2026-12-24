@@ -8,7 +8,7 @@ import { expect, isolatedTest, test } from "./support/fixture";
 import { waitForHydration } from "./support/hydration";
 
 const toolPath = "/tool/background-remover";
-const preparedWorkerUrl = "/vendor/background-removal-worker/0.9.0/worker.mjs";
+const preparedWorkerUrl = "/vendor/background-removal-worker/0.11.0/worker.mjs";
 const fixture = (name: string) => path.resolve("test/fixtures/background-removal", name);
 const modelUrl = "/vendor/assets/u2netp/rembg-v0.0.0/u2netp.onnx";
 const ortPath = "/vendor/npm/onnxruntime-web@1.31.1/dist";
@@ -340,8 +340,8 @@ test("C-E2E01 native lazy worker, exact served assets and C01 known answer", asy
     const workerCache = await workerResponse!.headerValue("cache-control");
     expect(workerCache).not.toMatch(/immutable/i);
     const workerBytes = await workerResponse!.body();
-    expect(hash(workerBytes)).toBe("d441d9310f322606b7940024753ac471bff7da997a1b1856bd29157690c6279f");
-    expect(workerBytes.length).toBe(33_583);
+    expect(hash(workerBytes)).toBe("82bf1d150ab5a4d19a11b2886c0be9d139a33c3435614fe46c3733e526054546");
+    expect(workerBytes.length).toBe(36_014);
     await info.attach("prepared-worker-response", { body: JSON.stringify({
         url: workerResponse!.url(), bytes: workerBytes.length, sha256: hash(workerBytes),
         contentType: workerContentType, cacheControl: workerCache, csp: handler,

@@ -177,3 +177,8 @@ test("honors hidden document and body containers and metadata elements", () => {
     expect(extractHtmlText('<head><title hidden>Private</title><meta hidden name="description" content="Private"></head><p>Visible</p>',
         { ...defaults, includeMetadata: true })).toEqual({ ok: true, value: "Visible" });
 });
+
+test("handles malformed Unicode at the HTML parser boundary", () => {
+    expect(extractHtmlText("<p>\uD800</p>")).toEqual({ ok: false, code: "invalid-unicode" });
+    expect(extractHtmlText("<p>&#xD800; &#x1F642;</p>")).toEqual({ ok: true, value: "\uFFFD \u{1F642}" });
+});

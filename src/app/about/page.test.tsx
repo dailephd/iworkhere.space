@@ -27,7 +27,7 @@ describe("about page", () => {
         const link = [...html.matchAll(/<a\b([^>]*)>(.*?)<\/a>/g)].map(match => ({ text: match[2], href: /href="([^"]*)"/.exec(match[1])?.[1], attribute: match[1] }));
         expect(link.map(({ text, href }) => ({ text, href }))).toEqual([
             { text: "All tools", href: "/discover" },
-            { text: "HEIC decoder licenses", href: "/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt" },
+            { text: "HEIC decoder licenses", href: "/licenses/heic-to-1.5.2-rebuild.2/NOTICE.txt" },
             { text: "Privacy Policy", href: "/privacy" },
             { text: "contact us", href: "/contact" },
         ]);

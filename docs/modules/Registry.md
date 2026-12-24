@@ -96,7 +96,7 @@ v0.7.0 catalog. No earlier registration moves.
 
 Markdown → HTML uses micromark 4.0.3 with CommonMark behavior, raw HTML and
 dangerous protocols disabled, and no GFM extensions. HTML → Markdown parses
-to a tree with hast-util-from-html 2.0.3, filters structures and destinations,
+to a tree with hast-util-from-html 2.1.0 (parse5 8.1.1), filters structures and destinations,
 then converts the safe tree with hast-util-to-mdast 10.1.2 and serializes it
 with mdast-util-to-markdown 2.1.2. The reverse path inspects at most 32,768
 nodes and 256 levels. It removes active, embedded and hidden content, filters

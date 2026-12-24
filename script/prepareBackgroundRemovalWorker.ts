@@ -6,7 +6,7 @@ import type { BuildOptions, Metafile } from "esbuild";
 import ts from "typescript";
 
 const entry = "src/module/tool/image/backgroundRemoval.worker.ts";
-const output = "public/vendor/background-removal-worker/0.9.0/worker.mjs";
+const output = "public/vendor/background-removal-worker/0.11.0/worker.mjs";
 const workerSources: readonly string[] = [
     entry,
     "src/module/tool/image/backgroundRemoval.ts",

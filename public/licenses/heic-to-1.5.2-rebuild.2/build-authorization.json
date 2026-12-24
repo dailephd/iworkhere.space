@@ -1,0 +1,8 @@
+{
+    "project": "iworkhere.space",
+    "release": "v0.11.0",
+    "owner": "iworkhere.space release owner",
+    "scope": "Release iworkhere.space v0.11.0 with AVIF and HEIC. Validation transfer is subject to exact distribution verification.",
+    "materialsSha256": "7aa5ebfbb30459ef3dc4590f961ba18e59abe2de530f079588f25c760975d13e",
+    "rightsSha256": "805d7b8d1c108bc47f3cbaefe93009de01b8ac95eb07c7b97253ec60e7d4d84a"
+}

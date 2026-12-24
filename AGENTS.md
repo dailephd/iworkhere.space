@@ -6,6 +6,8 @@ This file provides repository-specific guidance to coding agents working with co
 
 npm run dev          # Start dev server (localhost:3000)
 npm run build        # Production build (script/build.ts: creates the build's offline generation)
+npm run build:private-candidate -- <candidate-directory> # Isolated v0.11.0 qualification
+npm run verify:distribution -- --candidate <candidate-directory> # Exact-artifact public admission check
 npm run lint         # ESLint
 npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
@@ -368,8 +370,8 @@ result or operation controls. All other React UI stays local.
 Do not expand these owners into a generic processor or shared React framework.
 
 HEIC decoding is an explicit worker-only exception: only
-`src/module/tool/image/heicConverter.worker.ts` may import `heic-to/next`.
-Do not import heic-to root/CSP entries on the main thread. Construct one
+`src/module/tool/image/heicConverter.worker.ts` may import `heic-to/csp`.
+Keep all heic-to entries off the main thread. The legacy decoder is rebuild.1. The v0.11.0 build admits the pinned rebuild.2 materials. Construct one
 short-lived worker per operation only after non-empty/25 MiB source prechecks;
 terminate on terminal response, stale generation, replacement, Reset and
 unmount. Keep HEIC composition and source UI local; do not broaden the shared

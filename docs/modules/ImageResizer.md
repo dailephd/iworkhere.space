@@ -1,5 +1,7 @@
 # Image Resizer
 
+The Advanced variant controls below belong to the [private v0.11.0 candidate](../project-status.md#v0110-private-candidate). Basic remains the default.
+
 ## Ownership and scope
 
 Batch 4 delegates only identical source presentation to the presentation-only
@@ -16,10 +18,9 @@ limits, formatting, decode and inspection are owned by `imageFile.ts` and
 registry, server tool/category routes, ToolClientFrame and ToolErrorBoundary
 remain the routing, lifecycle and unexpected React failure owners.
 
-This tool resizes one JPEG, PNG or WebP locally. It adds no shared file framework,
-decoder dependency, upload, persistence, crop, rotation, quality control or format
-picker. Decorative canvas remains prohibited; the functional canvas is never
-appended to the UI.
+This tool resizes one local JPEG, PNG or WebP in Basic resize or creates multiple
+versions in optional Advanced resize. Both modes keep the identified source format.
+The functional canvas stays off-DOM. Processing uses the browser's built-in image APIs.
 
 ## Pilot presentation
 
@@ -56,6 +57,37 @@ no lossy quality parameter. There are no compression claims. Metadata preservati
 
 ## Interaction and local state
 
+### Advanced resize
+
+Choose **Advanced resize** to configure up to 20 variants of the selected image.
+Resize uses exact independent axes, Fit uses a bounding box, Crop fills the
+target box around the selected focal point, and Pad creates the exact box with
+transparent or solid margins. Solid padding affects the margins only. JPEG
+output flattens transparency onto white. **Prevent upscaling** constrains each
+operation. Inches and centimeters use DPI to calculate pixels. The DPI setting
+does not write print-resolution metadata.
+
+The plan shows actual output dimensions and any crop rectangle or padding.
+Advanced processing validates the source container as a single image and
+decodes one normalized frame for the batch. Animated or ambiguous inputs
+can still use the existing Basic resize behavior. Variants run in order, using
+one transformed frame at a time. Each output is independently decoded to verify
+its format and dimensions. Metadata preservation is not guaranteed.
+
+Use **Download variant N** for a verified individual result, or select successful
+variants and use **Download ZIP**. The ZIP uses uncompressed STORE entries with
+verified names, contents and order. A failed or cancelled batch keeps previously
+verified individual results. Confirm **Download successful variants only** before
+packaging a partial or cancelled batch. The batch retains at most 25 MiB of
+verified member bytes. The ZIP can also contain its checked directory overhead.
+
+Editing settings, switching modes, choosing a different source, or resetting
+invalidates the previous advanced results and revokes their URLs. Explicit
+cancellation keeps the current source and already verified items. Download
+preparation stays local and may finish a native call before observing cancellation.
+
+### Basic resize
+
 The local state family is idle, selected, processing, success, validation failure
 and processing failure. Valid selection displays filename, size, original
 dimensions and an accessible source preview. Width and Height start at the source
@@ -77,8 +109,9 @@ and the aspect lock. No stale operation may replace newer state.
 
 ## Resources, privacy and feedback
 
-The component owns at most one source preview URL and one result URL. The result
-URL serves both preview and download; download does not allocate another URL.
+The component owns one source preview URL, one Basic result URL or a bounded
+set of verified Advanced result URLs, and an optional verified ZIP URL. A result
+URL serves both preview and download.
 Replacement, Reset and unmount revoke lost ownership. Pending stale operations
 do not create owned preview URLs. URLs remain live while their consumers use them.
 
@@ -114,6 +147,13 @@ recoverable errors, limits, stale results, URL cleanup, privacy and responsive
 flow. The complete existing browser suite protects prior behavior. Frontend
 Observer captures protected routes before edits and the resizer's source/result
 state afterward. Build and browser resource measurements compare with Batch 1.
+
+Advanced resize coverage uses asymmetric PNG fixtures to check downloaded
+fit, crop and pad pixels, physical-size conversion, and local rejection of
+APNG in both the desktop and mobile Chromium projects. The route tests compare
+archive members with individual downloads, verify the partial-download
+acknowledgment, and exercise cancellation and Reset. Component tests cover
+stale work and URL release on replacement, settings edits and unmount.
 
 
 ### Component-color correction (Delivery 1 visually approved 2026-10-03)

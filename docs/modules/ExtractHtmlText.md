@@ -2,7 +2,7 @@
 
 ## v0.5.0 Text / HTML processing
 
-`extractHtmlText.ts` parses HTML structurally with hast-util-from-html 2.0.3.
+`extractHtmlText.ts` parses HTML structurally with hast-util-from-html 2.1.0 (parse5 8.1.1).
 It can preserve line breaks, collapse whitespace, and optionally extract the
 title and description metadata, permitted hyperlink destinations or image
 alternative text. It excludes hidden nodes and active or embedded content.

@@ -268,7 +268,7 @@ No defensible exact feature volume was found in the accessible public evidence f
 
 **HEIC Converter**
 
-**Current capability:** one HEIC/HEIF file to JPEG or PNG using the admitted `heic-to 1.5.2-rebuild.1` replacement. HEIC Photos to PDF already handles up to 20 ordered inputs; batch image downloads are a distinct missing result.
+**Current capability:** one HEIC/HEIF file to JPEG or PNG using the admitted `heic-to 1.5.2-rebuild.1` replacement. HEIC Photos to PDF already handles up to 20 ordered inputs; batch image downloads are available in the private v0.11.0 candidate. This row describes the published baseline.
 
 **Research:** [HEICtoJPG](https://heictojpg.com/) advertises conversion of up to 200 photos and folder input. [iMazing Converter](https://imazing.com/converter) documents files/folders, JPEG/PNG output, resolution/quality settings, EXIF preservation/removal and wide-gamut color-profile support. Its [release notes](https://downloads.imazing.com/mac/iMazing-Converter/2.0.15.591/release-notes.html) also show why multiple-image metadata deserves qualification. These are feature precedents, not proof of this browser decoder's capabilities.
 

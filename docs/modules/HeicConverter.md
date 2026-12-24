@@ -2,7 +2,15 @@
 
 Batch 5 uses a verified synthetic MIT positive fixture within the frozen limits. Technical acceptance covers real worker inspection and JPEG/PNG conversion. Distribution requires verification of the applicable license conditions and explicit owner authorization.
 
-For target release v0.2.0, the registry exposes `/tool/heic-converter` as a client-only, offline, local single-image HEIC/HEIF utility. Release preparation sets root package metadata to 0.2.0. No server processing, persistence, shareable query, metadata migration, sequence extraction, resize, or HEIC output is supported.
+The admitted public application exposes `/tool/heic-converter` as a client-only, offline, local single-image HEIC/HEIF utility. No server processing, persistence, shareable query, metadata migration, sequence extraction, resize, or HEIC output is supported.
+
+## Private v0.11.0 candidate
+
+The candidate uses `heic-to 1.5.2-rebuild.2` through the same CSP worker boundary. Batch conversion supports JPEG, PNG and WebP from decoder-default photos or explicitly selected eligible top-level HEVC images. It excludes auxiliaries and rejects unsupported sequences and invalid selections. Single-image JPEG/PNG and HEIC Photos to PDF remain compatible.
+
+The batch accepts up to 20 sources or selected jobs, with 25 MiB of source data and up to 25 MiB of retained verified output. The 30 MP decoded-image limit applies before canvas allocation. Individual downloads and explicit ZIP use verified outputs in job order. Cancellation stops active work and prevents stale downloads while preserving earlier verified results.
+
+See [successor notices](../../THIRD_PARTY_NOTICES.md#heic-selected-item-successor-for-v0110) and [distribution admission](../DEPLOYMENT.md#v0110-image-tool-distribution).
 
 ## Runtime boundary
 
@@ -56,3 +64,28 @@ Reuse the approved Resizer grammar: 280–320px source/settings track beside a f
 ## Output and limit evidence (v0.4.4 Batch 6)
 
 The real-conversion tests in `test/e2e/heic-converter.spec.ts` decode the downloaded JPEG and PNG (container header, native decode, pixel comparison with the decoded source, mirror control). The 30,000,000-pixel limit is covered at its exact boundary by unit tests in `imageFeedback.test.ts`. The retained over-limit fixture also exercises rejection through the real decoder.
+
+## R9 advanced conversion
+
+Advanced conversion uses a separate `heic-photo-r9` worker message for the decoder-default photo. It binds the original file and inspected dimensions to the conversion request. JPEG, PNG and WebP outputs require independent native type and dimension readback before delivery. The legacy single-image and HEIC Photos to PDF requests retain their JPEG and PNG contract.
+
+Batch conversion processes up to 20 files and 25 MiB of aggregate source data sequentially, with at most 25 MiB of verified outputs retained. Individual files can fail independently. Cancellation keeps earlier verified outputs. Settings changes and Reset discard the batch results. Creating a ZIP is a separate action. The archive uses the verified outputs in selection order and is offered for download only after independent verification. The decoder returns one default photo per file. Other images and auxiliary items are not extracted.
+
+The published recipient archive reproduces the previously admitted application wrapper. The advanced application sources differ from that snapshot. Public distribution of the advanced path requires review and verification of the corresponding application and recombination materials for the release candidate.
+
+## Selected-item distribution candidate
+
+The private `heic-to 1.5.2-rebuild.2` candidate offers opt-in inspection of actual
+top-level images before conversion. The choices identify the primary image and
+show dimensions. It independently verifies the selected outputs and exposes
+individual downloads and a verified ZIP in source and item order. Default-photo
+conversion remains available.
+
+Independent reproduction established the exact decoder package and a runnable
+recombined application. The LGPL grants commercial use and conditional
+redistribution. Deliver the matching source, original recipient archive and
+application integration supplement with the worker and prominent license links.
+Verify correspondence after production packaging. Production admission also
+requires a scoped HEVC applicability determination and artifact-specific owner
+authorization. The separate historical decoder correspondence issue remains
+open. [Distribution and delivery](../DEPLOYMENT.md#v0110-image-tool-distribution).

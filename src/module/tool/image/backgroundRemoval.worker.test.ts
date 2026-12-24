@@ -6,7 +6,7 @@ import {
     executeBackgroundRemoval, loadAdmittedBackgroundRemovalEngine, serveBackgroundRemovalWorker,
     supportsBackgroundRemovalRuntime, type BackgroundRemovalTensor, type BackgroundRemovalWorkerDependencies,
 } from "./backgroundRemoval.worker";
-import type { BackgroundRemovalTerminal, BackgroundRemovalWorkerReply } from "./backgroundRemoval.workerType";
+import type { BackgroundRemovalEditableReply, BackgroundRemovalTerminal, BackgroundRemovalWorkerReply } from "./backgroundRemoval.workerType";
 
 const FIXTURE = "test/fixtures/background-removal/";
 const envelope = backgroundRemoval.BACKGROUND_REMOVAL_ENVELOPE;
@@ -67,6 +67,27 @@ function pngPixels(data: Buffer) {
 }
 
 describe("background removal worker raster, cleanup and protocol", () => {
+    it("attests cleanup before transferring unmodified RGBA and unmultiplied mask", async () => {
+        const f = setup();
+        const terminal = deferred<BackgroundRemovalEditableReply>();
+        const receive = serveBackgroundRemovalWorker({ ...f.dependencies, post(reply, transfer) {
+            if (reply.type !== "editable-result") return;
+            expect(f.release).toHaveBeenCalledOnce();
+            expect(f.model.dispose).toHaveBeenCalledOnce();
+            expect(transfer).toEqual([reply.sourceRgba.buffer, reply.baseMask.buffer]);
+            const moved = structuredClone(reply, { transfer });
+            expect(reply.sourceRgba.byteLength).toBe(0);
+            expect(reply.baseMask.byteLength).toBe(0);
+            terminal.resolve(moved);
+        } }, envelope, policy);
+        receive({ type: "run-editable", id: 2, source: source(), sourceId: "photo" });
+        expect(await terminal.promise).toMatchObject({
+            type: "editable-result", id: 2, sourceId: "photo", width: 2, height: 2,
+            sourceRgba: Uint8ClampedArray.of(17, 19, 23, 0, 101, 203, 251, 1, 66, 78, 29, 128, 11, 12, 13, 255),
+            baseMask: new Uint8Array(4).fill(255), cleanupAttested: true,
+        });
+        expect(f.makeDeflate).not.toHaveBeenCalled();
+    });
     it("C-T09-01 C-T02-06 uses source and high-quality input canvases, exact RGBA and release before terminal", async () => {
         const f = setup();
         const result = await f.run();

@@ -5,11 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ImageConverterTool } from "./ImageConverterTool";
 
 const operation = vi.hoisted(() => ({ track: vi.fn(), inspect: vi.fn(), convert: vi.fn(), format: vi.fn() }));
+const extended = vi.hoisted(() => ({ inspect: vi.fn(), preview: vi.fn(), convert: vi.fn() }));
 vi.mock("@/module/observability", () => ({ trackEvent: operation.track }));
 vi.mock("./imageFile.client", () => ({
     ImageFileError: class extends Error {}, inspectImageFile: operation.inspect, readImageFileFormat: operation.format,
 }));
 vi.mock("./imageConverter.client", () => ({ convertImage: operation.convert }));
+vi.mock("./imageConverterExtended.client", () => ({
+    inspectExtendedConverterSource: extended.inspect, previewExtendedConverterSource: extended.preview, convertExtendedImage: extended.convert,
+}));
 
 let host: HTMLDivElement;
 let root: Root;
@@ -42,6 +46,33 @@ describe("Image Converter local lifecycle and telemetry", () => {
     });
     afterEach(async () => {
         await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();
+    });
+
+    it("aborts an extended job on mode exit and drains it before a new Basic source decode", async () => {
+        extended.inspect.mockResolvedValue({ ok: true, value: { sourceId: "source", format: "png", kind: "still-raster",
+            dimensions: { width: 80, height: 60 }, warnings: [] } });
+        extended.preview.mockResolvedValue({ ok: true, value: new Blob(["preview"]) });
+        let publish!: (result: unknown) => void;
+        extended.convert.mockImplementation(() => new Promise(resolve => { publish = resolve; }));
+        async function switchMode(label: string) {
+            const button = [...host.querySelectorAll("button")].find(item => item.textContent === label)!;
+            await act(async () => button.click());
+        }
+        await switchMode("Extended formats");
+        await select();
+        await submit();
+        expect(extended.convert).toHaveBeenCalledTimes(1);
+        const signal = extended.convert.mock.calls[0][0].signal as AbortSignal;
+        await switchMode("Basic conversion");
+        expect(signal.aborted).toBe(true);
+        await select();
+        expect(operation.format).not.toHaveBeenCalled();
+        expect(revokeUrl).toHaveBeenCalledWith("blob:local-1");
+        await act(async () => publish({ ok: true, value: { artifact: { blob: new Blob(["late"]) }, preview: new Blob(["late"]) } }));
+        expect(operation.format).toHaveBeenCalledTimes(1);
+        expect(host.querySelector("a")).toBeNull();
+        expect(operation.track.mock.calls.filter(([event]) => event === "tool_execution_succeeded")).toEqual([]);
+        expect(createUrl).toHaveBeenCalledTimes(2);
     });
 
     it("emits exactly one metadata-free event per successful convert and never opens or writes queries", async () => {

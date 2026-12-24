@@ -640,6 +640,8 @@ and limitations. Later commits to `master` create newer deployments.
 
 For local development with the separately admitted private runtime inputs present, run `npm exec --offline -- tsx script/prepareBackgroundRemovalWorker.ts` from the project root before `npm run dev`. This is a manual preparation step. The generated asset is ignored. An automatic development launcher was unverified.
 
+The v0.11.0 candidate prepares `public/vendor/background-removal-worker/0.11.0/worker.mjs` for Basic and Advanced operations. The prepared module is 36,014 bytes, SHA256 `82bf1d150ab5a4d19a11b2886c0be9d139a33c3435614fe46c3733e526054546`. The prior worker path and receipt describe the v0.9.0 build. The worker remains an operation-time asset under the existing worker CSP and offline policy.
+
 The v0.9.0 release includes the exact U2NETP model and ONNX Runtime,
 the reduced FFmpeg/LAME engine and its source and relinking materials, and
 heic-to 1.5.2-rebuild.1 with matching source and recipient materials. The HEIC
@@ -654,3 +656,74 @@ The production build runs this check before compiling the application.
 Verify the complete source and recipient downloads from the deployed origin
 against the admitted hashes. The previously published decoder has a separate
 historical remediation obligation. See the [third-party notices](../THIRD_PARTY_NOTICES.md).
+
+## v0.11.0 image tool distribution
+
+The v0.11.0 production build verifies the owner-authorized material and
+rights records, the pinned AVIF encoder and HEIC decoder, and the exact
+corresponding application archive before compiling. It records the emitted
+inventory in `.next/candidate-distribution.json` after compilation. The
+legacy build retains the rebuild.1 gate.
+
+The Global Planner recorded no known publisher-controlled AOM Necessary
+Claims or triggering litigation. The AOM license must accompany the
+implementation and its reciprocity and defensive-termination terms apply.
+HEVC software redistribution rights are established for the selected codec.
+The planner identified no demonstrated additional paid license requirement
+for this offering and recorded residual patent uncertainty. See the
+[third-party notices](../THIRD_PARTY_NOTICES.md).
+
+Run `npm run build:private-candidate -- <candidate-directory>` from the
+repository root for the staged v0.11.0 candidate. The directory must be an
+unused `candidate` workspace under the repository's private implementation
+directory. The command verifies the pinned inputs, runs the production compiler,
+and writes `candidate-distribution.json` once. It records the exact standalone
+output, static assets, public files and required source/recipient materials.
+Use loopback only for local verification.
+
+Before any public promotion of that existing output, run
+`npm run verify:distribution -- --candidate <candidate-directory>`.
+The verifier checks the on-disk inventory against the current bytes, requires
+documented AOM and HEVC dispositions and production correspondence, and binds
+the owner decision to both the inventory and disposition digests. Keep those
+exact outputs for promotion. A fresh compilation creates a new build
+generation and requires a new inventory. The corresponding-application
+archive checksum is kept alongside the build inputs because the archive
+cannot contain its own checksum. Supply that file with the archive when
+rebuilding the corresponding application. Promotion requires verification
+against the exact output inventory covered by the release decision.
+
+- **AVIF** ships only the pinned single-thread JS and WASM encoder. The installed
+  browser provides decoding. Serve the [encoder license index](../public/licenses/jsquash-avif-2.1.1/NOTICE.html)
+  with the browser assets and link it from the AVIF-capable controls. Verify
+  the exact emitted JavaScript, WASM and original patent notices at the delivered
+  origin. Record publisher facts relevant to AOM Patent License 1.0 §§1.2–1.3,
+  including any Necessary Claims the publisher controls and any covered litigation.
+  Confirm the selected encoder
+  versions and scope in the new admission record. The offer processes local
+  still images. Published device and video-streaming program terms do not
+  establish a separate paid-license requirement for that offer.
+- **HEIC** uses the qualified `1.5.2-rebuild.2` candidate after admission.
+  Serve the matching corresponding-source archive, recipient materials, and
+  application integration supplement with equivalent network access alongside
+  the downloadable worker. Verify
+  prominent notices, LGPL and GPL copies, the exact production application
+  correspondence and recipient recombination permissions. The standalone
+  browser delivery does not transfer a User Product in a transaction that
+  triggers additional installation information under GPLv3 §6. The retained
+  instructions support local recombination and execution. The published HEVC
+  Advance terms expressly discuss downloadable software, including free offers
+  with exceptions. Obtain a scoped applicability determination for the actual
+  publisher, distribution territories and browser-local still-image decoder
+  before successor distribution. A fee for this particular offer remains
+  unestablished. If rights are required, document coverage and its compatibility
+  with GPLv3 §§11–12.
+- **Other image components** retain the published ImageTracerJS Unlicense,
+  UPNG MIT and pako MIT and zlib notices, and the admitted U2NETP and ONNX
+  Runtime notices. The new Background Remover worker reuses the same model and
+  runtime bytes. Browser-provided JPEG, PNG, WebP and SVG features do not add
+  an application-shipped codec.
+
+Bind the actual delivered artifacts and notices to the release inventory.
+Owner approval, production integration and artifact delivery checks remain
+separate requirements. Preserve the earlier HEIC source-correspondence record.

@@ -1,0 +1,467 @@
+[
+    {
+        "path": "node_modules/@jsquash/avif/codec/enc/avif_enc.js",
+        "bytes": 39621,
+        "sha256": "c6805e62cae5c1b9870fcc0448437da9e4edfc58c3da264af52361281082c63c"
+    },
+    {
+        "path": "node_modules/@jsquash/avif/codec/enc/avif_enc.wasm",
+        "bytes": 3485872,
+        "sha256": "d9f2a95164362af48558d176e619becfd49dd97b50b86c679b47100860522b3d"
+    },
+    {
+        "path": "node_modules/@pdf-lib/upng/UPNG.js",
+        "bytes": 42677,
+        "sha256": "d9d16f6766c3fdc0cbc5ff61a3256829f33f42c05b4a045a018e83319f162289"
+    },
+    {
+        "path": "node_modules/@pdf-lib/upng/cjs/UPNG.js",
+        "bytes": 54151,
+        "sha256": "060961c6b8072903cabdb84c6e8ac6f6064fd404cc58803909b2907ac8fba74a"
+    },
+    {
+        "path": "node_modules/heic-to/dist/csp/heic-to.js",
+        "bytes": 6115623,
+        "sha256": "46e53db3cf7cda30145bd60fa97fdca8d60e60f0584a0e12def90b9e2a07c7f4"
+    },
+    {
+        "path": "node_modules/heic-to/package.json",
+        "bytes": 524,
+        "sha256": "2c656d76eaee3303a174767ef257e1dd13f396ccc1757e812549dee55d33bb30"
+    },
+    {
+        "path": "node_modules/imagetracerjs/imagetracer_v1.2.6.js",
+        "bytes": 47118,
+        "sha256": "1f7e21062196c53f2565120fc0708eac197c8403ec1bea28b381056ea0c3fdb9"
+    },
+    {
+        "path": "node_modules/pako/index.js",
+        "bytes": 347,
+        "sha256": "e7ec4e35d94d01a2e4ee5dca62b8fb08ac7411596edb54b398651f4eb563561d"
+    },
+    {
+        "path": "public/licenses/exifr-7.1.3-LICENSE.txt",
+        "bytes": 1081,
+        "sha256": "e32a745bc4816c774d8e26bb9f04acde451b54669079e8b728d22fe9805c1225"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/NOTICE.txt",
+        "bytes": 2088,
+        "sha256": "1b3966c8996b0d434b225df9043b0058100383037441cc10a2288008b3c4a49c"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/REBUILD.txt",
+        "bytes": 5060,
+        "sha256": "4ce9c4421af93d15d06bbbac1cdfa11a268a3d567526ec51a88fcb49cbc52582"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/application-integration.tar.gz",
+        "bytes": 35808,
+        "sha256": "ec39ece3b64e853ec7cb06b5e5e59aef4b51c6b70610d987b66ba134143a71be"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/corresponding-source.tar.gz",
+        "bytes": 41448908,
+        "sha256": "7f3805564307d21cf5e7d170193041f12ce89b716f8d44c0dc8187c29c434223"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/binaryen-LICENSE",
+        "bytes": 11535,
+        "sha256": "64c0d02491e16eced74826440ecd2bcf7722d37fa586faf457b2494293afbffe"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/compiler-rt-LICENSE.TXT",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/dlmalloc-SOURCE-NOTICE",
+        "bytes": 27268,
+        "sha256": "46fdfb7382ff0119b2246609c343fafefef5521976f73d17cbcbb025432daecb"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/emscripten-AUTHORS",
+        "bytes": 28933,
+        "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/emscripten-LICENSE",
+        "bytes": 5093,
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/emscripten-syscall-stubs-NOTICE",
+        "bytes": 515,
+        "sha256": "23b246010e436c0f9a2bdd88279ccd4a6824d7b38a8d45ba0ae628f23d05b864"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/esbuild-LICENSE.md",
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/heic-to-LICENSE",
+        "bytes": 8177,
+        "sha256": "dbd7222d8026e5d6ca6991d1e6a205de927f300840433c2e90a60644a9980c75"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/libcxx-LICENSE.TXT",
+        "bytes": 16703,
+        "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/libcxxabi-LICENSE.TXT",
+        "bytes": 16706,
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/libde265-AUTHORS",
+        "bytes": 213,
+        "sha256": "0cc86790616c939cbf1d422790160fde068205b9771e687bd8572afe417a0c8f"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/libde265-COPYING",
+        "bytes": 44339,
+        "sha256": "02cc1585a20677992e0ba578fa692635dc193735f2691dc81de924b51c4e8020"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/libheif-COPYING",
+        "bytes": 44366,
+        "sha256": "fa81ce652315b013359d6e8e4744335f31a50c7c192907176d3632f78a3b4596"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/libunwind-LICENSE.TXT",
+        "bytes": 16706,
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/licenses/musl-COPYRIGHT",
+        "bytes": 6204,
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+        "path": "public/licenses/heic-to-1.5.2-rebuild.2/recipient-materials.tar.gz",
+        "bytes": 44053,
+        "sha256": "89d4dc235cb9d0de72c3eb8a317bbb720ce996201ac2a4a4d1d4320940d144c3"
+    },
+    {
+        "path": "public/licenses/imagetracerjs-LICENSE.txt",
+        "bytes": 1211,
+        "sha256": "60d2c28d19d2bdf7bbaa59829e7a595234265e8111a01ccb74d25d6c4d2d013a"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/AOMedia-PATENTS.txt",
+        "bytes": 5701,
+        "sha256": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/NOTICE.html",
+        "bytes": 1725,
+        "sha256": "314aea95c7f46a9860dd152ca7364dd622a1d9841318982bebaf13000ed24ed2"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/NOTICE.md",
+        "bytes": 5257,
+        "sha256": "dfdd1ce6ff65b1189b5750eb2d4f48e59c11fc1125271bf330869372cd97b46c"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/SharpYUV-PATENTS.txt",
+        "bytes": 1436,
+        "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/dlmalloc-SOURCE-NOTICE.txt",
+        "bytes": 426,
+        "sha256": "b2cad40f098d45d02e265cf7c84da4a5b46052498d3258558dfac2d8c41a6904"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/emscripten-AUTHORS",
+        "bytes": 28730,
+        "sha256": "2bfcfd05672286c3dcc900d95482efb9043ecc460954d2c2b1a17dfb670d4ae4"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/emscripten-embind-SOURCE-NOTICE.txt",
+        "bytes": 254,
+        "sha256": "9a2bac4f38ad72e441d0b1124a9079ed4c631ff3ffb0322add479641eec3b5bc"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/emscripten-embind-js-SOURCE-NOTICE.txt",
+        "bytes": 254,
+        "sha256": "9a2bac4f38ad72e441d0b1124a9079ed4c631ff3ffb0322add479641eec3b5bc"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/emscripten-syscall-stubs-SOURCE-NOTICE.txt",
+        "bytes": 254,
+        "sha256": "8ee3692ba186f80736c3ed2ccc2710fb9a17dc0d2d58e72d41a6f9e01db63992"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/llvm-compiler-rt-LICENSE.TXT",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/llvm-libcxx-LICENSE.TXT",
+        "bytes": 16703,
+        "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/llvm-libcxxabi-LICENSE.TXT",
+        "bytes": 16706,
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-2.1.1/llvm-libunwind-LICENSE.TXT",
+        "bytes": 16706,
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-LICENSE.txt",
+        "bytes": 11343,
+        "sha256": "8c3690b09c168f196446cf5904332023bbc15eb92b6a7cee470ac829e6a65d20"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-PATENTS.txt",
+        "bytes": 7252,
+        "sha256": "be1bede6fc095e89ff9e3bc43f6e8326edf5b1f28b50660a3eb09c729e58d00b"
+    },
+    {
+        "path": "public/licenses/jsquash-avif-THIRD-PARTY-NOTICES.txt",
+        "bytes": 59848,
+        "sha256": "8851b7a15501e12bb38f0c911f8d45b81edaae33f227f5152e0354fcc71e063c"
+    },
+    {
+        "path": "public/licenses/pdf-lib-1.17.1/pako-LICENSE",
+        "bytes": 1104,
+        "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
+    },
+    {
+        "path": "public/licenses/pdf-lib-1.17.1/pako-ZLIB-SOURCE-NOTICES.txt",
+        "bytes": 3093,
+        "sha256": "962cdcaf16383f8c83d20cb2cb6e8d7e89ff05d0c4dd89a57dbe6cf33938850e"
+    },
+    {
+        "path": "public/licenses/pdf-lib-1.17.1/upng-LICENSE",
+        "bytes": 1065,
+        "sha256": "c1fb8861eca211bf5aea574358aba7039396c0c1824c2a1477cc126d398efd89"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/NOTICE.md",
+        "bytes": 2618,
+        "sha256": "239b038cf9bc83763d9e13d2dbf0923e80a3339a11883a043426adc66721115b"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/base64-js-1.5.1-LICENSE.txt",
+        "bytes": 1081,
+        "sha256": "5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/bmp-js-0.1.0-LICENSE.txt",
+        "bytes": 1077,
+        "sha256": "9f165f5bd2b462122cacb8c6dc32028be1abb4d8ad0322e9a332f30b2ebdb833"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/buffer-6.0.3-LICENSE.txt",
+        "bytes": 1106,
+        "sha256": "06bafa45fdad2579ba0e43b0c9b2c6290287c99c4203c300254a462b38a307f6"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/giflib-fa37672-COPYING",
+        "bytes": 1088,
+        "sha256": "0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/idb-keyval-6.2.1-LICENSE.txt",
+        "bytes": 555,
+        "sha256": "20c27d6339619eeb3113cb865d4e98a3f559e52964fc75caea9cb5fa72674565"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/ieee754-1.2.1-LICENSE.txt",
+        "bytes": 1465,
+        "sha256": "18d45466ba3253deae04667e267a91ea8de8548f18c1125264d1c9db28194cc1"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/is-url-1.2.4-LICENSE.txt",
+        "bytes": 1036,
+        "sha256": "80957b522b0ea4ce24290953d74d818220c804d1f42cad02b8d7da1c12ce1fc1"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/leptonica-4af068b-license.txt",
+        "bytes": 1521,
+        "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/libjpeg-6c0fcb8-README",
+        "bytes": 19110,
+        "sha256": "c791da525733040e622ed257c7b096b8f5191b332604ead0c6bc2b54cbd8e0d1"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/libpng-a37d483-LICENSE",
+        "bytes": 5345,
+        "sha256": "33ba4e187d8b0c8d7ab2bc2e522bb095219e03089e9aa0122b4fb9eb2b7de82b"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/libtiff-b51bb15-COPYRIGHT",
+        "bytes": 1146,
+        "sha256": "fbd6fed7938541d2c809c0826225fc85e551fdbfa8732b10f0c87e0847acafd7"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/libwebp-20ef03e-COPYING",
+        "bytes": 1496,
+        "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/libwebp-20ef03e-PATENTS",
+        "bytes": 1436,
+        "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/openlibm-ae2d916-LICENSE.md",
+        "bytes": 5857,
+        "sha256": "b1843fbf5b03f519a5f0a44fce751bdd1022ae7148614923f9d6293e17a18b17"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/regenerator-runtime-0.13.11-LICENSE.txt",
+        "bytes": 1080,
+        "sha256": "51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/tessdata_fast-4.1.0-LICENSE",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/tesseract-fork-5a21eeb-LICENSE",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/tesseract.js-6.0.1-LICENSE.md",
+        "bytes": 11357,
+        "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/tesseract.js-6.0.1-worker.LICENSE.txt",
+        "bytes": 466,
+        "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/tesseract.js-core-6.1.2-LICENSE",
+        "bytes": 11358,
+        "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/wasm-feature-detect-1.8.0-LICENSE.txt",
+        "bytes": 11341,
+        "sha256": "bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/zlib-21767c6-README",
+        "bytes": 5368,
+        "sha256": "fc2c3368901700f0acdeb1d8afeaca5923296768ec6824ecdf627aac396001fd"
+    },
+    {
+        "path": "public/licenses/tesseract-6.0.1/upstream/zlibjs-0.3.1-LICENSE.txt",
+        "bytes": 1222,
+        "sha256": "131afe3f7bdce1698beb292fb8de1a968de01bce876122a60ef5db230471c866"
+    },
+    {
+        "path": "public/vendor/assets/ffmpeg-reduced/5.1.11-lame3.100/ffmpeg-core.js",
+        "bytes": 80262,
+        "sha256": "96d84279c31375bcc5fcce1270c19a644755ef80283a612679715d580dd65a1b"
+    },
+    {
+        "path": "public/vendor/assets/ffmpeg-reduced/5.1.11-lame3.100/ffmpeg-core.wasm",
+        "bytes": 1334764,
+        "sha256": "4f88e6199feabd70b4e96f4f06b1f8db56568d326cfed3b355ad560c7585c8b6"
+    },
+    {
+        "path": "public/vendor/assets/tessdata_fast/4.1.0/eng.traineddata",
+        "bytes": 4113088,
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    },
+    {
+        "path": "public/vendor/assets/u2netp/rembg-v0.0.0/u2netp.onnx",
+        "bytes": 4574861,
+        "sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"
+    },
+    {
+        "path": "public/vendor/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.mjs",
+        "bytes": 24738,
+        "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    },
+    {
+        "path": "public/vendor/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm",
+        "bytes": 14848852,
+        "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    },
+    {
+        "path": "public/vendor/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs",
+        "bytes": 53725,
+        "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
+    },
+    {
+        "path": "public/vendor/npm/tesseract.js-core@6.1.2/tesseract-core-simd-lstm.wasm.js",
+        "bytes": 3954569,
+        "sha256": "9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7"
+    },
+    {
+        "path": "public/vendor/npm/tesseract.js@6.0.1/dist/worker.min.js",
+        "bytes": 111162,
+        "sha256": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842"
+    },
+    {
+        "path": "public/vendor/npm/tesseract.js@6.0.1/manifest.json",
+        "bytes": 1129,
+        "sha256": "3c012593fb521b318f4efba671f97702ea4316f03c6f5459351073c4f66f9843"
+    },
+    {
+        "path": "src/app/about/page.test.tsx",
+        "bytes": 3375,
+        "sha256": "c8fdde5781e30c4502420e0c4c2dbb399dc65c76410fa90e25ee19b14319656d"
+    },
+    {
+        "path": "src/app/about/page.tsx",
+        "bytes": 2478,
+        "sha256": "5e9a5c267d1db1ebfb3d394aa378e90e2f888e39c76e8b3491299a159cd605c4"
+    },
+    {
+        "path": "src/module/tool/image/HeicConverterTool.tsx",
+        "bytes": 33845,
+        "sha256": "e2d83580967b788fbc2f2482d3320634559dc07f54fbc82fbf49017df204bb63"
+    },
+    {
+        "path": "src/module/tool/image/ImageCompressorTool.tsx",
+        "bytes": 39360,
+        "sha256": "432d6a57899d85add128e6b4e63bc85eba938d568e9015fadc5ce6c595ef73fc"
+    },
+    {
+        "path": "src/module/tool/image/ImageConverterTool.tsx",
+        "bytes": 34884,
+        "sha256": "0d4fe9ff9ac3bf7e9c881083e4f7978159607a78727f0ab51e5e9b8029933029"
+    },
+    {
+        "path": "src/module/tool/image/heicConverter.client.ts",
+        "bytes": 5551,
+        "sha256": "8f6ce2c4c4d196e120bf1c924dcc69f6c3f631998ebf40607c85847a5b16e281"
+    },
+    {
+        "path": "src/module/tool/image/heicConverter.worker.ts",
+        "bytes": 6440,
+        "sha256": "4415e63105dd81e103cbb752870f7638e4b90793b9a571ffaa1b000d46e6ed34"
+    },
+    {
+        "path": "src/module/tool/image/heicConverter.workerType.ts",
+        "bytes": 13038,
+        "sha256": "07ad7bef6289e552453b6f41355aed0b7a013d73891be2fb78cd955405dead7a"
+    },
+    {
+        "path": "src/module/tool/image/heicConverterBatch.client.ts",
+        "bytes": 9103,
+        "sha256": "17edcc6fee43ea42e2cff001d8c2329452da06622f311c0b01764c7bdd395a76"
+    },
+    {
+        "path": "vendor/heic-to/heic-to-1.5.2-rebuild.2.tgz",
+        "bytes": 1531197,
+        "sha256": "d04e4f0e84a051806da5b5077a445c01c59039b37b41e55849f7a8e4d6c1dada"
+    }
+]

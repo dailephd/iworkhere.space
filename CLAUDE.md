@@ -6,6 +6,8 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 npm run dev          # Start dev server (localhost:3000)
 npm run build        # Production build (script/build.ts: creates the build's offline generation)
+npm run build:private-candidate -- <candidate-directory> # Isolated v0.11.0 qualification
+npm run verify:distribution -- --candidate <candidate-directory> # Exact-artifact public admission check
 npm run lint         # ESLint
 npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)

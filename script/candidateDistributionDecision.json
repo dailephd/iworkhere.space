@@ -1,0 +1,21 @@
+{
+    "ownerAuthorization": null,
+    "rights": {
+        "aomNecessaryClaims": {
+            "disposition": "satisfied",
+            "evidence": "Global Planner assessment: NO_KNOWN_PUBLISHER_CONTROLLED_NECESSARY_CLAIMS. AOM Patent License 1.0 section 1.2 requires availability of applicable Necessary Claims and reproduction of the license. The original license accompanies the encoder."
+        },
+        "aomDefensiveTermination": {
+            "disposition": "satisfied",
+            "evidence": "Global Planner assessment: NO_KNOWN_TRIGGERING_LITIGATION under AOM Patent License 1.0 section 1.3."
+        },
+        "hevcApplicabilityAndCoverage": {
+            "disposition": "satisfied",
+            "evidence": "Global Planner assessment for the downloadable browser-local decoder: SOFTWARE_REDISTRIBUTION_RIGHTS_ESTABLISHED; NO_DEMONSTRATED_ADDITIONAL_PAID_LICENSE_REQUIREMENT; RESIDUAL_PATENT_UNCERTAINTY_RECORDED."
+        },
+        "productionCorrespondenceAndDelivery": {
+            "disposition": "satisfied",
+            "evidence": "Retained Windows and Linux qualification verified source, notice and recipient materials and same-origin delivery. The successor preserves codec and recipient materials and requires exact source archive and output inventory checks. Production-origin delivery is verified after deployment."
+        }
+    }
+}

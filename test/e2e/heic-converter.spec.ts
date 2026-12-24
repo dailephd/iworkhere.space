@@ -7,12 +7,13 @@ const fixture = path.resolve("test/fixtures/images/heic-source.heic");
 // Real CC0 HEIC, 8256 x 5504 = 45,441,024 pixels (provenance in test/fixtures/images/README.md).
 const oversizedFixture = path.resolve("test/fixtures/images/heic-over-30mp.heic");
 
-interface WorkerRecord { terminated: boolean; operation?: string; url: string }
+interface WorkerRecord { terminated: boolean; operation?: string; url: string; concurrent?: boolean }
 interface Control {
     workers: WorkerRecord[];
     urls: { url: string; type: string; bytes: number }[];
     revoked: string[];
     hold: boolean;
+    holdOperationAt?: number;
     held: number;
     release: () => void;
 }
@@ -30,14 +31,20 @@ async function instrument(page: Page) {
             private listener: ((this: Worker, event: MessageEvent) => unknown) | null = null;
             constructor(url: string | URL, options?: WorkerOptions) {
                 super(url, options);
-                this.record = { terminated: false, url: new URL(url.toString(), window.location.href).href };
+                this.record = { terminated: false, url: new URL(url.toString(), window.location.href).href,
+                    concurrent: control.workers.some(worker => !worker.terminated) };
                 control.workers.push(this.record);
             }
             set onmessage(listener: ((this: Worker, event: MessageEvent) => unknown) | null) {
                 this.listener = listener;
                 super.onmessage = listener ? event => {
                     const deliver = () => listener.call(this, event);
-                    if (control.hold) { control.hold = false; control.held++; queued.push(deliver); }
+                    if (control.hold || control.workers.indexOf(this.record) === control.holdOperationAt) {
+                        control.hold = false;
+                        control.holdOperationAt = undefined;
+                        control.held++;
+                        queued.push(deliver);
+                    }
                     else deliver();
                 } : null;
             }
@@ -53,7 +60,7 @@ async function instrument(page: Page) {
         const revoke = URL.revokeObjectURL.bind(URL);
         URL.createObjectURL = blob => {
             const url = create(blob);
-            if (blob instanceof Blob && ["image/png", "image/jpeg"].includes(blob.type)) control.urls.push({ url, type: blob.type, bytes: blob.size });
+            if (blob instanceof Blob && ["image/png", "image/jpeg", "image/webp", "application/zip"].includes(blob.type)) control.urls.push({ url, type: blob.type, bytes: blob.size });
             return url;
         };
         URL.revokeObjectURL = url => { control.revoked.push(url); revoke(url); };
@@ -117,11 +124,15 @@ async function sourcePreviewBase64(page: Page): Promise<string> {
     }, url);
 }
 
-async function expectDownloadedOutput(page: Page, savedPath: string, target: "jpeg" | "png", sourcePreview: string) {
+async function expectDownloadedOutput(page: Page, savedPath: string, target: "jpeg" | "png" | "webp", sourcePreview: string, linkName = "Download converted image") {
     const bytes = readFileSync(savedPath);
     expect(bytes.length).toBeGreaterThan(0);
-    expect(imageHeader(bytes)).toEqual({ type: `image/${target}`, width: 480, height: 320 });
-    const link = await page.getByRole("link", { name: "Download converted image" }).getAttribute("href");
+    if (target === "webp") {
+        expect(bytes.toString("ascii", 0, 4)).toBe("RIFF");
+        expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
+        expect(bytes.readUInt32LE(4) + 8).toBe(bytes.length);
+    } else expect(imageHeader(bytes)).toEqual({ type: `image/${target}`, width: 480, height: 320 });
+    const link = await page.getByRole("link", { name: linkName, exact: true }).getAttribute("href");
     const served = await page.evaluate(async href => { const blob = await (await fetch(href!)).blob(); return { type: blob.type, bytes: blob.size }; }, link);
     expect(served).toEqual({ type: `image/${target}`, bytes: bytes.length });
     const comparison = await page.evaluate(async ({ base64, mime, sourceBase64 }) => {
@@ -164,6 +175,159 @@ function expectApplicationWorkerUrls(page: Page, workers: WorkerRecord[]) {
     const applicationOrigin = new URL(page.url()).origin;
     expect(workers.map(worker => new URL(worker.url).origin)).toEqual(workers.map(() => applicationOrigin));
 }
+
+function readStoredMembers(bytes: Buffer) {
+    const members: { name: string; bytes: Buffer }[] = [];
+    let offset = 0;
+    while (offset + 30 <= bytes.length && bytes.readUInt32LE(offset) === 0x04034b50) {
+        expect(bytes.readUInt16LE(offset + 8)).toBe(0);
+        const nameLength = bytes.readUInt16LE(offset + 26);
+        const extraLength = bytes.readUInt16LE(offset + 28);
+        const size = bytes.readUInt32LE(offset + 18);
+        const start = offset + 30 + nameLength + extraLength;
+        members.push({ name: bytes.toString("utf8", offset + 30, offset + 30 + nameLength), bytes: bytes.subarray(start, start + size) });
+        offset = start + size;
+    }
+    expect(bytes.readUInt32LE(offset)).toBe(0x02014b50);
+    expect(bytes.readUInt32LE(bytes.length - 22)).toBe(0x06054b50);
+    expect(bytes.readUInt16LE(bytes.length - 12)).toBe(members.length);
+    return members;
+}
+
+test("HEIC batch verifies WebP downloads and ordered ZIP members across a corrupt source", async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await instrument(page);
+    const initialRequests = new Set<string>();
+    const recordInitialRequest = (request: { url(): string }) => { initialRequests.add(request.url()); };
+    page.on("request", recordInitialRequest);
+    await page.goto("/tool/heic-converter");
+    await waitForHydration(page);
+    expect((await snapshot(page)).workers).toHaveLength(0);
+    page.off("request", recordInitialRequest);
+    await select(page);
+    const reference = await sourcePreviewBase64(page);
+    await page.getByRole("button", { name: "Batch conversion" }).click();
+    const photo = { name: "café.heic", mimeType: "image/heic", buffer: readFileSync(fixture) };
+    await page.getByLabel("Choose HEIC or HEIF photos").setInputFiles([
+        photo, { name: "broken.heic", mimeType: "image/heic", buffer: Buffer.from("broken") }, photo,
+    ]);
+    await page.getByLabel("Output format").selectOption("webp");
+    await page.getByRole("button", { name: "Convert selected photos" }).click();
+    await expect(page.getByText("2 completed · 1 failed · 0 cancelled")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("link", { name: "Download photo 2" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Download ZIP" })).toHaveCount(0);
+    const save = async (label: string, basename: string) => {
+        const pending = page.waitForEvent("download");
+        await page.getByRole("link", { name: label, exact: true }).click();
+        const download = await pending;
+        const output = testInfo.outputPath(basename);
+        await download.saveAs(output);
+        expect(await download.failure()).toBeNull();
+        return { output, name: download.suggestedFilename() };
+    };
+    const first = await save("Download photo 1", "first.webp");
+    const last = await save("Download photo 3", "last.webp");
+    expect(first.name).toBe("café-converted.webp");
+    expect(last.name).toBe(first.name);
+    for (const [ordinal, item] of [[1, first], [3, last]] as const) {
+        const comparison = await expectDownloadedOutput(page, item.output, "webp", reference, `Download photo ${ordinal}`);
+        await testInfo.attach(`webp-photo-${ordinal}-comparison`, { body: JSON.stringify(comparison), contentType: "application/json" });
+    }
+    await page.evaluate(() => {
+        const control = (window as unknown as InstrumentedWindow).heicControl;
+        const digest = crypto.subtle.digest.bind(crypto.subtle);
+        const originalRelease = control.release;
+        crypto.subtle.digest = async (algorithm, data) => {
+            crypto.subtle.digest = digest;
+            control.held += 1;
+            await new Promise<void>(resolve => {
+                control.release = () => { originalRelease(); resolve(); };
+            });
+            return digest(algorithm, data);
+        };
+    });
+    await page.getByRole("button", { name: "Create ZIP" }).click();
+    await expect.poll(async () => (await snapshot(page)).held).toBe(1);
+    await page.getByRole("button", { name: "Cancel ZIP creation" }).click();
+    await page.evaluate(() => (window as unknown as InstrumentedWindow).heicControl.release());
+    await expect(page.getByRole("link", { name: "Download ZIP" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Download photo [13]/ })).toHaveCount(2);
+    await page.getByRole("button", { name: "Create ZIP" }).click();
+    const zip = await save("Download ZIP", "batch.zip");
+    expect(zip.name).toBe("heic-photos.zip");
+    expect(readStoredMembers(readFileSync(zip.output))).toEqual([
+        { name: first.name, bytes: readFileSync(first.output) },
+        { name: "café-converted-2.webp", bytes: readFileSync(last.output) },
+    ]);
+    const workers = (await snapshot(page)).workers;
+    expect(workers.map(worker => worker.operation)).toEqual(["inspect", "inspect", "convert-photo", "inspect", "inspect", "convert-photo"]);
+    expect(workers.every(worker => worker.terminated && !worker.concurrent)).toBe(true);
+    expect(workers.every(worker => !initialRequests.has(worker.url))).toBe(true);
+    expectApplicationWorkerUrls(page, workers);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    await expect(page.getByRole("contentinfo")).toBeInViewport();
+    const advancedUrls = (await snapshot(page)).urls.filter(url => url.type !== "image/png");
+    expect(advancedUrls).toHaveLength(3);
+    await page.getByLabel("Output format").selectOption("png");
+    await expect(page.getByRole("link", { name: /Download photo|Download ZIP/ })).toHaveCount(0);
+    const { revoked } = await snapshot(page);
+    for (const { url } of advancedUrls) expect(revoked.filter(value => value === url)).toHaveLength(1);
+    await page.getByRole("button", { name: "Single image" }).click();
+    await expect(page.getByAltText("Selected HEIC source preview")).toBeVisible();
+});
+
+test("HEIC batch cancellation keeps prior verified work and discards a gated real reply", async ({ page }) => {
+    test.setTimeout(90_000);
+    await instrument(page);
+    await page.goto("/tool/heic-converter");
+    await waitForHydration(page);
+    await page.getByRole("button", { name: "Batch conversion" }).click();
+    const photo = { name: "repeat.heic", mimeType: "image/heic", buffer: readFileSync(fixture) };
+    await page.getByLabel("Choose HEIC or HEIF photos").setInputFiles([photo, photo, photo]);
+    await page.evaluate(() => { (window as unknown as InstrumentedWindow).heicControl.holdOperationAt = 2; });
+    await page.getByRole("button", { name: "Convert selected photos" }).click();
+    await expect.poll(async () => (await snapshot(page)).held, { timeout: 30_000 }).toBe(1);
+    await page.getByRole("button", { name: "Cancel conversion" }).click();
+    await expect(page.getByText("1 completed · 0 failed · 2 cancelled")).toBeVisible();
+    await page.evaluate(() => (window as unknown as InstrumentedWindow).heicControl.release());
+    await expect(page.getByRole("link", { name: "Download photo 1" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Download photo [23]/ })).toHaveCount(0);
+    const previous = await snapshot(page);
+    expect(previous.workers.map(worker => worker.operation)).toEqual(["inspect", "convert-photo", "inspect"]);
+    expect(previous.workers.every(worker => worker.terminated && !worker.concurrent)).toBe(true);
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Download photo 1" })).toHaveCount(0);
+    const { revoked } = await snapshot(page);
+    expect(previous.urls).toHaveLength(1);
+    expect(revoked.filter(url => url === previous.urls[0].url)).toHaveLength(1);
+});
+
+test("HEIC batch accepts one photo and refuses downloads when all photos fail", async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await instrument(page);
+    await page.goto("/tool/heic-converter");
+    await waitForHydration(page);
+    await page.getByRole("button", { name: "Batch conversion" }).click();
+    const picker = page.getByLabel("Choose HEIC or HEIF photos");
+    await picker.setInputFiles({ name: "CON.photo.heic", mimeType: "image/heic", buffer: readFileSync(fixture) });
+    await page.getByLabel("Output format").selectOption("png");
+    await page.getByRole("button", { name: "Convert selected photos" }).click();
+    await expect(page.getByText("1 completed · 0 failed · 0 cancelled")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Create ZIP" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("Could not create a verified ZIP");
+    await expect(page.getByRole("link", { name: "Download ZIP" })).toHaveCount(0);
+    const pending = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Download photo 1" }).click();
+    const output = testInfo.outputPath("single.png");
+    await (await pending).saveAs(output);
+    expect(imageHeader(readFileSync(output))).toEqual({ type: "image/png", width: 480, height: 320 });
+    await picker.setInputFiles({ name: "empty.heic", mimeType: "image/heic", buffer: Buffer.alloc(0) });
+    await page.getByRole("button", { name: "Convert selected photos" }).click();
+    await expect(page.getByText("0 completed · 1 failed · 0 cancelled")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Download photo|Download ZIP/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Create ZIP" })).toHaveCount(0);
+});
 
 test.describe("HEIC converter", () => {
     test.setTimeout(90_000);
