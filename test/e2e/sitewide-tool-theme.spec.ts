@@ -1045,12 +1045,14 @@ test.describe("Prompt 4 primary audit issues", () => {
         await expect(page.locator("[data-tool-ui]").getByText(/lossless, so no quality setting applies/)).toHaveCount(0);
 
         await openRoute(page, appearance, "/tool/image-compressor");
+        const compressorQuality = page.getByRole("slider", { name: "Quality", exact: true });
+        await expect(page.getByRole("combobox", { name: "Compression mode" })).toHaveValue("quality");
         await page.getByLabel("Choose image", { exact: true }).setInputFiles(image("compressor-source.png"));
-        await expect(quality()).toHaveCount(0);
         await expect(page.locator("[data-tool-ui]").getByText(/PNG uses lossless browser re-encoding/)).toBeVisible();
+        await expect(compressorQuality).toHaveCount(0);
         await page.getByRole("button", { name: "Reset", exact: true }).click();
         await page.getByLabel("Choose image", { exact: true }).setInputFiles(image("compressor-source.jpg"));
-        await expect(quality()).toBeVisible();
+        await expect(compressorQuality).toBeVisible();
 
         await openRoute(page, appearance, "/tool/image-resizer");
         await expect(quality()).toHaveCount(0);

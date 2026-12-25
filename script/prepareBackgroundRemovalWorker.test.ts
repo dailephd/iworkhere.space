@@ -15,7 +15,7 @@ const sources = [
     "src/module/tool/image/backgroundRemoval.workerType.ts",
     "src/module/tool/image/imageFile.ts",
 ];
-const output = "public/vendor/background-removal-worker/0.9.0/worker.mjs";
+const output = "public/vendor/background-removal-worker/0.11.0/worker.mjs";
 let root: string;
 
 beforeEach(async () => {

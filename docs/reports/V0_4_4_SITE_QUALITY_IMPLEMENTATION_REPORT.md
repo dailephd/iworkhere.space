@@ -1,6 +1,6 @@
 # v0.4.4 Site Quality & Search Recovery - Batch 6 implementation report
 
-Date: 2026-10-27 (updated after the route-inventory correction). State: **NEEDS_CORRECTION - not release ready.** Nothing was committed by Batch 6, pushed, merged, released, deployed or submitted for review.
+Date: 2026-10-27 (updated after the route-inventory correction). State: **unresolved findings - not release ready.** Nothing was committed by Batch 6, pushed, merged, released, deployed or submitted for review.
 
 ## Identity
 
@@ -68,7 +68,7 @@ Registered tools, categories, the nine file examples, five home cards, four guid
 
 ## Continuation: Split timing fix and Windows Chromium diagnostic (2026-10-27)
 
-State: **NEEDS_CORRECTION - not release ready; nothing committed.** v0.4.4 not yet released, deployed or AdSense-approved; PR #48/#41 unresolved, hosted validation pending. Unreleased local candidate.
+State: **unresolved findings - not release ready; nothing committed.** v0.4.4 not yet released, deployed or AdSense-approved; PR #48/#41 unresolved, hosted validation pending. Unreleased local candidate.
 
 - Split 20-group test (`test/e2e/pdf-page-copy.spec.ts`): the failing assertion was `toBeFocused()` on the `Split PDFs ready` heading (default 5,000 ms), not a visibility check. Only its timeout changed, to `{ timeout: 30_000 }`; locator, operations, 20 downloads and PDF.js checks are unchanged. Focused run `2026-10-27T19-48-48-410Z-56c306ec`: desktop 14.3 s and mobile 15.4 s, exit 0 (default-off build, no flag). The timing defect is resolved; this says nothing about general suite readiness.
 - Gates: `npm run verify` PASS, 2,007 of 2,007 tests, run `2026-10-27T19-49-45-652Z-eb7d7fbb`; route inventory and sitemap tests 9 of 9 (35 URLs), run `2026-10-27T19-49-41-243Z-3bb9d5ff`.

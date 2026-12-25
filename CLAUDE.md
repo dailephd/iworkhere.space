@@ -1,11 +1,15 @@
 # CLAUDE.md
 
+Human-facing Markdown describes product behavior and historical facts. Keep internal agent approval states, workflow checkpoints, readiness verdicts, and authorization requests in their designated private workflow directories.
+
 This file provides guidance to Claude Code when working with code in this repository.
 
 ## Build & Development Commands
 
 npm run dev          # Start dev server (localhost:3000)
 npm run build        # Production build (script/build.ts: creates the build's offline generation)
+npm run build:private-candidate -- <candidate-directory> # Isolated v0.11.0 qualification
+npm run verify:distribution -- --candidate <candidate-directory> # Exact-artifact public admission check
 npm run lint         # ESLint
 npm run typecheck    # TypeScript type checking (tsc --noEmit)
 npm run test         # Unit tests (vitest run)
@@ -166,8 +170,8 @@ query?: Record<string, string>;
 setQuery?: (next: Record<string, string>) => void;
 }
 
-Tool categories:
-document, image, text, math, time, converter, developer
+Tool categories (canonical order from `src/module/tool/category.ts`):
+document, text, math, converter, time, image, media, developer
 
 Category definitions (ids, canonical order, page title/description, validation)
 are owned by src/module/tool/category.ts. ToolCategory derives from it. Do not

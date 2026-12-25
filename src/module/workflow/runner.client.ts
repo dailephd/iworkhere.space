@@ -26,6 +26,7 @@ import {
     type SourceFact,
 } from "./adapters.client";
 import { heicQuality } from "@/module/tool/image/heicConverter";
+import { searchOrderedByteCandidates, type OrderedByteStep } from "@/module/tool/image/imageByteTarget";
 import { validateImageFileSize } from "@/module/tool/image/imageFile";
 import type { ImagesToPdfSource } from "@/module/tool/document/imagesToPdf";
 import {
@@ -188,31 +189,31 @@ interface SearchOutcome {
  */
 async function searchWithinByteLimit(input: SearchInput): Promise<SearchOutcome> {
     const { fullResolution, start, target, legal, maxBytes, budget, signal, report } = input;
-    let smallest = start;
-    const fits = (file: File): boolean => {
-        if (file.size < smallest.size) smallest = file;
-        return file.size <= maxBytes;
-    };
-    for (const scale of DIMENSION_SCALE_LADDER) {
-        let base = start;
-        if (scale !== 1) {
-            if (!budget.canRun()) break;
-            const dimension = scaleDimension(legal, scale);
-            report("compress", "running", `Trying ${dimension.width} x ${dimension.height} pixels (${budget.used() + 1} of ${MAX_ENCODE_ATTEMPT} encodes)`);
-            base = await budget.run(() => resizeTo(fullResolution, target, dimension));
-            checkpoint(signal);
-            if (fits(base)) return { file: base, smallest };
-        }
-        if (target === "png") continue;
-        for (const quality of QUALITY_LADDER) {
-            if (!budget.canRun()) return { file: null, smallest };
-            report("compress", "running", `Re-encoding at quality ${quality} (${budget.used() + 1} of ${MAX_ENCODE_ATTEMPT} encodes)`);
-            const candidate = await budget.run(() => compressTo(base, target, quality));
-            checkpoint(signal);
-            if (fits(candidate)) return { file: candidate, smallest };
+    function* steps(): Generator<OrderedByteStep<File>> {
+        for (const scale of DIMENSION_SCALE_LADDER) {
+            let base = start;
+            if (scale !== 1) {
+                if (!budget.canRun()) return;
+                const dimension = scaleDimension(legal, scale);
+                yield async () => {
+                    report("compress", "running", `Trying ${dimension.width} x ${dimension.height} pixels (${budget.used() + 1} of ${MAX_ENCODE_ATTEMPT} encodes)`);
+                    base = await budget.run(() => resizeTo(fullResolution, target, dimension));
+                    return base;
+                };
+            }
+            if (target === "png") continue;
+            for (const quality of QUALITY_LADDER) {
+                if (!budget.canRun()) return;
+                yield () => {
+                    report("compress", "running", `Re-encoding at quality ${quality} (${budget.used() + 1} of ${MAX_ENCODE_ATTEMPT} encodes)`);
+                    return budget.run(() => compressTo(base, target, quality));
+                };
+            }
         }
     }
-    return { file: null, smallest };
+    const outcome = await searchOrderedByteCandidates({ maxBytes, initial: start, steps: steps(),
+        byteLength: file => file.size, checkpoint: () => checkpoint(signal) });
+    return { file: outcome.match, smallest: outcome.smallest ?? start };
 }
 
 function outputName(source: File, target: ImageFileFormat): string {

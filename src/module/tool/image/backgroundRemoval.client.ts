@@ -6,7 +6,9 @@ import {
     type BackgroundRemovalDimension, type BackgroundRemovalEnvelope,
 } from "./backgroundRemoval";
 import {
-    BACKGROUND_REMOVAL_PHASES, readBackgroundRemovalPacketId, readBackgroundRemovalWorkerReply,
+    ADVANCED_BACKGROUND_REMOVAL_PHASES, BACKGROUND_REMOVAL_PHASES, readBackgroundRemovalEditableReply,
+    readBackgroundRemovalPacketId, readBackgroundRemovalWorkerReply, validBackgroundRemovalSourceId,
+    type AdvancedBackgroundRemovalPhase, type BackgroundRemovalEditablePayload, type BackgroundRemovalEditableRequest,
     type BackgroundRemovalErrorCode, type BackgroundRemovalPhase, type BackgroundRemovalWorkerRequest,
 } from "./backgroundRemoval.workerType";
 
@@ -25,6 +27,12 @@ export interface BackgroundRemovalOperation {
     readonly capacity: Promise<BackgroundRemovalReleased>;
     cancel(): void;
     dispose(): void;
+}
+export type BackgroundRemovalEditableResult = Omit<BackgroundRemovalEditablePayload, "width" | "height"> & {
+    kind: "editable"; dimension: BackgroundRemovalDimension;
+} | Exclude<BackgroundRemovalResult, { kind: "png" }>;
+export interface BackgroundRemovalEditableOperation extends Omit<BackgroundRemovalOperation, "result"> {
+    readonly result: Promise<BackgroundRemovalEditableResult>;
 }
 export type BackgroundRemovalCapacity = BackgroundRemovalReleased | "active" | "draining";
 
@@ -72,12 +80,30 @@ export function subscribeBackgroundRemovalCapacity(listener: () => void): () => 
     return () => { listeners.delete(listener) };
 }
 
-function unavailable(code: BackgroundRemovalErrorCode, capacity: BackgroundRemovalReleased): BackgroundRemovalOperation {
+function unavailable(code: BackgroundRemovalErrorCode, capacity: BackgroundRemovalReleased): BackgroundRemovalOperation & BackgroundRemovalEditableOperation {
     return { result: Promise.resolve({ kind: "failure", code }), capacity: Promise.resolve(capacity), cancel() {}, dispose() {} };
 }
 
 export function startBackgroundRemoval(selection: BackgroundRemovalSelection,
     onPhase: (phase: BackgroundRemovalPhase) => void): BackgroundRemovalOperation {
+    return start(selection, { type: "run", onPhase });
+}
+
+export function startBackgroundRemovalEditable(selection: BackgroundRemovalSelection, sourceId: string,
+    onPhase: (phase: AdvancedBackgroundRemovalPhase) => void): BackgroundRemovalEditableOperation {
+    if (!validBackgroundRemovalSourceId(sourceId)) return unavailable("protocol", "available");
+    return start(selection, { type: "run-editable", sourceId, onPhase });
+}
+
+type BasicRun = { type: "run"; onPhase: (phase: BackgroundRemovalPhase) => void };
+type EditableRun = { type: "run-editable"; sourceId: string; onPhase: (phase: AdvancedBackgroundRemovalPhase) => void };
+type OperationResult = BackgroundRemovalResult | BackgroundRemovalEditableResult;
+
+function start(selection: BackgroundRemovalSelection, run: BasicRun): BackgroundRemovalOperation;
+function start(selection: BackgroundRemovalSelection, run: EditableRun): BackgroundRemovalEditableOperation;
+function start(selection: BackgroundRemovalSelection, run: BasicRun | EditableRun): Omit<BackgroundRemovalOperation, "result"> & {
+    result: Promise<OperationResult>;
+} {
     if (slot || capacityState === "reload-required") {
         return unavailable("busy", capacityState === "reload-required" ? "reload-required" : "available");
     }
@@ -99,12 +125,12 @@ export function startBackgroundRemoval(selection: BackgroundRemovalSelection,
     let state: "starting" | "running" | "draining" | "verifying" | "complete" = "starting";
     let phaseIndex = -1;
     let settled = false;
-    let resolveResult!: (result: BackgroundRemovalResult) => void;
+    let resolveResult!: (result: OperationResult) => void;
     let resolveCapacity!: (capacity: BackgroundRemovalReleased) => void;
-    const result = new Promise<BackgroundRemovalResult>(resolve => { resolveResult = resolve });
+    const result = new Promise<OperationResult>(resolve => { resolveResult = resolve });
     const capacity = new Promise<BackgroundRemovalReleased>(resolve => { resolveCapacity = resolve });
 
-    function settle(outcome: BackgroundRemovalResult) {
+    function settle(outcome: OperationResult) {
         if (!settled) {
             settled = true;
             resolveResult(outcome);
@@ -124,14 +150,14 @@ export function startBackgroundRemoval(selection: BackgroundRemovalSelection,
         }
     }
 
-    function complete(outcome: BackgroundRemovalResult, released: BackgroundRemovalReleased) {
+    function complete(outcome: OperationResult, released: BackgroundRemovalReleased) {
         if (slot !== owner || state === "complete") return;
         state = "complete";
         clearTimeout(timer);
         verification.abort();
         const terminal = disposeWorker() ? released : "reload-required";
         slot = undefined;
-        settle(outcome);
+        settle(outcome.kind === "editable" && terminal !== "available" ? { kind: "failure", code: "cleanup" } : outcome);
         resolveCapacity(terminal);
         publishCapacity(terminal);
     }
@@ -193,18 +219,21 @@ export function startBackgroundRemoval(selection: BackgroundRemovalSelection,
         if (slot !== owner || (state !== "running" && state !== "draining")) return;
         if (performance.now() >= Math.min(deadline, graceEnd ?? deadline)) { expire(); return }
         if (readBackgroundRemovalPacketId(data) !== id) return;
-        const reply = readBackgroundRemovalWorkerReply(data, ENVELOPE);
+        const reply = run.type === "run-editable"
+            ? readBackgroundRemovalEditableReply(data, run.sourceId, ENVELOPE) : readBackgroundRemovalWorkerReply(data, ENVELOPE);
         if (!reply) {
             complete({ kind: "failure", code: "protocol" }, "reload-required");
             return;
         }
         if (reply.type === "phase") {
             if (state === "draining") return;
-            const index = BACKGROUND_REMOVAL_PHASES.indexOf(reply.phase);
-            if (index <= phaseIndex) return;
+            const phases: readonly string[] = run.type === "run-editable" ? ADVANCED_BACKGROUND_REMOVAL_PHASES : BACKGROUND_REMOVAL_PHASES;
+            const index = phases.indexOf(reply.phase);
+            if (index <= phaseIndex && run.type === "run") return;
             if (index !== phaseIndex + 1) { complete({ kind: "failure", code: "protocol" }, "reload-required"); return }
             phaseIndex = index;
-            onPhase(reply.phase);
+            if (run.type === "run-editable" && reply.phase !== "encode") run.onPhase(reply.phase);
+            else if (run.type === "run" && reply.phase !== "mask") run.onPhase(reply.phase);
             return;
         }
         if (!reply.cleanupAttested) {
@@ -223,12 +252,16 @@ export function startBackgroundRemoval(selection: BackgroundRemovalSelection,
             complete({ kind: "no-object" }, "available");
             return;
         }
-        if (reply.type !== "result" || phaseIndex !== 3) {
+        if ((reply.type !== "result" && reply.type !== "editable-result") || phaseIndex !== 3) {
             complete({ kind: "failure", code: "protocol" }, "reload-required");
             return;
         }
         if (!sameBackgroundRemovalDimension(dimension, reply)) {
             complete({ kind: "failure", code: "output-invalid" }, "available");
+            return;
+        }
+        if (reply.type === "editable-result") {
+            complete({ kind: "editable", sourceId: reply.sourceId, dimension, sourceRgba: reply.sourceRgba, baseMask: reply.baseMask }, "available");
             return;
         }
         state = "verifying";
@@ -243,7 +276,7 @@ export function startBackgroundRemoval(selection: BackgroundRemovalSelection,
         if (slot !== owner || state !== "starting") return;
         if (performance.now() >= deadline) { expire(); return }
         try {
-            worker = new Worker("/vendor/background-removal-worker/0.9.0/worker.mjs", { type: "module" });
+            worker = new Worker("/vendor/background-removal-worker/0.11.0/worker.mjs", { type: "module" });
         } catch {
             complete({ kind: "failure", code: "worker-startup" }, "available");
             return;
@@ -256,7 +289,9 @@ export function startBackgroundRemoval(selection: BackgroundRemovalSelection,
         };
         worker.onmessageerror = () => complete({ kind: "failure", code: "worker-runtime" }, "reload-required");
         try {
-            worker.postMessage({ id, type: "run", source: file } satisfies BackgroundRemovalWorkerRequest);
+            const request: BackgroundRemovalWorkerRequest | BackgroundRemovalEditableRequest = run.type === "run-editable"
+                ? { id, type: run.type, source: file, sourceId: run.sourceId } : { id, type: run.type, source: file };
+            worker.postMessage(request);
         } catch {
             complete({ kind: "failure", code: "worker-runtime" }, "reload-required");
         }

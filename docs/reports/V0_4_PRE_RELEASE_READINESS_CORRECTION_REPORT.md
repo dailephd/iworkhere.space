@@ -2,7 +2,7 @@
 
 ## 1–4. Identity
 
-- Trigger: `PRE_RELEASE_READINESS: NEEDS_CORRECTION` on candidate
+- Trigger: `PRE_RELEASE_READINESS: unresolved findings` on candidate
   `196d4c34b5c1a59bb8e5c5eacf5d850ce1fac418` (2026-10-07). Three findings: QR encoder
   bundle isolation, stale `npm run dev:check` paths, deployed-state wording.
 - Starting candidate SHA: `196d4c34b5c1a59bb8e5c5eacf5d850ce1fac418`
@@ -102,7 +102,7 @@ no preview or download and emits no success event. The preview image size uses a
   live check; that was wrong. Corrected: README, CHANGELOG Unreleased intro,
   `docs/project-status.md` (new fields `FORMAL_RELEASE_VERSION`, `V0_4_FORMAL_RELEASE`,
   `PRODUCTION_CONTINUOUS_DEPLOYMENT`, `PRODUCTION_SOURCE_SHA`, `LIVE_CATALOG`; readiness
-  recorded as NEEDS_CORRECTION; next action updated) and one sentence in
+  recorded as unresolved findings; next action updated) and one sentence in
   `docs/architecture.md`. Historical records (v0.3.1 launch, the dated pre-v0.4 checkpoint
   with 23 URLs, plans and earlier reports) are unchanged. A continuous deployment is not a
   numbered release: formal release remains v0.3.1, package 0.3.1, no v0.4.0 tag or GitHub

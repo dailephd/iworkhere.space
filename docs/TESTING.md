@@ -1,5 +1,9 @@
 # TESTING
 
+## v0.11.0 integrated acceptance
+
+The sealed private standalone candidate passed 73 targeted browser checks and 193 focused unit tests in Step 3.1. Earlier evidence covers unchanged behavior. Step 5 must obtain the 12 MP editable process working-set measurement. Backing-buffer and undo accounting do not establish working set. Full exact-candidate release verification remains a Step 5 responsibility.
+
 The telemetry browser lane exercises the privacy preference across document
 reloads and distinguishes canonical route transitions from calculator query
 updates. The isolated PostgreSQL 17 observability smoke tests versioned
@@ -1309,11 +1313,11 @@ identity-only events.
 TinyAdz and `tinyadz.spec.ts` were removed in v0.10.0. References to them below
 and in the v0.6.1 release evidence are historical and are not activation gates.
 
-The v0.9.0 registry and browser release guards cover the current inventory of
+The registry and browser release guards established in v0.9.0 cover the unchanged v0.11.0 inventory of
 45 tools; the sitemap contract comprises 64 canonical URLs. Historical counts:
 v0.8.0 had 40 tools and 58 URLs; v0.7.0 had 35 and 53, after 34 and 52 at its
 B3, 33 and 51 at B2 and 31 and 49 at B1; v0.6.x shipped 30 and 48. When the catalog changes, update every such guard,
-including assertions behind build-mode skips (`tinyadz.spec.ts`) and the
+including applicable assertions in retained build-mode test lanes and the
 `JOURNEY_OWNER` map in `tool-quality.spec.ts`. A focused run of corrected
 specifications does not replace the complete readiness suite.
 

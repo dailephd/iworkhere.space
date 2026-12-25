@@ -1,12 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { BACKGROUND_REMOVAL_ENVELOPE as envelope } from "./backgroundRemoval";
-import { BACKGROUND_REMOVAL_PHASES, readBackgroundRemovalWorkerReply, readBackgroundRemovalWorkerRequest } from "./backgroundRemoval.workerType";
+import { BACKGROUND_REMOVAL_PHASES, readBackgroundRemovalEditableReply, readBackgroundRemovalEditableRequest,
+    readBackgroundRemovalWorkerReply, readBackgroundRemovalWorkerRequest } from "./backgroundRemoval.workerType";
 
 const request = readBackgroundRemovalWorkerRequest;
 const reply = (value: unknown) => readBackgroundRemovalWorkerReply(value, envelope);
 const result = {
     id: 1, type: "result", png: new Blob(["bytes"], { type: "image/png" }), width: 1, height: 1, cleanupAttested: true,
 };
+
+it("binds editable payloads to exact owned source buffers and an opaque identity", () => {
+    const source = new File(["image"], "private.png");
+    const editable = { id: 1, type: "run-editable", source, sourceId: "photo-1" };
+    expect(readBackgroundRemovalEditableRequest(editable)).toEqual(editable);
+    expect(request(editable)).toBeNull();
+    expect(readBackgroundRemovalEditableRequest({ ...editable, sourceId: "private.png" })).toBeNull();
+    expect(readBackgroundRemovalEditableRequest({ ...editable, extra: true })).toBeNull();
+    const terminal = { id: 1, type: "editable-result", sourceId: "photo-1", width: 2, height: 1,
+        sourceRgba: new Uint8ClampedArray(8), baseMask: new Uint8Array(2), cleanupAttested: true };
+    const read = (packet: unknown) => readBackgroundRemovalEditableReply(packet, "photo-1", envelope);
+    expect(read(terminal)).toEqual(terminal);
+    expect(reply(terminal)).toBeNull();
+    expect(read(result)).toBeNull();
+    const detached = new Uint8Array(2);
+    structuredClone(detached, { transfer: [detached.buffer] });
+    for (const input of [
+        { sourceId: "photo-2" }, { width: 0 }, { height: 8193 }, { extra: true },
+        { baseMask: detached }, { baseMask: new Uint8Array(new SharedArrayBuffer(2)) },
+        { baseMask: new Uint8Array(terminal.sourceRgba.buffer, 0, 2) },
+        { baseMask: new Uint8Array(3).subarray(1) }, { cleanupAttested: false },
+    ]) expect(read({ ...terminal, ...input })).toBeNull();
+});
 
 describe("closed background removal worker packets", () => {
     it("C-T09-09 admits exact request and terminal packet shapes", () => {

@@ -33,6 +33,8 @@ the finished MP3 frames and selected-stream duration before offering a download.
 The public build verifies the admitted engine and model delivery materials. Integration
 verified production worker policy, asset packaging and browser behavior. The existing offline generation remains the document cache owner. Currency API responses and operation data stay outside service-worker caches. Utility telemetry uses the existing content-free facade. See [utility contracts](modules/AdvancedUtilities.md) and [worker packaging](DEPLOYMENT.md#v090-worker-preparation-and-distribution).
 
+The application build shares one production compiler pipeline. The v0.11.0 private qualification entry accepts only the pinned candidate in an isolated workspace and seals its emitted distribution files. The public distribution verifier independently checks the sealed bytes, recorded publisher rights and an owner decision bound to both digests. The normal v0.11.0 build verifies the admitted rebuild.2 inputs and records the compiled output inventory.
+
 ## v0.8.0 converter architecture (planned 2026-12-13; implemented in v0.8.0)
 
 Additions to the existing `src/module/tool/converter/` family: Pressure,
@@ -483,7 +485,7 @@ processing framework owner.
 
 HEIC Converter introduces a dedicated image worker boundary (see
 `modules/HeicConverter.md`). Only `heicConverter.worker.ts` imports
-`heic-to/next` from pinned `heic-to@1.5.2`. The wrapper creates a worker lazily
+`heic-to/csp` from the pinned replacement decoder (rebuild.1 on the legacy path and rebuild.2 for v0.11.0). The wrapper creates a worker lazily
 after a selected file passes non-empty/25 MiB prechecks; the decoder is not
 part of normal route execution or initial HEIC rendering. Each inspect or
 convert operation owns a short-lived worker, terminated on terminal response,
@@ -1119,7 +1121,7 @@ Dynamic metadata generation from tool definitions.
   generation tokens, results and URL lifecycles remain operation-local.
 - Real HEIC JPEG/PNG conversion and fresh-context application isolation are
   validated against the registered production tool. Only the dedicated worker
-  imports `heic-to/next`; no decoder loads before size-checked file interaction
+  imports `heic-to/csp`; no decoder loads before size-checked file interaction
   or on unrelated routes. Workers terminate per operation and on invalidation.
 - Expected image errors stay local and actionable; unexpected React rendering
   errors remain ToolErrorBoundary-owned. License approval remains a release gate.

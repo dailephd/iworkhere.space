@@ -2,6 +2,8 @@ import { validateBackgroundRemovalSource, type BackgroundRemovalEnvelope } from 
 
 export const BACKGROUND_REMOVAL_PHASES = ["decode", "initialize", "infer", "encode"] as const;
 export type BackgroundRemovalPhase = (typeof BACKGROUND_REMOVAL_PHASES)[number];
+export const ADVANCED_BACKGROUND_REMOVAL_PHASES = ["decode", "initialize", "infer", "mask"] as const;
+export type AdvancedBackgroundRemovalPhase = (typeof ADVANCED_BACKGROUND_REMOVAL_PHASES)[number];
 
 const WORKER_FAILURE_CODES = [
     "decode", "dimension", "canvas", "source-alpha", "unsupported-runtime", "runtime-load",
@@ -17,6 +19,67 @@ export type BackgroundRemovalTerminal = { id: number; type: "result"; png: Blob;
     | { id: number; type: "no-object" | "drained"; cleanupAttested: true }
     | { id: number; type: "failed"; code: BackgroundRemovalWorkerErrorCode; cleanupAttested: boolean };
 export type BackgroundRemovalWorkerReply = { id: number; type: "phase"; phase: BackgroundRemovalPhase } | BackgroundRemovalTerminal;
+export interface BackgroundRemovalEditableRequest { id: number; type: "run-editable"; source: File; sourceId: string }
+export interface BackgroundRemovalEditablePayload {
+    sourceId: string;
+    width: number;
+    height: number;
+    sourceRgba: Uint8ClampedArray<ArrayBuffer>;
+    baseMask: Uint8Array<ArrayBuffer>;
+}
+export type BackgroundRemovalEditableTerminal = BackgroundRemovalEditablePayload & { id: number; type: "editable-result"; cleanupAttested: true };
+export type BackgroundRemovalEditableReply = BackgroundRemovalEditableTerminal
+    | Exclude<BackgroundRemovalTerminal, { type: "result" }>
+    | { id: number; type: "phase"; phase: AdvancedBackgroundRemovalPhase };
+
+export function validBackgroundRemovalSourceId(value: unknown): value is string {
+    return typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+}
+
+export function readBackgroundRemovalEditableRequest(value: unknown): BackgroundRemovalEditableRequest | null {
+    try {
+        const input = packet(value);
+        const id = readBackgroundRemovalPacketId(input);
+        if (!input || id === null || input.type !== "run-editable" || !exact(input, ["id", "type", "source", "sourceId"])
+            || !(input.source instanceof File) || input.source.size < 1 || !validBackgroundRemovalSourceId(input.sourceId)) return null;
+        return { id, type: "run-editable", source: input.source, sourceId: input.sourceId };
+    } catch {
+        return null;
+    }
+}
+
+export function validBackgroundRemovalEditablePayload(value: BackgroundRemovalEditablePayload, envelope: BackgroundRemovalEnvelope): boolean {
+    const { sourceId, width, height, sourceRgba, baseMask } = value;
+    if (!validBackgroundRemovalSourceId(sourceId) || validateBackgroundRemovalSource({ width, height }, null, envelope).kind !== "source") return false;
+    return sourceRgba instanceof Uint8ClampedArray && baseMask instanceof Uint8Array
+        && sourceRgba.buffer instanceof ArrayBuffer && baseMask.buffer instanceof ArrayBuffer
+        && !sourceRgba.buffer.resizable && !baseMask.buffer.resizable && sourceRgba.buffer !== baseMask.buffer
+        && sourceRgba.byteOffset === 0 && baseMask.byteOffset === 0
+        && sourceRgba.byteLength === 4 * width * height && baseMask.byteLength === width * height
+        && sourceRgba.buffer.byteLength === sourceRgba.byteLength && baseMask.buffer.byteLength === baseMask.byteLength;
+}
+
+export function readBackgroundRemovalEditableReply(value: unknown, sourceId: string, envelope: BackgroundRemovalEnvelope): BackgroundRemovalEditableReply | null {
+    try {
+        const input = packet(value);
+        const id = readBackgroundRemovalPacketId(input);
+        if (!input || id === null) return null;
+        if (input.type === "phase") {
+            const phase = ADVANCED_BACKGROUND_REMOVAL_PHASES.find(phase => phase === input.phase);
+            return phase && exact(input, ["id", "type", "phase"]) ? { id, type: "phase", phase } : null;
+        }
+        if (input.type === "editable-result") {
+            if (!exact(input, ["id", "type", "sourceId", "width", "height", "sourceRgba", "baseMask", "cleanupAttested"])
+                || input.cleanupAttested !== true || input.sourceId !== sourceId) return null;
+            const reply = input as unknown as BackgroundRemovalEditableTerminal;
+            return validBackgroundRemovalEditablePayload(reply, envelope) ? reply : null;
+        }
+        const reply = readBackgroundRemovalWorkerReply(value, envelope);
+        return reply?.type === "phase" || reply?.type === "result" ? null : reply;
+    } catch {
+        return null;
+    }
+}
 
 function packet(value: unknown): Record<string, unknown> | null {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return null;

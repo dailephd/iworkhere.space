@@ -3,7 +3,8 @@ ARG NODE_BASE_IMAGE=node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4
 FROM ${NODE_BASE_IMAGE} AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY vendor/heic-to/heic-to-1.5.2-rebuild.1.tgz ./vendor/heic-to/heic-to-1.5.2-rebuild.1.tgz
+# Only the two explicitly supported archive names enter the dependency stage.
+COPY vendor/heic-to/heic-to-1.5.2-rebuild.[12].tgz ./vendor/heic-to/
 RUN npm ci
 
 FROM ${NODE_BASE_IMAGE} AS builder

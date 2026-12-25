@@ -3,12 +3,13 @@
 Browser tools for files, images, text, calculations and conversions.
 See [Getting Started](#getting-started) to run the application locally.
 
-The application source version is **v0.10.0 — Observability, Visitor Analytics and Advertising Review**. The catalog includes
-EXIF Viewer / Remover, Image-to-Text, Background Remover, MP4-to-MP3 and
-Currency Converter. The catalog has 45 tools across eight categories, including
-13 converters, with 64 canonical sitemap URLs and 27 advertising-ineligible
-tools. The HEIC Converter uses the rebuilt decoder with its corresponding
-source and recipient materials. See [project status](docs/project-status.md)
+The application source version is **v0.11.0 — Image Conversion and Photo Preparation**.
+This version expands Image Converter, Image Resizer, Image Compressor, HEIC Converter
+and Background Remover with additional formats, sizing and compression controls,
+verified batch downloads and editable cutouts. Processing stays in the browser.
+The catalog has 45 tools across eight categories, including 13 converters, with four
+operational workflows, 64 canonical sitemap URLs and 27 advertising-ineligible
+tools. See [project status](docs/project-status.md#v0110-image-conversion-and-photo-preparation)
 and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 Version 0.10.0 adds privacy-preserving traffic classification and versioned usage measurements. Dashboard and Reporting use the same aggregate definitions. The four workflows remain available, and AdSense stays disabled. It was [published](https://github.com/dailephd/iworkhere.space/releases/tag/v0.10.0) on 2026-12-21. See [observability](docs/OBSERVABILITY.md) and [advertising](docs/ADVERTISING.md).
@@ -284,6 +285,7 @@ Each Vitest run writes JSON and JUnit output under a unique
 - [v0.6.0 catalog architecture checkpoint](docs/reports/V0_6_0_CATALOG_ARCHITECTURE_CHECKPOINT.md) — measured before/after results and follow-ups
 - `docs/ROADMAP.md` — canonical version-level goals, scope, dependencies,
   exclusions, acceptance, and deferred work
+- [Scientific utility plan and methodology references](docs/BIOINFORMATICS.md) — planned v0.20.0–v0.24.0 tools, licensing and privacy requirements
 - `docs/project-status.md` — actual current implementation and exact next action
 - `docs/doc_index.md` — documentation ownership and planning/implementation
   reading paths

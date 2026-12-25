@@ -272,10 +272,24 @@ function prepareComposition(rgba: Uint8ClampedArray, dimension: BackgroundRemova
     if (!(rgba instanceof Uint8ClampedArray)) return failure;
     const source = validateBackgroundRemovalSource(dimension, rgba.length, envelope);
     if (source.kind === "failure") return source;
+    const interpolate = prepareMaskInterpolation(dimension, mask);
+    if (!interpolate) return { kind: "failure", code: "mask-invalid" } as const;
+    return {
+        kind: "composition" as const,
+        applyRow(y: number) {
+            interpolate(y, (x, opacity) => {
+                const i = (y * dimension.width + x) * 4 + 3;
+                rgba[i] = Math.round(rgba[i] * opacity);
+            });
+        },
+    };
+}
+
+function prepareMaskInterpolation(dimension: BackgroundRemovalDimension, mask: BackgroundRemovalMask) {
     if (!Number.isSafeInteger(mask.width) || !Number.isSafeInteger(mask.height) || mask.width < 1 || mask.height < 1
         || mask.width > MODEL_SIDE || mask.height > MODEL_SIDE || !(mask.data instanceof Float32Array)
         || mask.data.length !== mask.width * mask.height || !mask.data.every(validProbability)) {
-        return { kind: "failure", code: "mask-invalid" } as const;
+        return null;
     }
     const { width, height } = dimension;
     const left = new Uint16Array(width);
@@ -287,23 +301,38 @@ function prepareComposition(rgba: Uint8ClampedArray, dimension: BackgroundRemova
         right[x] = Math.min(left[x] + 1, mask.width - 1);
         fraction[x] = sample - left[x];
     }
-    return {
-        kind: "composition" as const,
-        applyRow(y: number) {
+    return (y: number, setOpacity: (x: number, opacity: number) => void) => {
             const sample = samplePosition(y, mask.height, height);
             const top = Math.floor(sample) * mask.width;
             const bottom = Math.min(Math.floor(sample) + 1, mask.height - 1) * mask.width;
             const fractionY = sample - Math.floor(sample);
-            for (let x = 0, i = y * width * 4 + 3; x < width; x++, i += 4) {
+            for (let x = 0; x < width; x++) {
                 const a = mask.data[top + left[x]];
                 const b = mask.data[bottom + left[x]];
                 const upper = a + (mask.data[top + right[x]] - a) * fraction[x];
                 const lower = b + (mask.data[bottom + right[x]] - b) * fraction[x];
                 const opacity = Math.min(1, Math.max(0, upper + (lower - upper) * fractionY));
-                rgba[i] = Math.round(rgba[i] * opacity);
+                setOpacity(x, opacity);
             }
-        },
     };
+}
+
+export async function quantizeBackgroundRemovalMask(mask: BackgroundRemovalMask, dimension: BackgroundRemovalDimension,
+    envelope: BackgroundRemovalEnvelope, signal: AbortSignal) {
+    signal.throwIfAborted();
+    const validated = validateBackgroundRemovalSource(dimension, null, envelope);
+    if (validated.kind === "failure") return validated;
+    const interpolate = prepareMaskInterpolation(dimension, mask);
+    if (!interpolate) return { kind: "failure", code: "mask-invalid" } as const;
+    const output = new Uint8Array(dimension.width * dimension.height);
+    for (let y = 0; y < dimension.height; y++) {
+        if (y % 128 === 0) {
+            if (y !== 0) await yieldBackgroundRemovalTask();
+            signal.throwIfAborted();
+        }
+        interpolate(y, (x, opacity) => { output[y * dimension.width + x] = Math.round(255 * opacity); });
+    }
+    return { kind: "quantized", mask: output } as const;
 }
 
 export function composeBackgroundRemovalAlpha(rgba: Uint8ClampedArray, dimension: BackgroundRemovalDimension,

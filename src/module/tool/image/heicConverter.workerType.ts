@@ -1,5 +1,5 @@
-import { MAX_PIXEL_AREA, validateImageFileDimension, type ImageFileDimension } from "./imageFile";
-import type { HeicConverterTarget } from "./heicConverter";
+import { MAX_PIXEL_AREA, validateImageFileDimension, validateImageFileSize, type ImageFileDimension } from "./imageFile";
+import { isHeicPhotoOptions, type HeicConverterTarget, type HeicPhotoOptions } from "./heicConverter";
 
 export type HeicWorkerError = "unsupported" | "decode-failed" | "source-dimension-limit" |
     "canvas-unavailable" | "encode-failed" | "worker-start-failed" | "worker-runtime-failed" | "worker-response-invalid";
@@ -11,6 +11,43 @@ export interface HeicInspectResponse { id: number; status: "inspected"; sourceWi
 export interface HeicConvertResponse { id: number; status: "converted"; sourceWidth: number; sourceHeight: number; blob: Blob }
 export interface HeicErrorResponse { id: number; status: "error"; category: HeicWorkerError; sourceWidth?: number; sourceHeight?: number }
 export type HeicWorkerResponse = HeicInspectResponse | HeicConvertResponse | HeicErrorResponse;
+
+interface HeicPhotoIdentity { protocol: "heic-photo-r9"; id: number; sourceId: string }
+
+export type HeicPhotoRequest = Readonly<HeicPhotoIdentity & {
+    operation: "convert-photo"; file: File; selection: "decoder-default";
+    expectedWidth: number; expectedHeight: number; options: HeicPhotoOptions;
+}>;
+
+export type HeicPhotoReply = Readonly<HeicPhotoIdentity & (
+    { status: "converted"; selection: "decoder-default"; sourceWidth: number; sourceHeight: number; blob: Blob }
+    | { status: "error"; category: HeicWorkerError }
+)>;
+
+export function isHeicPhotoRequest(value: unknown): value is HeicPhotoRequest {
+    if (!value || typeof value !== "object") return false;
+    const request = value as HeicPhotoRequest;
+    return Object.keys(request).length === 9 && request.protocol === "heic-photo-r9"
+        && Number.isSafeInteger(request.id) && request.id > 0
+        && typeof request.sourceId === "string" && request.sourceId.trim().length > 0
+        && request.operation === "convert-photo" && request.selection === "decoder-default"
+        && request.file instanceof File && !validateImageFileSize(request.file.size)
+        && !validateImageFileDimension({ width: request.expectedWidth, height: request.expectedHeight })
+        && isHeicPhotoOptions(request.options);
+}
+
+export function readHeicPhotoReply(value: unknown, request: HeicPhotoRequest): HeicPhotoReply | null {
+    if (!value || typeof value !== "object") return null;
+    const reply = value as HeicPhotoReply;
+    if (reply.protocol !== request.protocol || reply.id !== request.id || reply.sourceId !== request.sourceId) return null;
+    if (reply.status === "error") {
+        return Object.keys(reply).length === 5 && ERROR_CATEGORY.includes(reply.category) ? reply : null;
+    }
+    if (reply.status !== "converted" || Object.keys(reply).length !== 8 || reply.selection !== request.selection
+        || reply.sourceWidth !== request.expectedWidth || reply.sourceHeight !== request.expectedHeight
+        || !(reply.blob instanceof Blob) || reply.blob.size === 0 || reply.blob.type !== `image/${request.options.target}`) return null;
+    return reply;
+}
 
 const ERROR_CATEGORY: readonly HeicWorkerError[] = ["unsupported", "decode-failed", "source-dimension-limit", "canvas-unavailable", "encode-failed", "worker-start-failed", "worker-runtime-failed", "worker-response-invalid"];
 const ERROR_MESSAGE: Record<HeicWorkerError, string> = {
@@ -82,4 +119,67 @@ export function readHeicResponse(value: unknown, request: HeicWorkerRequest): He
         return { id: request.id, status: "converted", sourceWidth: response.sourceWidth, sourceHeight: response.sourceHeight, blob: response.blob };
     }
     return null;
+}
+
+export interface HeicItem { readonly itemId: string; readonly width: number; readonly height: number; readonly role: "primary" | "alternate" }
+export interface HeicContainerFacts {
+    readonly sourceId: string;
+    readonly items: readonly HeicItem[];
+    readonly primaryItemId: string;
+    readonly capability: "selected-top-level-items";
+}
+interface HeicItemIdentity { readonly protocol: "heic-items-r9"; readonly id: number; readonly sourceId: string }
+export type HeicItemRequest = Readonly<HeicItemIdentity & { file: File } & (
+    { operation: "inspect-items" } |
+    { operation: "convert-item"; itemId: string; expectedWidth: number; expectedHeight: number; options: HeicPhotoOptions }
+)>;
+export type HeicItemReply = Readonly<HeicItemIdentity & (
+    { status: "inspected"; facts: HeicContainerFacts } |
+    { status: "converted"; itemId: string; sourceWidth: number; sourceHeight: number; blob: Blob } |
+    { status: "error"; category: HeicWorkerError }
+)>;
+const isHeicItemToken = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+
+export function isHeicItemRequest(value: unknown): value is HeicItemRequest {
+    if (!value || typeof value !== "object") return false;
+    const request = value as HeicItemRequest;
+    if (request.protocol !== "heic-items-r9" || !Number.isSafeInteger(request.id) || request.id <= 0 ||
+        typeof request.sourceId !== "string" || !request.sourceId.trim() || !(request.file instanceof File) ||
+        validateImageFileSize(request.file.size)) return false;
+    if (request.operation === "inspect-items") return Object.keys(request).length === 5;
+    return request.operation === "convert-item" && Object.keys(request).length === 9 &&
+        isHeicItemToken(request.itemId) &&
+        !validateImageFileDimension({ width: request.expectedWidth, height: request.expectedHeight }) &&
+        isHeicPhotoOptions(request.options);
+}
+
+function isHeicContainerFacts(value: unknown, sourceId: string): value is HeicContainerFacts {
+    if (!value || typeof value !== "object") return false;
+    const facts = value as HeicContainerFacts;
+    if (Object.keys(facts).length !== 4 || facts.sourceId !== sourceId ||
+        facts.capability !== "selected-top-level-items" || !isHeicItemToken(facts.primaryItemId) ||
+        !Array.isArray(facts.items) || facts.items.length < 1 || facts.items.length > 20) return false;
+    const seen = new Set<string>();
+    for (const item of facts.items) {
+        if (!item || typeof item !== "object" || Object.keys(item).length !== 4 ||
+            !isHeicItemToken(item.itemId) || seen.has(item.itemId) ||
+            validateImageFileDimension({ width: item.width, height: item.height }) ||
+            item.role !== (item.itemId === facts.primaryItemId ? "primary" : "alternate")) return false;
+        seen.add(item.itemId);
+    }
+    return seen.has(facts.primaryItemId);
+}
+
+export function readHeicItemReply(value: unknown, request: HeicItemRequest): HeicItemReply | null {
+    if (!value || typeof value !== "object") return null;
+    const reply = value as HeicItemReply;
+    if (reply.protocol !== request.protocol || reply.id !== request.id || reply.sourceId !== request.sourceId) return null;
+    if (reply.status === "error") return Object.keys(reply).length === 5 && ERROR_CATEGORY.includes(reply.category) ? reply : null;
+    if (request.operation === "inspect-items") {
+        return reply.status === "inspected" && Object.keys(reply).length === 5 &&
+            isHeicContainerFacts(reply.facts, request.sourceId) ? reply : null;
+    }
+    return reply.status === "converted" && Object.keys(reply).length === 8 && reply.itemId === request.itemId &&
+        reply.sourceWidth === request.expectedWidth && reply.sourceHeight === request.expectedHeight &&
+        reply.blob instanceof Blob && reply.blob.size > 0 && reply.blob.type === `image/${request.options.target}` ? reply : null;
 }

@@ -1,7 +1,343 @@
 import { readFile, stat } from "node:fs/promises";
+import { crc32, deflateSync } from "node:zlib";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+
+const syntheticSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1 40 20"><rect x="-2" y="-1" width="20" height="20" fill="#f00"/><rect x="18" y="-1" width="20" height="10" fill="#00f"/></svg>';
+const extendedMimes = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", svg: "image/svg+xml", ico: "image/x-icon", bmp: "image/bmp" };
+type ExtendedTestFormat = keyof typeof extendedMimes;
+
+function independentPng(size: number, color: readonly number[]) {
+    const chunk = (type: string, content: Buffer) => {
+        const bytes = Buffer.alloc(content.length + 12);
+        bytes.writeUInt32BE(content.length);
+        bytes.write(type, 4);
+        content.copy(bytes, 8);
+        bytes.writeUInt32BE(crc32(bytes.subarray(4, bytes.length - 4)), bytes.length - 4);
+        return bytes;
+    };
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(size);
+    header.writeUInt32BE(size, 4);
+    header[8] = 8;
+    header[9] = 6;
+    const rows = Buffer.alloc((size * 4 + 1) * size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        rows.set(color, y * (size * 4 + 1) + 1 + x * 4);
+    }
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header),
+        chunk("IDAT", deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]);
+}
+
+function mixedIcon() {
+    const payloads = [independentPng(16, [255, 0, 0, 255]), Buffer.from([40, 0, 0, 0]), independentPng(16, [0, 0, 255, 128])];
+    const header = Buffer.alloc(6 + 16 * payloads.length);
+    header.writeUInt16LE(1, 2);
+    header.writeUInt16LE(payloads.length, 4);
+    let offset = header.length;
+    for (const [index, payload] of payloads.entries()) {
+        const at = 6 + 16 * index;
+        header[at] = header[at + 1] = 16;
+        header.writeUInt32LE(payload.length, at + 8);
+        header.writeUInt32LE(offset, at + 12);
+        offset += payload.length;
+    }
+    return Buffer.concat([header, ...payloads]);
+}
+
+function independentBmp(v4: boolean, topDown = false) {
+    const offset = v4 ? 122 : 54;
+    const bytes = Buffer.alloc(offset + 24);
+    bytes.write("BM");
+    bytes.writeUInt32LE(bytes.length, 2);
+    bytes.writeUInt32LE(offset, 10);
+    bytes.writeUInt32LE(offset - 14, 14);
+    bytes.writeInt32LE(3, 18);
+    bytes.writeInt32LE(topDown ? -2 : 2, 22);
+    bytes.writeUInt16LE(1, 26);
+    bytes.writeUInt16LE(v4 ? 32 : 24, 28);
+    bytes.writeUInt32LE(v4 ? 3 : 0, 30);
+    bytes.writeUInt32LE(24, 34);
+    if (v4) [0xff0000, 0xff00, 0xff, 0xff000000, 0x73524742].forEach((value, i) => bytes.writeUInt32LE(value, 54 + i * 4));
+    const top = v4 ? [0, 0, 255, 128, 0, 255, 0, 255, 255, 0, 0, 0] : [0, 0, 255, 0, 255, 0, 255, 0, 0, 0, 0, 0];
+    const bottom = v4 ? [255, 255, 255, 255, 0, 0, 0, 255, 0, 255, 255, 255] : [255, 255, 255, 0, 0, 0, 0, 255, 255, 0, 0, 0];
+    bytes.set(top, topDown ? offset : offset + 12);
+    bytes.set(bottom, topDown ? offset + 12 : offset);
+    return bytes;
+}
+
+async function syntheticRaster(page: Page, format: "jpeg" | "png" | "webp") {
+    const data = await page.evaluate(async ({ mime }) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 128; canvas.height = 64;
+        const context = canvas.getContext("2d")!;
+        if (mime === "image/jpeg") { context.fillStyle = "white"; context.fillRect(0, 0, 128, 64); }
+        context.fillStyle = "#f00"; context.fillRect(0, 0, 64, 64);
+        context.fillStyle = "#00f"; context.fillRect(64, 0, 64, 32);
+        context.fillStyle = "rgba(255,0,0,.5)"; context.fillRect(80, 48, 16, 16);
+        const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), mime, 0.96));
+        return Array.from(new Uint8Array(await blob.arrayBuffer()));
+    }, { mime: extendedMimes[format] });
+    return Buffer.from(data);
+}
+
+async function inspectDownloaded(page: Page, bytes: Buffer, mime: string, points: [number, number][], rendered?: [number, number]) {
+    return page.evaluate(async ({ data, mime, points, rendered }) => {
+        const blob = new Blob([Uint8Array.from(data)], { type: mime });
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d")!;
+        if (rendered) {
+            [canvas.width, canvas.height] = rendered;
+            const url = URL.createObjectURL(blob);
+            try {
+                const image = new Image();
+                image.src = url;
+                await image.decode();
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            } finally { URL.revokeObjectURL(url); }
+        } else {
+            const bitmap = await createImageBitmap(blob);
+            try {
+                canvas.width = bitmap.width;
+                canvas.height = bitmap.height;
+                context.drawImage(bitmap, 0, 0);
+            } finally { bitmap.close(); }
+        }
+        return { dimensions: [canvas.width, canvas.height],
+            pixels: points.map(([x, y]) => Array.from(context.getImageData(x, y, 1, 1).data)) };
+    }, { data: Array.from(bytes), mime, points, rendered });
+}
+
+const extendedPairs: readonly [ExtendedTestFormat, readonly ExtendedTestFormat[]][] = [
+    ["jpeg", ["svg", "ico", "bmp"]], ["png", ["svg", "ico", "bmp"]], ["webp", ["ico", "bmp"]],
+    ["svg", ["png", "jpeg", "webp", "ico"]], ["ico", ["png", "jpeg", "webp"]], ["bmp", ["jpeg", "png", "webp"]],
+];
+
+for (const [source, targets] of extendedPairs) for (const target of targets) {
+    test("I08a extended " + source + " to " + target + " verifies actual download", async ({ page }, testInfo) => {
+        const workers: string[] = [];
+        page.on("worker", worker => workers.push(worker.url()));
+        await page.goto("/tool/image-converter");
+        await page.getByRole("button", { name: "Extended formats", exact: true }).focus();
+        await page.keyboard.press("Enter");
+        const bytes = source === "svg" ? Buffer.from(syntheticSvg) : source === "ico" ? mixedIcon() :
+            source === "bmp" ? independentBmp(true, true) : await syntheticRaster(page, source);
+        await page.getByLabel("Extended image file").setInputFiles({ name: "synthetic." + source, mimeType: extendedMimes[source], buffer: bytes });
+        if (source === "ico") {
+            await expect(page.getByText("1 unsupported ICO frame(s) excluded.")).toBeVisible();
+            await expect(page.getByLabel("Output format")).toBeDisabled();
+            await page.getByLabel("ICO frame").selectOption("ico-frame-2");
+        }
+        const output = page.getByLabel("Output format");
+        await expect(output).toBeEnabled();
+        await expect(output.locator("option[value=avif]")).toHaveCount(source === "jpeg" || source === "png" || source === "webp" ? 1 : 0);
+        await output.selectOption(target);
+        await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
+        expect(workers).toEqual([]);
+        if (source === "svg" && target !== "ico") {
+            await page.getByLabel("Output width").fill("80");
+            await page.getByLabel("Output height").fill("80");
+        }
+        if (target === "ico") {
+            for (const size of [48, 64, 128]) await page.getByRole("checkbox", { name: size + " px", exact: true }).uncheck();
+        }
+        if (target === "bmp" && source !== "jpeg") await page.getByLabel("BMP layout").selectOption("rgba32");
+        await convert(page);
+        const link = page.getByRole("link", { name: "Download converted image", exact: true });
+        const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+        const emitted = await readFile((await download.path())!);
+        const extension = target === "jpeg" ? "jpg" : target;
+        expect(download.suggestedFilename()).toBe("synthetic" + (source === "ico" ? "-frame-3" : "") + "-converted." + extension);
+        const facts: Record<string, unknown> = { emitted: emitted.length };
+        if (target === "ico") {
+            expect(emitted.readUInt16LE(2)).toBe(1);
+            expect(emitted.readUInt16LE(4)).toBe(3);
+            const reference = source === "jpeg" || source === "webp"
+                ? await inspectDownloaded(page, bytes, extendedMimes[source], [[32, 12], [96, 12]]) : undefined;
+            let cursor = 54;
+            const frames = [];
+            for (const [index, side] of [16, 32, 256].entries()) {
+                const at = 6 + index * 16;
+                expect(emitted[at]).toBe(side === 256 ? 0 : side);
+                expect(emitted[at + 1]).toBe(emitted[at]);
+                expect(emitted.readUInt32LE(at + 12)).toBe(cursor);
+                const length = emitted.readUInt32LE(at + 8);
+                const rendered = await inspectDownloaded(page, emitted.subarray(cursor, cursor + length), "image/png",
+                    [[side / 4, Math.floor(side / 3)], [side * 3 / 4, Math.floor(side / 3)], [side / 2, 0],
+                        [side / 2 - 1, side / 2 - 1], [side / 2, side / 2 - 1]]);
+                expect(rendered.dimensions).toEqual([side, side]);
+                if (source === "svg" || source === "png") {
+                    expect(rendered.pixels[0]).toEqual([255, 0, 0, 255]);
+                    expect(rendered.pixels[1]).toEqual([0, 0, 255, 255]);
+                } else {
+                    // These fixtures are encoded to JPEG or WebP before ICO processing.
+                    const [[r, g1, b1, a1], [r2, g2, b, a2]] = rendered.pixels;
+                    expect(r - Math.max(g1, b1)).toBeGreaterThan(200);
+                    expect(b - Math.max(r2, g2)).toBeGreaterThan(200);
+                    expect([a1, a2]).toEqual([255, 255]);
+                    for (let i = 0; i < 2; i++) for (let channel = 0; channel < 3; channel++) {
+                        expect(Math.abs(rendered.pixels[i][channel] - reference!.pixels[i][channel])).toBeLessThanOrEqual(4);
+                    }
+                }
+                expect(rendered.pixels[2][3]).toBe(0);
+                if (source === "svg") expect(rendered.pixels.slice(3)).toEqual([[255, 0, 0, 255], [0, 0, 255, 255]]);
+                frames.push({ side, length, ...rendered });
+                cursor += length;
+            }
+            expect(cursor).toBe(emitted.length);
+            facts.frames = frames;
+        } else if (target === "bmp") {
+            expect(emitted.toString("ascii", 0, 2)).toBe("BM");
+            expect(emitted.readUInt32LE(2)).toBe(emitted.length);
+            const depth = source === "jpeg" ? 24 : 32;
+            const offset = emitted.readUInt32LE(10);
+            expect([emitted.readInt32LE(18), emitted.readInt32LE(22), emitted.readUInt16LE(28)]).toEqual([128, 64, depth]);
+            const half = offset + (63 - 55) * (128 * depth / 8) + 85 * depth / 8;
+            if (depth === 32) {
+                expect(emitted.readUInt32LE(14)).toBe(108);
+                expect([54, 58, 62, 66, 70].map(at => emitted.readUInt32LE(at))).toEqual([0xff0000, 0xff00, 0xff, 0xff000000, 0x73524742]);
+                expect(emitted[half + 3]).toBe(128);
+            }
+            const actual = await inspectDownloaded(page, emitted, "image/bmp", [[10, 10], [100, 10], [85, 55]]);
+            expect(actual.dimensions).toEqual([128, 64]);
+            expect(actual.pixels[0][0]).toBeGreaterThan(220);
+            expect(actual.pixels[1][2]).toBeGreaterThan(220);
+            if (depth === 32) expect(actual.pixels[2][3]).toBe(128);
+            facts.pixels = actual.pixels;
+        } else if (target === "svg") {
+            const markup = emitted.toString("utf8");
+            expect(markup).toMatch(/viewBox="0 0 128 64"/);
+            expect(markup).not.toMatch(/<image|data:|href=/);
+            const paths = [...markup.matchAll(/<path\b/g)].length;
+            expect(paths).toBeGreaterThan(0);
+            expect(workers.length).toBeGreaterThan(0);
+            const points: [number, number][] = [];
+            for (let y = 2; y < 62; y++) for (let x = 2; x < 126; x++) points.push([x, y]);
+            const actual = await inspectDownloaded(page, emitted, "image/svg+xml", points, [128, 64]);
+            let interior = 0, correct = 0, background = 0, clear = 0;
+            for (const [index, [x, y]] of points.entries()) {
+                const [r, g, b, alpha] = actual.pixels[index];
+                if (x < 62) { interior++; if (r > g + 60 && r > b + 60 && alpha > 220) correct++; }
+                if (x >= 66 && y < 30) { interior++; if (b > r + 60 && b > g + 60 && alpha > 220) correct++; }
+                // Exclude the two-pixel band around the intentional partial-alpha rectangle.
+                if (source === "png" && x >= 66 && y >= 34 && !(x >= 78 && x < 98 && y >= 46)) {
+                    background++;
+                    if (alpha <= 16) clear++;
+                }
+            }
+            expect(correct / interior).toBeGreaterThanOrEqual(0.95);
+            if (source === "png") expect(clear / background).toBeGreaterThanOrEqual(0.95);
+            Object.assign(facts, { paths, interior, correct, background, clear, workers });
+        } else {
+            if (target === "jpeg") expect(emitted.subarray(0, 2)).toEqual(Buffer.from([255, 216]));
+            if (target === "png") expect(emitted.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+            if (target === "webp") expect(emitted.toString("ascii", 8, 12)).toBe("WEBP");
+            const dims = source === "svg" ? [80, 80] : source === "ico" ? [16, 16] : [3, 2];
+            const points: [number, number][] = source === "svg" ? [[10, 30], [60, 30], [60, 65], [10, 5]] :
+                source === "ico" ? [[8, 8]] : [[0, 0], [1, 0], [2, 0]];
+            const actual = await inspectDownloaded(page, emitted, extendedMimes[target], points);
+            expect(actual.dimensions).toEqual(dims);
+            if (source === "svg") {
+                expect(actual.pixels[0][0]).toBeGreaterThan(220);
+                expect(actual.pixels[1][2]).toBeGreaterThan(220);
+                if (target === "jpeg") expect(actual.pixels[3].slice(0, 3).every(channel => channel > 235)).toBe(true);
+                else expect(actual.pixels.slice(2).map(pixel => pixel[3])).toEqual([0, 0]);
+            }
+            if (source === "ico") {
+                expect(actual.pixels[0][2]).toBeGreaterThan(220);
+                expect(actual.pixels[0][3]).toBe(target === "jpeg" ? 255 : 128);
+            }
+            if (source === "bmp" && target !== "jpeg") expect(actual.pixels.map(pixel => pixel[3])).toEqual([128, 255, 0]);
+            Object.assign(facts, actual);
+        }
+        testInfo.annotations.push({ type: "independent-download-facts", description: JSON.stringify(facts) });
+    });
+}
+
+test("I08a extended setting and mode changes revoke URLs and reject external SVG references", async ({ page }) => {
+    const unexpected: string[] = [];
+    page.on("request", request => { if (request.url().includes("r7-resource.invalid")) unexpected.push(request.url()); });
+    await page.addInitScript(() => {
+        const revoke = URL.revokeObjectURL.bind(URL);
+        const tracked = Object.assign(window, { r7Revoked: [] as string[] });
+        URL.revokeObjectURL = value => { tracked.r7Revoked.push(value); revoke(value); };
+    });
+    await page.goto("/tool/image-converter");
+    await page.getByRole("button", { name: "Extended formats", exact: true }).click();
+    const picker = page.getByLabel("Extended image file");
+    await picker.setInputFiles({ name: "bounded.svg", mimeType: "image/svg+xml",
+        buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><image href="https://r7-resource.invalid/a.png"/></svg>') });
+    await expect(page.getByRole("alert").filter({ hasText: "This source could not be opened" })).toBeVisible();
+    expect(unexpected).toEqual([]);
+    await picker.setInputFiles({ name: "local.svg", mimeType: "image/svg+xml", buffer: Buffer.from(syntheticSvg) });
+    await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
+    await page.getByLabel("Output width").fill("80");
+    await page.getByLabel("Output height").fill("40");
+    await convert(page);
+    const link = page.getByRole("link", { name: "Download converted image", exact: true });
+    await expectFixedFooterKeepsActionsReachable(page, [link]);
+    const href = await link.getAttribute("href");
+    await page.getByLabel("Output width").fill("81");
+    await expect(link).toHaveCount(0);
+    const revoked = await page.evaluate(() => (window as typeof window & { r7Revoked?: string[] }).r7Revoked ?? []);
+    expect(revoked.filter(value => value === href)).toHaveLength(1);
+    await page.getByRole("button", { name: "Basic conversion", exact: true }).click();
+    await expect(page.getByLabel("Choose image")).toBeVisible();
+});
+
+test("I08a extended cancel terminates its actual trace worker and allows a fresh conversion", async ({ page }, testInfo) => {
+    await page.addInitScript(() => {
+        const NativeWorker = window.Worker;
+        const traced = Object.assign(window, { r7Started: 0, r7Stopped: 0 });
+        window.Worker = class extends NativeWorker {
+            constructor(url: string | URL, options?: WorkerOptions) {
+                super(url, options);
+                traced.r7Started++;
+            }
+            terminate() {
+                traced.r7Stopped++;
+                super.terminate();
+            }
+        };
+    });
+    await page.goto("/tool/image-converter");
+    await page.getByRole("button", { name: "Extended formats", exact: true }).click();
+    const random = await page.evaluate(async () => {
+        const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
+        const context = canvas.getContext("2d")!;
+        const noise = context.createImageData(512, 512);
+        let state = 91873313;
+        for (let i = 0; i < noise.data.length; i += 4) {
+            state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+            noise.data[i] = state & 255; noise.data[i + 1] = state >>> 8 & 255; noise.data[i + 2] = state >>> 16 & 255; noise.data[i + 3] = 255;
+        }
+        context.putImageData(noise, 0, 0);
+        const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), "image/png"));
+        return Array.from(new Uint8Array(await blob.arrayBuffer()));
+    });
+    const picker = page.getByLabel("Extended image file");
+    await picker.setInputFiles({ name: "seeded.png", mimeType: "image/png", buffer: Buffer.from(random) });
+    await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
+    await page.getByLabel("Output format").selectOption("svg");
+    await page.getByLabel("Color count").fill("64");
+    const bootstrap = page.waitForEvent("worker");
+    await page.getByRole("button", { name: "Convert image", exact: true }).click();
+    const worker = await bootstrap;
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(page.getByText("Conversion cancelled.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download converted image", exact: true })).toHaveCount(0);
+    const counters = await page.evaluate(() => {
+        const traced = window as typeof window & { r7Started?: number; r7Stopped?: number };
+        return [traced.r7Started, traced.r7Stopped];
+    });
+    expect(counters).toEqual([1, 1]);
+    await picker.setInputFiles({ name: "fresh.png", mimeType: "image/png", buffer: await syntheticRaster(page, "png") });
+    await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
+    await page.getByLabel("Output format").selectOption("svg");
+    await convert(page);
+    testInfo.annotations.push({ type: "trace-cancellation", description: JSON.stringify({ counters, worker: worker.url() }) });
+});
 
 /** The ordinary-flow footer follows the content and leaves natural scrolling and processed actions intact. */
 async function expectFixedFooterKeepsActionsReachable(page: Page, actions: Locator[]) {
@@ -295,4 +631,183 @@ test("file information stays outside URL, storage and application network reques
     expect(storageAfter).toEqual({ ...storageBefore, local: { ...storageBefore.local, analytic_event_count: JSON.stringify(expectedCounter) } });
     expect(JSON.stringify(storageAfter)).not.toContain(marker);
     await testInfo.attach("privacy", { body: JSON.stringify({ url: page.url(), requests, noUpload: true, onlyMetadataFreeEventCounterChanged: true }), contentType: "application/json" });
+});
+
+// Synthetic 64×32 quadrants encoded independently by sharp 0.35.5/libheif 1.23.5.
+// Top-left red/255, top-right green/128, bottom-left blue/0, bottom-right white/255.
+const independentAvif = Buffer.from("AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAAXBtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAADRpbG9jAAAAAERAAAIAAQAAAAABlAABAAAAAAAAAE8AAgAAAAAB4wABAAAAAAAAACcAAAA4aWluZgAAAAAAAgAAABVpbmZlAgAAAAABAABhdjAxAAAAABVpbmZlAgAAAAACAABhdjAxAAAAAA5waXRtAAAAAAABAAAAr2lwcnAAAACKaXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAEAAAAAgAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQAcAAAAAA5waXhpAAAAAAEIAAAAOGF1eEMAAAAAdXJuOm1wZWc6bXBlZ0I6Y2ljcDpzeXN0ZW1zOmF1eGlsaWFyeTphbHBoYQAAAAAdaXBtYQAAAAAAAAACAAEDgQIDAAIEhAIFhgAAABppcmVmAAAAAAAAAA5hdXhsAAIAAQABAAAAfm1kYXQSAAoJOBU/+0gIaDSAMkARAiNSgADyAADuIS4sJ98YNCKOsmNOS8mpbmP+51/rjuYa3pYts6TfoXm1ZKinLEA1zVDYmxLTMvJEDiFDkjLAEgAKBhgVP/sKgDIbEMAAAQDpRjkan9IMTn2hTU6tPQ4f7eCLlN8o", "base64");
+
+for (const format of ["jpeg", "png", "webp"] as const) {
+    test("I08b AVIF to " + format + " uses verified native decode", async ({ page }, info) => {
+        const wasm: string[] = [];
+        page.on("request", request => { if (request.url().includes("avif_enc")) wasm.push(request.url()); });
+        await page.goto("/tool/image-converter");
+        await expect(page.getByLabel("Choose image")).not.toHaveAttribute("accept", /avif/);
+        await page.getByRole("button", { name: "Extended formats", exact: true }).click();
+        const picker = page.getByLabel("Extended image file");
+        await picker.setInputFiles({ name: "misleading.png", mimeType: "image/png", buffer: independentAvif });
+        const select = page.getByLabel("Output format");
+        await expect(select).toHaveValue("png");
+        await expect(select.locator("option")).toHaveText(["PNG", "JPEG", "WebP"]);
+        const preview = page.getByRole("img", { name: "Selected extended source preview" });
+        await expect(preview).toBeVisible();
+        await expect.poll(() => preview.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([64, 32]);
+        await select.selectOption(format);
+        await convert(page);
+        const link = page.getByRole("link", { name: "Download converted image", exact: true });
+        const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+        expect(download.suggestedFilename()).toBe("misleading-converted." + (format === "jpeg" ? "jpg" : format));
+        const bytes = await readFile((await download.path())!);
+        const actual = await inspectDownloaded(page, bytes, extendedMimes[format], [[16, 8], [48, 8], [16, 24], [48, 24]]);
+        expect(actual.dimensions).toEqual([64, 32]);
+        expect(actual.pixels[0][0]).toBeGreaterThanOrEqual(247);
+        if (format === "jpeg") {
+            expect(actual.pixels[2].slice(0, 3).every(channel => channel >= 247)).toBe(true);
+            expect(actual.pixels.map(pixel => pixel[3])).toEqual([255, 255, 255, 255]);
+            await page.getByLabel("Opaque background").fill("#663399");
+            await expect(link).toHaveCount(0);
+            await convert(page);
+            const [chosen] = await Promise.all([page.waitForEvent("download"), link.click()]);
+            const custom = await inspectDownloaded(page, await readFile((await chosen.path())!), "image/jpeg", [[16, 24]]);
+            custom.pixels[0].slice(0, 3).forEach((channel, i) => expect(Math.abs(channel - [102, 51, 153][i])).toBeLessThanOrEqual(8));
+        } else {
+            expect(Math.abs(actual.pixels[1][3] - 128)).toBeLessThanOrEqual(2);
+            expect(actual.pixels[2][3]).toBe(0);
+        }
+        expect(wasm).toEqual([]);
+        info.annotations.push({ type: "avif-readback", description: JSON.stringify({ bytes: bytes.length, ...actual }) });
+    });
+
+    test("I08b " + format + " to AVIF loads the pinned encoder only during conversion", async ({ page }, info) => {
+        const requests: string[] = [];
+        const privateDataRequests: string[] = [];
+        page.on("request", request => {
+            requests.push(request.url());
+            if (request.postData()?.includes("local-only-fixture")) privateDataRequests.push(request.url());
+        });
+        await page.goto("/tool/image-converter");
+        const route = page.url();
+        await page.getByRole("button", { name: "Extended formats", exact: true }).click();
+        const picker = page.getByLabel("Extended image file");
+        await picker.setInputFiles({ name: "local-only-fixture.bmp", mimeType: "image/bmp", buffer: await syntheticRaster(page, format) });
+        await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
+        const select = page.getByLabel("Output format");
+        await expect(select.locator("option").last()).toHaveText("AVIF");
+        expect(requests.filter(url => url.includes("avif_enc"))).toEqual([]);
+        await select.selectOption("avif");
+        await expect(page.getByLabel("Quality")).toHaveValue("90");
+        await expect(page.getByLabel("Opaque background")).toHaveCount(0);
+        const wasmResponse = page.waitForResponse(response => /\/avif_enc\.[\w.-]+\.wasm$/.test(response.url()));
+        const worker = page.waitForEvent("worker");
+        await convert(page);
+        const response = await wasmResponse;
+        expect(response.ok()).toBe(true);
+        expect(new URL(response.url()).origin).toBe(new URL(page.url()).origin);
+        const runningWorker = await worker;
+        expect(new URL(runningWorker.url()).origin).toBe(new URL(page.url()).origin);
+        const link = page.getByRole("link", { name: "Download converted image", exact: true });
+        const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+        expect(download.suggestedFilename()).toBe("local-only-fixture-converted.avif");
+        const bytes = await readFile((await download.path())!);
+        expect(bytes.toString("ascii", 4, 12)).toBe("ftypavif");
+        const actual = await inspectDownloaded(page, bytes, "image/avif", [[20, 20], [100, 16], [88, 56], [114, 50]]);
+        expect(actual.dimensions).toEqual([128, 64]);
+        expect(actual.pixels[0][0]).toBeGreaterThanOrEqual(243);
+        expect(actual.pixels[1][2]).toBeGreaterThanOrEqual(243);
+        if (format === "jpeg") expect(actual.pixels[3][3]).toBe(255);
+        else {
+            expect(Math.abs(actual.pixels[2][3] - 128)).toBeLessThanOrEqual(3);
+            expect(actual.pixels[3][3]).toBe(0);
+        }
+        await page.getByLabel("Quality").fill("100");
+        await expect(link).toHaveCount(0);
+        if (format === "png") await convert(page);
+        expect(requests.some(url => url.includes("local-only-fixture") || /avif_enc_mt|avif_dec/.test(url))).toBe(false);
+        expect(privateDataRequests).toEqual([]);
+        expect(page.url()).toBe(route);
+        expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain("local-only-fixture");
+        info.annotations.push({ type: "avif-readback", description: JSON.stringify({ bytes: bytes.length, ...actual, asset: new URL(response.url()).pathname }) });
+    });
+}
+
+test("I08b refuses AVIF sequence, transforms and unqualified item types", async ({ page }) => {
+    await page.goto("/tool/image-converter");
+    await page.getByRole("button", { name: "Extended formats", exact: true }).click();
+    for (const [find, replace] of [["mif1", "avis"], ["pixi", "irot"], ["pixi", "imir"], ["auxl", "thmb"]]) {
+        const bytes = Buffer.from(independentAvif);
+        bytes.write(replace, bytes.indexOf(find));
+        await page.getByLabel("Extended image file").setInputFiles({ name: find + ".avif", mimeType: "image/avif", buffer: bytes });
+        await expect(page.getByRole("main").getByRole("alert")).toContainText("supported still image");
+        await expect(page.getByRole("img", { name: "Selected extended source preview" })).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Download converted image" })).toHaveCount(0);
+    }
+});
+
+test("I08b cancels the active AVIF worker and releases URLs on reset and exit", async ({ page }, info) => {
+    await instrumentUrls(page);
+    await page.addInitScript(() => {
+        const NativeWorker = window.Worker;
+        const state = Object.assign(window, { avifStarted: 0, avifStopped: 0 });
+        window.Worker = class extends NativeWorker {
+            constructor(url: string | URL, options?: WorkerOptions) {
+                super(url, options);
+                state.avifStarted++;
+            }
+            terminate() {
+                state.avifStopped++;
+                super.terminate();
+            }
+        };
+    });
+    await page.goto("/tool/image-converter");
+    await page.getByRole("button", { name: "Extended formats", exact: true }).click();
+    const picker = page.getByLabel("Extended image file");
+    const input = await syntheticRaster(page, "png");
+    const large = Buffer.from(await page.evaluate(async () => {
+        const canvas = new OffscreenCanvas(1024, 512);
+        const ctx = canvas.getContext("2d")!;
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        let state = 79297715;
+        for (let at = 0; at < image.data.length; at += 4) {
+            state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+            image.data.set([state & 255, (state >>> 8) & 255, (state >>> 16) & 255, 255], at);
+        }
+        ctx.putImageData(image, 0, 0);
+        return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
+    }));
+    const select = page.getByLabel("Output format");
+    await picker.setInputFiles({ name: "cancel-fixture.png", mimeType: "image/png", buffer: large });
+    await select.selectOption("avif");
+    const workerStarted = page.waitForEvent("worker");
+    await page.getByRole("button", { name: "Convert image", exact: true }).click();
+    await workerStarted;
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(page.getByText("Conversion cancelled.", { exact: true })).toBeVisible();
+    const link = page.getByRole("link", { name: "Download converted image", exact: true });
+    await expect(link).toHaveCount(0);
+    const counts = async () => page.evaluate(() => {
+        const observed = window as typeof window & { avifStarted: number; avifStopped: number };
+        return [observed.avifStarted, observed.avifStopped];
+    });
+    expect(await counts()).toEqual([1, 1]);
+    await picker.setInputFiles({ name: "fresh.png", mimeType: "image/png", buffer: input });
+    await select.selectOption("avif");
+    await convert(page);
+    expect(await counts()).toEqual([2, 2]);
+    const first = await link.getAttribute("href");
+    await expectFixedFooterKeepsActionsReachable(page, [link]);
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(link).toHaveCount(0);
+    expect((await urls(page)).revoked).toContain(first);
+    await picker.setInputFiles({ name: "retry.png", mimeType: "image/png", buffer: input });
+    await select.selectOption("avif");
+    await convert(page);
+    const second = await link.getAttribute("href");
+    await page.getByRole("button", { name: "Basic conversion", exact: true }).click();
+    await expect(link).toHaveCount(0);
+    const released = await urls(page);
+    expect(released.revoked).toContain(second);
+    expect(released.revoked.slice().sort()).toEqual(released.created.slice().sort());
+    expect(await counts()).toEqual([3, 3]);
+    info.annotations.push({ type: "avif-lifecycle", description: "Three workers terminated, cancelled generation produced no result, reset and exit revoked prior downloads." });
 });

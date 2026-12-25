@@ -403,8 +403,14 @@ test("all 64 canonical routes load with landmarks, no overflow and unobstructed 
                     const r = control.getBoundingClientRect();
                     if (r.width < 2 || r.height < 2 || r.top < 80 || r.bottom > innerHeight || getComputedStyle(control).visibility === "hidden") continue;
                     if ((control as HTMLInputElement).type === "file" || (control as HTMLInputElement).type === "hidden") continue;
-                    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-                    if (hit && !control.contains(hit) && !hit.contains(control) && !hit.closest("label")) blocked.push(`${control.tagName}:${(control.textContent ?? "").slice(0, 24)} under ${hit.tagName}.${String(hit.className).slice(0, 24)}`);
+                    // A wrapped inline link has a bounding box whose center can fall between its fragments.
+                    const hits = Array.from(control.getClientRects(), rect =>
+                        document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2),
+                    );
+                    if (!hits.some(hit => hit && (control.contains(hit) || hit.contains(control) || hit.closest("label")))) {
+                        const coveringElements = hits.map(hit => hit?.tagName ?? "no hit").join(", ");
+                        blocked.push(`${control.tagName}:${(control.textContent ?? "").slice(0, 24)} under ${coveringElements}`);
+                    }
                 }
                 return { header: !!document.querySelector("header[data-site-header]"), main: !!document.querySelector("main#main-content"), footer: !!document.querySelector("footer"), h1: document.querySelectorAll("main h1").length, overflow: document.documentElement.scrollWidth - innerWidth, blocked };
             });

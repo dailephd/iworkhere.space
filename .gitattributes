@@ -1,4 +1,9 @@
 # Preserve pinned runtime/notice byte identities on Windows checkouts.
+package.json -text
+package-lock.json -text
+THIRD_PARTY_NOTICES.md -text
+script/distributionMaterials.json -text
+script/candidateDistributionMaterials.json -text
 script/qpdf/build.sh text eol=lf
 public/vendor/pdfjs/6.4.299/pdf.worker.mjs -text
 public/vendor/pdfjs/6.4.299/standard_fonts/* binary

@@ -87,6 +87,26 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
+it("uses the same capacity slot and releases it before delivering an editable terminal", async () => {
+    const onPhase = vi.fn();
+    const operation = client.startBackgroundRemovalEditable(selection(), "local-1", onPhase);
+    expect(client.getBackgroundRemovalCapacity()).toBe("active");
+    await expect(client.startBackgroundRemoval(selection(), vi.fn()).result).resolves.toMatchObject({ code: "busy" });
+    await vi.advanceTimersByTimeAsync(0);
+    const worker = workerList[0];
+    worker.phases(3);
+    worker.emit({ type: "phase", phase: "mask" });
+    const sourceRgba = Uint8ClampedArray.of(9, 7, 5, 128);
+    const baseMask = Uint8Array.of(64);
+    worker.emit({ type: "editable-result", id: worker.id + 1, sourceId: "local-1", width: 1, height: 1, sourceRgba, baseMask, cleanupAttested: true });
+    expect(spies.terminated).not.toHaveBeenCalled();
+    worker.emit({ type: "editable-result", sourceId: "local-1", width: 1, height: 1, sourceRgba, baseMask, cleanupAttested: true });
+    await expect(operation.result).resolves.toEqual({ kind: "editable", sourceId: "local-1", dimension: { width: 1, height: 1 }, sourceRgba, baseMask });
+    expect(client.getBackgroundRemovalCapacity()).toBe("available");
+    expect(spies.terminated).toHaveBeenCalledOnce();
+    expect(onPhase.mock.calls.flat()).toEqual(["decode", "initialize", "infer", "mask"]);
+});
+
 async function begin(count = 0) {
     const watcher = vi.fn();
     const operation = client.startBackgroundRemoval(selection(), watcher);
@@ -187,7 +207,7 @@ describe("document worker capacity and monotonic deadline", () => {
         expect(spies.created).not.toHaveBeenCalled();
         const { operation, worker, watcher } = await begin(4);
         expect(spies.created).toHaveBeenCalledExactlyOnceWith(
-            "/vendor/background-removal-worker/0.9.0/worker.mjs", { type: "module" });
+            "/vendor/background-removal-worker/0.11.0/worker.mjs", { type: "module" });
         expect(spies.sent).toHaveBeenCalledOnce();
         worker.finish();
         expect(await operation.result).toMatchObject({ kind: "png" });

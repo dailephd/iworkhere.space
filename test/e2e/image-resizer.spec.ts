@@ -1,8 +1,251 @@
 import { readFile } from "node:fs/promises";
+import { crc32, deflateSync } from "node:zlib";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 import { waitForFileInput } from "./support/hydration";
+
+function resizerPng(width: number, height: number, translucent = false, animation = false): Buffer {
+    const chunk = (type: string, payload: Buffer) => {
+        const body = Buffer.concat([Buffer.from(type), payload]);
+        const size = Buffer.alloc(4), crc = Buffer.alloc(4);
+        size.writeUInt32BE(payload.length);
+        crc.writeUInt32BE(crc32(body));
+        return Buffer.concat([size, body, crc]);
+    };
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(width, 0);
+    header.writeUInt32BE(height, 4);
+    header[8] = 8; header[9] = 6;
+    const stride = width * 4 + 1;
+    const scanlines = Buffer.alloc(height * stride);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const at = y * stride + 1 + x * 4;
+            const color = x < width / 4 ? 0 : x < width * 3 / 4 ? 1 : 2;
+            scanlines[at + color] = 255;
+            scanlines[at + 3] = translucent && x < width / 4 ? 0 : 255;
+        }
+    }
+    const data = deflateSync(scanlines);
+    const animationControl = Buffer.alloc(8);
+    animationControl.writeUInt32BE(2);
+    const frame = Buffer.alloc(26);
+    frame.writeUInt32BE(width, 4); frame.writeUInt32BE(height, 8); frame.writeUInt16BE(1, 20); frame.writeUInt16BE(10, 22);
+    const second = Buffer.from(frame); second.writeUInt32BE(1);
+    return Buffer.concat([Buffer.of(137, 80, 78, 71, 13, 10, 26, 10), chunk("IHDR", header),
+        ...(animation ? [chunk("acTL", animationControl), chunk("fcTL", frame)] : []), chunk("IDAT", data),
+        ...(animation ? [chunk("fcTL", second), chunk("fdAT", Buffer.concat([Buffer.of(0, 0, 0, 2), data]))] : []), chunk("IEND", Buffer.alloc(0))]);
+}
+
+async function advancedInput(page: Page, width: number, height: number, alpha = false, animation = false) {
+    await page.goto("/tool/image-resizer");
+    const input = page.getByLabel("Choose image", { exact: true });
+    await waitForFileInput(page, input);
+    await input.setInputFiles({ name: "r5-local-private.png", mimeType: "image/jpeg", buffer: resizerPng(width, height, alpha, animation) });
+    await expect(page.getByText("Source: " + width + " × " + height + " px")).toBeVisible();
+    await page.getByRole("button", { name: "Advanced resize", exact: true }).press("Enter");
+}
+
+async function box(page: Page, mode: string, width: number, height: number) {
+    await page.getByLabel("Resize mode").selectOption(mode);
+    await page.getByLabel("Width", { exact: true }).fill(String(width));
+    await page.getByLabel("Height", { exact: true }).fill(String(height));
+}
+
+async function blobDownload(page: Page, action: Locator) {
+    const pending = page.waitForEvent("download");
+    await action.click();
+    const download = await pending;
+    const target = await download.path();
+    return { name: download.suggestedFilename(), bytes: await readFile(target) };
+}
+
+async function readVariant(page: Page, bytes: Buffer, positions: [number, number][]) {
+    return page.evaluate(async ({ encoded, positions }) => {
+        const data = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([data], { type: "image/png" }));
+        const image = new Image();
+        try {
+            image.src = url;
+            await image.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            const ctx = canvas.getContext("2d")!;
+            ctx.drawImage(image, 0, 0);
+            return { width: canvas.width, height: canvas.height,
+                pixels: positions.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data]) };
+        } finally { URL.revokeObjectURL(url); }
+    }, { encoded: bytes.toString("base64"), positions });
+}
+
+function independentZip(bytes: Buffer) {
+    const end = bytes.length - 22;
+    expect(bytes.readUInt32LE(end)).toBe(0x06054b50);
+    const count = bytes.readUInt16LE(end + 10);
+    let central = bytes.readUInt32LE(end + 16);
+    const localEnd = central;
+    let local = 0;
+    const members = [];
+    for (let i = 0; i < count; i++) {
+        expect(bytes.readUInt32LE(central)).toBe(0x02014b50);
+        expect(bytes.readUInt32LE(local)).toBe(0x04034b50);
+        expect(bytes.readUInt32LE(central + 42)).toBe(local);
+        expect(bytes.readUInt16LE(central + 10)).toBe(0);
+        const nameBytes = bytes.readUInt16LE(central + 28);
+        const name = bytes.toString("utf8", central + 46, central + 46 + nameBytes);
+        expect(bytes.toString("utf8", local + 30, local + 30 + nameBytes)).toBe(name);
+        const size = bytes.readUInt32LE(central + 24);
+        const start = local + 30 + nameBytes;
+        const body = bytes.subarray(start, start + size);
+        expect(crc32(body)).toBe(bytes.readUInt32LE(central + 16));
+        members.push({ name, bytes: body });
+        central += 46 + nameBytes;
+        local = start + size;
+    }
+    expect(central).toBe(end);
+    expect(local).toBe(localEnd);
+    return members;
+}
+
+test("I09-T01/T03 advanced PNG geometry and verified ordered ZIP match individual downloads", async ({ page }) => {
+    const red = [255, 0, 0, 255], green = [0, 255, 0, 255], blue = [0, 0, 255, 255];
+    await advancedInput(page, 400, 200);
+    for (let index = 0; index < 3; index++) {
+        if (index) await page.getByRole("button", { name: "Add variant" }).click();
+        await box(page, "crop", 100, 100);
+        await page.getByLabel("Focal X (%)", { exact: true }).fill(String([50, 0, 100][index]));
+    }
+    await expect(page.getByText("Planned output: 100 × 100 px")).toBeVisible();
+    await expect(page.getByText(/Source crop: 200 × 200 px/)).toBeVisible();
+    await page.getByRole("button", { name: "Create variants" }).press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "3 of 3 variants ready" })).toBeVisible();
+    const expected = [[green, green], [red, green], [green, blue]];
+    const individual = [];
+    for (let i = 0; i < 3; i++) {
+        const action = page.getByRole("link", { name: "Download variant " + (i + 1), exact: true });
+        const download = await blobDownload(page, action);
+        expect(download.name).toBe("r5-local-private-100x100" + (i ? "-" + (i + 1) : "") + ".png");
+        expect(await readVariant(page, download.bytes, [[10, 50], [90, 50]])).toEqual({ width: 100, height: 100, pixels: expected[i] });
+        individual.push(download);
+    }
+    const zip = await blobDownload(page, page.getByRole("button", { name: "Download ZIP", exact: true }));
+    expect(zip.name).toBe("r5-local-private-variants.zip");
+    expect(independentZip(zip.bytes)).toEqual(individual);
+    await expect(page.getByRole("img", { name: "Selected resized variant preview" })).toBeVisible();
+    await expectFixedFooterKeepsActionsReachable(page, [page.getByRole("link", { name: "Download variant 3" })]);
+
+    await box(page, "fit", 100, 100);
+    await expect(page.getByText("Planned output: 100 × 50 px")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download variant 3" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Create variants" }).click();
+    const fit = await blobDownload(page, page.getByRole("link", { name: "Download variant 3" }));
+    expect(await readVariant(page, fit.bytes, [[12, 25], [50, 25], [87, 25]])).toEqual({ width: 100, height: 50, pixels: [red, green, blue] });
+});
+
+test("I09-T01/T02 checks padding alpha, constrained geometry and centimeters at 300 DPI", async ({ page }) => {
+    await advancedInput(page, 50, 25, true);
+    await page.getByLabel("Prevent upscaling").check();
+    for (const mode of ["crop", "resize"]) {
+        await box(page, mode, 100, 100);
+        await page.getByRole("button", { name: "Create variants" }).click();
+        await expect(page.getByRole("alert").filter({ hasText: "This size would enlarge" })).toBeVisible();
+    }
+    await box(page, "fit", 100, 100);
+    await expect(page.getByText("Planned output: 50 × 25 px")).toBeVisible();
+    await box(page, "pad", 100, 100);
+    await expect(page.getByText(/Padding .*25, 37, 25, 38 px/)).toBeVisible();
+    await page.getByRole("button", { name: "Create variants" }).click();
+    const transparent = await blobDownload(page, page.getByRole("link", { name: "Download variant 1" }));
+    expect(await readVariant(page, transparent.bytes, [[5, 5], [50, 40]])).toEqual({
+        width: 100, height: 100, pixels: [[0, 0, 0, 0], [0, 255, 0, 255]],
+    });
+    await page.getByLabel("Padding fill").selectOption("solid");
+    await page.getByLabel("Padding color").fill("#070b13");
+    await page.getByRole("button", { name: "Create variants" }).click();
+    const pad = await blobDownload(page, page.getByRole("link", { name: "Download variant 1" }));
+    expect(await readVariant(page, pad.bytes, [[5, 5], [30, 40], [50, 40], [50, 62]])).toEqual({
+        width: 100, height: 100, pixels: [[7, 11, 19, 255], [0, 0, 0, 0], [0, 255, 0, 255], [7, 11, 19, 255]],
+    });
+    await page.getByLabel("Prevent upscaling").uncheck();
+    await page.getByLabel("Resize mode").selectOption("resize");
+    await page.getByRole("combobox", { name: "Unit", exact: true }).selectOption("cm");
+    await page.getByLabel("Width", { exact: true }).fill("2.54");
+    await page.getByLabel("Height", { exact: true }).fill("5.08");
+    await expect(page.getByRole("spinbutton", { name: /^DPI/ })).toHaveValue("300");
+    await expect(page.getByText(/DPI calculates pixels only/)).toBeVisible();
+    await expect(page.getByText("Planned output: 300 × 600 px")).toBeVisible();
+    await page.getByRole("button", { name: "Create variants" }).click();
+    const physical = await blobDownload(page, page.getByRole("link", { name: "Download variant 1" }));
+    expect(await readVariant(page, physical.bytes, [[150, 300]])).toEqual({
+        width: 300, height: 600, pixels: [[0, 255, 0, 255]],
+    });
+});
+
+test("I09-T03 partial real batch keeps its valid output and requires ZIP acknowledgement", async ({ page }) => {
+    await advancedInput(page, 400, 200);
+    await box(page, "fit", 100, 100);
+    await page.getByRole("button", { name: "Add variant" }).click();
+    await box(page, "resize", 65536, 1);
+    await page.getByRole("button", { name: "Create variants" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "1 of 2 variants ready" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download variant 2" })).toHaveCount(0);
+    const zipButton = page.getByRole("button", { name: "Download ZIP", exact: true });
+    await expect(zipButton).toBeDisabled();
+    await page.getByLabel("Download successful variants only").check();
+    const zip = await blobDownload(page, zipButton);
+    expect(independentZip(zip.bytes).map(member => member.name)).toEqual(["r5-local-private-100x50.png"]);
+});
+
+test("I09-T04 cancels a deferred real second encode and Reset revokes adopted results", async ({ page }) => {
+    await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.toBlob;
+        const revoke = URL.revokeObjectURL;
+        const revoked: string[] = [];
+        Object.assign(window, { revokedVariants: revoked });
+        URL.revokeObjectURL = function (url) {
+            revoked.push(url);
+            revoke.call(this, url);
+        };
+        let count = 0;
+        HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+            if (++count !== 2) { original.call(this, callback, ...args); return; }
+            original.call(this, blob => {
+                Object.assign(window, { releaseVariant: () => callback(blob) });
+            }, ...args);
+        };
+    });
+    await advancedInput(page, 400, 200);
+    await box(page, "fit", 100, 100);
+    await page.getByRole("button", { name: "Add variant" }).click();
+    await box(page, "fit", 120, 120);
+    await page.getByRole("button", { name: "Create variants" }).click();
+    await page.waitForFunction(() => "releaseVariant" in window);
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.evaluate(() => (window as unknown as { releaseVariant(): void }).releaseVariant());
+    await expect(page.getByRole("status").filter({ hasText: "1 of 2 variants ready (cancelled)" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download variant 2" })).toHaveCount(0);
+    const url = await page.getByRole("link", { name: "Download variant 1" }).getAttribute("href");
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Download variant 1" })).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { revokedVariants: string[] }).revokedVariants)).toContain(url);
+});
+
+test("I09-T06 Advanced refuses APNG locally; keyboard still returns to legacy resize", async ({ page }) => {
+    const outbound: string[] = [];
+    page.on("request", request => outbound.push(request.url() + (request.postData() ?? "")));
+    await advancedInput(page, 50, 25, false, true);
+    await page.getByRole("button", { name: "Create variants" }).press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: "Advanced resize needs a verified still image" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Download ZIP" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Basic resize" }).press("Enter");
+    await expect(page.getByLabel("Preserve aspect ratio")).toBeChecked();
+    await page.getByRole("button", { name: "Resize image" }).press("Enter");
+    await expect(page.getByRole("link", { name: "Download resized image" })).toBeVisible();
+    expect(outbound.every(url => !url.includes("r5-local-private.png") && !url.includes("data:image/"))).toBe(true);
+    expect(await page.evaluate(() => Object.keys(localStorage).every(key => !localStorage.getItem(key)?.includes("r5-local-private")))).toBe(true);
+});
 
 const fixturePath = (extension: string) => path.resolve(`test/fixtures/images/resizer-source.${extension}`);
 

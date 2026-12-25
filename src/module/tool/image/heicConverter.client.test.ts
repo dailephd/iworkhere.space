@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { startHeicOperation } from "./heicConverter.client";
+import { startHeicOperation, startHeicPhotoOperation } from "./heicConverter.client";
+import type { HeicPhotoRequest } from "./heicConverter.workerType";
 
 class WorkerFixture {
     static instance: WorkerFixture[] = [];
@@ -15,6 +16,40 @@ beforeEach(() => { WorkerFixture.instance = []; vi.stubGlobal("Worker", WorkerFi
 afterEach(() => vi.unstubAllGlobals());
 const file = new File(["data"], "test.heic");
 const success = { id: 1, status: "inspected", sourceWidth: 50, sourceHeight: 25, previewBlob: new Blob(["png"], { type: "image/png" }) };
+const photoRequest: HeicPhotoRequest = {
+    protocol: "heic-photo-r9", id: 1, sourceId: "photo-1", operation: "convert-photo", file,
+    selection: "decoder-default", expectedWidth: 50, expectedHeight: 25, options: { target: "webp", quality: 90 },
+};
+const photoReply = {
+    protocol: photoRequest.protocol, id: 1, sourceId: photoRequest.sourceId, status: "converted",
+    selection: "decoder-default", sourceWidth: 50, sourceHeight: 25, blob: new Blob(["webp"], { type: "image/webp" }),
+};
+
+it("terminates a photo worker on a wrong packet and ignores any later terminal reply", async () => {
+    const operation = startHeicPhotoOperation(photoRequest);
+    const worker = WorkerFixture.instance[0];
+    const handler = worker.onmessage;
+    const failed = expect(operation.promise).rejects.toMatchObject({ category: "worker-response-invalid" });
+    worker.respond({ ...photoReply, sourceId: "other-photo" });
+    handler?.({ data: photoReply } as MessageEvent);
+    await failed;
+    operation.cancel();
+    expect(worker.terminate).toHaveBeenCalledOnce();
+});
+
+it("rejects malformed requests without startup and terminates a cancelled photo operation once", async () => {
+    expect(() => startHeicPhotoOperation({ ...photoRequest, expectedHeight: 1_000_000 })).toThrow();
+    expect(WorkerFixture.instance).toHaveLength(0);
+    const operation = startHeicPhotoOperation(photoRequest);
+    const worker = WorkerFixture.instance[0];
+    const handler = worker.onmessage;
+    const cancelled = expect(operation.promise).rejects.toMatchObject({ name: "AbortError" });
+    operation.cancel();
+    handler?.({ data: photoReply } as MessageEvent);
+    await cancelled;
+    operation.cancel();
+    expect(worker.terminate).toHaveBeenCalledOnce();
+});
 
 it("size precheck constructs no worker for empty or oversized sources", () => {
     expect(() => startHeicOperation({ id: 1, operation: "inspect", file: new File([], "empty.heic") })).toThrow();

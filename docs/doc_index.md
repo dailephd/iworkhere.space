@@ -10,6 +10,11 @@ For planned improvements to all 45 existing tools, start with the
 [complete research](UTILITY_RESEARCH.md). These are public product
 scope and research; version implementation plans remain private.
 
+For planned bioinformatics and scientific utilities, see the [scientific utility
+program](ROADMAP.md#scientific-utility-program) and [BIOINFORMATICS.md](BIOINFORMATICS.md)
+for all 24 tool-level methodology references, commercial/redistribution screening,
+reference data and advertising privacy requirements.
+
 ### docs/modules/CalendarDate.md
 
 **Summary:** v0.6.0 B1 private Gregorian calendar primitive for Time tools:
@@ -240,12 +245,12 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The application source is v0.10.0 Observability, Visitor Analytics and Advertising Review,
-published on 2026-12-21.
+The application source is v0.11.0 Image Conversion and Photo Preparation.
 It has 45 tools, eight categories, 13 converters, four operational workflows
-and 64 canonical sitemap URLs. The next planned version is v0.11.0 Image Conversion
-and Photo Preparation. GitHub Release and deployment
-records are verified separately. v0.8.0 was published on 2026-12-14 and v0.7.0
+and 64 canonical sitemap URLs. The five image-tool upgrades passed release
+readiness. See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
+GitHub Release and deployment records are verified separately. v0.10.0 was
+published on 2026-12-21. v0.8.0 was published on 2026-12-14 and v0.7.0
 on 2026-12-12. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
 published on 2026-12-05 and v0.5.0 on 2026-12-03. Earlier releases include v0.4.4 (2026-11-28) and

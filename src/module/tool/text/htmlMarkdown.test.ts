@@ -91,3 +91,8 @@ it("returns a bounded failure when parsing throws before tree validation", () =>
     vi.mocked(fromHtml).mockImplementationOnce(() => { throw new RangeError("PRIVATE-PARSER-EXCEPTION"); });
     expect(convertHtmlToMarkdown("PRIVATE-HTML")).toEqual({ ok: false, code: "processing-failed" });
 });
+
+it("recovers invalid HTML character references and preserves supplementary Unicode", () => {
+    expect(convertHtmlToMarkdown("<p>&#xD800; &#x1F642;</p>"))
+        .toEqual({ ok: true, value: "\uFFFD \u{1F642}\n" });
+});

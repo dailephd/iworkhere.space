@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { OFFLINE_GENERATION_VARIABLE } from "../src/app/sw.js/workerSource";
-import { verifyAdvancedUtilityAssets } from "./advancedUtilityAssets";
+import { candidateInventoryBytes, candidateInventoryFile, candidateRelease, resolveCandidateWorkspace, verifyCandidateInputs } from "./candidateDistribution";
 import { prepareBackgroundRemovalWorker } from "./prepareBackgroundRemovalWorker";
+import { assertPublicDistributionAdmitted } from "./verifyAdvancedUtilityDistribution";
 
 /*
  * Canonical production build entrypoint (v0.6.1 M4, DEF-04): `npm run build`.
@@ -24,7 +25,12 @@ export function buildEnvironment<Environment extends Record<string, string | und
 }
 
 export async function runBuild(projectRoot = process.cwd(), args = process.argv.slice(2)): Promise<void> {
-    await verifyAdvancedUtilityAssets(projectRoot);
+    const release = await assertPublicDistributionAdmitted(projectRoot);
+    await compileProductionBuild(projectRoot, args);
+    if (release === candidateRelease) await recordCandidateInventory(projectRoot);
+}
+
+async function compileProductionBuild(projectRoot: string, args: string[], environment = process.env): Promise<void> {
     const worker = await prepareBackgroundRemovalWorker(projectRoot);
     const workerBytes = readFileSync(path.join(projectRoot, worker.output.path));
     if (workerBytes.byteLength !== worker.output.bytes ||
@@ -37,16 +43,46 @@ export async function runBuild(projectRoot = process.cwd(), args = process.argv.
     process.stdout.write(`Offline generation: ${generation}\n`);
     const result = spawnSync(process.execPath, [nextBinary, "build", ...args], {
         stdio: "inherit",
-        env: buildEnvironment(process.env, generation),
+        cwd: projectRoot,
+        env: buildEnvironment(environment, generation),
     });
-    if (result.error) process.stderr.write(`next build could not start: ${result.error.message}\n`);
-    if (result.status !== 0) process.exit(result.status ?? 1);
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`Next.js build failed (${result.status ?? result.signal}).`);
     const buildId = readFileSync(path.join(projectRoot, ".next", "BUILD_ID"), "utf8").trim();
     process.stdout.write(`Offline generation ${generation} is embedded in Next.js build ${buildId}.\n`);
 }
 
+async function runPrivateCandidateBuild(repository: string, directory: string): Promise<void> {
+    const root = await resolveCandidateWorkspace(repository, directory);
+    const inventoryPath = path.join(root, candidateInventoryFile);
+    if (existsSync(inventoryPath) || existsSync(path.join(root, ".next"))) {
+        throw new Error("Use a fresh private candidate workspace for each build.");
+    }
+    await verifyCandidateInputs(root);
+    await compileProductionBuild(root, [], {
+        ...process.env,
+        NEXT_TELEMETRY_DISABLED: "1",
+        NEXT_PUBLIC_ADSENSE_ENABLED: "false",
+        NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED: "false",
+        NEXT_PUBLIC_OBSERVABILITY_ENABLED: "false",
+        OBSERVABILITY_PERSISTENCE_ENABLED: "false",
+        NEXT_PUBLIC_SUPPORT_ENABLED: "false",
+    });
+    await recordCandidateInventory(root, inventoryPath);
+}
+
+async function recordCandidateInventory(root: string, destination?: string): Promise<void> {
+    const inventory = await candidateInventoryBytes(root);
+    if (destination) writeFileSync(destination, inventory, { flag: "wx" });
+    else writeFileSync(path.join(root, ".next", candidateInventoryFile), inventory);
+    process.stdout.write(`Candidate inventory SHA256 ${createHash("sha256").update(inventory).digest("hex")}\n`);
+}
+
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("script/build.ts")) {
-    void runBuild().catch((error: Error) => {
+    const args = process.argv.slice(2);
+    const build = args[0] === "--qualify-private-candidate" && args.length === 2 ?
+        runPrivateCandidateBuild(process.cwd(), args[1]) : runBuild();
+    void build.catch((error: Error) => {
         process.stderr.write(`${error.message}\n`);
         process.exitCode = 1;
     });

@@ -25,7 +25,7 @@ export default function AboutPage() {
             <section aria-labelledby="about-browser" className="space-y-3">
                 <h2 id="about-browser" className="text-xl font-semibold">Working in your browser</h2>
                 <p>Your files and text stay on your device. Large files can take longer to process, especially on a phone. Check the file limits in the tool before you start.</p>
-                <p>The HEIC Converter uses third-party decoder software. See the <a className={linkStyle} href="/licenses/heic-to-1.5.2-rebuild.1/NOTICE.txt">HEIC decoder licenses</a>.</p>
+                <p>The HEIC Converter uses third-party decoder software. See the <a className={linkStyle} href="/licenses/heic-to-1.5.2-rebuild.2/NOTICE.txt">HEIC decoder licenses</a>.</p>
                 <p>See our <Link className={linkStyle} href="/privacy">Privacy Policy</Link> for details about browser storage, analytics and messages you send us.</p>
             </section>
 
