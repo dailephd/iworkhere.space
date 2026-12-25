@@ -3,7 +3,30 @@
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 
-## Current state: v0.10.0
+## Current state: v0.11.0
+
+### v0.11.0 Image Conversion and Photo Preparation
+
+The v0.11.0 source upgrades five existing image tools. The catalog remains at
+45 tools across eight categories, with four operational workflows and 64
+canonical sitemap URLs. Dashboard and Reporting retain version `0.1.0`.
+Image Converter adds AVIF, BMP, ICO and SVG operations. Image Resizer adds
+variants, and Image Compressor supports target sizes. HEIC Converter exports
+selected items, and Background Remover supports editable masks. Lossy palette
+optimization and the alternative automatic cutout model are deferred.
+
+Historical HEIC source correspondence remains a separate obligation.
+See [distribution and delivery](DEPLOYMENT.md#v0110-image-tool-distribution).
+
+The planned [scientific utility program](BIOINFORMATICS.md) covers 24 tools
+across v0.20.0–v0.24.0 with method citations, independent scientific validation,
+licensing and privacy qualification. The milestones follow the existing
+v0.11.0–v0.19.0 assignments.
+
+The sections below are dated records. Their present-tense statements describe
+the date of each record.
+
+## v0.10.0 Observability, Visitor Analytics and Advertising Review
 
 **Published and deployed 2026-12-21.** [PR #95](https://github.com/dailephd/iworkhere.space/pull/95)
 merged as [`7d4d2c89a778900c03bcf9502085e1667b46df53`](https://github.com/dailephd/iworkhere.space/commit/7d4d2c89a778900c03bcf9502085e1667b46df53),
@@ -45,36 +68,6 @@ Outstanding limitations:
 - Version 2 report coverage was `PARTIAL` at acceptance, with the current UTC
   day incomplete and no verified cutover.
 - Historical HEIC source correspondence remains a separate obligation.
-
-## v0.11.0 Image Conversion and Photo Preparation
-
-The v0.11.0 source upgrades five existing image tools. The catalog remains at
-45 tools across eight categories, with four operational workflows and 64
-canonical sitemap URLs. Dashboard and Reporting retain version `0.1.0`.
-The numbered release and production deployment await owner approval.
-
-Integrated acceptance and release readiness passed on candidate
-[`ffe9a6347165ccfe873ac2deb47a469af3c4b153`](https://github.com/dailephd/iworkhere.space/commit/ffe9a6347165ccfe873ac2deb47a469af3c4b153).
-All 17 application CI jobs and hosted CodeQL passed. The 12 MP editable
-Background Remover journey reached a peak process working set of 962 MB
-from a 486 MB baseline and settled at 595 MB. The accepted final-to-R10 cold
-comparison measured at most 25 bytes of additional JavaScript on unrelated
-routes. The historical R9-to-R10 comparison remains unverified. Lossy palette
-optimization and the alternative automatic cutout model are deferred.
-
-The owner authorized the AVIF and HEIC offering subject to the recorded
-license and exact-artifact checks. Production-origin verification of the
-notices, source and recipient materials follows deployment. Historical HEIC
-source correspondence remains a separate obligation.
-See [distribution and delivery](DEPLOYMENT.md#v0110-image-tool-distribution).
-
-The planned [scientific utility program](BIOINFORMATICS.md) covers 24 tools
-across v0.20.0–v0.24.0 with method citations, independent scientific validation,
-licensing and privacy qualification. The milestones follow the existing
-v0.11.0–v0.19.0 assignments.
-
-The sections below are dated records. Their present-tense statements describe
-the date of each record.
 
 ## v0.9.0 Advanced Utilities
 
@@ -580,7 +573,7 @@ Historical record of the candidate before readiness.
 - Published application: v0.5.0. Package version: `0.5.0`. v0.6.0 is not
   released, pushed or deployed.
 - The committed candidate `0f0b89760482494ecb8f9066915afc44d4bc7672` was
-  rejected by the local pre-release audit (`NEEDS_CORRECTION`).
+  rejected by the local pre-release audit (`unresolved findings`).
 - Corrected: browser specifications that still expected the v0.5.0 inventory
   (27 tools, 45 sitemap URLs), including three missing journey owners.
 - Corrected: development-only dependencies `cross-spawn` 7.1.2
@@ -909,7 +902,7 @@ RELEASE_PREP_BASE_SHA: `73a4998c93ccb8809ea9541516f278a36c4e905e`.
 ROOT_APPLICATION_VERSION: `0.4.3` (independent dashboard: `0.1.0`).
 
 VALIDATED_SOURCE_SHA: `73a4998c93ccb8809ea9541516f278a36c4e905e`.
-READINESS_VERDICT: `PASS_READY_FOR_RELEASE_PREP`.
+The candidate passed the documented checks.
 READINESS_EVIDENCE: eight hosted workflows and nine required CI jobs passed. The Observability database workflow's initial PostgreSQL image pull failed externally; its permitted retry passed. Local readiness evidence and reports are described in [TESTING](TESTING.md). These historical results do not validate the release-preparation commit.
 
 V0_4_3_BATCH_COMPLETION: all five approved batches are complete; the frozen plan and later version scopes are unchanged.
@@ -1147,7 +1140,7 @@ V0_4_IMPLEMENTATION: COMPLETE
 
 V0_4_DOCUMENTATION_RECONCILIATION: COMPLETE
 
-V0_4_PRE_RELEASE_READINESS: PASS_READY_FOR_RELEASE_PREP — exact implementation candidate `34272e42a0bac1fc27860e1e60a8696f7a15044f`
+The documented checks passed — exact implementation candidate `34272e42a0bac1fc27860e1e60a8696f7a15044f`
 
 V0_4_RELEASE_PREPARATION: COMPLETE
 
@@ -1583,7 +1576,7 @@ Inherited release blocker, unchanged by this batch: the Batch 4 `npm run test:co
 
 ## v0.4.4 Batch 6 checkpoint - 2026-10-27
 
-Status: NEEDS_CORRECTION, NOT RELEASE READY, NOTHING COMMITTED BY BATCH 6. The package remains 0.4.3. No push, merge, release, deployment, ad activation or AdSense action. Hosted CI was not run for this local candidate.
+Status: unresolved findings, Batch 6 findings remained unresolved. The package remains 0.4.3. No push, merge, release, deployment, ad activation or AdSense action. Hosted CI was not run for this local candidate.
 
 Passed: `npm run verify` (typecheck, lint, 2,004 unit tests, build); controlled preview-denial ads (6 passed, 2 skipped by mode); controlled enabled stubbed ads (4 passed, 4 skipped by mode); support-enabled subset (84 passed on rerun). Two complete default-off browser runs each ended 851 passed, 6 skipped by mode and 1 failed, with a different transient host-network failure each time (`net::ERR_NO_BUFFER_SPACE`, then a 33 s stall in a test that takes 9 s); neither is counted as a pass. The container gate first failed before its browser pass because `script/publicRouteInventory.ts` expected 30 sitemap URLs while the application serves 35; that helper and its test were then corrected under a one-time scope extension (35 URLs asserted, parity with the sitemap). The corrected container run passed build, health, HTTP, shutdown and cleanup, but its browser pass again had one `ERR_NO_BUFFER_SPACE` failure, and a third full host run had two failures, so no complete browser or container run is green yet.
 

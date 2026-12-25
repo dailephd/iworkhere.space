@@ -10,7 +10,7 @@ documented truthfully. It is **not** released, **not** deployed as v0.4.0 and ha
 no release-readiness claim.
 
 This is the second run of the audit. The first run (starting master `519bedf…`)
-returned `NEEDS_CORRECTION_RELATED_TOOL_LABEL` and stopped without edits. The
+returned `related-tool label discrepancy` and stopped without edits. The
 defect was corrected by PR #18 (see the
 [correction report](V0_4_RELATED_TOOL_LABEL_CORRECTION_REPORT.md)); this run starts
 from the corrected master.
@@ -145,7 +145,7 @@ describes it and errors stay bounded and local. Accepted decision: the live coun
 emits no per-keystroke `tool_executed`.
 
 Resolved during this milestone: the misleading "Related developer tools" heading on
-the JSON page (`NEEDS_CORRECTION_RELATED_TOOL_LABEL`, fixed by PR #18; the heading
+the JSON page (`related-tool label discrepancy`, fixed by PR #18; the heading
 now derives from the related tools' categories, and every guided page was re-rendered
 to confirm). Unresolved deviations: none.
 

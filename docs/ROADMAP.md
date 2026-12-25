@@ -1067,7 +1067,7 @@ remain separately authorized. No new utility feature ships in this version.
 
 ## Version 0.11.0 — Image Conversion and Photo Preparation
 
-**Status: implementation and release readiness accepted. Publication awaits owner approval.** See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
+**Status: Implemented.** See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
 
 ### Selected scope
 
@@ -1796,7 +1796,7 @@ v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complet
         ↓
 v0.10.0 Observability, Visitor Analytics and Advertising Review (released 2026-12-21)
         ↓
-v0.11.0 Image Conversion and Photo Preparation (release preparation)
+v0.11.0 Image Conversion and Photo Preparation
         ↓
 v0.12.0 Animation and Multipage Images (planned)
         ↓

@@ -2,7 +2,7 @@
 
 ## Identity
 
-- Trigger verdict: `NEEDS_CORRECTION_RELATED_TOOL_LABEL` (v0.4 implementation-completeness audit)
+- Trigger verdict: `related-tool label discrepancy` (v0.4 implementation-completeness audit)
 - Date: 2026-10-07
 - Starting master SHA: `519bedf072be17593c371bfd7242713bdae93b95`
 - Branch: `fix/v0.4.0-related-tool-label`

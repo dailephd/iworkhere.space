@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+Human-facing Markdown describes product behavior and historical facts. Keep internal agent approval states, workflow checkpoints, readiness verdicts, and authorization requests in their designated private workflow directories.
+
 This file provides guidance to Claude Code when working with code in this repository.
 
 ## Build & Development Commands
