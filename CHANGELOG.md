@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased — v0.11.0 private candidate
+## v0.11.0 — Image Conversion and Photo Preparation — 2026-12-25
 
 - Image Converter adds static SVG rasterization and geometric PNG/JPEG tracing, selected ICO frames and multi-size ICO, qualified BMP, and still AVIF decode and encode.
 - Image Resizer adds fit, crop, pad, focal controls, physical sizing and verified variant downloads and ZIP.
 - Image Compressor adds constrained byte targets, lossless PNG fallback, format comparison and sequential batches.
-- HEIC Converter adds JPEG/PNG/WebP batches, selected top-level images and ZIP with the rebuild.2 candidate decoder.
+- HEIC Converter adds JPEG/PNG/WebP batches, selected top-level images and ZIP with the pinned rebuild.2 decoder.
 - Background Remover adds local background composition, mask correction with undo, edge inspection and batch framing using the existing model.
 
-Integrated functional acceptance is complete. Release readiness and public admission remain pending.
+The catalog stays at 45 tools and four workflows. See the [distribution and delivery requirements](docs/DEPLOYMENT.md#v0110-image-tool-distribution).
 
 ## v0.10.0 — Observability, Visitor Analytics and Advertising Review — 2026-12-21
 

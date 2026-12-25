@@ -168,8 +168,8 @@ query?: Record<string, string>;
 setQuery?: (next: Record<string, string>) => void;
 }
 
-Tool categories:
-document, image, text, math, time, converter, developer
+Tool categories (canonical order from `src/module/tool/category.ts`):
+document, text, math, converter, time, image, media, developer
 
 Category definitions (ids, canonical order, page title/description, validation)
 are owned by src/module/tool/category.ts. ToolCategory derives from it. Do not

@@ -42,7 +42,7 @@ paths remain valid.
 
 ## HEIC selected-item successor for v0.11.0
 
-The sealed private candidate includes the matching decoder source, original recipient materials, application integration supplement and production application archive. Local delivery was verified. Equivalent public-origin access and explicit artifact-specific admission remain required. See [distribution admission](docs/DEPLOYMENT.md#v0110-image-tool-distribution).
+The v0.11.0 distribution includes the matching decoder source, original recipient materials, application integration supplement and production application archive. Pre-release delivery was verified locally. The owner decision requires exact artifact verification and equivalent public-origin access. See [distribution admission](docs/DEPLOYMENT.md#v0110-image-tool-distribution).
 
 The applicable software licenses permit commercial use and redistribution of
 the identified implementation, subject to the documented license conditions.
@@ -219,7 +219,7 @@ commercial use and redistribution permission, and includes the
 [upstream license text](public/licenses/imagetracerjs-LICENSE.txt). The
 application uses the package's raw ImageData tracing API in its local worker.
 
-## AVIF encoder candidate for v0.11.0
+## AVIF encoder for v0.11.0
 
 The local candidate uses only the single-thread encoder module and its WASM
 from @jsquash/avif 2.1.1, bound to upstream revision
@@ -244,7 +244,7 @@ The AOM patent license covers its licensors' defined Necessary Claims and
 requires notice reproduction and reciprocity. The listed third-party programs
 do not establish a separate paid license requirement for this browser-local
 still-image offer. Claims outside the grants remain a separate consideration.
-Exact notice and encoder bytes were checked together in private candidate
+Exact notice and encoder bytes were checked together in pre-release
 delivery. The Global Planner found no known publisher-controlled Necessary
 Claims and no known litigation triggering defensive termination. The license
 terms remain applicable. For the HEVC decoder, the planner established

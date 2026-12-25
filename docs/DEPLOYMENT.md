@@ -640,7 +640,7 @@ and limitations. Later commits to `master` create newer deployments.
 
 For local development with the separately admitted private runtime inputs present, run `npm exec --offline -- tsx script/prepareBackgroundRemovalWorker.ts` from the project root before `npm run dev`. This is a manual preparation step. The generated asset is ignored. An automatic development launcher was unverified.
 
-The v0.11.0 candidate prepares `public/vendor/background-removal-worker/0.11.0/worker.mjs` for Basic and Advanced operations. The prepared module is 36,014 bytes, SHA256 `82bf1d150ab5a4d19a11b2886c0be9d139a33c3435614fe46c3733e526054546`. The prior worker path and receipt describe the v0.9.0 build. The worker remains an operation-time asset under the existing worker CSP and offline policy.
+The v0.11.0 build prepares `public/vendor/background-removal-worker/0.11.0/worker.mjs` for Basic and Advanced operations. The prepared module is 36,014 bytes, SHA256 `82bf1d150ab5a4d19a11b2886c0be9d139a33c3435614fe46c3733e526054546`. The prior worker path and receipt describe the v0.9.0 build. The worker remains an operation-time asset under the existing worker CSP and offline policy.
 
 The v0.9.0 release includes the exact U2NETP model and ONNX Runtime,
 the reduced FFmpeg/LAME engine and its source and relinking materials, and
@@ -699,11 +699,10 @@ against the exact output inventory covered by the release decision.
   the exact emitted JavaScript, WASM and original patent notices at the delivered
   origin. Record publisher facts relevant to AOM Patent License 1.0 §§1.2–1.3,
   including any Necessary Claims the publisher controls and any covered litigation.
-  Confirm the selected encoder
-  versions and scope in the new admission record. The offer processes local
+  The admission record covers the pinned encoder and this offer. The offer processes local
   still images. Published device and video-streaming program terms do not
   establish a separate paid-license requirement for that offer.
-- **HEIC** uses the qualified `1.5.2-rebuild.2` candidate after admission.
+- **HEIC** uses the admitted `1.5.2-rebuild.2` decoder.
   Serve the matching corresponding-source archive, recipient materials, and
   application integration supplement with equivalent network access alongside
   the downloadable worker. Verify
@@ -715,15 +714,17 @@ against the exact output inventory covered by the release decision.
   Advance terms expressly discuss downloadable software, including free offers
   with exceptions. Obtain a scoped applicability determination for the actual
   publisher, distribution territories and browser-local still-image decoder
-  before successor distribution. A fee for this particular offer remains
-  unestablished. If rights are required, document coverage and its compatibility
-  with GPLv3 §§11–12.
+  when the admitted offer changes. The recorded review covers the v0.11.0
+  offer and found no demonstrated additional paid license requirement. Any
+  required coverage must be compatible with GPLv3 §§11–12.
 - **Other image components** retain the published ImageTracerJS Unlicense,
   UPNG MIT and pako MIT and zlib notices, and the admitted U2NETP and ONNX
   Runtime notices. The new Background Remover worker reuses the same model and
   runtime bytes. Browser-provided JPEG, PNG, WebP and SVG features do not add
   an application-shipped codec.
 
-Bind the actual delivered artifacts and notices to the release inventory.
-Owner approval, production integration and artifact delivery checks remain
-separate requirements. Preserve the earlier HEIC source-correspondence record.
+Before promoting an output, verify its exact inventory under the owner decision.
+After deployment, verify same-origin delivery of the admitted artifacts, notices
+and source and recipient downloads. Preserve the earlier HEIC source-correspondence
+record. The application is a private npm package distributed as a website. npm
+registry publication, npm packing and installed CLI acceptance are `NOT_APPLICABLE`.

@@ -1,6 +1,6 @@
 # Advanced file utilities
 
-These contracts describe released advanced utilities and explicitly identified private candidate extensions. [Image-to-Text](ImageOcr.md) and [Currency Converter](CurrencyConverter.md) have their own module documentation.
+These contracts describe advanced utilities and their v0.11.0 extensions. [Image-to-Text](ImageOcr.md) and [Currency Converter](CurrencyConverter.md) have their own module documentation.
 
 ## EXIF Viewer / Remover
 
@@ -10,7 +10,7 @@ Ambiguous structures are refused. A nonzero trailer yields `trailing-data`, MPF 
 
 ## Background Remover
 
-The private v0.11.0 editable worker path transfers source RGBA and a quantized automatic mask after inference cleanup. Basic uses the existing source-size PNG path. Both use the same model, runtime, and worker capacity.
+The v0.11.0 editable worker path transfers source RGBA and a quantized automatic mask after inference cleanup. Basic uses the existing source-size PNG path. Both use the same model, runtime, and worker capacity.
 
 The Advanced editor keeps one decoded source and an automatic and editable mask. Brushes erase, restore the automatic value, or restore foreground up to the original source alpha. Undo retains complete mask patches within a 12 MiB budget. Editing, feathering and export reuse the session without another inference. The editor preview is bounded to a 1,024-pixel longest side. PNG export uses the requested output dimensions and can composite onto a solid color or a local JPEG, PNG or WebP background.
 

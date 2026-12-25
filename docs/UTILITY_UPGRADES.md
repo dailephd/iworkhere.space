@@ -1,6 +1,6 @@
 # Existing-tool upgrade decisions
 
-[Private v0.11.0 candidate status](project-status.md#v0110-private-candidate) records accepted implementation and deferrals. The research and future delivery assignments below retain their original scope.
+[v0.11.0 release status](project-status.md#v0110-image-conversion-and-photo-preparation) records accepted implementation and deferrals. The research and future delivery assignments below retain their original scope.
 
 **Planned product direction, researched December 17, 2026.** All **45 existing tools** have been reviewed through **316 candidate records**, with explicit selections, alternatives and deferrals. This revision supersedes the narrow future program in [PR #87](https://github.com/dailephd/iworkhere.space/pull/87); it does not change the completed v0.9.0 release.
 

@@ -33,7 +33,7 @@ the finished MP3 frames and selected-stream duration before offering a download.
 The public build verifies the admitted engine and model delivery materials. Integration
 verified production worker policy, asset packaging and browser behavior. The existing offline generation remains the document cache owner. Currency API responses and operation data stay outside service-worker caches. Utility telemetry uses the existing content-free facade. See [utility contracts](modules/AdvancedUtilities.md) and [worker packaging](DEPLOYMENT.md#v090-worker-preparation-and-distribution).
 
-The application build shares one production compiler pipeline. The v0.11.0 private qualification entry accepts only the pinned candidate in an isolated workspace and seals its emitted distribution files. The public distribution verifier independently checks the sealed bytes, recorded publisher rights and an owner decision bound to both digests. Existing build and deployment callers retain the current public decoder admission.
+The application build shares one production compiler pipeline. The v0.11.0 private qualification entry accepts only the pinned candidate in an isolated workspace and seals its emitted distribution files. The public distribution verifier independently checks the sealed bytes, recorded publisher rights and an owner decision bound to both digests. The normal v0.11.0 build verifies the admitted rebuild.2 inputs and records the compiled output inventory.
 
 ## v0.8.0 converter architecture (planned 2026-12-13; implemented in v0.8.0)
 

@@ -1,6 +1,6 @@
 # Image Compressor
 
-Advanced modes belong to the [private v0.11.0 candidate](../project-status.md#v0110-private-candidate). The lossless PNG fallback is qualified. Lossy palette optimization remains deferred.
+Advanced modes belong to the [v0.11.0 release](../project-status.md#v0110-image-conversion-and-photo-preparation). The lossless PNG fallback is qualified. Lossy palette optimization remains deferred.
 
 Batch 4 preserves this behavior and delegates identical source presentation to
 `component/tool/image/ImageSourcePanel.tsx` (see `ImageSourcePanel.md`). The

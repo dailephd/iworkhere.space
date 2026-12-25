@@ -1,6 +1,6 @@
 # Image Resizer
 
-The Advanced variant controls below belong to the [private v0.11.0 candidate](../project-status.md#v0110-private-candidate). Basic remains the default.
+The Advanced variant controls below belong to the [v0.11.0 release](../project-status.md#v0110-image-conversion-and-photo-preparation). Basic remains the default.
 
 ## Ownership and scope
 

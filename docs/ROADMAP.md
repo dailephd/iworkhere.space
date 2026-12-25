@@ -4,14 +4,15 @@
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The application version is `0.10.0` — Observability, Visitor Analytics and
-Advertising Review. It contains 45 tools, eight categories, 13 converters,
-four operational workflows and 64 canonical sitemap URLs. The [existing-tool
-upgrade program](#existing-tool-upgrade-program) continues with Image Conversion
-and Photo Preparation in v0.11.0. Future upgrades remain planned.
+The application source version is `0.11.0` — Image Conversion and Photo
+Preparation. It contains 45 tools, eight categories, 13 converters, four
+operational workflows and 64 canonical sitemap URLs. The [existing-tool
+upgrade program](#existing-tool-upgrade-program) continues in v0.12.0–v0.19.0.
+The [scientific utility program](#scientific-utility-program) follows in v0.20.0–v0.24.0.
 
-Deployment and numbered GitHub Release publication are tracked separately:
-v0.8.0 was published and deployed on 2026-12-14,
+Deployment and numbered GitHub Release publication are tracked separately.
+v0.10.0 was published and deployed on 2026-12-21, v0.9.0 on 2026-12-17, and
+v0.8.0 on 2026-12-14,
 v0.7.0 on 2026-12-12,
 v0.6.1 on 2026-12-09,
 v0.6.0 on 2026-12-05 and
@@ -211,7 +212,7 @@ Priority C and heavier processing utilities are intentionally outside this concr
 
 Status: Implementation, exact-SHA readiness, integration, and production
 technical launch are complete. Delivery 2 was merged and deployed on 2026-10-04;
-root package metadata remains 0.2.0 and the independent dashboard remains 0.1.0.
+at that release checkpoint, root package metadata was 0.2.0 and the independent dashboard was 0.1.0.
 Manual Google Search Console and Bing Webmaster actions and the later 28-day
 measurement review remain operational follow-up. No ranking or traffic change
 is claimed.
@@ -924,7 +925,7 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: planned after the completed v0.9.0 release and owner-confirmed cleanup.**
+**Status: v0.10.0 platform prerequisite deployed. v0.11.0 release readiness passed. v0.12.0–v0.19.0 remain planned.**
 The December 17 demand-led research supersedes the narrower future program introduced in
 [PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
 its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
@@ -1066,7 +1067,7 @@ remain separately authorized. No new utility feature ships in this version.
 
 ## Version 0.11.0 — Image Conversion and Photo Preparation
 
-**Status: private candidate functionally accepted; release readiness pending.** See [project status](project-status.md#v0110-private-candidate).
+**Status: implementation and release readiness accepted. Publication awaits owner approval.** See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
 
 ### Selected scope
 
@@ -1386,6 +1387,107 @@ or a concrete user workflow warrants it; record that decision rather than quietl
 changing the matrix.
 
 
+## Scientific utility program
+
+**Status: planned, 2026-12-22.** Add a distinct Bioinformatics Tools product
+track after the existing v0.11.0–v0.19.0 program. The current catalog remains
+45 tools across eight categories. These five milestones identify 24 prospective
+tools; 69 is the conditional future catalog total, not a current inventory.
+The [scientific tool research, methodology and licensing companion](BIOINFORMATICS.md)
+records each tool's primary papers or authoritative standards, candidate
+implementation, demand evidence and advertising classification.
+
+Scientific acceptance requires exact methodology references on every public
+scientific tool page, independent numerical verification, versioned reference
+data, reproducible parameters/results, original explanatory content and explicit
+scientific limitations. Qualify commercial and distribution rights for exact
+dependencies, data, figures, fonts and fixtures before admission. Prefer browser-local
+independent or permissively licensed implementations; new WASM engines must meet
+existing distribution, CSP and resource contracts. No advertising or external
+data processing is authorized. [Advertising policy](ADVERTISING.md#planned-scientific-tool-eligibility)
+owns the default-deny sensitive-data boundary. Preserve all existing utility
+assignments and defer detailed implementation plans until each version begins.
+
+## Version 0.20.0 — Molecular Biology and Sequence Essentials
+
+**Status: planned.**
+
+### Selected scope
+
+- **Molarity Calculator** — Mass, molar mass, amount, concentration and volume; unit conversion; explicit solute identity/purity assumptions.
+- **Dilution Calculator** — Single-step and serial dilution with final versus added volume distinguished; conservation of amount, compatible units and explicit assumptions.
+- **Reverse Complement** — DNA/RNA complement and reverse complement, IUPAC ambiguity symbols, bounded sequence batches.
+- **DNA/RNA Translator** — Selected genetic code, explicit reading frame and strand, stop/ambiguous/incomplete-codon handling; bounded records.
+- **Protein Analyzer** — Amino-acid composition, theoretical mass, pI, hydropathy and extinction coefficient; disclose model, termini, cysteine assumption and unsupported residues/modifications.
+- **DNA Sequence Analyzer** — Length, base composition, GC percentage, per-record and aggregate distributions; explicit ambiguous-base denominator.
+- **FASTA Editor** — Validate, reformat, rename, filter, split, deduplicate and summarize bounded DNA/protein records; preserve original files and headers unless expressly changed.
+
+### Qualification and acceptance
+
+Deliver seven bounded browser-local scientific jobs. Independently verify units, ambiguity handling, genetic-code release, molecular-property constants, numerical assumptions, record parsing and downloads. No server processing or unqualified external sequence lookup. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
+
+## Version 0.21.0 — Sequence Comparison and Visualization
+
+**Status: planned.**
+
+### Selected scope
+
+- **Pairwise Alignment** — Global and local alignment, scores, identity, gaps and mismatches; explicit scoring and tie policy.
+- **Multiple Sequence Alignment** — Bounded DNA/protein alignments; alignment export and explicit engine/scoring version.
+- **Sequence Logo Generator** — Frequency/information-content logos from supplied aligned sequences; disclose background, gaps, correction and sample size; SVG export.
+- **Alignment Viewer** — Inspect supplied alignment with consensus, conservation, variable positions and coordinate/gap semantics.
+
+### Qualification and acceptance
+
+Deliver four tools with explicit alignment scoring, supported alphabets, gap/coordinate semantics, deterministic or equivalent-tie acceptance, and independently verified SVG/biological exports. Qualify the exact multiple-alignment engine and license. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
+
+## Version 0.22.0 — Genomic File Analysis
+
+**Status: planned.**
+
+### Selected scope
+
+- **FASTQ Inspector** — Format validation, read lengths, base quality and GC distributions, aggregate/per-position reports; explicit quality encoding and bounded streaming.
+- **Genome Assembly Statistics** — Contig count, total length, N50/L50, distributions and explicit treatment of ambiguous bases; NG metrics only with declared reference length.
+- **VCF Inspector** — Variant counts/types, missingness, sample/field filters and malformed-file diagnostics; explicit supported VCF versions, multi-allelic and genotype semantics.
+- **Genomic Interval Analyzer** — BED validation, intersections, overlaps and coverage; explicit half-open coordinates, contig/reference identity and duplicate/strand policies.
+- **QC Report Viewer** — Compare supplied supported sequencing QC report formats across samples; label missing metrics and upstream tool versions.
+
+### Qualification and acceptance
+
+Deliver five file-analysis tools with explicit format versions, streaming/resource bounds, missingness and sample semantics; independently verify counts, coverage and quality metrics. No full sequencing pipeline, clinical inference or raw user-data transfer. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
+
+## Version 0.23.0 — Gene Expression and Scientific Visualization
+
+**Status: planned.**
+
+### Selected scope
+
+- **qPCR Data Analyzer** — Relative expression from user-entered Ct/Cq values, replicate handling, controls and calibrator; 2^-ΔΔCt only under its assumptions, disclose efficiency and missingness.
+- **Volcano Plot Generator** — Plot supplied effect sizes and raw/adjusted p-values with explicit axes, thresholds, zero/missing handling and selected labels; no implicit differential-expression inference.
+- **Heatmap Generator** — Numeric matrices, normalization, clustering, distance/linkage, annotations and SVG/PNG export; expose missing-value policy.
+- **PCA Analyzer** — Scores, loadings, explained variance, grouping and plots; explicit centering/scaling, missingness and axis/sign semantics.
+- **Multiple Testing Correction** — BH adjusted p-values and FDR; explicit hypothesis family, ties, missing values and dependence assumptions.
+
+### Qualification and acceptance
+
+Deliver five tools with transparent numerical transformations, statistical assumptions, missing-value handling, independently verified calculations and publication-quality plots/exports. No implied differential-expression inference from visualization alone. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
+
+## Version 0.24.0 — Functional and Evolutionary Analysis
+
+**Status: planned.**
+
+### Selected scope
+
+- **Gene Enrichment Analyzer** — Overrepresentation with declared organism, annotation release, background universe, term membership, statistical test and correction; distinguish unmapped identifiers.
+- **Gene Identifier Converter** — Mapping between supported namespaces and organisms; explicit release, one-to-many mappings, ambiguity, unmapped entries and provenance.
+- **Phylogenetic Tree Analyzer** — Distance-based tree construction from admitted distance matrices or alignments; explicit model, missingness and rooting, interactive tree and Newick export.
+
+### Qualification and acceptance
+
+Deliver three tools only with admitted data sources, organism/namespace/release identity, background and correction semantics, mapping provenance and explicit phylogenetic model limitations. Exclude KEGG without commercial rights; no silent user-data submission or diagnostic inference. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
+
+
 ## Planned operational maintenance — persistent isolated staging
 
 **Status: proposed, not provisioned.** Prioritize this before requiring another
@@ -1629,8 +1731,7 @@ The provider and `/api/log` endpoint exist. Startup owner, environment behavior,
 ### Analytics provider swap
 
 The analytics abstraction still supports a future replacement of the provider
-used for application-generated events. That work remains deferred. The planned
-Vercel Web Analytics integration is explicitly additive traffic analytics; it
+used for application-generated events. That work remains deferred. The Vercel Web Analytics integration shipped in v0.3.1 and is additive traffic analytics; it
 does not authorize replacing the existing analytics/observability providers or
 duplicating canonical tool events.
 
@@ -1695,7 +1796,7 @@ v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complet
         ↓
 v0.10.0 Observability, Visitor Analytics and Advertising Review (released 2026-12-21)
         ↓
-v0.11.0 Image Conversion and Photo Preparation (private candidate)
+v0.11.0 Image Conversion and Photo Preparation (release preparation)
         ↓
 v0.12.0 Animation and Multipage Images (planned)
         ↓
@@ -1712,6 +1813,16 @@ v0.17.0 Applied Measurement and Dated Rates (planned)
 v0.18.0 Developer Inspection and Verification (planned)
         ↓
 v0.19.0 Specialized Image Formats and Metadata (planned)
+        ↓
+v0.20.0 Molecular Biology and Sequence Essentials (planned)
+        ↓
+v0.21.0 Sequence Comparison and Visualization (planned)
+        ↓
+v0.22.0 Genomic File Analysis (planned)
+        ↓
+v0.23.0 Gene Expression and Scientific Visualization (planned)
+        ↓
+v0.24.0 Functional and Evolutionary Analysis (planned)
 ```
 
 Items under **Planned work — Version TBD** remain outside this sequence until explicitly assigned.
@@ -1795,7 +1906,7 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-The next product version, v0.11.0 Image Conversion and Photo Preparation, has a functionally accepted private candidate.
+v0.11.0 Image Conversion and Photo Preparation has passed release readiness.
 The [45-tool decisions](UTILITY_UPGRADES.md)
 and [complete research](UTILITY_RESEARCH.md) retain the selected utility scope.
 The broader bidirectional image program is explicitly assigned across v0.11.0,

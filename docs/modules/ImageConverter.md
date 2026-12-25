@@ -1,6 +1,6 @@
 # Image Converter
 
-Extended formats belongs to the [private v0.11.0 candidate](../project-status.md#v0110-private-candidate). Still AVIF decode uses the browser. Encoding uses the pinned single-thread `@jsquash/avif 2.1.1` worker with output verification. Animated AVIF and unqualified container variants are refused.
+Extended formats belong to the [v0.11.0 release](../project-status.md#v0110-image-conversion-and-photo-preparation). Still AVIF decode uses the browser. Encoding uses the pinned single-thread `@jsquash/avif 2.1.1` worker with output verification. Animated AVIF and unqualified container variants are refused.
 
 ## Extended formats
 

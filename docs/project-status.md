@@ -46,13 +46,32 @@ Outstanding limitations:
   day incomplete and no verified cutover.
 - Historical HEIC source correspondence remains a separate obligation.
 
-### v0.11.0 private candidate
+## v0.11.0 Image Conversion and Photo Preparation
 
-[Image Conversion and Photo Preparation](ROADMAP.md#version-0110--image-conversion-and-photo-preparation) passed integrated functional acceptance on build `4YBjZIVW4M14bw3vGHsF3`, inventory SHA256 `dd7916bd78ef40ec7a323c9d279a6df73358e3ec904cacf68226eb652a393321`. It upgrades the existing five image tools without adding catalog entries or workflows. The published v0.10.0 application remains current.
+The v0.11.0 source upgrades five existing image tools. The catalog remains at
+45 tools across eight categories, with four operational workflows and 64
+canonical sitemap URLs. Dashboard and Reporting retain version `0.1.0`.
+The numbered release and production deployment await owner approval.
 
-Step 5 must measure working set for the 12 MP editable Background Remover journey (I12-T05 / Q04-T03) and complete exact-candidate CI, hosted CodeQL, container and release-readiness checks. The accepted final-to-R10 cold comparison measured at most 25 bytes additional JavaScript on unrelated routes. The historical R9-to-R10 comparison remains unverified. Lossy palette optimization and the alternative automatic cutout model are deferred.
+Integrated acceptance and release readiness passed on candidate
+[`ffe9a6347165ccfe873ac2deb47a469af3c4b153`](https://github.com/dailephd/iworkhere.space/commit/ffe9a6347165ccfe873ac2deb47a469af3c4b153).
+All 17 application CI jobs and hosted CodeQL passed. The 12 MP editable
+Background Remover journey reached a peak process working set of 962 MB
+from a 486 MB baseline and settled at 595 MB. The accepted final-to-R10 cold
+comparison measured at most 25 bytes of additional JavaScript on unrelated
+routes. The historical R9-to-R10 comparison remains unverified. Lossy palette
+optimization and the alternative automatic cutout model are deferred.
 
-Public delivery requires publisher-specific AOM Necessary Claims and defensive-termination facts, an HEVC determination and compatible coverage if required, equivalent public-origin delivery of the exact notices and corresponding materials, and an explicit successor owner decision. The existing rebuild.1 admission and the separate historical HEIC source-correspondence issue retain their scope.
+The owner authorized the AVIF and HEIC offering subject to the recorded
+license and exact-artifact checks. Production-origin verification of the
+notices, source and recipient materials follows deployment. Historical HEIC
+source correspondence remains a separate obligation.
+See [distribution and delivery](DEPLOYMENT.md#v0110-image-tool-distribution).
+
+The planned [scientific utility program](BIOINFORMATICS.md) covers 24 tools
+across v0.20.0–v0.24.0 with method citations, independent scientific validation,
+licensing and privacy qualification. The milestones follow the existing
+v0.11.0–v0.19.0 assignments.
 
 The sections below are dated records. Their present-tense statements describe
 the date of each record.

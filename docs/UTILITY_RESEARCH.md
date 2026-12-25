@@ -2,7 +2,7 @@
 
 **Research date: December 17, 2026 (America/Chicago). Coverage: 45/45 existing tools; 316 candidate records, including explicit deferrals and rejected promises.**
 
-This companion supplies evidence for [UTILITY_UPGRADES.md](UTILITY_UPGRADES.md) and [ROADMAP.md](ROADMAP.md). It replaces the narrow candidate selection behind PR #87. It is public product research, not an implementation plan, benchmark report or statement that a feature is shipped. The application baseline remains v0.9.0; source/registry and the documented capability review were read at `a50822dfec9f148762f8bbc56433c11c8e52cfc1`. New implementation must verify the specific gap in current source before adding duplicate behavior.
+This companion supplies evidence for [UTILITY_UPGRADES.md](UTILITY_UPGRADES.md) and [ROADMAP.md](ROADMAP.md). It replaces the narrow candidate selection behind PR #87. It is public product research, not an implementation plan, benchmark report or statement that a feature is shipped. The historical December 17 research baseline was v0.9.0; source/registry and the documented capability review were read at `a50822dfec9f148762f8bbc56433c11c8e52cfc1`. New implementation must verify the specific gap in current source before adding duplicate behavior.
 
 ## Method and limits
 
@@ -268,7 +268,7 @@ No defensible exact feature volume was found in the accessible public evidence f
 
 **HEIC Converter**
 
-**Current capability:** one HEIC/HEIF file to JPEG or PNG using the admitted `heic-to 1.5.2-rebuild.1` replacement. HEIC Photos to PDF already handles up to 20 ordered inputs; batch image downloads are available in the private v0.11.0 candidate. This row describes the published baseline.
+**Current capability:** one HEIC/HEIF file to JPEG or PNG using the admitted `heic-to 1.5.2-rebuild.1` replacement. HEIC Photos to PDF already handles up to 20 ordered inputs; batch image downloads are available in v0.11.0. This row describes the published baseline.
 
 **Research:** [HEICtoJPG](https://heictojpg.com/) advertises conversion of up to 200 photos and folder input. [iMazing Converter](https://imazing.com/converter) documents files/folders, JPEG/PNG output, resolution/quality settings, EXIF preservation/removal and wide-gamut color-profile support. Its [release notes](https://downloads.imazing.com/mac/iMazing-Converter/2.0.15.591/release-notes.html) also show why multiple-image metadata deserves qualification. These are feature precedents, not proof of this browser decoder's capabilities.
 

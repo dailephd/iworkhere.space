@@ -13,6 +13,22 @@ preserves the historical exclusion decisions. The historical roadmap records a p
 traffic threshold remain unverified. Publisher and site review, consent, and
 activation each require separate evidence.
 
+## Planned scientific tool eligibility
+
+The [scientific utility program](BIOINFORMATICS.md) defines provisional tool-by-tool
+classes: six candidates (four conditional general-purpose statistics tools),
+eleven requiring privacy review and seven ad-free by default. These are internal
+planning classifications, not Google approval or runtime eligibility. All new
+scientific tools default to ad-ineligible until separately qualified; sensitive
+analysis workspaces remain free of ads and third-party tracking. Substantive
+original methodology and example pages may be considered separately, subject to
+existing exclusions, technical document isolation, provider policy, consent and
+owner approval. Never transmit user sequences, genetic/clinical records, scientific
+inputs/results, filenames or identifiers to advertising or analytics. Qualify exact
+commercial and redistribution rights before distributing scientific dependencies
+or data. Preserve the existing global default-off policy, eligibility owner and
+activation gates. See [Google personalized advertising restrictions](https://support.google.com/publisherpolicies/answer/15101728).
+
 ## Google AdSense
 
 When AdSense is enabled, AdSenseShell loads a new document for same-origin navigation to a different path. This isolates eligible pages from excluded pages. A change to a query or fragment on the same path stays in the document. Support forms suppress advertising.
