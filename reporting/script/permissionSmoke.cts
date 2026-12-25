@@ -101,7 +101,7 @@ export async function verifyPermissionFixture(database: PermissionFixtureDatabas
         assert(read.length);
     }
     assert.equal(fresh.length, 30);
-    const upgrade = readFileSync(path.join(root, "reporting-role-v2-upgrade.sql"), "utf8");
+    const upgrade = readFileSync(path.join(root, "reporting-role-v2-upgrade.sql"), "utf8").replace(/\r\n/g, "\n");
     const smokeQuery = reportingQuerySet({ schemaVersion: 2, range: "30d", trafficFilter: "external" }, rangePlan("30d", now), now.toISOString());
     assert((await database.query(smokeQuery[0], true)).length);
     assert.equal((await database.query(smokeQuery[3], true)).length, 1);
