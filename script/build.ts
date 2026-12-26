@@ -54,7 +54,7 @@ async function compileProductionBuild(projectRoot: string, args: string[], envir
     process.stdout.write(`Offline generation ${generation} is embedded in Next.js build ${buildId}.\n`);
 }
 
-async function runPrivateCandidateBuild(repository: string, directory: string): Promise<void> {
+async function runPrivateCandidateBuild(repository: string, directory: string, browserLane = false): Promise<void> {
     const primary = directory === ".";
     const root = primary ? await realpath(repository) : await resolveCandidateWorkspace(repository, directory);
     const inventoryPath = primary ? undefined : path.join(root, candidateInventoryFile);
@@ -67,11 +67,11 @@ async function runPrivateCandidateBuild(repository: string, directory: string): 
     await compileProductionBuild(root, [], {
         ...process.env,
         NEXT_TELEMETRY_DISABLED: "1",
-        NEXT_PUBLIC_ADSENSE_ENABLED: "false",
+        NEXT_PUBLIC_ADSENSE_ENABLED: browserLane && process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true" ? "true" : "false",
         NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED: "false",
-        NEXT_PUBLIC_OBSERVABILITY_ENABLED: "false",
+        NEXT_PUBLIC_OBSERVABILITY_ENABLED: browserLane && process.env.NEXT_PUBLIC_OBSERVABILITY_ENABLED === "true" ? "true" : "false",
         OBSERVABILITY_PERSISTENCE_ENABLED: "false",
-        NEXT_PUBLIC_SUPPORT_ENABLED: "false",
+        NEXT_PUBLIC_SUPPORT_ENABLED: browserLane && process.env.NEXT_PUBLIC_SUPPORT_ENABLED === "true" ? "true" : "false",
     });
     await recordCandidateInventory(root, inventoryPath);
 }
@@ -85,8 +85,9 @@ async function recordCandidateInventory(root: string, destination?: string): Pro
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("script/build.ts")) {
     const args = process.argv.slice(2);
-    const build = args[0] === "--qualify-private-candidate" && args.length === 2 ?
-        runPrivateCandidateBuild(process.cwd(), args[1]) : runBuild();
+    const build = args[0] === "--qualify-private-candidate" && (args.length === 2 ||
+        (args.length === 3 && args[1] === "." && args[2] === "--browser-lane")) ?
+        runPrivateCandidateBuild(process.cwd(), args[1], args[2] === "--browser-lane") : runBuild();
     void build.catch((error: Error) => {
         process.stderr.write(`${error.message}\n`);
         process.exitCode = 1;

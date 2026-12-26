@@ -81,7 +81,7 @@ async function main(): Promise<void> {
         const publicFlag = { NEXT_PUBLIC_SUPPORT_ENABLED: "true", NEXT_PUBLIC_SUPPORT_TURNSTILE_SITE_KEY: "e2e-site-key", NEXT_PUBLIC_OBSERVABILITY_ENABLED: "true", NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED: "false", NEXT_TELEMETRY_DISABLED: "1" };
         if (process.env.SUPPORT_E2E_SKIP_BUILD !== "true") {
             process.stdout.write("Building the support-enabled production application...\n");
-            npm(["run", "build"], { ...process.env, ...publicFlag }, "npm run build (support enabled)");
+            npm(["run", "build:private-candidate", "--", ".", "--browser-lane"], { ...process.env, ...publicFlag }, "Private qualification (support enabled)");
         }
 
         // Server-only names, SQL function names, provider hosts and secret values must not ship to the browser.

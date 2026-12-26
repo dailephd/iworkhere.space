@@ -33,8 +33,8 @@ CI enforces:
 
 1. Type correctness across all module boundaries
 2. Lint compliance and import discipline
-3. Test integrity — unit, contract, and integration
-4. Build success — valid Next.js production output
+3. Test integrity â€” unit, contract, and integration
+4. Build success â€” valid Next.js production output
 5. SSR and hydration safety
 6. Deterministic, traceable test reporting
 7. Layer boundary compliance (enforced by TypeScript)
@@ -74,7 +74,7 @@ The six primary public-app workflows run on pull requests and pushes to
 | `typecheck` | `npm run typecheck` | TypeScript correctness, interface contracts |
 | `lint` | `npm run lint` | ESLint rules, import discipline |
 | `test` | `npm run test` | Unit, contract, and integration tests |
-| `build` | `npm run build` | Next.js production build, RSC correctness |
+| `build` | Private candidate build on validation pushes and PRs, admitted build on master pushes | Next.js production build, RSC correctness |
 | `e2e` | `npm run test:e2e` after build | Production desktop/mobile Chromium behavior and diagnostics |
 | `e2e-support` | `npm run test:e2e:lane -- support-only` | Support navigation and dialog acceptance using a controlled build and isolated browser contexts |
 | `e2e-provider` | `npm run test:e2e:lane -- <lane>` | AdSense, preview denial, support-provider suppression and enabled discovery |
@@ -170,7 +170,22 @@ Fails if:
 
 ### 3.4 Build
 
-Command: `npm run build` (Next.js production build)
+Command: `npm run build:private-candidate -- .` on validation pushes and pull
+requests. The build checks pinned inputs and records the output inventory.
+The build job runs `npm run build` on master pushes, with publication admission.
+`npm run verify` uses private qualification for its build step.
+
+Browser lanes compile their own private builds. Provider lanes pass
+`--browser-lane` to enable only the public switches needed by their isolated
+providers. Transition tests still build the historical release through its
+own command and qualify the current source separately.
+
+On Linux CI the container job packages the privately qualified standalone output
+into the same runtime base used by the production image and runs the existing
+container smoke suite. Run the private build first, then
+`npm run test:container -- --private-candidate` on a compatible Linux host.
+The default Docker target and master push container gate still build through
+publication admission.
 
 Fails if:
 
@@ -305,7 +320,7 @@ Rules:
 2. No hidden transitive reliance.
 3. No local path imports.
 4. No absolute filesystem assumptions.
-5. Avoid large dependencies — assume mobile plus slow network.
+5. Avoid large dependencies â€” assume mobile plus slow network.
 6. Prefer built-in browser capabilities over third-party libraries.
 
 ---

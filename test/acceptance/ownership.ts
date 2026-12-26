@@ -145,7 +145,7 @@ export const OPERATION_JOURNEY: Readonly<Record<string, Readonly<Record<string, 
 
 /** Commands a hosted workflow must run. `${{ matrix.lane }}` covers the configured lanes in the provider matrix. */
 export const REQUIRED_HOSTED_COMMAND: readonly string[] = [
-    "npm run typecheck", "npm run lint", "npm run test --if-present", "npm run build", "npm run test:e2e", "npm run test:e2e:telemetry",
+    "npm run typecheck", "npm run lint", "npm run test --if-present", "npm run test:security", "npm run build", "npm run test:e2e", "npm run test:e2e:telemetry",
     "npm run test:e2e:lane -- support-only", "npm run test:e2e:lane -- ${{ matrix.lane }}", "npm run test:e2e:transition",
     "npm run test:support-db", "npm run test:support-e2e", "npm run test:observability-db", "npm run test:container",
     "npm --prefix dashboard run verify", "npm --prefix dashboard run test:runtime", "npm --prefix dashboard run test:visual",

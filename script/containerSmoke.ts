@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { candidateInventoryBytes, candidateInventoryFile } from "./candidateDistribution";
 import { hasExpectedPublicSitemapUrls } from "./publicRouteInventory";
 import { advancedUtilityNotice, advancedUtilityRuntimeAsset, assertRuntimeAssetBytes } from "./advancedUtilityAssets";
 
@@ -13,6 +14,7 @@ interface CommandResult {
 
 const runId = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomBytes(4).toString("hex")}`;
 const reportDir = path.resolve("test-report", "container", runId);
+const privateCandidate = process.argv.slice(2).join(" ") === "--private-candidate";
 const imageName = `iworkhere-space:container-test-${runId}`;
 const containerName = `iworkhere-container-test-${runId}`;
 const nodeBaseImage = process.env.CONTAINER_NODE_IMAGE?.trim() || "node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6";
@@ -123,7 +125,16 @@ try {
   summary.dockerServerVersion = versions.Server?.Version ?? null;
 
   await runChecked("docker", ["compose", "config"]);
-  const build = await command("docker", ["build", "--pull", ...buildResource.flatMap(value => ["--resource", value]), "--build-arg", `NODE_BASE_IMAGE=${nodeBaseImage}`, "--build-arg", "NEXT_PUBLIC_ADSENSE_ENABLED=false", "--build-arg", "NEXT_PUBLIC_OBSERVABILITY_ENABLED=false", "--build-arg", "NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED=false", "--tag", imageName, "--file", "Dockerfile", "."]);
+  if (privateCandidate) {
+    if (process.platform !== "linux") throw new Error("Private container validation requires a Linux build host.");
+    const inventory = await readFile(path.join(".next", candidateInventoryFile));
+    if (!inventory.equals(await candidateInventoryBytes(process.cwd()))) {
+      throw new Error("Private container inputs differ from the qualified inventory.");
+    }
+    await writeFile(path.join(reportDir, candidateInventoryFile), inventory);
+  }
+  const target = privateCandidate ? ["--target", "validation-runner", "--build-context", "qualified=.next"] : [];
+  const build = await command("docker", ["build", "--pull", ...buildResource.flatMap(value => ["--resource", value]), "--build-arg", `NODE_BASE_IMAGE=${nodeBaseImage}`, "--build-arg", "NEXT_PUBLIC_ADSENSE_ENABLED=false", "--build-arg", "NEXT_PUBLIC_OBSERVABILITY_ENABLED=false", "--build-arg", "NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED=false", ...target, "--tag", imageName, "--file", "Dockerfile", "."]);
   await writeFile(path.join(reportDir, "docker-build.log"), `${build.stdout}\n${build.stderr}`, "utf8");
   if (build.code !== 0) throw new Error(`Docker build failed (${build.code}).`);
   imageCreated = true;

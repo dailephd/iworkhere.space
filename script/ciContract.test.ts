@@ -123,7 +123,9 @@ function workflowViolation(name: string, source: string): string[] {
 
 function missingCommand(source: readonly string[]): string[] {
     const line = source.flatMap(value => value.split("\n")).map(value => value.trim().replace(/^- /, "").replace(/^run: /, ""));
-    // A command may be wrapped by the registry-throttling fallback, which assigns an image variable first.
+    // The container command receives an explicit argument only on the private path.
+    const containerCommand = 'npm run test:container "${candidate[@]}"';
+    if (line.includes(containerCommand)) line.push("npm run test:container");
     return REQUIRED_HOSTED_COMMAND.filter(command => !line.includes(command));
 }
 
@@ -251,6 +253,16 @@ describe("hosted workflow contract", () => {
 
     it("runs every required verification command", () => {
         expect(missingCommand([...workflow.values()])).toEqual([]);
+    });
+
+    it("keeps candidate builds off the production build path and validation refs off Vercel", () => {
+        const build = workflow.get("build.yaml")!;
+        expect(build).toMatch(/github.ref != 'refs\/heads\/master'\n +run: npm run build:private-candidate -- \./);
+        expect(build).toMatch(/github.ref == 'refs\/heads\/master'\n +run: npm run build\n/);
+        for (const file of ["vercel.json", "dashboard/vercel.json", "reporting/vercel.json"]) {
+            const config = JSON.parse(readFileSync(file, "utf8"));
+            expect(config.git.deploymentEnabled["validation/**"]).toBe(false);
+        }
     });
 
     it("runs every publication lane", () => {
