@@ -1,40 +1,12 @@
 import HomeClient from "./HomeClient"
 import { buildPageMetadata } from "@/lib/seo"
+import { getAvailableCategory, getCatalogSearchItem } from "@/module/tool/metadata"
 
 export const metadata = buildPageMetadata({ title: "Browser Tools for PDFs, Images and Text", description: "Merge PDFs, resize photos, compare text or convert units. Work with files directly in your browser.", canonicalPath: "/" })
 
-import { getAllTool, getAvailableCategory } from "@/module/tool/metadata"
-import { getToolCategoryLabel, type ToolCategory } from "@/module/tool/category"
-
-interface HomeToolItem {
-  slug: string
-  name: string
-  description: string
-  category: string
-  categoryLabel: string
-  tag?: string[]
-}
-
-function toHomeToolItem(one: {
-  slug: string
-  name: string
-  description: string
-  category: ToolCategory
-  tag?: string[]
-}): HomeToolItem {
-  return {
-    slug: one.slug,
-    name: one.name,
-    description: one.description,
-    category: one.category,
-    categoryLabel: getToolCategoryLabel(one.category),
-    tag: one.tag,
-  }
-}
-
 /* Home is the individual utility catalog only: no task, guide or workflow cards. */
 export default function HomePage() {
-  const toolItem = getAllTool().map((one) => toHomeToolItem(one))
+  const toolItem = getCatalogSearchItem()
   const categoryItem = getAvailableCategory()
 
   return (

@@ -1,34 +1,25 @@
 import Link from "next/link"
 import { buildPageMetadata } from "@/lib/seo"
-import { getAllTool, getAvailableCategory } from "@/module/tool/metadata"
+import { getAllTool, getAvailableCategory, getCatalogSearchItem } from "@/module/tool/metadata"
 import { getToolCategoryDefinition, getToolCategoryLabel } from "@/module/tool/category"
 import DiscoverClient from "./DiscoverClient"
-import type { ToolSearchItem } from "@/component/common/ToolSearch"
 
 const categoryLabel = getAvailableCategory().map((category) => getToolCategoryLabel(category))
 
 export const metadata = buildPageMetadata({
     title: "All Tools",
-    description: `Search all ${getAllTool().length} browser tools by name, description, category or tag, or browse by category: ${categoryLabel.slice(0, -1).join(", ")} and ${categoryLabel[categoryLabel.length - 1]}.`,
+    description: `Search all ${getAllTool().length} browser tools by name, operation, description, category or tag, or browse by category: ${categoryLabel.slice(0, -1).join(", ")} and ${categoryLabel[categoryLabel.length - 1]}.`,
     canonicalPath: "/discover",
 })
 
 export default function DiscoverPage() {
-    const allTool = getAllTool()
     const categoryItem = getAvailableCategory().map((category) => ({
         id: category,
         label: getToolCategoryLabel(category),
         description: getToolCategoryDefinition(category).description,
     }))
 
-    const item: ToolSearchItem[] = allTool.map((one) => ({
-        slug: one.slug,
-        name: one.name,
-        description: one.description,
-        category: one.category,
-        categoryLabel: getToolCategoryLabel(one.category),
-        tag: one.tag,
-    }))
+    const item = getCatalogSearchItem()
 
     return (
         <div className="space-y-8">

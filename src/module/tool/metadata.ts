@@ -70,3 +70,15 @@ export function getToolByTag(tag: string): ToolDefinition[] {
 export function getToolByPopularity(): ToolDefinition[] {
     return [...tool_definition_list].sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
 }
+
+export function getCatalogSearchItem() {
+    return getAllTool().map(({ slug, name, description, category, tag, publicOperations }) => ({
+        slug,
+        name,
+        description,
+        category,
+        categoryLabel: getToolCategoryLabel(category),
+        tag,
+        publicOperations,
+    }))
+}

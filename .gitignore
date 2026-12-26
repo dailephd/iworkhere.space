@@ -1,0 +1,41 @@
+# Dependencies and generated output
+node_modules/
+.pnp
+.pnp.*
+.next/
+out/
+/build/
+coverage/
+test-report/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local development and temporary environments
+.my-dev-kit/
+.my-dev-kit-context/
+.my-dev-kit-orchestrator/
+.my-dev-kit-workflow/
+.switchyard-dev/
+.frontend-observer/
+/frontend-observer.json
+docs/plans/
+doc/plans/
+
+# Local configuration and credentials
+.env*
+!.env.example
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+.idea/
+.vscode/
+.claude/
+CLAUDE.local.md
+.DS_Store
+*.swp
+*.swo
+*.log

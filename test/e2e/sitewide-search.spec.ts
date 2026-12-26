@@ -494,3 +494,24 @@ test.describe("thirteen appearances: contrast, boundaries, focus and screenshots
         });
     }
 });
+
+test("Home and Discover return the same upgraded catalog results", async ({ page }) => {
+    const cases = [
+        ["avif", "image-converter"], ["heic webp", "heic-converter"],
+        ["target size", "image-compressor"], ["mask editor", "background-remover"],
+        ["crop", "image-resizer"],
+    ] as const;
+    const results: string[][] = [];
+    for (const route of ["/", "/discover"]) {
+        await page.goto(route);
+        const search = page.locator("#tool-search");
+        for (const [query, slug] of cases) {
+            await search.fill(query);
+            const links = page.locator("main .ds-results li a");
+            await expect(links.and(page.locator(`[href="/tool/${slug}"]`))).toBeVisible();
+            const current = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href") ?? ""));
+            if (route === "/") results.push(current);
+            else expect(current).toEqual(results.shift());
+        }
+    }
+});

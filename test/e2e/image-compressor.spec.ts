@@ -599,7 +599,7 @@ test("Compressor route, image category and discovery use the existing registry",
     await page.goto("/category/image");
     const links = page.getByRole("main").locator('a[href^="/tool/"]');
     await expect(links).toHaveCount(7);
-    await expect(links).toContainText(["Image Resizer", "Image Compressor", "JPG / PNG / WebP Converter"]);
+    await expect(links).toContainText(["Image Resizer", "Image Compressor", "Image Converter"]);
     await page.goto("/discover");
     await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(45);
     await page.getByRole("main").getByRole("link", { name: /Image Compressor/ }).click();

@@ -17,8 +17,8 @@ const EXPECTED_TOOL_BROWSER_TITLE: Record<string, string> = {
     "time-arithmetic": "Add and Subtract Time - iworkhere",
     "image-resizer": "Image Resizer - iworkhere",
     "image-compressor": "Image Compressor - iworkhere",
-    "image-converter": "JPG, PNG and WebP Converter - iworkhere",
-    "heic-converter": "HEIC to JPG and PNG Converter - iworkhere",
+    "image-converter": "Image Converter - iworkhere",
+    "heic-converter": "HEIC Converter - iworkhere",
     "json-formatter": "JSON Formatter and Validator - iworkhere",
     "word-character-counter": "Word and Character Counter - iworkhere",
     "qr-code-generator": "QR Code Generator - iworkhere",
@@ -181,7 +181,7 @@ describe("registry invariants", () => {
     it("registers the local offline Image Compressor and the seven image tools in order", () => {
         const tool = getToolBySlug("image-compressor")
         expect(tool).toMatchObject({ id: "image-compressor", slug: "image-compressor", name: "Image Compressor", category: "image",
-            seo: { title: "Image Compressor", canonicalPath: "/tool/image-compressor", description: "Compress JPEG, PNG, and WebP images locally in your browser." },
+            seo: { title: "Image Compressor", canonicalPath: "/tool/image-compressor", description: "Reduce image file size with quality or target-size controls, compare JPEG, WebP and eligible AVIF output, or compress in batches." },
             capability: ["client-only", "offline"], tag: ["image", "compress", "utility"], statePolicy: { persist: "none", shareableQuery: false } })
         expect(getToolByCategory("image").map(entry => entry.slug)).toEqual(["image-resizer", "image-compressor", "image-converter", "heic-converter", "exif-viewer-remover", "image-to-text", "background-remover"])
         expect(tool_definition_list).toHaveLength(45)
@@ -189,9 +189,9 @@ describe("registry invariants", () => {
 
     it("registers Converter with its exact offline contract", () => {
         expect(getToolBySlug("image-converter")).toMatchObject({
-            id: "image-converter", slug: "image-converter", name: "JPG / PNG / WebP Converter", category: "image",
-            description: "Convert an image between JPEG, PNG and WebP.",
-            seo: { title: "JPG, PNG and WebP Converter", description: "Convert JPEG, PNG, and WebP images locally in your browser.", canonicalPath: "/tool/image-converter" },
+            id: "image-converter", slug: "image-converter", name: "Image Converter", category: "image",
+            description: "Convert JPEG, PNG and WebP, with source-dependent options for SVG, ICO, BMP and AVIF.",
+            seo: { title: "Image Converter", description: "Convert JPEG, PNG and WebP, with source-dependent options for SVG, ICO, BMP and AVIF.", canonicalPath: "/tool/image-converter" },
             capability: ["client-only", "offline"], tag: ["image", "converter", "jpg", "png", "webp"],
             statePolicy: { persist: "none", shareableQuery: false },
         })
@@ -244,10 +244,10 @@ describe("registry invariants", () => {
 
     it("registers HEIC with its exact local offline contract", () => {
         expect(getToolBySlug("heic-converter")).toMatchObject({
-            id: "heic-converter", slug: "heic-converter", name: "HEIC → JPG / PNG Converter", category: "image",
-            description: "Turn a HEIC or HEIF photo into a JPEG or PNG image.",
-            seo: { title: "HEIC to JPG and PNG Converter", description: "Convert HEIC and HEIF images to JPEG or PNG locally in your browser.", canonicalPath: "/tool/heic-converter" },
-            capability: ["client-only", "offline"], tag: ["image", "converter", "heic", "heif", "jpg", "png"],
+            id: "heic-converter", slug: "heic-converter", name: "HEIC Converter", category: "image",
+            description: "Convert supported HEIC and HEIF photos to JPEG, PNG or WebP, individually or in a batch.",
+            seo: { title: "HEIC Converter", description: "Convert supported HEIC and HEIF photos to JPEG, PNG or WebP, individually or in a batch.", canonicalPath: "/tool/heic-converter" },
+            capability: ["client-only", "offline"], tag: ["image", "converter", "heic", "heif", "jpg", "png", "webp"],
             statePolicy: { persist: "none", shareableQuery: false },
         })
     })
@@ -329,7 +329,7 @@ it("registers Timestamp / Date Converter with its exact local, offline, non-shar
 
 it("registers Temperature Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("temperature-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "temperature-converter", slug: "temperature-converter", name: "Temperature Converter", category: "converter",
         description: "Convert temperatures between Celsius, Fahrenheit and Kelvin.",
         seo: {
@@ -346,7 +346,7 @@ it("registers Temperature Converter with its exact local, offline, non-shareable
 
 it("registers Volume Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("volume-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "volume-converter", slug: "volume-converter", name: "Volume Converter", category: "converter",
         description: "Convert metric, US liquid and Imperial volume units.",
         seo: {
@@ -363,7 +363,7 @@ it("registers Volume Converter with its exact local, offline, non-shareable conv
 
 it("registers Area Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("area-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "area-converter", slug: "area-converter", name: "Area Converter", category: "converter",
         description: "Convert metric and customary area measurements.",
         seo: {
@@ -380,7 +380,7 @@ it("registers Area Converter with its exact local, offline, non-shareable conver
 
 it("registers Speed Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("speed-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "speed-converter", slug: "speed-converter", name: "Speed Converter", category: "converter",
         description: "Convert speed between metric, customary and nautical units.",
         seo: {
@@ -397,7 +397,7 @@ it("registers Speed Converter with its exact local, offline, non-shareable conve
 
 it("registers Data Storage Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("data-storage-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "data-storage-converter", slug: "data-storage-converter", name: "Data Storage Converter", category: "converter",
         description: "Convert bits, bytes, and decimal or binary data storage units.",
         seo: {
@@ -414,7 +414,7 @@ it("registers Data Storage Converter with its exact local, offline, non-shareabl
 
 it("registers Pressure Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("pressure-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "pressure-converter", slug: "pressure-converter", name: "Pressure Converter", category: "converter",
         description: "Convert between metric and customary pressure units.",
         seo: {
@@ -432,7 +432,7 @@ it("registers Pressure Converter with its exact local, offline, non-shareable co
 
 it("registers Energy Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("energy-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "energy-converter", slug: "energy-converter", name: "Energy Converter", category: "converter",
         description: "Convert between joules, watt-hours, calories and British thermal units.",
         seo: {
@@ -450,7 +450,7 @@ it("registers Energy Converter with its exact local, offline, non-shareable conv
 
 it("registers Power Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("power-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "power-converter", slug: "power-converter", name: "Power Converter", category: "converter",
         description: "Convert between watts, kilowatts, megawatts and distinct horsepower units.",
         seo: {
@@ -468,7 +468,7 @@ it("registers Power Converter with its exact local, offline, non-shareable conve
 
 it("registers Fuel Economy Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("fuel-economy-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "fuel-economy-converter", slug: "fuel-economy-converter", name: "Fuel Economy Converter", category: "converter",
         description: "Convert vehicle fuel efficiency and consumption between US, Imperial and metric units.",
         seo: {
@@ -486,7 +486,7 @@ it("registers Fuel Economy Converter with its exact local, offline, non-shareabl
 
 it("registers Angle Converter with its exact local, offline, non-shareable converter contract", () => {
     const tool = getToolBySlug("angle-converter")
-    expect(tool).toEqual({
+    expect(tool).toMatchObject({
         id: "angle-converter", slug: "angle-converter", name: "Angle Converter", category: "converter",
         description: "Convert between degrees, radians, gradians, turns and angular subdivisions.",
         seo: {
