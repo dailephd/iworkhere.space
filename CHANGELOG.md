@@ -2,6 +2,8 @@
 
 ## v0.11.0 — Image Conversion and Photo Preparation — 2026-12-25
 
+Published as [GitHub Release v0.11.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.0). See [project status](docs/project-status.md#v0110-image-conversion-and-photo-preparation) for deployment and validation records.
+
 - Image Converter adds static SVG rasterization and geometric PNG/JPEG tracing, selected ICO frames and multi-size ICO, qualified BMP, and still AVIF decode and encode.
 - Image Resizer adds fit, crop, pad, focal controls, physical sizing and verified variant downloads and ZIP.
 - Image Compressor adds constrained byte targets, lossless PNG fallback, format comparison and sequential batches.

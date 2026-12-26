@@ -7,6 +7,26 @@
 
 ### v0.11.0 Image Conversion and Photo Preparation
 
+**Published 2026-12-25.** [PR #99](https://github.com/dailephd/iworkhere.space/pull/99)
+merged as [`4abb48e57ef260d7a4f121e6525a29b9fde9f5a1`](https://github.com/dailephd/iworkhere.space/commit/4abb48e57ef260d7a4f121e6525a29b9fde9f5a1).
+Annotated tag `v0.11.0` (`31a9c927e1c861bd5eeb2e9aae29708643d414c6`)
+peels to that commit. The [GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.0)
+was published at 21:20:14 UTC. All 17 application check runs and three CodeQL
+analyses on the merge commit succeeded. Three separate operational collector
+runs failed; these are not application validation failures and their root cause
+is not established by the release check results.
+
+Vercel lists the following exact-commit Production deployments, created on
+2026-12-25, with state READY:
+
+| Application | Deployment |
+| --- | --- |
+| Public | `dpl_7fj8jAKs6UoLUMJF7HWcJbWzqSUu` |
+| Dashboard | `dpl_HSueCrJaUuaEsRaxRXryPHowEABc` |
+| Reporting | `dpl_EC6cjvS5ZAi6B1cz9MNzjXpjkGoM` |
+
+READY is deployment evidence, not a new independent runtime acceptance test.
+
 The v0.11.0 source upgrades five existing image tools. The catalog remains at
 45 tools across eight categories, with four operational workflows and 64
 canonical sitemap URLs. Dashboard and Reporting retain version `0.1.0`.
@@ -22,6 +42,11 @@ The planned [scientific utility program](BIOINFORMATICS.md) covers 24 tools
 across v0.20.0–v0.24.0 with method citations, independent scientific validation,
 licensing and privacy qualification. The milestones follow the existing
 v0.11.0–v0.19.0 assignments.
+
+The next planned development milestone is [v0.12.0 — Animation and Multipage Images](ROADMAP.md#version-0120--animation-and-multipage-images).
+The first implementation-planning activity is to inspect the released image
+pipeline and qualify candidate frame, timing and multipage codecs against the
+selected roadmap scope. No v0.12.0 implementation or release is recorded here.
 
 The sections below are dated records. Their present-tense statements describe
 the date of each record.

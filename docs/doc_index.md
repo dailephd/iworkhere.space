@@ -247,9 +247,9 @@ production-license release gate. The generated positive fixture is within the fr
 
 The application source is v0.11.0 Image Conversion and Photo Preparation.
 It has 45 tools, eight categories, 13 converters, four operational workflows
-and 64 canonical sitemap URLs. The five image-tool upgrades passed release
-readiness. See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
-GitHub Release and deployment records are verified separately. v0.10.0 was
+and 64 canonical sitemap URLs. The five image-tool upgrades were published on 2026-12-25.
+See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
+GitHub Release and deployment records are verified separately. The next planned milestone is v0.12.0 — Animation and Multipage Images. v0.10.0 was
 published on 2026-12-21. v0.8.0 was published on 2026-12-14 and v0.7.0
 on 2026-12-12. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was
