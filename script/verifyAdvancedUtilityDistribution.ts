@@ -1,9 +1,10 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
-import { applicationArchive, candidateInventoryBytes, candidateInventoryFile, candidateRelease, resolveCandidateWorkspace, verifyCandidateInputs } from "./candidateDistribution";
+import { applicationArchive, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, candidateInventoryFile, historicalCandidateRelease, resolveCandidateWorkspace, resolveDistributionRelease, verifyCandidateInputs, type CandidateRelease } from "./candidateDistribution";
 import candidateDecision from "./candidateDistributionDecision.json";
 import candidateBuildAuthorization from "../public/licenses/heic-to-1.5.2-rebuild.2/build-authorization.json";
 import decision from "./distributionDecision.json";
@@ -31,6 +32,21 @@ interface RightsDisposition {
     evidence: string;
 }
 
+interface BuildAuthorization {
+    project: string;
+    release: string;
+    owner: string;
+    scope: string;
+    rightsSha256: string;
+    materialsSha256: string;
+    correspondenceSha256?: string;
+}
+
+interface CandidateReleaseEvidence {
+    build: BuildAuthorization | null;
+    publication: CandidateDecision;
+}
+
 interface CandidateDecision {
     ownerAuthorization: {
         project: string;
@@ -48,6 +64,7 @@ interface CandidateDecision {
     };
 }
 
+const historicalCorrespondenceSha256 = "4724eab09ff32ea7748dcc229ce41a1f609fb5c2c64c85e67753d0f4d62abbf6";
 const decoder = "heic-to-1.5.2-rebuild.1.tgz";
 const decoderPath = `vendor/heic-to/${decoder}`;
 
@@ -59,15 +76,12 @@ export async function verifyDistributionMaterial(root: string, entry: Distributi
     }
 }
 
-export async function assertPublicDistributionAdmitted(
-    projectRoot: string,
-): Promise<typeof candidateRelease | void> {
-    const packageJson = JSON.parse(await readFile(path.join(projectRoot, "package.json"), "utf8"));
-    if (`v${packageJson.version}` === candidateRelease) {
-        await assertCandidateBuildAdmitted(projectRoot);
-        return candidateRelease;
-    }
-    await assertLegacyPublicDistributionAdmitted(projectRoot);
+const releaseEvidence: Partial<Record<CandidateRelease, CandidateReleaseEvidence>> = {
+    [historicalCandidateRelease]: { build: candidateBuildAuthorization, publication: candidateDecision },
+};
+
+export async function assertPublicDistributionAdmitted(projectRoot: string): Promise<CandidateRelease> {
+    return assertCandidateBuildAdmitted(projectRoot);
 }
 
 export async function assertLegacyPublicDistributionAdmitted(
@@ -92,7 +106,7 @@ export async function assertLegacyPublicDistributionAdmitted(
     const lock = JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
     const pinnedDecoder = lock.packages?.["node_modules/heic-to"];
     const localPackage = `file:${decoderPath}`;
-    if (packageJson.version === "0.11.0" || packageJson.dependencies?.["heic-to"] !== localPackage ||
+    if (packageJson.version !== "0.9.0" || packageJson.dependencies?.["heic-to"] !== localPackage ||
         lock.packages?.[""]?.dependencies?.["heic-to"] !== localPackage ||
         pinnedDecoder?.resolved !== localPackage || pinnedDecoder.version !== "1.5.2-rebuild.1") {
         throw new Error("PUBLIC RELEASE BLOCKED: the HEIC dependency does not resolve to the admitted replacement.");
@@ -108,7 +122,7 @@ export async function assertLegacyPublicDistributionAdmitted(
 export async function assertCandidateDistributionAdmitted(
     projectRoot: string,
     candidate: string,
-    releaseDecision: CandidateDecision = candidateDecision,
+    releaseDecision?: CandidateDecision,
 ): Promise<void> {
     const root = await resolveCandidateWorkspace(projectRoot, candidate);
     await assertCandidateOutputAdmitted(root, releaseDecision, candidateInventoryFile);
@@ -116,28 +130,34 @@ export async function assertCandidateDistributionAdmitted(
 
 export async function assertCandidateOutputAdmitted(
     root: string,
-    releaseDecision: CandidateDecision = candidateDecision,
+    releaseDecision?: CandidateDecision,
     inventoryFile = `.next/${candidateInventoryFile}`,
+    buildAuthorization?: BuildAuthorization | null,
 ): Promise<void> {
-    const authorization = releaseDecision.ownerAuthorization;
-    if (authorization?.project !== "iworkhere.space" || authorization.release !== candidateRelease ||
+    const release = await resolveDistributionRelease(root);
+    const publication = releaseDecision ?? releaseEvidence[release]?.publication;
+    const authorization = publication?.ownerAuthorization;
+    if (!publication || authorization?.project !== "iworkhere.space" || authorization.release !== release ||
         !authorization.owner?.trim() || !authorization.scope?.trim()) {
-        throw new Error("PUBLIC RELEASE BLOCKED: missing explicit owner authorization for the v0.11.0 candidate.");
+        throw new Error(`PUBLIC RELEASE BLOCKED: missing explicit owner authorization for the ${release} candidate.`);
     }
-    assertCandidateRights(releaseDecision.rights, authorization.rightsSha256);
+    assertCandidateRights(publication.rights, authorization.rightsSha256);
+    if (release !== historicalCandidateRelease) {
+        await assertCandidateBuildAdmitted(root, buildAuthorization, publication);
+    }
 
     const recorded = await readFile(path.join(root, inventoryFile));
     if (createHash("sha256").update(recorded).digest("hex") !== authorization.inventorySha256) {
         throw new Error("PUBLIC RELEASE BLOCKED: owner authorization does not match the candidate inventory.");
     }
-    if (!recorded.equals(await candidateInventoryBytes(root))) {
+    if (!recorded.equals(await candidateInventoryBytes(root, release === historicalCandidateRelease))) {
         throw new Error("PUBLIC RELEASE BLOCKED: candidate artifacts do not match the authorized inventory.");
     }
 }
 
-function assertCandidateRights(rights: CandidateDecision["rights"], expectedSha256: string): void {
+function assertCandidateRights(rights: CandidateDecision["rights"] | undefined, expectedSha256: string): void {
     const { aomNecessaryClaims, aomDefensiveTermination, hevcApplicabilityAndCoverage,
-        productionCorrespondenceAndDelivery } = rights;
+        productionCorrespondenceAndDelivery } = rights ?? {};
     const required = { aomNecessaryClaims, aomDefensiveTermination, hevcApplicabilityAndCoverage,
         productionCorrespondenceAndDelivery };
     for (const [condition, record] of Object.entries(required)) {
@@ -151,37 +171,71 @@ function assertCandidateRights(rights: CandidateDecision["rights"], expectedSha2
     }
 }
 
+async function assertProductionCorrespondence(root: string, release: CandidateRelease): Promise<void> {
+    const readMember = (file: string) => {
+        try {
+            return execFileSync("tar", ["-xOzf", path.join(root, applicationArchive), file], {
+                maxBuffer: 8 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], windowsHide: true,
+            });
+        } catch (error) {
+            throw new Error(`PUBLIC RELEASE BLOCKED: missing production application correspondence for ${file}.`, { cause: error });
+        }
+    };
+    const expected = `iworkhere.space ${release} production application correspondence`;
+    if (readMember("PRODUCTION-APPLICATION.txt").toString("utf8").split(/\r?\n/u, 1)[0] !== expected) {
+        throw new Error("PUBLIC RELEASE BLOCKED: production application correspondence identifies a different release.");
+    }
+    for (const file of ["package.json", "package-lock.json", ...applicationIntegrationSource]) {
+        if (!readMember(file).equals(await readFile(path.join(root, file)))) {
+            throw new Error(`PUBLIC RELEASE BLOCKED: production application correspondence differs at ${file}.`);
+        }
+    }
+}
+
 export async function assertCandidateBuildAdmitted(
     projectRoot: string,
-    authorization: typeof candidateBuildAuthorization | null = candidateBuildAuthorization,
-): Promise<void> {
-    if (authorization?.project !== "iworkhere.space" || authorization.release !== candidateRelease ||
-        !authorization.owner.trim() || !authorization.scope.trim()) {
-        throw new Error("PUBLIC RELEASE BLOCKED: missing owner authorization for the v0.11.0 build inputs.");
-    }
-    assertCandidateRights(candidateDecision.rights, authorization.rightsSha256);
+    buildAuthorization?: BuildAuthorization | null,
+    releaseDecision?: CandidateDecision,
+): Promise<CandidateRelease> {
     const root = await realpath(projectRoot);
-    await verifyCandidateInputs(root);
-    const files = ["package.json", "package-lock.json", "THIRD_PARTY_NOTICES.md",
-        "script/distributionMaterials.json", "script/candidateDistributionMaterials.json", applicationArchive];
+    const release = await resolveDistributionRelease(root);
+    const evidence = releaseEvidence[release];
+    const authorization = buildAuthorization === undefined ? evidence?.build : buildAuthorization;
+    if (authorization?.project !== "iworkhere.space" || authorization.release !== release ||
+        !authorization.owner.trim() || !authorization.scope.trim()) {
+        throw new Error(`PUBLIC RELEASE BLOCKED: missing owner authorization for the ${release} build inputs.`);
+    }
+    assertCandidateRights((releaseDecision ?? evidence?.publication)?.rights, authorization.rightsSha256);
+    await verifyCandidateInputs(root, release === historicalCandidateRelease);
     const fingerprints = [];
-    for (const file of files) {
+    for (const file of buildFingerprintInput) {
         const digest = createHash("sha256");
         for await (const block of createReadStream(path.join(root, file))) digest.update(block);
-        fingerprints.push(digest.digest("hex"));
+        const sha256 = digest.digest("hex");
+        if (file === applicationArchive && release !== historicalCandidateRelease &&
+            (!/^[a-f0-9]{64}$/u.test(authorization.correspondenceSha256 ?? "") ||
+                sha256 !== authorization.correspondenceSha256 || sha256 === historicalCorrespondenceSha256)) {
+            throw new Error("PUBLIC RELEASE BLOCKED: production application correspondence does not match its authorization.");
+        }
+        fingerprints.push(sha256);
     }
+    if (release !== historicalCandidateRelease) await assertProductionCorrespondence(root, release);
     const materialsSha256 = createHash("sha256").update(JSON.stringify(fingerprints)).digest("hex");
     if (materialsSha256 !== authorization.materialsSha256) {
-        throw new Error("PUBLIC RELEASE BLOCKED: owner authorization does not match the v0.11.0 build inputs.");
+        throw new Error(`PUBLIC RELEASE BLOCKED: owner authorization does not match the ${release} build inputs.`);
     }
+    return release;
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("script/verifyAdvancedUtilityDistribution.ts")) {
     const args = process.argv.slice(2);
-    const check = args.length === 0 ? assertPublicDistributionAdmitted(process.cwd()) :
+    const root = process.cwd();
+    const check = args.length === 0 ? assertPublicDistributionAdmitted(root) :
+        args.length === 1 && args[0] === "--local" ? verifyCandidateInputs(root) :
+        args.length === 1 && args[0] === "--output" ? assertCandidateOutputAdmitted(root) :
         args.length === 2 && args[0] === "--candidate" ?
-            assertCandidateDistributionAdmitted(process.cwd(), args[1]) :
-            Promise.reject(new Error("Use verify:distribution or verify:distribution -- --candidate <directory>."));
+            assertCandidateDistributionAdmitted(root, args[1]) :
+            Promise.reject(new Error("Use verify:distribution with no arguments, --local, --output, or --candidate <directory>."));
     void check.catch((error: unknown) => {
         process.stderr.write(`${String(error)}\n`);
         process.exitCode = 1;

@@ -657,13 +657,14 @@ Verify the complete source and recipient downloads from the deployed origin
 against the admitted hashes. The previously published decoder has a separate
 historical remediation obligation. See the [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-## v0.11.0 image tool distribution
+## Image tool distribution
 
-The v0.11.0 production build verifies the owner-authorized material and
-rights records, the pinned AVIF encoder and HEIC decoder, and the exact
-corresponding application archive before compiling. It records the emitted
-inventory in `.next/candidate-distribution.json` after compilation. The
-legacy build retains the rebuild.1 gate.
+The application version selects an explicit distribution contract. Both
+v0.11.0 and v0.11.1 bind to the same pinned single-thread AVIF encoder and
+rebuild.2 HEIC decoder. Unconfigured versions fail admission. The rebuild.1
+materials remain available for historical verification. The production build
+checks release-specific build authorization, rights, and application
+correspondence before compiling and records the exact output afterward.
 
 The Global Planner recorded no known publisher-controlled AOM Necessary
 Claims or triggering litigation. The AOM license must accompany the
@@ -673,25 +674,41 @@ The planner identified no demonstrated additional paid license requirement
 for this offering and recorded residual patent uncertainty. See the
 [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-Run `npm run build:private-candidate -- <candidate-directory>` from the
-repository root for the staged v0.11.0 candidate. The directory must be an
-unused `candidate` workspace under the repository's private implementation
-directory. The command verifies the pinned inputs, runs the production compiler,
-and writes `candidate-distribution.json` once. It records the exact standalone
-output, static assets, public files and required source/recipient materials.
-Use loopback only for local verification.
+Run `npm run verify:distribution -- --local` to check package, lockfile,
+installed codec and delivery materials before local qualification. Use
+`npm run build:private-candidate -- .` to compile the primary checkout with
+provider integrations disabled and record `.next/candidate-distribution.json`.
+An unused private v0.11.0 candidate workspace remains supported and records
+`candidate-distribution.json` at its root. Serve private artifacts on loopback.
 
-Before any public promotion of that existing output, run
-`npm run verify:distribution -- --candidate <candidate-directory>`.
-The verifier checks the on-disk inventory against the current bytes, requires
-documented AOM and HEVC dispositions and production correspondence, and binds
-the owner decision to both the inventory and disposition digests. Keep those
-exact outputs for promotion. A fresh compilation creates a new build
-generation and requires a new inventory. The corresponding-application
-archive checksum is kept alongside the build inputs because the archive
-cannot contain its own checksum. Supply that file with the archive when
-rebuilding the corresponding application. Promotion requires verification
-against the exact output inventory covered by the release decision.
+Before freezing a candidate, compare its tracked source against the trusted
+source revision using
+`npx --no-install tsx script/releaseSource.ts <trusted-revision> <candidate-revision>`.
+The freeze must carry the complete tracked tree, including dotfiles,
+instructions, sanitized configuration, CI, distribution materials, tests and
+fixtures. Review intentional deletions in the trusted source revision before
+assembly. Untracked configuration, dependencies, caches and generated build
+output lie outside this source check. A distribution package can deliver
+public runtime assets alongside its source archive. The source and external
+asset inventory together must account for the corresponding application.
+
+For a successor release, prepare production correspondence from the final
+frozen source and lockfile and include the release in the first line of
+`PRODUCTION-APPLICATION.txt`, following the existing archive layout. Carry
+the exact package, lockfile and image integration members. Verify the archive
+and adjacent public assets against the application actually built, including
+rebuild and recipient delivery instructions. The publisher records the rights
+dispositions and owner authorization for those release-specific build inputs,
+including the correspondence archive SHA256. The historical authorization
+continues to apply to its original inputs and inventory.
+
+Before promotion, use
+`npm run verify:distribution -- --candidate <candidate-directory>` for an
+isolated artifact, or `npm run verify:distribution -- --output` in the primary
+checkout. The publisher decision must identify the release and bind the
+disposition and exact inventory digests. Keep the admitted output for
+promotion. Every fresh compilation creates a new build generation and
+requires its own inventory and output decision.
 
 - **AVIF** ships only the pinned single-thread JS and WASM encoder. The installed
   browser provides decoding. Serve the [encoder license index](../public/licenses/jsquash-avif-2.1.1/NOTICE.html)

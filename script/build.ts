@@ -2,9 +2,11 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { realpath } from "node:fs/promises";
 import { OFFLINE_GENERATION_VARIABLE } from "../src/app/sw.js/workerSource";
-import { candidateInventoryBytes, candidateInventoryFile, candidateRelease, resolveCandidateWorkspace, verifyCandidateInputs } from "./candidateDistribution";
+import { candidateInventoryBytes, candidateInventoryFile, resolveCandidateWorkspace, verifyCandidateInputs } from "./candidateDistribution";
 import { prepareBackgroundRemovalWorker } from "./prepareBackgroundRemovalWorker";
+import { assertDistributionCheckoutAttributes, verifyCandidateSource } from "./releaseSource";
 import { assertPublicDistributionAdmitted } from "./verifyAdvancedUtilityDistribution";
 
 /*
@@ -25,9 +27,9 @@ export function buildEnvironment<Environment extends Record<string, string | und
 }
 
 export async function runBuild(projectRoot = process.cwd(), args = process.argv.slice(2)): Promise<void> {
-    const release = await assertPublicDistributionAdmitted(projectRoot);
+    await assertPublicDistributionAdmitted(projectRoot);
     await compileProductionBuild(projectRoot, args);
-    if (release === candidateRelease) await recordCandidateInventory(projectRoot);
+    await recordCandidateInventory(projectRoot);
 }
 
 async function compileProductionBuild(projectRoot: string, args: string[], environment = process.env): Promise<void> {
@@ -53,11 +55,14 @@ async function compileProductionBuild(projectRoot: string, args: string[], envir
 }
 
 async function runPrivateCandidateBuild(repository: string, directory: string): Promise<void> {
-    const root = await resolveCandidateWorkspace(repository, directory);
-    const inventoryPath = path.join(root, candidateInventoryFile);
-    if (existsSync(inventoryPath) || existsSync(path.join(root, ".next"))) {
+    const primary = directory === ".";
+    const root = primary ? await realpath(repository) : await resolveCandidateWorkspace(repository, directory);
+    const inventoryPath = primary ? undefined : path.join(root, candidateInventoryFile);
+    if (inventoryPath && (existsSync(inventoryPath) || existsSync(path.join(root, ".next")))) {
         throw new Error("Use a fresh private candidate workspace for each build.");
     }
+    assertDistributionCheckoutAttributes(repository);
+    await verifyCandidateSource(repository, root);
     await verifyCandidateInputs(root);
     await compileProductionBuild(root, [], {
         ...process.env,

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
@@ -471,12 +472,10 @@ describe("committed v0.4.4 example assets", () => {
             }
         }
     });
-    it("are marked binary in .gitattributes so Windows line-ending handling cannot change their bytes", async () => {
-        const attributes = await lines(".gitattributes");
-        for (const extension of ["pdf", "png", "jpg", "heic"]) expect(attributes).toContain(`${ROOT4}/**/*.${extension} binary`);
-        // Only the binary example types are listed; the readable README, manifest and LICENSE.txt keep normal text handling.
-        const rule = attributes.split("\n").filter(line => line.startsWith(`${ROOT4}/`));
-        expect(rule.sort()).toEqual(["pdf", "png", "jpg", "heic"].map(extension => `${ROOT4}/**/*.${extension} binary`).sort());
+    it("protects the example binaries and delivered documentation from checkout transformations", () => {
+        const paths = [...manifest044.asset.map(entry => entry.path), `${ROOT4}/README.md`, `${ROOT4}/manifest.json`];
+        const attributes = execFileSync("git", ["check-attr", "text", "--", ...paths], { encoding: "utf8" });
+        expect(attributes.trimEnd().split(/\r?\n/u)).toEqual(paths.map(file => `${file}: text: unset`));
     });
 });
 

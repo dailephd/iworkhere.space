@@ -35,6 +35,7 @@ describe("successor public distribution admission", () => {
         root = await mkdtemp(path.join(tmpdir(), "candidate-distribution-"));
         const workspace = path.join(root, relative);
         await mkdir(workspace, { recursive: true });
+        await writeFile(path.join(workspace, "package.json"), JSON.stringify({ version: "0.11.0" }));
         await writeFile(path.join(workspace, candidateInventoryFile), recorded);
         vi.mocked(candidateInventoryBytes).mockReset().mockResolvedValue(recorded);
     });

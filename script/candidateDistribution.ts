@@ -2,19 +2,60 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
-import { verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
+import { advancedUtilityNotice, advancedUtilityRuntimeAsset, ocrManifestPath, verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
 import retainedMaterials from "./distributionMaterials.json";
 import candidateMaterials from "./candidateDistributionMaterials.json";
 
-export const candidateRelease = "v0.11.0";
+export const historicalCandidateRelease = "v0.11.0";
 export const candidateInventoryFile = "candidate-distribution.json";
-const packageVersion = "0.11.0";
 const decoderVersion = "1.5.2-rebuild.2";
-const decoderPin = `file:vendor/heic-to/heic-to-${decoderVersion}.tgz`;
-const decoderIntegrity = "sha512-4zbLAlrK+WVYMp0HCyL4h5YbpsRh9fP68IyZgOAWuecH2JDbpWEkV6Dc5U4icMsr7CoXc8Ec/i6mXUuxlHDhKw==";
+const avifVersion = "2.1.1";
+const imageCodecContract = {
+    id: "avif-2.1.1-heic-rebuild.2",
+    decoderVersion,
+    decoderPin: `file:vendor/heic-to/heic-to-${decoderVersion}.tgz`,
+    decoderIntegrity: "sha512-4zbLAlrK+WVYMp0HCyL4h5YbpsRh9fP68IyZgOAWuecH2JDbpWEkV6Dc5U4icMsr7CoXc8Ec/i6mXUuxlHDhKw==",
+    avifVersion,
+    avifResolved: `https://registry.npmjs.org/@jsquash/avif/-/avif-${avifVersion}.tgz`,
+    avifIntegrity: "sha512-LMRxd0fMgfCLtobDh0/sFYJMMiRJTNYSEEWvRDKXlAeZ08t3gI5V+1thIT0XjXJ+SVG7Zug9B0XPyx0Ti5VRNA==",
+    material: [...retainedMaterials, ...candidateMaterials],
+};
+
+const releaseContract = {
+    [historicalCandidateRelease]: imageCodecContract,
+    "v0.11.1": imageCodecContract,
+} as const;
+
+export type CandidateRelease = keyof typeof releaseContract;
+
 const avifWasm = "node_modules/@jsquash/avif/codec/enc/avif_enc.wasm";
 export const applicationArchive = `public/licenses/heic-to-${decoderVersion}/production-application.tar.gz`;
 const decoderMarker = `heic-to:${decoderVersion}:top-level-item`;
+
+export const buildFingerprintInput = [
+    "package.json", "package-lock.json", "THIRD_PARTY_NOTICES.md",
+    "script/distributionMaterials.json", "script/candidateDistributionMaterials.json", applicationArchive,
+] as const;
+
+export const applicationIntegrationSource = candidateMaterials
+    .filter(entry => entry.path.startsWith("src/"))
+    .map(entry => entry.path);
+
+export const trackedDistributionInput = [...new Set([
+    ...imageCodecContract.material.map(entry => entry.path)
+        .filter(filename => !filename.startsWith("node_modules/")),
+    ...advancedUtilityRuntimeAsset.map(entry => entry.path),
+    ...advancedUtilityNotice, ocrManifestPath, ...buildFingerprintInput,
+])];
+
+export async function resolveDistributionRelease(root: string): Promise<CandidateRelease> {
+    const { version }: PackagePins = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+    const release = `v${version}`;
+    if (!Object.hasOwn(releaseContract, release)) {
+        throw new Error(`Unsupported application distribution release: ${release}.`);
+    }
+    return release as CandidateRelease;
+}
 
 interface PackagePins {
     name?: string;
@@ -83,35 +124,41 @@ async function listFiles(root: string, relative: string): Promise<string[]> {
     return files;
 }
 
-export async function verifyCandidateInputs(root: string): Promise<void> {
+export async function verifyCandidateInputs(root: string, historicalCorrespondence = false): Promise<CandidateRelease> {
+    const release = await resolveDistributionRelease(root);
+    const packageVersion = release.slice(1);
+    const { decoderPin, decoderVersion, decoderIntegrity, avifVersion, avifResolved, avifIntegrity, material } = releaseContract[release];
     const packageJson: PackagePins = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
     const lock: { version?: string; packages?: Record<string, PackagePins> } =
         JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
     const decoder = lock.packages?.["node_modules/heic-to"];
     const lockedApp = lock.packages?.[""];
+    const avif = lock.packages?.["node_modules/@jsquash/avif"];
     if (packageJson.name !== "iworkhere.space" || packageJson.version !== packageVersion || packageJson.private !== true ||
         lock.version !== packageVersion || lockedApp?.version !== packageVersion ||
         packageJson.dependencies?.["heic-to"] !== decoderPin || lockedApp.dependencies?.["heic-to"] !== decoderPin ||
         decoder?.version !== decoderVersion || decoder.resolved !== decoderPin || decoder.integrity !== decoderIntegrity ||
-        packageJson.dependencies?.["@jsquash/avif"] !== "2.1.1" || lockedApp.dependencies?.["@jsquash/avif"] !== "2.1.1" ||
-        lock.packages?.["node_modules/@jsquash/avif"]?.version !== "2.1.1") {
+        packageJson.dependencies?.["@jsquash/avif"] !== avifVersion || lockedApp.dependencies?.["@jsquash/avif"] !== avifVersion ||
+        avif?.version !== avifVersion || avif.resolved !== avifResolved || avif.integrity !== avifIntegrity) {
         throw new Error("Private candidate codec or application pin mismatch.");
     }
 
-    for (const entry of [...retainedMaterials, ...candidateMaterials]) {
-        await verifyRuntimeAsset(root, entry);
+    for (const entry of material) {
+        // Source fingerprints record the historical integration, while private qualification compiles current source.
+        if (!applicationIntegrationSource.includes(entry.path) || historicalCorrespondence) await verifyRuntimeAsset(root, entry);
     }
     await verifyAdvancedUtilityAssets(root);
-    if ((await identifyFile(root, applicationArchive)).bytes === 0) {
+    if (historicalCorrespondence && (await identifyFile(root, applicationArchive)).bytes === 0) {
         throw new Error("Missing production application correspondence archive.");
     }
+    return release;
 }
 
-export async function collectCandidateInventory(root: string) {
-    await verifyCandidateInputs(root);
+export async function collectCandidateInventory(root: string, historicalCorrespondence = false) {
+    const release = await verifyCandidateInputs(root, historicalCorrespondence);
     const files = new Set([
         "package.json", "package-lock.json", "THIRD_PARTY_NOTICES.md", ".next/BUILD_ID",
-        ...retainedMaterials.map(({ path }) => path), ...candidateMaterials.map(({ path }) => path),
+        ...releaseContract[release].material.map(({ path }) => path),
         ...await listFiles(root, ".next/standalone"), ...await listFiles(root, ".next/static"),
         ...await listFiles(root, "public"),
     ]);
@@ -142,7 +189,8 @@ export async function collectCandidateInventory(root: string) {
     return {
         schema: 1,
         project: "iworkhere.space",
-        release: candidateRelease,
+        release,
+        ...(release !== historicalCandidateRelease && { contract: releaseContract[release].id }),
         buildId,
         heicChunks,
         avifWasm: emittedAvif[0].path,
@@ -150,6 +198,6 @@ export async function collectCandidateInventory(root: string) {
     };
 }
 
-export async function candidateInventoryBytes(root: string): Promise<Buffer> {
-    return Buffer.from(`${JSON.stringify(await collectCandidateInventory(root), null, 2)}\n`);
+export async function candidateInventoryBytes(root: string, historicalCorrespondence = false): Promise<Buffer> {
+    return Buffer.from(`${JSON.stringify(await collectCandidateInventory(root, historicalCorrespondence), null, 2)}\n`);
 }

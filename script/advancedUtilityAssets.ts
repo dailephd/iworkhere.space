@@ -9,7 +9,7 @@ interface RuntimeAsset {
 }
 
 const ocrNotice = "public/licenses/tesseract-6.0.1/NOTICE.md";
-const ocrManifestPath = "public/vendor/npm/tesseract.js@6.0.1/manifest.json";
+export const ocrManifestPath = "public/vendor/npm/tesseract.js@6.0.1/manifest.json";
 
 const ocrAsset = [
     { path: "public/vendor/npm/tesseract.js@6.0.1/dist/worker.min.js", bytes: 111162, sha256: "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842", upstream: "tesseract.js@6.0.1" },

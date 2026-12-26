@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildEnvironment, createOfflineGeneration, runBuild } from "./build";
-import { candidateInventoryBytes, candidateInventoryFile, candidateRelease } from "./candidateDistribution";
+import { candidateInventoryBytes, candidateInventoryFile } from "./candidateDistribution";
 import { prepareBackgroundRemovalWorker, type BackgroundRemovalWorkerReceipt } from "./prepareBackgroundRemovalWorker";
 import { assertPublicDistributionAdmitted } from "./verifyAdvancedUtilityDistribution";
 
@@ -43,6 +43,7 @@ describe("T05 canonical build prepares and verifies the module before Next.js", 
     beforeEach(() => {
         vi.resetAllMocks();
         vi.mocked(prepareBackgroundRemovalWorker).mockResolvedValue(receipt);
+        vi.mocked(candidateInventoryBytes).mockResolvedValue(Buffer.from("synthetic inventory"));
         vi.mocked(readFileSync).mockImplementation(filename =>
             filename === path.join(projectRoot, output) ? workerBytes : "synthetic-build-identity");
         vi.mocked(spawnSync).mockReturnValue({ pid: 1, output: [], stdout: Buffer.alloc(0), stderr: Buffer.alloc(0),
@@ -70,7 +71,7 @@ describe("T05 canonical build prepares and verifies the module before Next.js", 
 
     it("records v0.11.0 output only after successful compilation and inventory verification", async () => {
         const inventory = Buffer.from("verified fixture inventory");
-        vi.mocked(assertPublicDistributionAdmitted).mockResolvedValue(candidateRelease);
+        vi.mocked(assertPublicDistributionAdmitted).mockResolvedValue("v0.11.0");
         vi.mocked(candidateInventoryBytes).mockResolvedValueOnce(inventory);
         await runBuild(projectRoot, []);
         expect(vi.mocked(spawnSync).mock.invocationCallOrder[0])

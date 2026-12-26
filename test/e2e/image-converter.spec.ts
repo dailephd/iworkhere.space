@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
@@ -7,6 +7,24 @@ import { test, expect } from "./support/fixture";
 const syntheticSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1 40 20"><rect x="-2" y="-1" width="20" height="20" fill="#f00"/><rect x="18" y="-1" width="20" height="10" fill="#00f"/></svg>';
 const extendedMimes = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", svg: "image/svg+xml", ico: "image/x-icon", bmp: "image/bmp" };
 type ExtendedTestFormat = keyof typeof extendedMimes;
+
+async function writeCancellationFixture(filename: string, width: number, height: number): Promise<string> {
+    const pixels = Buffer.alloc(width * height * 4);
+    let seed = 79297715;
+    for (let index = 0; index < pixels.length; index += 4) {
+        seed ^= seed << 13;
+        seed ^= seed >>> 17;
+        seed ^= seed << 5;
+        pixels[index] = seed & 255;
+        pixels[index + 1] = (seed >>> 8) & 255;
+        pixels[index + 2] = (seed >>> 16) & 255;
+        pixels[index + 3] = 255;
+    }
+    const { default: sharp } = await import("sharp");
+    await mkdir(path.dirname(filename), { recursive: true });
+    await sharp(pixels, { raw: { width, height, channels: 4 } }).png().toFile(filename);
+    return filename;
+}
 
 function independentPng(size: number, color: readonly number[]) {
     const chunk = (type: string, content: Buffer) => {
@@ -303,21 +321,8 @@ test("I08a extended cancel terminates its actual trace worker and allows a fresh
     });
     await page.goto("/tool/image-converter");
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
-    const random = await page.evaluate(async () => {
-        const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
-        const context = canvas.getContext("2d")!;
-        const noise = context.createImageData(512, 512);
-        let state = 91873313;
-        for (let i = 0; i < noise.data.length; i += 4) {
-            state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-            noise.data[i] = state & 255; noise.data[i + 1] = state >>> 8 & 255; noise.data[i + 2] = state >>> 16 & 255; noise.data[i + 3] = 255;
-        }
-        context.putImageData(noise, 0, 0);
-        const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), "image/png"));
-        return Array.from(new Uint8Array(await blob.arrayBuffer()));
-    });
     const picker = page.getByLabel("Extended image file");
-    await picker.setInputFiles({ name: "seeded.png", mimeType: "image/png", buffer: Buffer.from(random) });
+    await picker.setInputFiles(await writeCancellationFixture(testInfo.outputPath("trace-source.png"), 512, 512));
     await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
     await page.getByLabel("Output format").selectOption("svg");
     await page.getByLabel("Color count").fill("64");
@@ -763,25 +768,17 @@ test("I08b cancels the active AVIF worker and releases URLs on reset and exit", 
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     const picker = page.getByLabel("Extended image file");
     const input = await syntheticRaster(page, "png");
-    const large = Buffer.from(await page.evaluate(async () => {
-        const canvas = new OffscreenCanvas(1024, 512);
-        const ctx = canvas.getContext("2d")!;
-        const image = ctx.createImageData(canvas.width, canvas.height);
-        let state = 79297715;
-        for (let at = 0; at < image.data.length; at += 4) {
-            state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-            image.data.set([state & 255, (state >>> 8) & 255, (state >>> 16) & 255, 255], at);
-        }
-        ctx.putImageData(image, 0, 0);
-        return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
-    }));
     const select = page.getByLabel("Output format");
-    await picker.setInputFiles({ name: "cancel-fixture.png", mimeType: "image/png", buffer: large });
+    const fixture = await writeCancellationFixture(info.outputPath("avif-source.png"), 1024, 512);
+    await picker.setInputFiles(fixture);
+    await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
     await select.selectOption("avif");
     const workerStarted = page.waitForEvent("worker");
     await page.getByRole("button", { name: "Convert image", exact: true }).click();
-    await workerStarted;
+    const worker = await workerStarted;
+    const workerClosed = worker.waitForEvent("close");
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await workerClosed;
     await expect(page.getByText("Conversion cancelled.", { exact: true })).toBeVisible();
     const link = page.getByRole("link", { name: "Download converted image", exact: true });
     await expect(link).toHaveCount(0);
