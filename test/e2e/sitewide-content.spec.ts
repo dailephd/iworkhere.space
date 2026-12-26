@@ -140,7 +140,7 @@ async function openRecommendation(page: Page): Promise<void> {
     await page.goto("/guide");
     const finder = page.locator("[data-guide-finder]");
     await finder.getByRole("button", { name: "Image", exact: true }).click();
-    await finder.getByRole("button", { name: "Change width or height", exact: true }).click();
+    await finder.getByRole("button", { name: "Resize, crop, pad or make size variants", exact: true }).click();
     await expect(page.locator("[data-guide-recommendation]")).toBeVisible();
 }
 
@@ -236,6 +236,12 @@ test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
 });
 
 test.describe("Privacy contents list (AUD-034)", () => {
+    test("local processing and the calculator URL policy are visible on the public information pages", async ({ page }) => {
+        await page.goto("/about");
+        await expect(page.getByText(/process files on your device.*calculator.*shareable URL/)).toBeVisible();
+        await page.goto("/privacy");
+        await expect(page.getByText(/calculator.*expression in the URL.*send it to the server/)).toBeVisible();
+    });
     test("lists the eight policy sections, lands each target clear of the fixed header and keeps focus on it", async ({ page }) => {
         await page.goto("/privacy");
         const nav = page.getByRole("navigation", { name: "On this page", exact: true });
@@ -412,7 +418,7 @@ test.describe("workflow links and Guide recommendation (Prompt 7 carry-forward)"
             expect(["left", "start"]).toContain(item.text);
             expect(Math.abs(item.offset), "label starts at the content edge").toBeLessThanOrEqual(2);
         }
-        await finder.getByRole("button", { name: "Change width or height", exact: true }).click();
+        await finder.getByRole("button", { name: "Resize, crop, pad or make size variants", exact: true }).click();
         const section = page.locator("[data-guide-recommendation]");
         await expect(section).toHaveClass(/tool-preview/);
         await expect(section).not.toHaveClass(/tool-result/);

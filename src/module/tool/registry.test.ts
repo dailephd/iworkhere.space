@@ -245,8 +245,8 @@ describe("registry invariants", () => {
     it("registers HEIC with its exact local offline contract", () => {
         expect(getToolBySlug("heic-converter")).toMatchObject({
             id: "heic-converter", slug: "heic-converter", name: "HEIC Converter", category: "image",
-            description: "Convert supported HEIC and HEIF photos to JPEG, PNG or WebP, individually or in a batch.",
-            seo: { title: "HEIC Converter", description: "Convert supported HEIC and HEIF photos to JPEG, PNG or WebP, individually or in a batch.", canonicalPath: "/tool/heic-converter" },
+            description: "Convert supported HEIC and HEIF photos to JPEG or PNG, with WebP also available in batch mode.",
+            seo: { title: "HEIC Converter", description: "Convert supported HEIC and HEIF photos to JPEG or PNG, with WebP also available in batch mode.", canonicalPath: "/tool/heic-converter" },
             capability: ["client-only", "offline"], tag: ["image", "converter", "heic", "heif", "jpg", "png", "webp"],
             statePolicy: { persist: "none", shareableQuery: false },
         })

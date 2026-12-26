@@ -114,15 +114,15 @@ export const tool_category_definition_list = [
         guidance: {
             task: "Choose an image tool based on what you need to change. For printed English text, use optical character recognition (OCR).",
             choice: [
-                { toolId: "image-resizer", when: "You need specific pixel dimensions; the file format stays the same." },
-                { toolId: "image-compressor", when: "You want a smaller JPEG, PNG or WebP file." },
-                { toolId: "image-converter", when: "You need to switch between JPEG, PNG and WebP." },
-                { toolId: "heic-converter", when: "You have a HEIC or HEIF photo and need a JPEG or PNG." },
+                { toolId: "image-resizer", when: "You need to resize, crop or pad an image, or export several sizes from the same source." },
+                { toolId: "image-compressor", when: "You want to try a smaller file, set a byte target, compare formats or compress a batch." },
+                { toolId: "image-converter", when: "You need to switch formats, trace an SVG or create an ICO." },
+                { toolId: "heic-converter", when: "You need JPEG or PNG copies of supported HEIC or HEIF photos, or WebP copies in batch mode." },
                 { toolId: "exif-viewer-remover", when: "You want to inspect supported JPEG metadata or remove it before sharing." },
                 { toolId: "image-to-text", when: "You want editable printed English text from a JPEG, PNG or WebP image." },
-                { toolId: "background-remover", when: "You want to isolate a foreground subject and save it as a transparent PNG." },
+                { toolId: "background-remover", when: "You want a transparent PNG cutout, brush refinement or shared framing for a batch." },
             ],
-            limitation: "Enlarging an image does not recover detail the source never contained, and neither compression nor conversion always produces a smaller file. JPEG cannot keep transparency and lossy formats can shift colors. Resize, Compress, Convert and HEIC tools accept up to 25 MiB and 30 megapixels per image, and HEIC is converted one image at a time. Text recognition is for printed English in images and does not handle handwriting, PDFs or translation. Background separation can miss thin strands or low-contrast edges.",
+            limitation: "Enlarging an image does not recover detail the source never contained, and neither compression nor conversion always produces a smaller file. JPEG cannot keep transparency and lossy formats can shift colors. Check the tool's limits for the chosen format and operation before processing. Text recognition is for printed English in images and does not handle handwriting, PDFs or translation. Background separation can miss thin strands or low-contrast edges.",
         },
     },
     {

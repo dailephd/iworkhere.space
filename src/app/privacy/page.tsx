@@ -41,8 +41,8 @@ export default function PrivacyPage() {
 
             <section className="space-y-3">
                 <h2 id="privacy-tool-inputs" tabIndex={-1} className={headingClass}>Tool inputs and local processing</h2>
-                <p>Your files, text and calculations stay in your browser while you use the tools. Our analytics and diagnostics exclude inputs, filenames and results. Some tools download resources. Currency Converter, for example, requests European Central Bank rates without sending your amount.</p>
-                <p>Check the address bar before sharing a link. Some tools include values in the URL, such as a calculator expression. Your browser may save the address in its history or send it to the server when opening the page. Keep sensitive information out of shareable links.</p>
+                <p>Tool processing happens in your browser. Our analytics and diagnostics exclude tool inputs, filenames and results. Some tools download resources. Currency Converter, for example, requests a shared snapshot of European Central Bank rates without sending your amount.</p>
+                <p>The calculator can include your expression in the URL. Your browser may save the address in its history or send it to the server when opening the page. Check the address before sharing it and keep sensitive information out of shareable links.</p>
             </section>
 
             <section className="space-y-3">

@@ -86,6 +86,17 @@ describe("category population stays registry-derived", () => {
 describe("category guidance", () => {
     const guidance = tool_category_definition_list.map((definition) => ({ id: definition.id, ...definition.guidance }))
 
+    it("makes the advanced image tasks discoverable from the category", () => {
+        const image = getToolCategoryDefinition("image").guidance
+        const choice = Object.fromEntries(image.choice.map(item => [item.toolId, item.when]))
+        expect(choice["image-resizer"]).toMatch(/crop.*pad.*several sizes/)
+        expect(choice["image-compressor"]).toMatch(/byte target.*batch/)
+        expect(choice["image-converter"]).toMatch(/trace an SVG.*ICO/)
+        expect(choice["heic-converter"]).toMatch(/JPEG.*PNG.*WebP/)
+        expect(choice["background-remover"]).toMatch(/brush refinement.*batch/)
+        expect(image.limitation).not.toMatch(/HEIC .*one image at a time/)
+    })
+
     it("gives every populated category a task, at least one tool choice and a limitation", () => {
         expect(guidance.map((one) => one.id)).toEqual(getAvailableCategory())
         for (const one of guidance) {

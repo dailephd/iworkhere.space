@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { getAllTool } from "../../src/module/tool/metadata";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { PDFDict, PDFDocument, PDFName, PDFRef } from "pdf-lib";
 import { test, expect } from "./support/fixture";
@@ -19,7 +20,7 @@ const GUIDE: GuideCase[] = [
     { slug: "heic-photos-to-pdf", title: "Turn HEIC Photos into a PDF", tool: ["heic-converter", "images-to-pdf"], category: "image" },
     { slug: "pdf-pages-for-slides", title: "Prepare PDF Pages for Slides", tool: ["pdf-to-image", "image-resizer"], category: "document" },
 ];
-const TOOL = ["merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor", "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter", "word-character-counter", "qr-code-generator", "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html", "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter", "pressure-converter", "energy-converter", "power-converter", "fuel-economy-converter", "angle-converter", "exif-viewer-remover", "image-to-text", "background-remover", "mp4-to-mp3", "currency-converter"];
+const TOOL = getAllTool().map(tool => tool.slug);
 const CATEGORY = ["document", "text", "math", "converter", "time", "image", "media", "developer"];
 const FIXED = ["/", "/discover", "/privacy", "/about", "/contact"];
 const GUIDE_FOR_TOOL: Record<string, string[]> = {
@@ -137,22 +138,30 @@ test.describe("guide routes, metadata and discovery", () => {
         await expect(page).toHaveURL(/\/workflows\/assemble-pdf-packet$/);
     });
 
-    test("each of the 45 tool pages links exactly its participating workflows directly, after the guidance, and unrelated tools have none", async ({ page }) => {
-        for (const slug of TOOL) {
-            await page.goto(`/tool/${slug}`, { waitUntil: "domcontentloaded" });
-            await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-            const section = page.locator("section[data-task-guide-link]");
-            const expected = (GUIDE_FOR_TOOL[slug] ?? []).map(value => `/workflows/${value}`);
-            await expect(section).toHaveCount(expected.length ? 1 : 0);
-            expect(await page.getByRole("main").locator('a[href^="/workflows/"]').evaluateAll(list => list.map(item => item.getAttribute("href"))), slug).toEqual(expected);
-            if (!expected.length) continue;
-            await expect(section.getByRole("heading", { level: 2, name: "Use this tool in a workflow" })).toBeVisible();
-            const order = await page.evaluate(() => {
-                const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top + scrollY;
-                return [top('section[aria-label="Tool guide"]'), top("section[data-task-guide-link]")];
-            });
-            expect(order[0], `${slug}: workflow links follow the tool guidance`).toBeLessThan(order[1]);
-            await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
+    test("each registered tool page renders guidance and links its participating workflows", async ({ createIsolatedContext }) => {
+        const context = await createIsolatedContext({ javaScriptEnabled: false });
+        const page = await context.newPage();
+        try {
+            for (const slug of TOOL) {
+                await page.goto(`/tool/${slug}`, { waitUntil: "domcontentloaded" });
+                await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+                await expect(page.locator("[data-tool-guide] ol li").first()).toBeVisible();
+                await expect(page.locator("[data-tool-reference] h3").first()).toBeVisible();
+                const section = page.locator("section[data-task-guide-link]");
+                const expected = (GUIDE_FOR_TOOL[slug] ?? []).map(value => `/workflows/${value}`);
+                await expect(section).toHaveCount(expected.length ? 1 : 0);
+                expect(await page.getByRole("main").locator('a[href^="/workflows/"]').evaluateAll(list => list.map(item => item.getAttribute("href"))), slug).toEqual(expected);
+                if (!expected.length) continue;
+                await expect(section.getByRole("heading", { level: 2, name: "Use this tool in a workflow" })).toBeVisible();
+                const order = await page.evaluate(() => {
+                    const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top + scrollY;
+                    return [top('section[aria-label="Tool guide"]'), top("section[data-task-guide-link]")];
+                });
+                expect(order[0], `${slug}: workflow links follow the tool guidance`).toBeLessThan(order[1]);
+                await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
+            }
+        } finally {
+            await context.close();
         }
     });
 

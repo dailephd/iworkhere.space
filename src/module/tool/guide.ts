@@ -1,6 +1,11 @@
 import type { ToolId } from "./type";
+import type { RegisteredToolId } from "./registry";
+import { AVIF_ENCODE_AXIS, AVIF_ENCODE_PIXELS } from "./image/imageAvif.workerType";
+import { MAX_PIXEL_AREA, MAX_SOURCE_BYTES } from "./image/imageFile";
+import { SVG_TRACE_MAX_PIXELS } from "./image/imageSvgTrace.workerType";
 
 export interface ToolGuideSection {
+    operationId?: readonly string[];
     heading: string;
     text: string;
     link?: { label: string; href: string };
@@ -13,6 +18,8 @@ export interface ToolGuide {
 }
 
 const privacy = "Your image is processed in this browser and is not uploaded. Site analytics and diagnostics never receive your files or results; the Privacy Policy lists what is collected. Keep the page open until processing and the download finish.";
+const rasterSourceLimit = `${MAX_SOURCE_BYTES / 1024 ** 2} MiB and ${MAX_PIXEL_AREA / 1_000_000} megapixels`;
+const avifEncodeLimit = `${AVIF_ENCODE_AXIS} pixels per side and ${AVIF_ENCODE_PIXELS} pixels total`;
 const documentPrivacy = "Your PDF is processed in this browser and is not uploaded. Site analytics and diagnostics never receive your files or results; the Privacy Policy lists what is collected. Keep the page open until processing and the download finish.";
 const documentFidelity = "Check the page order, size, rotation, text and appearance before sharing. Keep the original if you need bookmarks, attachments, metadata, interactive forms, accessibility tags or valid digital signatures. These features may be lost.";
 
@@ -23,7 +30,7 @@ export const COUNTER_GUIDE_DECOMPOSED = "e\u0301";
 export const COUNTER_GUIDE_FAMILY = "\u{1F469}\u200D\u{1F469}\u200D\u{1F467}";
 export const QR_GUIDE_EXAMPLE = "https://iworkhere.space/tool/qr-code-generator";
 
-const guideById: Partial<Record<ToolId, ToolGuide>> = {
+const guideById: Record<RegisteredToolId, ToolGuide> = {
     "slugify": {
         instruction: ["Type or paste a title.", "Check the URL slug below. It updates as you type.", "Edit the input if the result needs different wording."],
         section: [
@@ -298,7 +305,8 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
     "image-resizer": {
         instruction: ["Choose a JPEG, PNG or WebP image.", "Enter the desired width or height. Keep Preserve aspect ratio selected to avoid stretching.", "Select Resize image, review the dimensions, then download the result."],
         section: [
-            { heading: "Change dimensions, keep the format", text: "Resizing changes pixel dimensions, not the file format. For example, an 800 × 600 image becomes 400 × 300 when you halve its width with aspect ratio preserved. Upscaling cannot recreate detail missing from the source." },
+            { operationId: ["frame"], heading: "Basic resize", text: "Resize one image in its original format. For example, an 800 × 600 image becomes 400 × 300 when you halve its width with aspect ratio preserved. Upscaling cannot recreate detail missing from the source." },
+            { operationId: ["variants"], heading: "Advanced resize and variants", text: "Open Advanced resize to fit the image inside a box, crop it to fill a frame, or pad it to the requested dimensions. Configure size variants from the same source and preview the framing. A run supports up to 20 variants and 25 MiB of retained results. Download completed variants individually or select them for a ZIP." },
             { heading: "Supported images and limits", text: "JPEG, PNG and WebP inputs produce the same output format. Source files must be non-empty and no larger than 25 MiB, with at most 30 megapixels. The requested output must also stay within the tool's pixel limits." },
             { heading: "Local processing and caveats", text: `${privacy} Browser re-encoding may change file size. Metadata preservation is not guaranteed.` },
         ],
@@ -307,26 +315,28 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
     "image-compressor": {
         instruction: ["Choose a JPEG, PNG or WebP image.", "Adjust Quality for JPEG or WebP. PNG compression is lossless.", "Select Compress image and compare the file sizes. You can download the new image if it is smaller."],
         section: [
-            { heading: "Reduce bytes without resizing", text: "Compression keeps the source dimensions and format. Lower JPEG or WebP quality can reduce bytes at the cost of visible detail. There is no target-file-size control, and the tool processes one image at a time." },
-            { heading: "Supported images and limits", text: "Inputs and outputs are JPEG, PNG or WebP. Non-empty source files are limited to 25 MiB and 30 megapixels. PNG has no quality slider; native lossless re-encoding does not reduce every file. A larger candidate is reported honestly and is not offered as a compressed download." },
+            { operationId: ["quality"], heading: "Basic quality mode", text: "Quality mode processes one still JPEG, PNG or WebP at its original dimensions and in its source format. Lower JPEG or WebP quality can remove detail. PNG has lossless processing and no quality slider. A smaller result is not always possible." },
+            { operationId: ["target", "compare"], heading: "Target size and format comparison", text: `Use Target size to try a byte budget with a minimum quality for lossy output. Allow smaller dimensions only if the upload permits it, or try lossless optimization for PNG. A candidate can miss the target. When that happens, the tool reports the measured size without offering it as a successful target result. Compare formats tests JPEG and WebP and can include AVIF when its encoder is available and the image is within ${avifEncodeLimit}. Changing the format can affect transparency and detail.` },
+            { operationId: ["batch"], heading: "Batch compression", text: `Use Batch to apply quality or target-size settings sequentially to up to 20 sources. The selection and retained results have separate 25 MiB limits. Download completed results individually or in a ZIP. Non-empty sources are limited to ${rasterSourceLimit} each.` },
             { heading: "Local processing and caveats", text: `${privacy} Metadata preservation is not guaranteed. File size and quality depend on the source and the browser encoder.` },
         ],
         relatedToolId: ["image-resizer", "image-converter", "heic-converter"],
     },
     "image-converter": {
-        instruction: ["Choose a JPEG, PNG or WebP source.", "Choose a different output format. Adjust Quality when JPEG or WebP is selected.", "Select Convert image, check the output format and byte count, then download."],
+        instruction: ["Choose a source image. The available outputs depend on its format.", "Choose an output format and adjust the controls offered for that conversion.", "Select Convert image, check the output dimensions, format and byte count, then download."],
         section: [
-            { heading: "Choose a format for the destination", text: "Conversion keeps the original pixel dimensions. PNG supports transparency and uses lossless encoding; JPEG has no transparency, so transparent pixels receive a white background. WebP also supports transparency and uses the browser's quality setting." },
-            { heading: "Supported images and limits", text: "Convert between JPEG, PNG and WebP, with only formats different from the source offered. Source files must be non-empty and at most 25 MiB and 30 megapixels. PNG has no lossy-quality control. Conversion is not a guarantee of a smaller file." },
+            { operationId: ["common"], heading: "Basic raster conversion", text: "Convert between JPEG, PNG and WebP at the source dimensions. PNG encodes losslessly and PNG and WebP can keep transparency. JPEG fills transparent pixels with white. A different format does not guarantee a smaller file." },
+            { operationId: ["trace", "svg", "ico"], heading: "Advanced SVG and icon conversion", text: `Open Extended formats for these options. Trace a still JPEG or PNG to SVG. A trace approximates the source and accepts up to ${SVG_TRACE_MAX_PIXELS} source pixels. Rasterize a static SVG that passes safety and resource checks at the requested size, or create an ICO from eligible common raster or SVG sources. For a PNG-backed ICO, select a supported frame and export it as JPEG, PNG or WebP.` },
+            { operationId: ["bmp", "avif"], heading: "BMP, AVIF and source limits", text: `Convert supported RGB24 or RGBA32 BMP, or supported still AVIF, to JPEG, PNG or WebP. Eligible common raster sources can produce BMP or AVIF. AVIF decoding requires an available decoder. AVIF output requires an available encoder and is limited to ${avifEncodeLimit}. Images must be non-empty and within the limits for the selected operation. The general raster source limits are ${rasterSourceLimit}.` },
             { heading: "Local processing and caveats", text: `${privacy} Metadata preservation is not guaranteed, and lossy outputs may change visual detail.` },
         ],
         relatedToolId: ["image-resizer", "image-compressor", "heic-converter"],
     },
     "heic-converter": {
-        instruction: ["Choose a supported HEIC or HEIF image and wait for its decoded preview.", "Choose JPEG or PNG. JPEG offers Quality and uses a white background for transparent pixels.", "Select Convert image, review the output dimensions and size, then download."],
+        instruction: ["For the single-image view, choose a supported HEIC or HEIF source and wait for its decoded preview.", "Choose JPEG or PNG. Adjust Quality for JPEG.", "Select Convert image, review the output dimensions and size, then download."],
         section: [
-            { heading: "Make a HEIC image easier to use", text: "Choose JPEG for a smaller photo or PNG to avoid JPEG compression. Both formats keep the original pixel dimensions." },
-            { heading: "Supported images and limits", text: "Supported HEIC and HEIF inputs must be non-empty, no larger than 25 MiB, and no larger than 30 megapixels. Outputs are JPEG or PNG only. Complex or unsupported HEIF content may fail to decode; this is a single-image workflow, not a bulk converter." },
+            { operationId: ["single"], heading: "Single-image conversion", text: `Choose JPEG for adjustable quality or PNG for lossless output. JPEG puts transparent pixels on white. The conversion keeps the decoded pixel dimensions. Supported sources must be non-empty and within ${rasterSourceLimit}. Some HEIF content cannot be decoded.` },
+            { operationId: ["batch"], heading: "Batch conversion", text: "Open Batch conversion for JPEG, PNG or WebP output from up to 20 sources totaling 25 MiB. Batch conversion also accepts a single source when you need WebP. For supported containers with multiple images, inspect the file and select up to 20 supported top-level images. Thumbnails, auxiliary images and sequences are excluded. Review each result and download completed outputs individually or in a ZIP. Retained output is capped at 25 MiB." },
             { heading: "Local processing and caveats", text: `${privacy} The converted image may lose metadata, color profiles, extra images or transparency. Select Reset or choose a different file to cancel.` },
         ],
         relatedToolId: ["image-converter", "image-resizer", "image-compressor"],
@@ -633,7 +643,8 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
     "background-remover": {
         instruction: ["Choose a JPEG, PNG or WebP containing a foreground subject.", "Run background removal and review the transparent preview.", "Download the PNG when the result is ready."],
         section: [
-            { heading: "Transparency and detail", text: "The PNG preserves image dimensions and combines the foreground mask with the source alpha. Thin strands, low contrast and complex edges can reduce separation quality." },
+            { operationId: ["cutout"], heading: "Basic background removal", text: "The basic PNG keeps the source dimensions and combines the foreground mask with the source alpha. Thin strands, low contrast and complex edges can reduce separation quality. The browser needs access to the site's model and processing assets." },
+            { operationId: ["mask", "batch"], heading: "Advanced editor and batch framing", text: "After a successful cutout, refine the mask with the erase and restore brushes. Choose framing to change the output bounds and review the transparent preview. Batch framing applies shared settings to up to 20 images, with separate 25 MiB limits for total input and retained output. Individual sources must be still JPEG, PNG or WebP up to 25 MiB, 12 megapixels and 8,192 pixels per side." },
             { heading: "Privacy", text: privacy },
         ],
         relatedToolId: ["image-converter", "image-resizer"],
@@ -658,5 +669,5 @@ const guideById: Partial<Record<ToolId, ToolGuide>> = {
 };
 
 export function getToolGuide(toolId: ToolId): ToolGuide | undefined {
-    return Object.hasOwn(guideById, toolId) ? guideById[toolId] : undefined;
+    return Object.hasOwn(guideById, toolId) ? guideById[toolId as RegisteredToolId] : undefined;
 }

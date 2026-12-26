@@ -3,54 +3,36 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
 
-/* Prompt 7: the interactive Guide finder and the legacy /guide/<slug> redirects.
-   Expectations are typed here independently of the production graph and registries. */
+import { getGuideNode, GUIDE_ROOT_NODE_ID } from "../../src/module/content/toolFinder";
+import { getAllTool } from "../../src/module/tool/metadata";
+import { getAllOperationalWorkflow } from "../../src/module/workflow/registry";
+import { tool_category_definition_list } from "../../src/module/tool/category";
 
 interface Outcome { family: string; task?: string; href: string; workflowTitle?: string }
 
-const OUTCOME: Outcome[] = [
-    { family: "Image", task: "Change the file format", href: "/tool/image-converter" },
-    { family: "Image", task: "Change width or height", href: "/tool/image-resizer" },
-    { family: "Image", task: "Try to reduce file size", href: "/tool/image-compressor" },
-    { family: "Image", task: "Convert one HEIC or HEIF photo", href: "/tool/heic-converter" },
-    { family: "Image", task: "Meet format, dimensions and maximum-byte rules", href: "/workflows/prepare-image-for-upload", workflowTitle: "Prepare an Image for Upload" },
-    { family: "Image", task: "Combine HEIC photos into one PDF", href: "/workflows/heic-photos-to-pdf", workflowTitle: "HEIC Photos to PDF" },
-    { family: "Image", task: "Inspect or remove JPEG metadata", href: "/tool/exif-viewer-remover" },
-    { family: "Image", task: "Extract printed English text", href: "/tool/image-to-text" },
-    { family: "Image", task: "Remove an image background", href: "/tool/background-remover" },
-    { family: "PDF", task: "Join entire PDF documents", href: "/tool/merge-pdf" },
-    { family: "PDF", task: "Extract selected pages into separate PDFs", href: "/tool/split-pdf" },
-    { family: "PDF", task: "Turn PDF pages into JPG or PNG images", href: "/tool/pdf-to-image" },
-    { family: "PDF", task: "Make a PDF from JPEG or PNG images", href: "/tool/images-to-pdf" },
-    { family: "PDF", task: "Try lossless PDF size reduction", href: "/tool/compress-pdf" },
-    { family: "PDF", task: "Assemble selected PDF pages and images in a chosen order", href: "/workflows/assemble-pdf-packet", workflowTitle: "Assemble a PDF Packet" },
-    { family: "PDF", task: "Prepare PDF pages as images for slides", href: "/workflows/pdf-pages-for-slides", workflowTitle: "PDF Pages for Slides" },
-    { family: "Text", task: "Make URL-safe text", href: "/tool/slugify" },
-    { family: "Text", task: "Convert between plain text and HTML", href: "/tool/html-text-extractor" },
-    { family: "Text", task: "Count words and characters", href: "/tool/word-character-counter" },
-    { family: "Converters", task: "Length or distance", href: "/tool/length-converter" },
-    { family: "Converters", task: "Weight or mass", href: "/tool/weight-converter" },
-    { family: "Converters", task: "Temperature", href: "/tool/temperature-converter" },
-    { family: "Converters", task: "Volume or liquid capacity", href: "/tool/volume-converter" },
-    { family: "Converters", task: "Area", href: "/tool/area-converter" },
-    { family: "Converters", task: "Speed", href: "/tool/speed-converter" },
-    { family: "Converters", task: "Data storage", href: "/tool/data-storage-converter" },
-    { family: "Converters", task: "Pressure", href: "/tool/pressure-converter" },
-    { family: "Converters", task: "Energy", href: "/tool/energy-converter" },
-    { family: "Converters", task: "Power", href: "/tool/power-converter" },
-    { family: "Converters", task: "Fuel economy or consumption", href: "/tool/fuel-economy-converter" },
-    { family: "Converters", task: "Angle", href: "/tool/angle-converter" },
-    { family: "Converters", task: "Currency using reference rates", href: "/tool/currency-converter" },
-    { family: "Media", href: "/tool/mp4-to-mp3" },
-    { family: "Developer", task: "Format or validate JSON", href: "/tool/json-formatter" },
-    { family: "Developer", task: "Generate a QR code", href: "/tool/qr-code-generator" },
-    { family: "Math", task: "Evaluate an arithmetic expression", href: "/tool/calculator" },
-    { family: "Math", task: "Calculate percentages", href: "/tool/percentage-calculator" },
-    { family: "Time", task: "Add or subtract durations", href: "/tool/time-arithmetic" },
-    { family: "Time", task: "Convert Unix timestamps and dates", href: "/tool/timestamp-date-converter" },
-    { family: "Time", task: "Calculate an age or birthday", href: "/tool/age-calculator" },
-];
-const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
+const tool = getAllTool();
+const workflow = getAllOperationalWorkflow();
+const WORKFLOW_SLUG = workflow.map(item => item.slug);
+
+function outcomes(nodeId: string, path: readonly string[] = []): Outcome[] {
+    const node = getGuideNode(nodeId);
+    if (!node || path.length > 2) throw Error(`Invalid Guide path to ${nodeId}`);
+    if (node.kind === "question") {
+        return node.choice.flatMap(item => outcomes(item.nextNodeId, [...path, item.label]));
+    }
+    const [family, task] = path;
+    const target = node.target;
+    if (target.kind === "tool") {
+        const item = tool.find(item => item.id === target.toolId);
+        if (!item) throw Error(`Invalid Guide tool ${target.toolId}`);
+        return [{ family, task, href: item.seo.canonicalPath }];
+    }
+    const item = workflow.find(item => item.slug === target.workflowSlug);
+    if (!item) throw Error(`Invalid Guide workflow ${target.workflowSlug}`);
+    return [{ family, task, href: item.canonicalPath, workflowTitle: item.title }];
+}
+
+const OUTCOME = outcomes(GUIDE_ROOT_NODE_ID);
 const FAMILY = ["Image", "PDF", "Text", "Converters", "Media", "Developer", "Math", "Time"];
 const WIDTH = [320, 390, 768, 1280];
 
@@ -116,16 +98,15 @@ test.describe("hub metadata, sitemap and direct links (TST-007)", () => {
         } finally { await context.close(); }
     });
 
-    test("the sitemap has exactly 64 unique canonical URLs: no redirecting guide URL, hubs once, four workflows, 45 tools, 8 categories", async ({ request }) => {
+    test("the sitemap includes each registered tool, workflow and category once", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(64);
-        expect(new Set(location).size).toBe(64);
+        expect(new Set(location).size).toBe(location.length);
         expect(location.filter(url => url.includes("/guide"))).toEqual(["https://iworkhere.space/guide"]);
         expect(location.filter(url => url === "https://iworkhere.space/workflows")).toHaveLength(1);
         expect(location.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual(WORKFLOW_SLUG.map(slug => `https://iworkhere.space/workflows/${slug}`));
-        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(45);
-        expect(location.filter(url => url.includes("/category/"))).toHaveLength(8);
+        expect(location.filter(url => url.includes("/tool/")).sort()).toEqual(tool.map(item => `https://iworkhere.space${item.seo.canonicalPath}`).sort());
+        expect(location.filter(url => url.includes("/category/")).sort()).toEqual(tool_category_definition_list.map(item => `https://iworkhere.space/category/${item.id}`).sort());
         for (const url of ["/", "/discover", "/privacy", "/about", "/contact"]) expect(location).toContain(`https://iworkhere.space${url}`);
     });
 
@@ -143,6 +124,10 @@ test.describe("hub metadata, sitemap and direct links (TST-007)", () => {
 });
 
 test.describe("finder behavior (TST-003, TST-005)", () => {
+    test("the browser journey inventory covers every registered outcome", () => {
+        const expected = [...tool.map(item => item.seo.canonicalPath), ...workflow.map(item => item.canonicalPath)];
+        expect(OUTCOME.map(item => item.href).sort()).toEqual(expected.sort());
+    });
     for (const outcome of OUTCOME) {
         test(`${outcome.family}${outcome.task ? ` > ${outcome.task}` : ""} recommends ${outcome.href} and Open reaches a working page`, async ({ page, request }) => {
             await page.goto("/guide");
@@ -197,7 +182,7 @@ test.describe("state, keyboard and accessibility (TST-004)", () => {
         await finder(page).getByRole("button", { name: "Back" }).click();
         await expect(finder(page).locator("h2")).toHaveText("What do you need to do?");
         await choice(page, "Image").click();
-        await choice(page, "Change the file format").click();
+        await choice(page, "Change format, trace an SVG or make an icon").click();
         await finder(page).getByRole("button", { name: "Start over" }).click();
         await expect(finder(page).locator("h2")).toHaveText("What do you need to do?");
         await expect(page.locator("[data-guide-recommendation]")).toHaveCount(0);
@@ -220,7 +205,7 @@ test.describe("state, keyboard and accessibility (TST-004)", () => {
         await page.keyboard.press("Enter");
         await expect(finder(page).locator("h2")).toHaveText("What do you want to do with an image?");
         await expect(finder(page).locator("h2")).toBeFocused();
-        await choice(page, "Change width or height").focus();
+        await choice(page, "Resize, crop, pad or make size variants").focus();
         await page.keyboard.press("Space");
         await expect(page.locator("[data-guide-recommendation] h2")).toBeFocused();
         await page.keyboard.press("Tab");

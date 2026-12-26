@@ -12,6 +12,13 @@ const TITLE = ["Assemble an Ordered PDF Packet", "Prepare an Image for an Upload
 const toolId = new Set(tool_definition_list.map(tool => tool.id));
 
 describe("task guide records", () => {
+    it("describes the manual HEIC batch handoff and the upload byte target", () => {
+        const heic = getTaskGuide("heic-photos-to-pdf")!;
+        expect(heic.step.find(step => step.toolId === "heic-converter")?.explanation).toMatch(/Batch conversion.*JPEG.*PNG/);
+        expect(heic.step.find(step => step.toolId === "images-to-pdf")?.explanation).toMatch(/choose the JPEG or PNG files yourself/);
+        const upload = getTaskGuide("prepare-image-for-upload")!;
+        expect(upload.step.find(step => step.toolId === "image-compressor")?.explanation).toMatch(/Target size.*above the limit/);
+    });
     it("has exactly the four frozen slugs and titles in publication order", () => {
         const guide = getAllTaskGuide();
         expect(guide.map(one => one.slug)).toEqual(SLUG);
