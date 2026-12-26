@@ -2,7 +2,7 @@
 
 ## v0.11.0 integrated acceptance
 
-The sealed private standalone candidate passed 73 targeted browser checks and 193 focused unit tests in Step 3.1. Earlier evidence covers unchanged behavior. Step 5 must obtain the 12 MP editable process working-set measurement. Backing-buffer and undo accounting do not establish working set. Full exact-candidate release verification remains a Step 5 responsibility.
+At the historical private-candidate checkpoint, the sealed standalone candidate passed 73 targeted browser checks and 193 focused unit tests. Earlier evidence covered unchanged behavior. The checkpoint required a later 12 MP editable process working-set measurement; backing-buffer and undo accounting do not establish working set. This checkpoint alone does not establish the measurement outcome. The v0.11.0 release was published on 2026-12-25; see [project status](project-status.md#v0110-image-conversion-and-photo-preparation) for exact-commit hosted validation and deployment records.
 
 The telemetry browser lane exercises the privacy preference across document
 reloads and distinguishes canonical route transitions from calculator query
