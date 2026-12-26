@@ -1,5 +1,9 @@
 # TESTING
 
+## Application integrity checks
+
+Native tests compare the live catalog with independent acceptance inventories and check operation metadata, search, icons, guidance and Guide reachability. The CI contract ties browser journeys to existing ordinary-lane specifications. Each public operation requires an existing browser case that exercises it. Add operation coverage when adding a public capability. Browser reports provide the execution evidence for these cases.
+
 ## v0.11.0 integrated acceptance
 
 The sealed private standalone candidate passed 73 targeted browser checks and 193 focused unit tests in Step 3.1. Earlier evidence covers unchanged behavior. Step 5 must obtain the 12 MP editable process working-set measurement. Backing-buffer and undo accounting do not establish working set. Full exact-candidate release verification remains a Step 5 responsibility.

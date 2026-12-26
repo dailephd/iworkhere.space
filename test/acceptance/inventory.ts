@@ -85,7 +85,6 @@ export const CATEGORY_ID: readonly string[] = slugUnder("/category/");
 /** Four operational workflows. */
 export const WORKFLOW_SLUG: readonly string[] = slugUnder("/workflows/");
 
-export const EXPECTED_COUNT = { publicPath: 64, tool: 45, category: 8, workflow: 4, adIneligibleTool: 27, appearance: 13 } as const;
 
 /** Utilities that process sensitive input and must never render advertising. */
 export const AD_INELIGIBLE_TOOL_SLUG: readonly string[] = [

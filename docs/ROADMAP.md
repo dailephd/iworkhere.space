@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.11.1 application integrity maintenance
+
+This maintenance update reconciles existing capabilities with public guidance, validates the registered application, and preserves release source across checkout configurations. The development storage lifecycle applies to build outputs and validation material. v0.12.0 retains its animation and multipage image scope.
+
 ## Overview
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.

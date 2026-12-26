@@ -2,6 +2,8 @@
 
 Extended formats belong to the [v0.11.0 release](../project-status.md#v0110-image-conversion-and-photo-preparation). Still AVIF decode uses the browser. Encoding uses the pinned single-thread `@jsquash/avif 2.1.1` worker with output verification. Animated AVIF and unqualified container variants are refused.
 
+Catalog search and public guidance distinguish common still-image conversion from SVG tracing and rasterization, ICO creation and frame extraction, BMP conversion, and qualified AVIF conversion. The tool registry owns the operation names and availability conditions. The guide companion explains the source-dependent choices.
+
 ## Extended formats
 
 Basic conversion remains the default. Extended formats uses local, signature-based

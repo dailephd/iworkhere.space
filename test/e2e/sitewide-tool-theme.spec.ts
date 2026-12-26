@@ -1,3 +1,5 @@
+import { PUBLIC_PATH, TOOL_SLUG } from "../acceptance/inventory";
+import { listPalettes } from "../../src/module/theme/themeRegistry";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
@@ -18,7 +20,7 @@ interface RoleRow {
 }
 interface CoverageRow { tool: string; appearance: string; viewport: string; state: string; outcome: string; detail?: string; }
 
-const PALETTE = ["original", "mineral", "oxblood", "signal", "cobalt", "amber"] as const;
+const PALETTE = listPalettes().map(({ id }) => id).filter(id => id !== "onedark");
 const APPEARANCE: Appearance[] = [
     ...PALETTE.flatMap(palette => [
         { id: `${palette}-light`, palette, mode: "light" as const },
@@ -711,22 +713,10 @@ const FLOW: Record<string, Flow> = {
 };
 
 test.describe("current tool interiors and inherited interaction journeys", () => {
-    test("the sitemap contains the inherited journey set and the five v0.9.0 tools", async ({ request }) => {
-        const slug = await registryToolSlug(request);
-        expect(slug).toHaveLength(45);
-        expect(slug).toEqual([...Object.keys(FLOW), "exif-viewer-remover", "image-to-text", "background-remover", "mp4-to-mp3", "currency-converter"].sort());
-    });
-
-    test("canonical sitemap has 64 unique routes and the four live workflow slug routes", async ({ request }) => {
+    test("the sitemap lists the canonical routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
-        const loc = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(new Set(loc).size).toBe(64);
-        expect(loc.filter(url => /\/workflows\/[^/]+$/.test(url))).toEqual([
-            "https://iworkhere.space/workflows/prepare-image-for-upload",
-            "https://iworkhere.space/workflows/heic-photos-to-pdf",
-            "https://iworkhere.space/workflows/assemble-pdf-packet",
-            "https://iworkhere.space/workflows/pdf-pages-for-slides",
-        ]);
+        const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
+        expect(locations.sort()).toEqual([...PUBLIC_PATH].sort());
     });
 
     // Initial-state baseline: 40 tools x 3 appearances x 2 viewports, with live role judgement. Desktop project only: viewports are set explicitly.
@@ -753,16 +743,19 @@ test.describe("current tool interiors and inherited interaction journeys", () =>
         }
     }
 
-    // All thirteen resolved appearances, live controls of every tool (desktop viewport).
+    // Every registered tool in each resolved appearance at both viewport sizes.
     for (const appearance of APPEARANCE) {
         test(`${appearance.id}: every tool interior consumes the semantic roles`, async ({ page, request }, info) => {
-            test.skip(info.project.name !== "desktop-chromium", "Matrix is viewport independent; run once.");
             test.setTimeout(240_000);
-            await applyAppearance(page, appearance, "desktop1440x900");
+            const viewport = info.project.name === "mobile-chromium" ? "mobile390x844" : "desktop1440x900";
+            await applyAppearance(page, appearance, viewport);
             const failure: string[] = [];
             for (const slug of await registryToolSlug(request)) {
                 await openRoute(page, appearance, `/tool/${slug}`);
                 failure.push(...judge(appearance.id, slug, await measure(page)));
+                if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
+                    failure.push(`${slug}: horizontal document overflow`);
+                }
                 // Keyboard focus: the first focusable tool control shows the themed focus outline.
                 const first = page.locator("[data-tool-ui]").locator("input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])").first();
                 await first.focus();
@@ -970,8 +963,8 @@ test.describe("Prompt 4 primary audit issues", () => {
         }
     });
 
-    test("AUD-013: the sitemap lists all 45 tools", async ({ request }) => {
-        expect((await registryToolSlug(request)).length).toBe(45);
+    test("AUD-013: the sitemap lists all registered tools", async ({ request }) => {
+        expect(await registryToolSlug(request)).toEqual([...TOOL_SLUG].sort());
     });
 
     const slugOfCategory = {
@@ -1095,7 +1088,7 @@ test.describe("Prompt 4 primary audit issues", () => {
 
 /* ---------- protected regressions ---------- */
 test.describe("Prompt 2 and 3 protected behavior", () => {
-    test("one-row mobile header at most 72px and 45 unique tool links on Home", async ({ page }, info) => {
+    test("one-row mobile header at most 72px and one link per registered tool on Home", async ({ page }, info) => {
         test.skip(info.project.name !== "desktop-chromium", "Run once.");
         const appearance = appearanceOf("original-light");
         await applyAppearance(page, appearance, "mobile390x844");
@@ -1103,7 +1096,7 @@ test.describe("Prompt 2 and 3 protected behavior", () => {
         const header = (await page.locator("[data-site-header]").boundingBox())!;
         expect(header.height).toBeLessThanOrEqual(72);
         const href = await page.getByRole("main").locator('a[href^="/tool/"]').evaluateAll(link => link.map(one => one.getAttribute("href")));
-        expect(new Set(href).size).toBe(45);
+        expect(href.sort()).toEqual(TOOL_SLUG.map(slug => `/tool/${slug}`).sort());
     });
 
     test("One Dark keeps the stored colour mode across a reload", async ({ page }, info) => {
@@ -1140,7 +1133,6 @@ test.describe("cross-route captures", () => {
 
 test("Markdown and HTML source stays usable in all 13 appearances", async ({ page }, info) => {
     test.setTimeout(120_000);
-    expect(APPEARANCE).toHaveLength(13);
     const viewport = info.project.name === "mobile-chromium" ? "mobile390x844" : "desktop1440x900";
     const evidence: string[] = [];
     for (const appearance of APPEARANCE) {
@@ -1166,7 +1158,6 @@ test("Markdown and HTML source stays usable in all 13 appearances", async ({ pag
 
 test("Text and HTML source stays usable in all 13 appearances", async ({ page }, info) => {
     test.setTimeout(120_000);
-    expect(APPEARANCE).toHaveLength(13);
     const viewport = info.project.name === "mobile-chromium" ? "mobile390x844" : "desktop1440x900";
     const evidence: string[] = [];
     for (const appearance of APPEARANCE) {

@@ -38,6 +38,7 @@ afterEach(async () => {
 });
 
 describe("private Background Remover module preparation", () => {
+    // This case bundles the real worker twice and can overlap browser qualification on Windows.
     it("T01 T03 authenticates the actual source closure and produces byte-identical standalone ESM", async () => {
         const first = await prepareBackgroundRemovalWorker(root);
         const bytes = await readFile(path.join(root, output));
@@ -59,7 +60,7 @@ describe("private Background Remover module preparation", () => {
             expect(input.bytesInOutput).toBeGreaterThan(0);
         }
         expect(await readdir(path.dirname(path.join(root, output)))).toEqual(["worker.mjs"]);
-    });
+    }, 30_000);
 
     it("T02 rejects failed compilation and withholds a successful receipt even if old bytes exist", async () => {
         const artifact = path.join(root, output);

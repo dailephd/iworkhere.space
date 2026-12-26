@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.11.1 — Application integrity maintenance
+
+- Restore dedicated catalog icons and make public operations searchable.
+- Align image tool, category, workflow and Guide instructions with available controls and results.
+- Check checkout byte preservation and release-source completeness, and qualify local builds through an explicit distribution contract.
+
 ## v0.11.0 — Image Conversion and Photo Preparation — 2026-12-25
 
 - Image Converter adds static SVG rasterization and geometric PNG/JPEG tracing, selected ICO frames and multi-size ICO, qualified BMP, and still AVIF decode and encode.

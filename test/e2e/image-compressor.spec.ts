@@ -1,3 +1,4 @@
+import { TOOL_SLUG } from "../acceptance/inventory";
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { crc32 } from "node:zlib";
@@ -601,7 +602,7 @@ test("Compressor route, image category and discovery use the existing registry",
     await expect(links).toHaveCount(7);
     await expect(links).toContainText(["Image Resizer", "Image Compressor", "Image Converter"]);
     await page.goto("/discover");
-    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(45);
+    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(TOOL_SLUG.length);
     await page.getByRole("main").getByRole("link", { name: /Image Compressor/ }).click();
     await expect(page).toHaveURL(/\/tool\/image-compressor$/);
 });

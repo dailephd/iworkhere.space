@@ -1,5 +1,9 @@
 # PROJECT STATUS
 
+## v0.11.1 application integrity maintenance
+
+The maintenance scope covers catalog icons, capability search, guidance and application validation, alongside checkout byte preservation and release-source validation. The repository package remains at v0.11.0. The roadmap retains the v0.12.0 animation and multipage image assignments.
+
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 

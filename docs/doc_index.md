@@ -1,5 +1,9 @@
 # docs/doc_index.md
 
+## v0.11.1 maintenance documentation
+
+[Testing](TESTING.md#application-integrity-checks) describes registry-driven regression coverage. [Deployment](DEPLOYMENT.md) describes distribution contracts, checkout attributes and release-source validation. [Roadmap](ROADMAP.md#planned-operational-maintenance--development-storage-lifecycle) describes development storage retention.
+
 # Documentation Index
 
 For v0.9.0, see [architecture](architecture.md#v090-advanced-utility-boundaries) for shared boundaries, [advanced utility contracts](modules/AdvancedUtilities.md) for file operations, [OCR](modules/ImageOcr.md) and [Currency](modules/CurrencyConverter.md) for their module contracts, [testing](TESTING.md#v090-private-acceptance) for evidence scope, and [deployment](DEPLOYMENT.md#v090-worker-preparation-and-distribution) for preparation and distribution.

@@ -1,5 +1,9 @@
 # CI/CD
 
+## Maintenance regression coverage
+
+The existing native test job executes the catalog, guidance, browser ownership, repository safeguard and distribution contract checks. The existing provider-isolated browser lanes execute the associated journeys and retain native reports. Local distribution verification checks material identity before a private candidate build. Publication also requires release-specific correspondence and an exact artifact decision.
+
 This document defines the CI discipline for this Next.js project.
 
 CI is not optional.

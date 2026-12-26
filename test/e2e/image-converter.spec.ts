@@ -1,8 +1,10 @@
+import { TOOL_SLUG } from "../acceptance/inventory";
 import { mkdir, readFile, stat } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 const syntheticSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1 40 20"><rect x="-2" y="-1" width="20" height="20" fill="#f00"/><rect x="18" y="-1" width="20" height="10" fill="#00f"/></svg>';
 const extendedMimes = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", svg: "image/svg+xml", ico: "image/x-icon", bmp: "image/bmp" };
@@ -137,6 +139,7 @@ for (const [source, targets] of extendedPairs) for (const target of targets) {
         const workers: string[] = [];
         page.on("worker", worker => workers.push(worker.url()));
         await page.goto("/tool/image-converter");
+        await waitForHydration(page);
         await page.getByRole("button", { name: "Extended formats", exact: true }).focus();
         await page.keyboard.press("Enter");
         const bytes = source === "svg" ? Buffer.from(syntheticSvg) : source === "ico" ? mixedIcon() :
@@ -282,6 +285,7 @@ test("I08a extended setting and mode changes revoke URLs and reject external SVG
         URL.revokeObjectURL = value => { tracked.r7Revoked.push(value); revoke(value); };
     });
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     const picker = page.getByLabel("Extended image file");
     await picker.setInputFiles({ name: "bounded.svg", mimeType: "image/svg+xml",
@@ -320,6 +324,7 @@ test("I08a extended cancel terminates its actual trace worker and allows a fresh
         };
     });
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     const picker = page.getByLabel("Extended image file");
     await picker.setInputFiles(await writeCancellationFixture(testInfo.outputPath("trace-source.png"), 512, 512));
@@ -411,8 +416,8 @@ test("Converter registry, SEO, category and discovery", async ({ page }) => {
     await expect(links).toHaveCount(7);
     await expect(links).toContainText(["Image Resizer", "Image Compressor", "Image Converter"]);
     await page.goto("/discover");
-    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(45);
-    await page.getByRole("main").getByRole("link", { name: /JPG \/ PNG \/ WebP Converter/ }).click();
+    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(TOOL_SLUG.length);
+    await page.getByRole("main").getByRole("link", { name: /^Image Converter / }).click();
     await expect(page).toHaveURL(/\/tool\/image-converter$/);
 });
 
@@ -648,6 +653,7 @@ for (const format of ["jpeg", "png", "webp"] as const) {
         page.on("request", request => { if (request.url().includes("avif_enc")) wasm.push(request.url()); });
         await page.goto("/tool/image-converter");
         await expect(page.getByLabel("Choose image")).not.toHaveAttribute("accept", /avif/);
+        await waitForHydration(page);
         await page.getByRole("button", { name: "Extended formats", exact: true }).click();
         const picker = page.getByLabel("Extended image file");
         await picker.setInputFiles({ name: "misleading.png", mimeType: "image/png", buffer: independentAvif });
@@ -692,6 +698,7 @@ for (const format of ["jpeg", "png", "webp"] as const) {
         });
         await page.goto("/tool/image-converter");
         const route = page.url();
+        await waitForHydration(page);
         await page.getByRole("button", { name: "Extended formats", exact: true }).click();
         const picker = page.getByLabel("Extended image file");
         await picker.setInputFiles({ name: "local-only-fixture.bmp", mimeType: "image/bmp", buffer: await syntheticRaster(page, format) });
@@ -737,6 +744,7 @@ for (const format of ["jpeg", "png", "webp"] as const) {
 
 test("I08b refuses AVIF sequence, transforms and unqualified item types", async ({ page }) => {
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     for (const [find, replace] of [["mif1", "avis"], ["pixi", "irot"], ["pixi", "imir"], ["auxl", "thmb"]]) {
         const bytes = Buffer.from(independentAvif);
@@ -765,6 +773,7 @@ test("I08b cancels the active AVIF worker and releases URLs on reset and exit", 
         };
     });
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     const picker = page.getByLabel("Extended image file");
     const input = await syntheticRaster(page, "png");

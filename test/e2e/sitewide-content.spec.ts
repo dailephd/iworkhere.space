@@ -1,3 +1,4 @@
+import { TOOL_SLUG, VALUE_EXAMPLE_TOOL_SLUG as WITH_EXAMPLE, WORKFLOW_SLUG } from "../acceptance/inventory";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
@@ -13,20 +14,6 @@ import { waitForHydration } from "./support/hydration";
 type Rgb = [number, number, number];
 interface Appearance { id: string; palette: string; mode: "light" | "dark"; }
 
-const TOOL_SLUG = [
-    "merge-pdf", "split-pdf", "images-to-pdf", "pdf-to-image", "compress-pdf", "slugify", "calculator", "length-converter", "html-text-extractor",
-    "weight-converter", "time-arithmetic", "image-resizer", "image-compressor", "image-converter", "heic-converter", "json-formatter",
-    "word-character-counter", "qr-code-generator",
-    "password-generator", "uuid-generator", "base64-encoder-decoder", "url-encoder-decoder", "jwt-decoder", "regex-tester", "hash-generator", "text-diff", "markdown-to-html",
-    "timestamp-date-converter", "age-calculator", "percentage-calculator", "temperature-converter", "volume-converter", "area-converter", "speed-converter", "data-storage-converter",
-    "pressure-converter",
-    "energy-converter",
-    "power-converter",
-    "fuel-economy-converter",
-    "angle-converter",
-];
-const WITH_EXAMPLE = ["compress-pdf", "pdf-to-image", "images-to-pdf", "image-resizer", "image-converter", "merge-pdf", "split-pdf", "image-compressor", "heic-converter"];
-const WORKFLOW_SLUG = ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"];
 const PRIVACY_SECTION = [
     ["privacy-tool-inputs", "Tool inputs and local processing"],
     ["privacy-browser-storage", "Browser storage and offline use"],
@@ -147,11 +134,14 @@ async function openRecommendation(page: Page): Promise<void> {
 // ---------------------------------------------------------------------------------------------
 test.describe("tool page content order and hierarchy (AUD-009, 017, 018, 037)", () => {
     for (const slug of TOOL_SLUG) {
-        test(`/tool/${slug}: tool, How to use, ${WITH_EXAMPLE.includes(slug) ? "Worked example, " : ""}details, Related tools`, async ({ page }) => {
+        test(`/tool/${slug}: tool, How to use, details and applicable supplemental sections`, async ({ page }) => {
             await page.goto(`/tool/${slug}`);
             await expect(page.locator("h1")).toHaveCount(1);
             const heading = (name: string) => page.locator("main h2", { hasText: new RegExp(`^${name}$`) });
-            const order = ["How to use", ...(WITH_EXAMPLE.includes(slug) ? ["Worked example"] : []), "Details and limits", "Related tools"];
+            const hasRelatedTool = slug !== "mp4-to-mp3"; // The Media category has no applicable related tool.
+            const order = ["How to use", ...(WITH_EXAMPLE.includes(slug) ? ["Worked example"] : []), "Details and limits",
+                ...(hasRelatedTool ? ["Related tools"] : [])];
+            await expect(heading("Related tools")).toHaveCount(hasRelatedTool ? 1 : 0);
             for (const name of order) await expect(heading(name), name).toHaveCount(1);
             await expect(heading("Worked example")).toHaveCount(WITH_EXAMPLE.includes(slug) ? 1 : 0);
             const position = await page.evaluate(names => {
@@ -194,13 +184,13 @@ test.describe("tool page content order and hierarchy (AUD-009, 017, 018, 037)", 
 });
 
 test.describe("categories and single-tool pages (AUD-010, 011, 024)", () => {
-    test("all eight canonical categories and 45 plain-language descriptions are intact", async ({ page }) => {
+    test("canonical categories and catalog descriptions are intact", async ({ page }) => {
         await page.goto("/discover");
         const title = await page.locator("#discover-category-title ~ ul h3").allTextContents();
         expect(title).toEqual(["PDF Tools", "Text Tools", "Math Tools", "Converters", "Time Tools", "Image Tools", "Media", "Developer Tools"]);
         await page.goto("/");
         const description = await page.locator('main a[href^="/tool/"]').evaluateAll(list => list.map(a => (a.textContent ?? "").replace(/\s+/g, " ").trim()));
-        expect(description).toHaveLength(45);
+        expect(description).toHaveLength(TOOL_SLUG.length);
         const localDescription = "Convert Markdown to HTML or HTML to Markdown locally in your browser.";
         const localCopy = description.filter(text => text.includes("locally in your browser"));
         expect(localCopy).toHaveLength(1);

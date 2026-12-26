@@ -4,8 +4,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import playwrightConfig from "../playwright.config";
 import vitestConfig from "../vitest.config.mjs";
-import { TOOL_SLUG } from "../test/acceptance/inventory";
-import { OTHER_LANE, REQUIRED_HOSTED_COMMAND, SKIP_OWNER, SPEC_OUTSIDE_ORDINARY, TOOL_JOURNEY } from "../test/acceptance/ownership";
+import ts from "typescript";
+import { getAllTool } from "../src/module/tool/metadata";
+import { OPERATION_JOURNEY, OTHER_LANE, REQUIRED_HOSTED_COMMAND, SKIP_OWNER, SPEC_OUTSIDE_ORDINARY, TOOL_JOURNEY } from "../test/acceptance/ownership";
 import { E2E_LANE } from "./e2eLane";
 
 // v0.6.1 M6 (DEF-10, DEF-16, DEF-20): source-level contract for coverage ownership and hosted evidence.
@@ -57,13 +58,49 @@ function ownershipViolation(spec: readonly string[], outside: Readonly<Record<st
 }
 
 function journeyViolation(journey: Readonly<Record<string, string>>): string[] {
-    return TOOL_SLUG.flatMap(slug => {
+    return getAllTool().flatMap(({ slug }) => {
         const owner = journey[slug];
         if (!owner) return [`${slug}: no browser journey owner`];
         const source = specSource.get(owner);
         if (!source) return [`${slug}: owner ${owner} does not exist`];
         if (SPEC_OUTSIDE_ORDINARY[owner]) return [`${slug}: owner ${owner} is outside the ordinary suite`];
         return source.includes(`"${slug}"`) || source.includes(`/tool/${slug}`) ? [] : [`${slug}: ${owner} never refers to it`];
+    });
+}
+
+function hasBrowserCase(source: string, title: string): boolean {
+    const file = ts.createSourceFile("journey.spec.ts", source, ts.ScriptTarget.Latest, true);
+    function titleContains(node: ts.Expression): boolean {
+        if (ts.isStringLiteralLike(node)) return node.text === title;
+        if (ts.isTemplateExpression(node)) {
+            return node.templateSpans.some(span => span.literal.text === title);
+        }
+        return ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken
+            && (titleContains(node.left) || titleContains(node.right));
+    }
+    function visit(node: ts.Node): boolean {
+        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "test") {
+            const [caseTitle, body] = node.arguments;
+            if (caseTitle && body && (ts.isArrowFunction(body) || ts.isFunctionExpression(body)) && titleContains(caseTitle)) {
+                return true;
+            }
+        }
+        return ts.forEachChild(node, child => visit(child) || undefined) ?? false;
+    }
+    return visit(file);
+}
+
+function operationJourneyViolation(
+    journey: typeof OPERATION_JOURNEY,
+    sources: ReadonlyMap<string, string> = specSource,
+): string[] {
+    return getAllTool().flatMap(tool => {
+        const owner = TOOL_JOURNEY[tool.slug];
+        const source = owner && !SPEC_OUTSIDE_ORDINARY[owner] ? sources.get(owner) : undefined;
+        return tool.publicOperations.flatMap(({ id }) => {
+            const title = journey[tool.slug]?.[id];
+            return source && title && hasBrowserCase(source, title) ? [] : [`${tool.slug}/${id}: no operation browser case`];
+        });
     });
 }
 
@@ -190,6 +227,20 @@ describe("browser coverage ownership", () => {
 
     it("gives every utility a browser journey", () => {
         expect(journeyViolation(TOOL_JOURNEY)).toEqual([]);
+    });
+});
+
+describe("operation browser ownership", () => {
+    it("gives every public operation a browser case", () => {
+        expect(operationJourneyViolation(OPERATION_JOURNEY)).toEqual([]);
+    });
+
+    it("rejects an omitted operation and a spec that only mentions the tool and case", () => {
+        expect(operationJourneyViolation({ ...OPERATION_JOURNEY, "heic-converter": { single: OPERATION_JOURNEY["heic-converter"].single } }))
+            .toContain("heic-converter/batch: no operation browser case");
+        const sources = new Map(specSource);
+        sources.set("heic-converter", 'const slug = "heic-converter"; // ' + OPERATION_JOURNEY["heic-converter"].batch);
+        expect(operationJourneyViolation(OPERATION_JOURNEY, sources)).toContain("heic-converter/batch: no operation browser case");
     });
 });
 

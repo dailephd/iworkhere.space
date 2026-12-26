@@ -1,5 +1,11 @@
 # ARCHITECTURE
 
+## Catalog operations and public guidance
+
+The tool registry owns identity, canonical SEO and discoverable public operations. Each operation supplies a label, search phrases and any availability condition. The catalog search projection uses these fields alongside names, descriptions and tags. The server-rendered guide companion owns instructions and links to related registered tools. Category and Finder owners use those identities to direct visitors to the applicable operation.
+
+The explicit lazy component registry continues to bind each tool to its runtime. Dedicated icons are registered in the shared catalog presentation. Native tests reconcile these owners with independent acceptance inventories and browser case ownership.
+
 ## v0.9.0 advanced utility boundaries
 
 Five tool components use the existing `ToolComponentProp` contract, explicit lazy client bindings, and the generic tool route. EXIF, OCR and Background Remover belong to Image. Media follows Image and precedes Developer, with MP4-to-MP3 as its first tool. Currency belongs to Converters. All five are explicitly advertising-ineligible. Each utility owns its operation state,

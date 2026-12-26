@@ -4,6 +4,8 @@ Browser tools for files, images, text, calculations and conversions.
 See [Getting Started](#getting-started) to run the application locally.
 
 The application source version is **v0.11.0 — Image Conversion and Photo Preparation**.
+
+v0.11.1 is a maintenance update covering catalog discovery, image guidance, application regression coverage and release-source integrity. The v0.12.0 animation and multipage scope remains in the [roadmap](docs/ROADMAP.md#version-0120--animation-and-multipage-images).
 This version expands Image Converter, Image Resizer, Image Compressor, HEIC Converter
 and Background Remover with additional formats, sizing and compression controls,
 verified batch downloads and editable cutouts. Processing stays in the browser.

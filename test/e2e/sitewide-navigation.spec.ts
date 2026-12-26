@@ -1,5 +1,8 @@
+import { PUBLIC_PAGE_TITLE, PUBLIC_PATH, WORKFLOW_SLUG } from "../acceptance/inventory";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
+import { getAllTool } from "../../src/module/tool/metadata";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 
 const PRIMARY = [
@@ -14,7 +17,7 @@ const WIDTHS = [320, 360, 390, 768, 1024, 1440];
 const header = (page: Page) => page.getByRole("banner");
 const box = async (locator: ReturnType<Page["locator"]>) => (await locator.boundingBox())!;
 
-// The registry is a client-component graph that Playwright cannot import, so registered tool slugs come from the registry-derived sitemap.
+// Compare the served sitemap with the catalog presented by this build.
 async function registeredToolSlug(request: APIRequestContext): Promise<string[]> {
     const xml = await (await request.get("/sitemap.xml")).text();
     return [...xml.matchAll(new RegExp("<loc>https://iworkhere\\.space/tool/([^<]+)</loc>", "g"))].map(match => match[1]);
@@ -220,17 +223,16 @@ test.describe("Search utility", () => {
 });
 
 test.describe("Home catalog", () => {
-    test("renders exactly the 45 registered tools once each, eight canonical categories and no task or workflow cards", async ({ page, request }) => {
+    test("renders each registered tool once and all canonical categories and no task or workflow cards", async ({ page, request }) => {
         await page.goto("/");
         const slug = await registeredToolSlug(request);
-        expect(slug).toHaveLength(45);
         const card = page.getByRole("main").locator('a[href^="/tool/"]');
-        await expect(card).toHaveCount(45);
+        await expect(card).toHaveCount(slug.length);
         expect((await card.evaluateAll(list => list.map(one => one.getAttribute("href")!.replace("/tool/", "")))).sort()).toEqual([...slug].sort());
         expect(await card.evaluateAll(list => list.filter(one => one.querySelector("a")).length)).toBe(0);
         const chip = page.locator("#home-categories-title ~ ul a");
         await expect(chip).toHaveText(CATEGORY.map(one => one.label));
-        await expect(page.locator("[data-home-board]")).toHaveCount(8);
+        await expect(page.locator("[data-home-board]")).toHaveCount(CATEGORY.length);
         await expect(page.getByText("Start with a common task")).toHaveCount(0);
         await expect(page.getByText("Practical file workflows")).toHaveCount(0);
         await expect(page.getByRole("main").locator('a[href^="/guide"], a[href^="/workflows"]')).toHaveCount(0);
@@ -238,12 +240,13 @@ test.describe("Home catalog", () => {
         await expect(page.locator("input#tool-search")).toBeVisible();
     });
 
-    test("the catalog is complete in the server HTML without JavaScript filtering", async ({ createIsolatedContext, baseURL }) => {
+    test("the catalog is complete in the server HTML without JavaScript filtering", async ({ createIsolatedContext, baseURL, request }) => {
+        const slug = await registeredToolSlug(request);
         const context = await createIsolatedContext({ javaScriptEnabled: false });
         const page = await context.newPage();
         try {
             await page.goto(new URL("/", baseURL).toString());
-            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(45);
+            await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(slug.length);
         } finally {
             await context.close();
         }
@@ -269,18 +272,18 @@ for (const width of WIDTHS) {
 }
 
 test.describe("Workflows landing", () => {
-    test("is a truthful landing: four runnable workflow links and no coming-soon entries", async ({ page, request }) => {
+    test("is a truthful landing: runnable workflow links and no coming-soon entries", async ({ page, request }) => {
         const response = await request.get("/workflows");
         expect(response.status()).toBe(200);
         expect(await response.text()).not.toContain("cannot be run yet");
         await page.goto("/workflows");
         await expect(page.getByRole("heading", { level: 1, name: "Workflows", exact: true })).toBeVisible();
-        await expect(page.locator("[data-workflows-status]")).toContainText("4 workflows are available now");
+        await expect(page.locator("[data-workflows-status]")).toContainText(`${WORKFLOW_SLUG.length} workflows are available now`);
         await expect(page.locator("[data-planned-workflow]")).toHaveCount(0);
         await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
         await expect(page.locator("main form, main input[type=file]")).toHaveCount(0);
-        await expect(page.getByRole("main").locator('a[href^="/workflows/"]')).toHaveCount(4);
-        for (const slug of ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"]) {
+        await expect(page.getByRole("main").locator('a[href^="/workflows/"]')).toHaveCount(WORKFLOW_SLUG.length);
+        for (const slug of WORKFLOW_SLUG) {
             await expect(page.getByRole("main").locator(`a[href="/workflows/${slug}"]`)).toHaveCount(1);
         }
         await expect(page.getByRole("main").getByRole("link", { name: /Browse all individual tools/ })).toHaveAttribute("href", "/discover");
@@ -290,20 +293,65 @@ test.describe("Workflows landing", () => {
         await expect(page).toHaveTitle("Workflows - iworkhere");
     });
 
-    test("the sitemap lists 64 unique URLs including /workflows once and the four live workflow detail routes", async ({ request }) => {
+    test("the sitemap lists exactly the canonical routes", async ({ request }) => {
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(64);
-        expect(new Set(location).size).toBe(64);
+        expect(location.map(url => new URL(url).pathname).sort()).toEqual([...PUBLIC_PATH].sort());
         expect(location.filter(url => url === "https://iworkhere.space/workflows")).toHaveLength(1);
-        expect(location.filter(url => url.includes("/workflows/"))).toEqual([
-            "https://iworkhere.space/workflows/prepare-image-for-upload",
-            "https://iworkhere.space/workflows/heic-photos-to-pdf",
-            "https://iworkhere.space/workflows/assemble-pdf-packet",
-            "https://iworkhere.space/workflows/pdf-pages-for-slides",
-        ]);
         for (const url of ["/", "/discover", "/guide", "/about", "/contact", "/privacy"]) {
             expect(location).toContain(`https://iworkhere.space${url === "/" ? "/" : url}`);
         }
     });
+});
+
+test("catalog pages render registered names, descriptions and dedicated category icons", async ({ page }) => {
+    const tools = getAllTool();
+    for (const route of ["/", "/discover", ...CATEGORY.map(category => category.href)]) {
+        await page.goto(route);
+        await waitForHydration(page);
+        const main = page.getByRole("main");
+        const members = route.startsWith("/category/") ? tools.filter(tool => route === `/category/${tool.category}`) : tools;
+        await expect(main.locator('a[href^="/tool/"]')).toHaveCount(members.length);
+        for (const tool of members) {
+            const card = main.locator(`a[href="/tool/${tool.slug}"]`);
+            await expect(card.getByText(tool.name, { exact: true })).toBeVisible();
+            await expect(card.getByText(tool.description, { exact: true })).toBeVisible();
+            if (route.startsWith("/category/")) {
+                await expect(card.locator(`[data-tool-icon="${tool.slug}"]`)).toBeVisible();
+            }
+        }
+    }
+});
+
+test.describe("canonical route presentation", () => {
+    const canonicalRoutes = new Set(PUBLIC_PATH);
+
+    for (const route of PUBLIC_PATH) {
+        test(`${route} hydrates with canonical metadata and usable navigation`, async ({ page }) => {
+            const failedAsset: string[] = [];
+            page.on("response", response => {
+                const type = response.request().resourceType();
+                if (["script", "stylesheet", "image", "font"].includes(type) && response.status() >= 400) {
+                    failedAsset.push(`${response.status()} ${new URL(response.url()).pathname}`);
+                }
+            });
+
+            expect((await page.goto(route))?.status()).toBe(200);
+            await waitForHydration(page);
+            await expect(page).toHaveTitle(PUBLIC_PAGE_TITLE[route]);
+            const canonical = page.locator('link[rel="canonical"]');
+            await expect(canonical).toHaveCount(1);
+            expect(new URL((await canonical.getAttribute("href"))!).href).toBe(`https://iworkhere.space${route}`);
+            await expect(page.getByRole("main")).toBeVisible();
+            await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+            const linkedRoutes = await page.locator('a[href^="/"]').evaluateAll(links =>
+                links.map(link => new URL((link as HTMLAnchorElement).href).pathname)
+                    .filter(path => /^\/(tool|category|workflows)\//.test(path))
+            );
+            expect([...new Set(linkedRoutes)].filter(path => !canonicalRoutes.has(path))).toEqual([]);
+            expect(failedAsset).toEqual([]);
+        });
+    }
 });
