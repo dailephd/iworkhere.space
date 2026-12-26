@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { candidateInventoryBytes, candidateInventoryFile } from "./candidateDistribution";
+import { parseContainerSmokeArgs } from "./containerSmokeArgs";
 import { hasExpectedPublicSitemapUrls } from "./publicRouteInventory";
 import { advancedUtilityNotice, advancedUtilityRuntimeAsset, assertRuntimeAssetBytes } from "./advancedUtilityAssets";
 
@@ -14,12 +15,10 @@ interface CommandResult {
 
 const runId = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomBytes(4).toString("hex")}`;
 const reportDir = path.resolve("test-report", "container", runId);
-const privateCandidate = process.argv.slice(2).join(" ") === "--private-candidate";
 const imageName = `iworkhere-space:container-test-${runId}`;
 const containerName = `iworkhere-container-test-${runId}`;
 const nodeBaseImage = process.env.CONTAINER_NODE_IMAGE?.trim() || "node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6";
 const buildResource = (process.env.CONTAINER_TEST_BUILD_RESOURCES ?? "").split(",").map(value => value.trim()).filter(Boolean);
-const browserArg = process.argv.slice(2);
 const summary: Record<string, unknown> = {
   CONTAINER_RUN_ID: runId,
   startingSha: "unavailable",
@@ -113,10 +112,8 @@ async function waitForHealth(url: string): Promise<number> {
 }
 
 try {
-  if (browserArg.length > 1 || browserArg.some(arg => !/^--workers=[1-4]$/.test(arg))) {
-    throw new Error("Expected an optional --workers argument from 1 through 4.");
-  }
-  summary.containerE2eWorkerOverride = browserArg[0] ?? null;
+  const { privateCandidate, workerArg } = parseContainerSmokeArgs(process.argv.slice(2));
+  summary.containerE2eWorkerOverride = workerArg ?? null;
   const clientVersion = await runChecked("docker", ["--version"]);
   summary.dockerClientVersion = clientVersion.stdout.trim();
   const dockerVersion = await runChecked("docker", ["version", "--format", "{{json .}}"]);
@@ -233,7 +230,7 @@ try {
   summary.containerE2eRunId = e2eRunId;
   const e2eEnv = { ...process.env, E2E_BASE_URL: baseUrl, E2E_RUN_ID: e2eRunId };
   const npmExecPath = process.env.npm_execpath;
-  const e2eArgs = ["run", "test:e2e", ...(browserArg.length ? ["--", ...browserArg] : [])];
+  const e2eArgs = ["run", "test:e2e", ...(workerArg ? ["--", workerArg] : [])];
   const e2e = npmExecPath
     ? await command(process.execPath, [npmExecPath, ...e2eArgs], e2eEnv)
     : await command("npm", e2eArgs, e2eEnv);

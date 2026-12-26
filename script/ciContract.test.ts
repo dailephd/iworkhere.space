@@ -265,6 +265,16 @@ describe("hosted workflow contract", () => {
         }
     });
 
+    it("qualifies the telemetry browser build with isolated transport flags", () => {
+        const telemetry = readFileSync("playwright.telemetry.config.ts", "utf8");
+        expect(telemetry).toContain('command: "npm run build:private-candidate -- . --browser-lane && npm run start -- --hostname 127.0.0.1 --port 3100"');
+        expect(telemetry).toContain('NEXT_PUBLIC_OBSERVABILITY_ENABLED: "true"');
+        expect(telemetry).toContain('NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED: "false"');
+        expect(telemetry).toContain('NEXT_PUBLIC_ADSENSE_ENABLED: "false"');
+        expect(telemetry).toContain('OBSERVABILITY_PERSISTENCE_ENABLED: "false"');
+        expect(telemetry).toContain('OBSERVABILITY_DATABASE_URL: ""');
+    });
+
     it("runs every publication lane", () => {
         const e2e = workflow.get("e2e.yaml")!;
         const matrix = /lane: \[([^\]]+)\]/.exec(e2e)![1].split(",").map(value => value.trim());
