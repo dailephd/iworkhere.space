@@ -2,7 +2,7 @@
 
 ## v0.11.1 application integrity maintenance
 
-This maintenance update reconciles existing capabilities with public guidance, validates the registered application, and preserves release source across checkout configurations. The development storage lifecycle applies to build outputs and validation material. v0.12.0 retains its animation and multipage image scope.
+Published on 2026-12-27. This maintenance update reconciles existing capabilities with public guidance, validates the registered application, and preserves release source across checkout configurations. The development storage lifecycle applies to build outputs and validation material. v0.12.0 retains its animation and multipage image scope.
 
 ## Overview
 
@@ -15,6 +15,7 @@ upgrade program](#existing-tool-upgrade-program) continues in v0.12.0–v0.19.0.
 The [scientific utility program](#scientific-utility-program) follows in v0.20.0–v0.24.0.
 
 Deployment and numbered GitHub Release publication are tracked separately.
+v0.11.1 was published on 2026-12-27; see [project status](project-status.md#v0111-application-integrity-maintenance) for the production records.
 v0.11.0 was published on 2026-12-25. Its three Production deployments
 reached READY on the same date.
 v0.10.0 was published and deployed on 2026-12-21, v0.9.0 on 2026-12-17, and
@@ -931,7 +932,7 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: v0.11.0 published on 2026-12-25, followed in source by v0.11.1 maintenance. v0.12.0 is the next planned milestone.**
+**Status: v0.11.0 published on 2026-12-25, followed by v0.11.1 maintenance published on 2026-12-27. v0.12.0 is the next planned milestone.**
 The December 17 demand-led research supersedes the narrower future program introduced in
 [PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
 its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
@@ -1804,7 +1805,7 @@ v0.10.0 Observability, Visitor Analytics and Advertising Review (released 2026-1
         ↓
 v0.11.0 Image Conversion and Photo Preparation (released 2026-12-25)
         ↓
-v0.11.1 Application Integrity Maintenance
+v0.11.1 Application Integrity Maintenance (released 2026-12-27)
         ↓
 v0.12.0 Animation and Multipage Images (planned)
         ↓
@@ -1915,7 +1916,8 @@ Where a version has unresolved planning decisions, resolve them before its imple
 ## Next planning action
 
 v0.11.0 Image Conversion and Photo Preparation was published on 2026-12-25.
-The next planned version is v0.12.0 ? Animation and Multipage Images.
+v0.11.1 Application Integrity Maintenance was published on 2026-12-27.
+The next planned version is v0.12.0 — Animation and Multipage Images.
 Its selected scope is GIF/frame sequences, qualified animated WebP/APNG,
 selected MP4 clip-to-GIF qualification, and TIFF page conversion and multipage
 output. The existing catalog and all later version assignments remain in scope.

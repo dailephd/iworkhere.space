@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.11.1 — Application integrity maintenance
+## v0.11.1 — Application integrity maintenance — 2026-12-27
+
+Published as [GitHub Release v0.11.1](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.1). See [project status](docs/project-status.md#v0111-application-integrity-maintenance) for deployment and validation records.
 
 - Restore dedicated catalog icons and make public operations searchable.
 - Align image tool, category, workflow and Guide instructions with available controls and results.

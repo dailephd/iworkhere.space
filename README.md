@@ -5,6 +5,8 @@ See [Getting Started](#getting-started) to run the application locally.
 
 The application source version is **v0.11.1 — Application Integrity Maintenance**. It updates catalog discovery, image guidance, application regression coverage and release-source integrity. The next planned milestone is [v0.12.0 — Animation and Multipage Images](docs/ROADMAP.md#version-0120--animation-and-multipage-images).
 
+[GitHub Release v0.11.1](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.1) was published on 2026-12-27. See [project status](docs/project-status.md#v0111-application-integrity-maintenance) for the separate production deployment and hosted validation records.
+
 [GitHub Release v0.11.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.0) was published on 2026-12-25. It expands Image Converter, Image Resizer, Image Compressor, HEIC Converter
 and Background Remover with additional formats, sizing and compression controls,
 verified batch downloads and editable cutouts. Processing stays in the browser.
