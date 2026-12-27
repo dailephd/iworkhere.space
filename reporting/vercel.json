@@ -2,7 +2,8 @@
   "git": {
     "deploymentEnabled": {
       "validation/**": false,
-      "master": true,
+      "master": false,
+      "release/**": false,
       "preview/full/**": true
     }
   }

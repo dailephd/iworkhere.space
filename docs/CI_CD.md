@@ -20,6 +20,13 @@ Detailed launch/runtime evidence is owned by
 [the v0.3.1 launch report](reports/V0_3_1_VERCEL_WEB_ANALYTICS_LAUNCH_REPORT.md).
 Historical hosted evidence below remains version-specific.
 
+For v0.11.0, [PR #99](https://github.com/dailephd/iworkhere.space/pull/99)
+merged to master at `4abb48e57ef260d7a4f121e6525a29b9fde9f5a1` on
+2026-12-25. The merged commit's 17 application check runs and three CodeQL
+analyses (JavaScript/TypeScript, Actions and Python) all succeeded. Three
+separate operational `collect` check runs failed; see [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
+These results do not establish operational monitoring health.
+
 All nine validation workflows trigger on `pull_request` and pushes to `main`, `master`,
 and `validation/**`. The narrow `validation/**` push namespace exists for
 immutable exact-SHA pre-release validation: a validation ref can point to a
@@ -357,9 +364,11 @@ Do not weaken the guard.
 
 `validation/**` remains the GitHub Actions namespace for immutable candidate
 validation. The three Vercel source configs suppress automatic deployments for
-that namespace. Use `preview/full/**` when acceptance requires previews for all
-three applications. Ordinary previews use the existing platform default.
-Confirm this policy on all three hosted projects before relying on it.
+`master`, `validation/**` and `release/**`. Use `preview/full/**` when
+acceptance requires previews for all three applications. Ordinary previews use
+the platform default. Confirm effective branch isolation before merging the
+release PR. Production delivery promotes an admitted prebuilt artifact through
+the [controlled delivery procedure](DEPLOYMENT.md#controlled-production-delivery).
 Full-preview and validation-branch suppression were qualified during v0.6.1.
 Actual settings access limitations and deferred runtime acceptance are recorded
 in [deployment policy](DEPLOYMENT.md).

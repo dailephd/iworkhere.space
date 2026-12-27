@@ -480,27 +480,64 @@ outbox -> private GitHub issue -> Resend notification -> protected dashboard, in
 
 ## Branch and preview build selection
 
-The public, Dashboard and Reporting Vercel roots each use their own
-`vercel.json`. The branch-only policy disables automatic deployments for
-`validation/**`, explicitly enables `master` and `preview/full/**`,
-and leaves other branches on the platform default. Use `preview/full/**`
-when all three applications need preview acceptance. Manual deployments
-continue to follow the existing Vercel behavior. GitHub validation
-triggers, the public cron and deployment protection remain unchanged.
+The Public, Dashboard and Reporting projects each use the `vercel.json`
+at their project root. Git deployments are disabled for `master`,
+`validation/**` and `release/**`. Use `preview/full/**` for deliberate
+three-project preview acceptance. Other branches use Vercel's preview default.
+GitHub Actions runs the release PR and merged-master checks independently.
 
-Before hosted acceptance, confirm the effective project roots, Git
-bindings, production branches, Ignored Build Step settings and project
-overrides for all three projects. Reporting still requires access to its
-shared Dashboard source. With separate authorization, verify that a
-validation push runs GitHub CI with no automatic deployment and that a
-full-preview push creates all required previews. Verify production behavior
-on its authorized path. Per-application preview selection remains a
-separate optimization and has no active repository selector.
+Before merging, compare the three committed configurations with the effective
+Vercel project roots, Git bindings, production branches and Ignored Build Step
+settings. A project-level Ignored Build Step can enforce the same exclusions
+while the production branch still contains an older configuration. On an immutable
+validation ref, check deployment records for all three projects against the exact
+SHA and confirm that existing production aliases still resolve to their prior
+deployment IDs. Reporting requires access to the shared Dashboard source.
+
+## Controlled production delivery
+
+Use a supported Linux x64 environment, the locked dependencies and the exact
+reviewed Vercel CLI version. Confirm the authenticated team, project, root,
+runtime and effective production settings before building. Keep pulled
+environment files in the protected build workspace. Record the frozen Git
+source identity, project binding, CLI and runtime versions, lockfiles,
+correspondence and material fingerprints. Supply and check the intended source
+SHA and required build-time Vercel system context explicitly when the prebuilt
+runner lacks them.
+
+For each project, run `vercel pull --yes --environment=production` followed by
+`vercel build --prod --standalone` after the applicable build-input admission.
+Vercel CLI 62.2.0 supports `--standalone` to inline traced dependencies in the
+function directories. Use `npm run verify:distribution -- --record-vercel`
+to bind the public application's Next.js inventory to the self-contained
+`.vercel/output`. Use `npm run verify:distribution -- --output --vercel` with
+the publisher's exact Vercel inventory decision before uploading. Retain all
+three output directories, the public Next.js inventory and its traced files,
+and record the routing configuration, static files, functions and bundled
+dependencies for each. Record platform packaging changes and provider-generated
+metadata separately from files verified byte for byte.
+
+After exact artifact admission and before upload, verify protection for the
+generated staging URLs (including the generated Production alias), and record
+the existing production domain assignments. Dashboard requires All Deployments
+protection. Reporting's published OAuth resource URL must remain accessible
+with its existing authentication contract. A production project that uses a
+generated alias as its public origin needs a verified domain-preserving staging
+path before upload.
+
+Stage only the retained output using
+`vercel deploy --prebuilt --prod --skip-domain`. The flag skips custom domain
+assignment. Access protection and release authorization apply to the upload.
+Record the staged deployment ID, verify anonymous denial on protected URLs and
+test the exact deployment through authorized access. Confirm the prior production
+domain assignments again. After the GitHub release conditions and staged checks
+pass, run `vercel promote <verified-deployment-id>` for each approved project.
+Verify the production origin, deployment IDs, delivered codec and license bytes,
+Dashboard access and Reporting behavior against the release evidence.
 
 ## Production configuration gate for release
 
-Before authorizing a production deployment or merging a release PR that
-triggers production deployment, inspect authoritative effective Production
+Before authorizing a production deployment, inspect authoritative effective Production
 metadata for `iworkhere-space`. Confirm complete inventory visibility with
 decryption disabled. These test and isolated-environment variables must be
 absent:
@@ -694,7 +731,9 @@ asset inventory together must account for the corresponding application.
 
 For a successor release, prepare production correspondence from the final
 frozen source and lockfile and include the release in the first line of
-`PRODUCTION-APPLICATION.txt`, following the existing archive layout. Carry
+`PRODUCTION-APPLICATION.txt`, following the existing archive layout. Use a
+versioned archive name, such as `production-application-v0.11.1.tar.gz`, in
+the existing decoder license directory. Carry
 the exact package, lockfile and image integration members. Verify the archive
 and adjacent public assets against the application actually built, including
 rebuild and recipient delivery instructions. The publisher records the rights

@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { readFile, realpath } from "node:fs/promises";
+import { readFile, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
-import { applicationArchive, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, candidateInventoryFile, historicalCandidateRelease, resolveCandidateWorkspace, resolveDistributionRelease, verifyCandidateInputs, type CandidateRelease } from "./candidateDistribution";
+import { applicationArchiveForRelease, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, candidateInventoryFile, historicalCandidateRelease, resolveCandidateWorkspace, resolveDistributionRelease, vercelInventoryBytes, vercelInventoryFile, verifyCandidateInputs, type CandidateRelease } from "./candidateDistribution";
 import candidateDecision from "./candidateDistributionDecision.json";
 import candidateBuildAuthorization from "../public/licenses/heic-to-1.5.2-rebuild.2/build-authorization.json";
 import decision from "./distributionDecision.json";
@@ -150,9 +150,20 @@ export async function assertCandidateOutputAdmitted(
     if (createHash("sha256").update(recorded).digest("hex") !== authorization.inventorySha256) {
         throw new Error("PUBLIC RELEASE BLOCKED: owner authorization does not match the candidate inventory.");
     }
-    if (!recorded.equals(await candidateInventoryBytes(root, release === historicalCandidateRelease))) {
+    const actual = inventoryFile === vercelInventoryFile ? await vercelInventoryBytes(root) :
+        await candidateInventoryBytes(root, release === historicalCandidateRelease);
+    if (!recorded.equals(actual)) {
         throw new Error("PUBLIC RELEASE BLOCKED: candidate artifacts do not match the authorized inventory.");
     }
+}
+
+async function recordVercelInventory(root: string): Promise<void> {
+    if (process.platform !== "linux" || process.arch !== "x64") {
+        throw new Error("Record the Vercel distribution inventory on Linux x64.");
+    }
+    const inventory = await vercelInventoryBytes(root);
+    await writeFile(path.join(root, vercelInventoryFile), inventory, { flag: "wx" });
+    process.stdout.write(`Vercel inventory SHA256 ${createHash("sha256").update(inventory).digest("hex")}\n`);
 }
 
 function assertCandidateRights(rights: CandidateDecision["rights"] | undefined, expectedSha256: string): void {
@@ -172,6 +183,7 @@ function assertCandidateRights(rights: CandidateDecision["rights"] | undefined, 
 }
 
 async function assertProductionCorrespondence(root: string, release: CandidateRelease): Promise<void> {
+    const applicationArchive = applicationArchiveForRelease(release);
     const readMember = (file: string) => {
         try {
             return execFileSync("tar", ["-xOzf", path.join(root, applicationArchive), file], {
@@ -208,11 +220,11 @@ export async function assertCandidateBuildAdmitted(
     assertCandidateRights((releaseDecision ?? evidence?.publication)?.rights, authorization.rightsSha256);
     await verifyCandidateInputs(root, release === historicalCandidateRelease);
     const fingerprints = [];
-    for (const file of buildFingerprintInput) {
+    for (const file of buildFingerprintInput(release)) {
         const digest = createHash("sha256");
         for await (const block of createReadStream(path.join(root, file))) digest.update(block);
         const sha256 = digest.digest("hex");
-        if (file === applicationArchive && release !== historicalCandidateRelease &&
+        if (file === applicationArchiveForRelease(release) && release !== historicalCandidateRelease &&
             (!/^[a-f0-9]{64}$/u.test(authorization.correspondenceSha256 ?? "") ||
                 sha256 !== authorization.correspondenceSha256 || sha256 === historicalCorrespondenceSha256)) {
             throw new Error("PUBLIC RELEASE BLOCKED: production application correspondence does not match its authorization.");
@@ -233,9 +245,12 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("script/verifyAdvancedUtilityD
     const check = args.length === 0 ? assertPublicDistributionAdmitted(root) :
         args.length === 1 && args[0] === "--local" ? verifyCandidateInputs(root) :
         args.length === 1 && args[0] === "--output" ? assertCandidateOutputAdmitted(root) :
+        args.length === 1 && args[0] === "--record-vercel" ? recordVercelInventory(root) :
+        args.length === 2 && args[0] === "--output" && args[1] === "--vercel" ?
+            assertCandidateOutputAdmitted(root, undefined, vercelInventoryFile) :
         args.length === 2 && args[0] === "--candidate" ?
             assertCandidateDistributionAdmitted(root, args[1]) :
-            Promise.reject(new Error("Use verify:distribution with no arguments, --local, --output, or --candidate <directory>."));
+            Promise.reject(new Error("Use verify:distribution with no arguments, --local, --output, --record-vercel, --output --vercel, or --candidate <directory>."));
     void check.catch((error: unknown) => {
         process.stderr.write(`${String(error)}\n`);
         process.exitCode = 1;

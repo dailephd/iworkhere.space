@@ -2,7 +2,7 @@
 
 ## v0.11.1 application integrity maintenance
 
-The maintenance scope covers catalog icons, capability search, guidance and application validation, alongside checkout byte preservation and release-source validation. The repository package remains at v0.11.0. The roadmap retains the v0.12.0 animation and multipage image assignments.
+The maintenance scope covers catalog icons, capability search, guidance and application validation, alongside checkout byte preservation and release-source validation. The root application package is v0.11.1. Dashboard and Reporting remain at v0.1.0. The roadmap retains the v0.12.0 animation and multipage image assignments.
 
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
@@ -10,6 +10,25 @@ The maintenance scope covers catalog icons, capability search, guidance and appl
 ## Current state: v0.11.0
 
 ### v0.11.0 Image Conversion and Photo Preparation
+
+**Published 2026-12-25.** [PR #99](https://github.com/dailephd/iworkhere.space/pull/99)
+merged as [`4abb48e57ef260d7a4f121e6525a29b9fde9f5a1`](https://github.com/dailephd/iworkhere.space/commit/4abb48e57ef260d7a4f121e6525a29b9fde9f5a1).
+Annotated tag `v0.11.0` (`31a9c927e1c861bd5eeb2e9aae29708643d414c6`)
+peels to that commit. The [GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.0)
+was published at 21:20:14 UTC. All 17 application check runs and three CodeQL
+analyses on the merge commit succeeded. Three separate operational collector
+runs failed. Their cause remains unconfirmed.
+
+Vercel lists the following exact-commit Production deployments, created on
+2026-12-25, with state READY:
+
+| Application | Deployment |
+| --- | --- |
+| Public | `dpl_7fj8jAKs6UoLUMJF7HWcJbWzqSUu` |
+| Dashboard | `dpl_HSueCrJaUuaEsRaxRXryPHowEABc` |
+| Reporting | `dpl_EC6cjvS5ZAi6B1cz9MNzjXpjkGoM` |
+
+The READY records establish deployment status.
 
 The v0.11.0 source upgrades five existing image tools. The catalog remains at
 45 tools across eight categories, with four operational workflows and 64

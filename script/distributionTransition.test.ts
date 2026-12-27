@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-    applicationArchive, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, resolveDistributionRelease,
-    trackedDistributionInput, verifyCandidateInputs,
+    applicationArchive, applicationArchiveForRelease, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, resolveDistributionRelease,
+    trackedDistributionInput, vercelInventoryBytes, vercelInventoryFile, verifyCandidateInputs,
 } from "./candidateDistribution";
 import material from "./candidateDistributionMaterials.json";
 import { assertCandidateBuildAdmitted, assertCandidateOutputAdmitted, assertPublicDistributionAdmitted } from "./verifyAdvancedUtilityDistribution";
@@ -46,7 +46,8 @@ describe("release transition with the admitted codec materials", () => {
             await mkdir(path.dirname(target), { recursive: true });
             await copyFile(path.join(projectRoot, file), target);
         }
-        for (const { path: file } of material.filter(entry => entry.path.startsWith("src/"))) {
+        const historicalSource = ["package.json", "package-lock.json", ...applicationIntegrationSource];
+        for (const file of historicalSource) {
             const original = execFileSync("tar", ["-xOzf", applicationArchive, file], { windowsHide: true });
             await write(file, original);
         }
@@ -106,14 +107,15 @@ describe("release transition with the admitted codec materials", () => {
         const rightsSha256 = sha256(JSON.stringify(rights));
         const approval = { project: "iworkhere.space", release: "v0.11.1", owner: "Synthetic test owner",
             scope: "Synthetic test scope only", rightsSha256 };
+        const successorArchive = applicationArchiveForRelease("v0.11.1");
         const pack = async (version: string) => {
             await write(archiveHeader, `iworkhere.space v${version} production application correspondence\nSynthetic fixture only.\n`);
-            execFileSync("tar", ["-czf", applicationArchive, archiveHeader, "package.json", "package-lock.json",
+            execFileSync("tar", ["-czf", successorArchive, archiveHeader, "package.json", "package-lock.json",
                 ...applicationIntegrationSource], { cwd: root, windowsHide: true });
         };
         const authorizeBuild = async () => ({
-            ...approval, correspondenceSha256: sha256(await readFile(path.join(root, applicationArchive))),
-            materialsSha256: sha256(JSON.stringify(await Promise.all(buildFingerprintInput.map(
+            ...approval, correspondenceSha256: sha256(await readFile(path.join(root, successorArchive))),
+            materialsSha256: sha256(JSON.stringify(await Promise.all(buildFingerprintInput("v0.11.1").map(
                 async filename => sha256(await readFile(path.join(root, filename))),
             )))),
         });
@@ -141,6 +143,47 @@ describe("release transition with the admitted codec materials", () => {
             ...decision, rights: { ...rights, productionCorrespondenceAndDelivery: null },
         })).rejects.toThrow("missing rights disposition");
         await expect(assertCandidateOutputAdmitted(root, decision, inventoryPath, build)).resolves.toBeUndefined();
+
+        const bundle = ".vercel/output";
+        const handler = `${bundle}/functions/index.func`;
+        const dependency = "node_modules/example/runtime.js";
+        const entry = ".next/server/app/page.js";
+        await write(".next/standalone/.next/app-path-routes-manifest.json", JSON.stringify({ "/page": "/" }));
+        await write(".next/standalone/.next/server/app-paths-manifest.json", JSON.stringify({ "/page": "app/page.js" }));
+        await write(`${entry}.nft.json`, JSON.stringify({ files: [`../../../${dependency}`] }));
+        await write(`.next/standalone/${entry}`, "// route output");
+        await write(`.next/standalone/${dependency}`, "// runtime dependency");
+        await write(inventoryPath, await candidateInventoryBytes(root));
+        await cp(path.join(root, "public"), path.join(root, bundle, "static"), { recursive: true });
+        await cp(path.join(root, ".next/static"), path.join(root, bundle, "static/_next/static"), { recursive: true });
+        await write(`${bundle}/config.json`, JSON.stringify({ version: 3, routes: [{ src: "/", dest: "/index" }] }));
+        await write(`${handler}/.vc-config.json`, JSON.stringify({
+            architecture: "x86_64", runtime: "nodejs24.x", handler: "launcher.cjs",
+        }));
+        await write(`${handler}/launcher.cjs`, "// generated by platform");
+        await write(`${handler}/.next/BUILD_ID`, "synthetic-build-id\n");
+        await write(`${handler}/${entry}`, "// route output");
+        await expect(vercelInventoryBytes(root)).rejects.toThrow("missing traced runtime files");
+        await write(`${handler}/${dependency}`, "// runtime dependency");
+
+        const vercel = await vercelInventoryBytes(root);
+        await write(vercelInventoryFile, vercel);
+        await expect(assertCandidateOutputAdmitted(root, decision, vercelInventoryFile, build))
+            .rejects.toThrow("does not match the candidate inventory");
+        const vercelDecision = { rights, ownerAuthorization: { ...approval, inventorySha256: sha256(vercel) } };
+        await expect(assertCandidateOutputAdmitted(root, vercelDecision, vercelInventoryFile, build)).resolves.toBeUndefined();
+        await write(`${handler}/${dependency}`, "// changed runtime dependency");
+        await expect(assertCandidateOutputAdmitted(root, vercelDecision, vercelInventoryFile, build))
+            .rejects.toThrow("function runtime differs");
+        await write(`${handler}/${dependency}`, "// runtime dependency");
+        await write(`${bundle}/static/_next/static/chunks/image.js`, "// changed browser worker");
+        await expect(assertCandidateOutputAdmitted(root, vercelDecision, vercelInventoryFile, build))
+            .rejects.toThrow("static file differs");
+        await write(inventoryPath, inventory);
+        await rm(path.join(root, ".next/standalone/.next/app-path-routes-manifest.json"));
+        await rm(path.join(root, ".next/standalone/.next/server/app-paths-manifest.json"));
+        await rm(path.join(root, ".next/standalone", entry));
+        await rm(path.join(root, ".next/standalone", dependency));
         await write(".next/static/chunks/image.js", "// changed output; heic-to:1.5.2-rebuild.2:top-level-item\n");
         await expect(assertCandidateOutputAdmitted(root, decision, inventoryPath, build)).rejects.toThrow("artifacts do not match");
         await pack(historical);
