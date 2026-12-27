@@ -510,30 +510,35 @@ For each project, run `vercel pull --yes --environment=production` followed by
 Vercel CLI 62.2.0 supports `--standalone` to inline traced dependencies in the
 function directories. Use `npm run verify:distribution -- --record-vercel`
 to bind the public application's Next.js inventory to the self-contained
-`.vercel/output`. Use `npm run verify:distribution -- --output --vercel` with
-the publisher's exact Vercel inventory decision before uploading. Retain all
+`.vercel/output`. Use `npm run verify:distribution -- --output --vercel <decision-file>`
+with the publisher's exact Vercel inventory decision before uploading. Keep
+that decision outside the tracked source and deployable output so it can bind
+the final inventory. Retain all
 three output directories, the public Next.js inventory and its traced files,
 and record the routing configuration, static files, functions and bundled
 dependencies for each. Record platform packaging changes and provider-generated
 metadata separately from files verified byte for byte.
 
-After exact artifact admission and before upload, verify protection for the
-generated staging URLs (including the generated Production alias), and record
-the existing production domain assignments. Dashboard requires All Deployments
-protection. Reporting's published OAuth resource URL must remain accessible
-with its existing authentication contract. A production project that uses a
-generated alias as its public origin needs a verified domain-preserving staging
-path before upload.
+After exact artifact admission and before uploading Public and Dashboard, verify
+protection for their generated staging URLs (including the generated Production
+alias), and record the existing production domain assignments. Dashboard
+requires All Deployments protection.
 
-Stage only the retained output using
+Stage only the retained Public and Dashboard outputs using
 `vercel deploy --prebuilt --prod --skip-domain`. The flag skips custom domain
 assignment. Access protection and release authorization apply to the upload.
 Record the staged deployment ID, verify anonymous denial on protected URLs and
 test the exact deployment through authorized access. Confirm the prior production
 domain assignments again. After the GitHub release conditions and staged checks
-pass, run `vercel promote <verified-deployment-id>` for each approved project.
-Verify the production origin, deployment IDs, delivered codec and license bytes,
-Dashboard access and Reporting behavior against the release evidence.
+pass, run `vercel promote <verified-deployment-id>` for each staged project.
+
+Qualify Reporting's Production bundle locally. After the release gates pass,
+deploy the verified Reporting output directly with `vercel deploy --prebuilt --prod`.
+Keep `https://iworkhere-reporting.vercel.app/mcp` and its Live OAuth resource
+contract. Verify discovery, the anonymous bearer challenge, authenticated
+read-only reporting and runtime health. Retain the previous deployment ID for
+rollback. Verify the Public origin, delivered codec and license bytes, and
+Dashboard access against the same release evidence.
 
 ## Production configuration gate for release
 

@@ -7,6 +7,7 @@ import { verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtili
 import { applicationArchiveForRelease, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, candidateInventoryFile, historicalCandidateRelease, resolveCandidateWorkspace, resolveDistributionRelease, vercelInventoryBytes, vercelInventoryFile, verifyCandidateInputs, type CandidateRelease } from "./candidateDistribution";
 import candidateDecision from "./candidateDistributionDecision.json";
 import candidateBuildAuthorization from "../public/licenses/heic-to-1.5.2-rebuild.2/build-authorization.json";
+import successorBuildEvidence from "../public/licenses/heic-to-1.5.2-rebuild.2/build-authorization-v0.11.1.json";
 import decision from "./distributionDecision.json";
 import material from "./distributionMaterials.json";
 
@@ -78,6 +79,7 @@ export async function verifyDistributionMaterial(root: string, entry: Distributi
 
 const releaseEvidence: Partial<Record<CandidateRelease, CandidateReleaseEvidence>> = {
     [historicalCandidateRelease]: { build: candidateBuildAuthorization, publication: candidateDecision },
+    "v0.11.1": { build: successorBuildEvidence.build, publication: { ownerAuthorization: null, rights: successorBuildEvidence.rights } },
 };
 
 export async function assertPublicDistributionAdmitted(projectRoot: string): Promise<CandidateRelease> {
@@ -166,6 +168,12 @@ async function recordVercelInventory(root: string): Promise<void> {
     process.stdout.write(`Vercel inventory SHA256 ${createHash("sha256").update(inventory).digest("hex")}\n`);
 }
 
+async function admitVercelOutput(root: string, decisionFile?: string): Promise<void> {
+    const publication: CandidateDecision | undefined = decisionFile ?
+        JSON.parse(await readFile(decisionFile, "utf8")) : undefined;
+    await assertCandidateOutputAdmitted(root, publication, vercelInventoryFile);
+}
+
 function assertCandidateRights(rights: CandidateDecision["rights"] | undefined, expectedSha256: string): void {
     const { aomNecessaryClaims, aomDefensiveTermination, hevcApplicabilityAndCoverage,
         productionCorrespondenceAndDelivery } = rights ?? {};
@@ -246,11 +254,11 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("script/verifyAdvancedUtilityD
         args.length === 1 && args[0] === "--local" ? verifyCandidateInputs(root) :
         args.length === 1 && args[0] === "--output" ? assertCandidateOutputAdmitted(root) :
         args.length === 1 && args[0] === "--record-vercel" ? recordVercelInventory(root) :
-        args.length === 2 && args[0] === "--output" && args[1] === "--vercel" ?
-            assertCandidateOutputAdmitted(root, undefined, vercelInventoryFile) :
+        (args.length === 2 || args.length === 3) && args[0] === "--output" && args[1] === "--vercel" ?
+            admitVercelOutput(root, args[2]) :
         args.length === 2 && args[0] === "--candidate" ?
             assertCandidateDistributionAdmitted(root, args[1]) :
-            Promise.reject(new Error("Use verify:distribution with no arguments, --local, --output, --record-vercel, --output --vercel, or --candidate <directory>."));
+            Promise.reject(new Error("Use verify:distribution with no arguments, --local, --output, --record-vercel, --output --vercel [decision-file], or --candidate <directory>."));
     void check.catch((error: unknown) => {
         process.stderr.write(`${String(error)}\n`);
         process.exitCode = 1;

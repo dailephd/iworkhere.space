@@ -70,7 +70,7 @@ describe("release transition with the admitted codec materials", () => {
         await release(successor);
         expect(await resolveDistributionRelease(root)).toBe("v0.11.1");
         expect(await verifyCandidateInputs(root)).toBe("v0.11.1");
-        await expect(assertPublicDistributionAdmitted(root)).rejects.toThrow("missing owner authorization for the v0.11.1");
+        await expect(assertCandidateBuildAdmitted(root, null)).rejects.toThrow("missing owner authorization for the v0.11.1");
     }, 30_000);
 
     it("rejects unknown releases, stale decoder pins and inconsistent lock identities", async () => {
