@@ -249,7 +249,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The application source is v0.11.1 Application Integrity Maintenance.
+The application source is v0.11.1 Application Integrity Maintenance, published as the [numbered GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.1) on 2026-12-27. See [current project status](project-status.md#v0111-application-integrity-maintenance) for the separate deployment and validation records.
 It has 45 tools, eight categories, 13 converters, four operational workflows
 and 64 canonical sitemap URLs. The five image-tool upgrades were published on 2026-12-25.
 See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).

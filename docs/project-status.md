@@ -4,10 +4,22 @@
 
 The maintenance scope covers catalog icons, capability search, guidance and application validation, alongside checkout byte preservation and release-source validation. The root application package is v0.11.1. Dashboard and Reporting remain at v0.1.0. The roadmap retains the v0.12.0 animation and multipage image assignments.
 
+**Published 2026-12-27.** [PR #102](https://github.com/dailephd/iworkhere.space/pull/102) merged at `fa309622f202ec37522366b11403c40263eb63d4`. The annotated tag `v0.11.1` (`311d44b9e8589b6a0756a6b9c625f99b7422e128`) peels to that commit. The [GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.1) was published at 17:29:03 UTC. All 17 required application checks and three CodeQL language analyses succeeded on the release head and merged master; one separate operational `collect` check failed on master. Its cause and current monitoring health are not established by the application checks.
+
+On 2026-12-27, Vercel resolved the production hostnames to these READY deployments:
+
+| Application | Deployment |
+| --- | --- |
+| Public | `dpl_h8ZHmi3GJpNiRUSJGauTasK9EjC9` |
+| Dashboard | `dpl_GbXRq8HZNPJCcg6XBMzX54Ay9S4e` |
+| Reporting | `dpl_D1zZEsngQwhGVxYrd73stvB9iPyx` |
+
+The deployment metadata names release head `ebc39a41c895cc92f8d68ac8c72467d55280da26`, not the merge SHA. Both commits have tree `0a75a4f14f68f8e273f85bc88acf1db0fc0e69e5`. This establishes source-tree equivalence and the observed deployment state; it does not independently establish production runtime acceptance or artifact-byte equivalence. The catalog remains at 45 tools, eight categories, 13 converters, four operational workflows and 64 canonical sitemap URLs. The next planned feature milestone is [v0.12.0](ROADMAP.md#version-0120--animation-and-multipage-images).
+
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).
 
-## Current state: v0.11.0
+## Previous release: v0.11.0
 
 ### v0.11.0 Image Conversion and Photo Preparation
 

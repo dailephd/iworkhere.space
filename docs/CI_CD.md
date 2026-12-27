@@ -20,6 +20,8 @@ Detailed launch/runtime evidence is owned by
 [the v0.3.1 launch report](reports/V0_3_1_VERCEL_WEB_ANALYTICS_LAUNCH_REPORT.md).
 Historical hosted evidence below remains version-specific.
 
+For v0.11.1, [PR #102](https://github.com/dailephd/iworkhere.space/pull/102) merged to master at `fa309622f202ec37522366b11403c40263eb63d4` on 2026-12-27. The 17 required application checks and three CodeQL language analyses succeeded on the release head and merged master. One separate operational `collect` check failed on master; this is not evidence of healthy monitoring. See [project status](project-status.md#v0111-application-integrity-maintenance).
+
 For v0.11.0, [PR #99](https://github.com/dailephd/iworkhere.space/pull/99)
 merged to master at `4abb48e57ef260d7a4f121e6525a29b9fde9f5a1` on
 2026-12-25. The merged commit's 17 application check runs and three CodeQL
