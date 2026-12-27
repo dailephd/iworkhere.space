@@ -3,8 +3,9 @@
 Browser tools for files, images, text, calculations and conversions.
 See [Getting Started](#getting-started) to run the application locally.
 
-The application source version is **v0.11.0 — Image Conversion and Photo Preparation**.
-This version expands Image Converter, Image Resizer, Image Compressor, HEIC Converter
+The application source version is **v0.11.1 — Application Integrity Maintenance**. It updates catalog discovery, image guidance, application regression coverage and release-source integrity. The next planned milestone is [v0.12.0 — Animation and Multipage Images](docs/ROADMAP.md#version-0120--animation-and-multipage-images).
+
+[GitHub Release v0.11.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.0) was published on 2026-12-25. It expands Image Converter, Image Resizer, Image Compressor, HEIC Converter
 and Background Remover with additional formats, sizing and compression controls,
 verified batch downloads and editable cutouts. Processing stays in the browser.
 The catalog has 45 tools across eight categories, including 13 converters, with four

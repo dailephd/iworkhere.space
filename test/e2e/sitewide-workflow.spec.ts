@@ -1,3 +1,4 @@
+import { PUBLIC_PATH, WORKFLOW_SLUG } from "../acceptance/inventory";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Download, Locator, Page } from "@playwright/test";
@@ -142,10 +143,10 @@ test.describe("prepare-image-for-upload: route and server content", () => {
         expect(unknown).not.toContain("workflow-source");
     });
 
-    test("lists all four workflows as links to their own detail routes and no coming-soon entry", async ({ page }) => {
+    test("lists all operational workflows as links to their own detail routes and no coming-soon entry", async ({ page }) => {
         await page.goto("/workflows");
         const main = page.getByRole("main");
-        await expect(main.locator('a[href^="/workflows/"]')).toHaveCount(4);
+        await expect(main.locator('a[href^="/workflows/"]')).toHaveCount(WORKFLOW_SLUG.length);
         const expectedTitle: Record<string, string> = {
             "prepare-image-for-upload": "Prepare an Image for Upload",
             "heic-photos-to-pdf": "HEIC Photos to PDF",
@@ -158,27 +159,19 @@ test.describe("prepare-image-for-upload: route and server content", () => {
         }
         await expect(page.locator("[data-planned-workflow]")).toHaveCount(0);
         await expect(page.getByText("Coming soon")).toHaveCount(0);
-        await expect(page.locator("[data-workflows-status]")).toContainText("4 workflows are available now");
+        await expect(page.locator("[data-workflows-status]")).toContainText(`${WORKFLOW_SLUG.length} workflows are available now`);
         await expectNoHorizontalOverflow(page, "workflows landing");
     });
 
-    test("redirects the former manual guides permanently and keeps the sitemap contract: 64 URLs with four workflow detail URLs", async ({ request }) => {
-        for (const slug of ["prepare-image-for-upload", "heic-photos-to-pdf", "assemble-pdf-packet", "pdf-pages-for-slides"]) {
+    test("redirects the former manual guides permanently and keeps the canonical sitemap contract", async ({ request }) => {
+        for (const slug of WORKFLOW_SLUG) {
             const response = await request.get(`/guide/${slug}`, { maxRedirects: 0 });
             expect(response.status(), `/guide/${slug} redirects permanently`).toBe(308);
             expect(new URL(response.headers()["location"], "http://127.0.0.1").pathname).toBe(`/workflows/${slug}`);
         }
         const xml = await (await request.get("/sitemap.xml")).text();
         const location = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-        expect(location).toHaveLength(64);
-        expect(new Set(location).size).toBe(64);
-        expect(location.filter(url => url.includes("/workflows/"))).toEqual([
-            "https://iworkhere.space/workflows/prepare-image-for-upload",
-            "https://iworkhere.space/workflows/heic-photos-to-pdf",
-            "https://iworkhere.space/workflows/assemble-pdf-packet",
-            "https://iworkhere.space/workflows/pdf-pages-for-slides",
-        ]);
-        expect(location.filter(url => url.includes("/tool/"))).toHaveLength(45);
+        expect(location.map(url => new URL(url).pathname).sort()).toEqual([...PUBLIC_PATH].sort());
     });
 
     for (const [slug, title, control] of [

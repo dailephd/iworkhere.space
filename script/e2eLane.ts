@@ -84,7 +84,7 @@ function runLane(argument: string[]): number {
     const lane = findLane(name ?? "");
     const runId = process.env.E2E_RUN_ID ?? `lane-${lane.name}-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomBytes(4).toString("hex")}`;
     process.stdout.write(`E2E lane: ${lane.name}; build variables: ${Object.keys(lane.build).sort().join(", ")}; E2E_RUN_ID: ${runId}\n`);
-    const built = npm(["run", "build"], laneEnvironment(process.env, lane.build));
+    const built = npm(["run", "build:private-candidate", "--", ".", "--browser-lane"], laneEnvironment(process.env, lane.build));
     if (built !== 0) return built;
     const spec = lane.spec.map(value => `${value}.spec.ts`);
     const grep = lane.grep ? ["--grep", process.platform === "win32" ? `"${lane.grep}"` : lane.grep] : [];

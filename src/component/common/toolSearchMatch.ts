@@ -3,6 +3,11 @@
  * Only real fields of each item are indexed; there is no synonym table, fuzzy matching or second tool list.
  */
 
+interface SearchOperation {
+    label: string
+    searchTerms: readonly string[]
+}
+
 export interface ToolSearchMatchItem {
     slug: string
     name: string
@@ -10,6 +15,7 @@ export interface ToolSearchMatchItem {
     category: string
     categoryLabel: string
     tag?: readonly string[]
+    publicOperations?: readonly SearchOperation[]
 }
 
 /** The only lexical normalizations applied to both the query and the indexed fields. */
@@ -51,6 +57,7 @@ const slugWeight = 4
 const tagWeight = 3
 const descriptionWeight = 2
 const categoryWeight = 1
+const operationWeight = 1
 const phraseBonus = 10
 
 function tokenize(text: string): string[] {
@@ -87,6 +94,8 @@ function scoreItem(item: ToolSearchMatchItem, token: readonly string[], phrase: 
         { weight: tagWeight, tokenSet: new Set((item.tag ?? []).flatMap((one) => tokenize(one))) },
         { weight: descriptionWeight, tokenSet: new Set(tokenize(item.description)) },
         { weight: categoryWeight, tokenSet: new Set([...tokenize(item.categoryLabel), ...tokenize(item.category)]) },
+        { weight: operationWeight, tokenSet: new Set((item.publicOperations ?? []).flatMap(({ label, searchTerms }) =>
+            [label, ...searchTerms].flatMap(tokenize))) },
     ]
 
     let score = 0

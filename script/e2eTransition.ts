@@ -98,7 +98,7 @@ function main(): void {
     rmSync(archive, { force: true });
 
     const build = (name: string) => {
-        run("npm", ["run", "build"], project, environment);
+        run("npm", ["run", "build:private-candidate", "--", "."], project, environment);
         retain(project, path.join(root, name));
     };
     witnessed(path.join(project, WITNESS_FILE), () => build("generation-b"));

@@ -10,7 +10,7 @@ export default defineConfig({
     testDir: "./test/telemetry",
     workers: 1,
     webServer: {
-        command: "npm run build && npm run start -- --hostname 127.0.0.1 --port 3100",
+        command: "npm run build:private-candidate -- . --browser-lane && npm run start -- --hostname 127.0.0.1 --port 3100",
         url: "http://127.0.0.1:3100/api/health",
         reuseExistingServer: false,
         timeout: 180_000,

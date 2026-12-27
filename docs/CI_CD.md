@@ -1,5 +1,9 @@
 # CI/CD
 
+## Maintenance regression coverage
+
+The existing native test job executes the catalog, guidance, browser ownership, repository safeguard and distribution contract checks. The existing provider-isolated browser lanes execute the associated journeys and retain native reports. Local distribution verification checks material identity before a private candidate build. Publication also requires release-specific correspondence and an exact artifact decision.
+
 This document defines the CI discipline for this Next.js project.
 
 CI is not optional.
@@ -16,6 +20,13 @@ Detailed launch/runtime evidence is owned by
 [the v0.3.1 launch report](reports/V0_3_1_VERCEL_WEB_ANALYTICS_LAUNCH_REPORT.md).
 Historical hosted evidence below remains version-specific.
 
+For v0.11.0, [PR #99](https://github.com/dailephd/iworkhere.space/pull/99)
+merged to master at `4abb48e57ef260d7a4f121e6525a29b9fde9f5a1` on
+2026-12-25. The merged commit's 17 application check runs and three CodeQL
+analyses (JavaScript/TypeScript, Actions and Python) all succeeded. Three
+separate operational `collect` check runs failed; see [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
+These results do not establish operational monitoring health.
+
 All nine validation workflows trigger on `pull_request` and pushes to `main`, `master`,
 and `validation/**`. The narrow `validation/**` push namespace exists for
 immutable exact-SHA pre-release validation: a validation ref can point to a
@@ -29,8 +40,8 @@ CI enforces:
 
 1. Type correctness across all module boundaries
 2. Lint compliance and import discipline
-3. Test integrity — unit, contract, and integration
-4. Build success — valid Next.js production output
+3. Test integrity â€” unit, contract, and integration
+4. Build success â€” valid Next.js production output
 5. SSR and hydration safety
 6. Deterministic, traceable test reporting
 7. Layer boundary compliance (enforced by TypeScript)
@@ -70,7 +81,7 @@ The six primary public-app workflows run on pull requests and pushes to
 | `typecheck` | `npm run typecheck` | TypeScript correctness, interface contracts |
 | `lint` | `npm run lint` | ESLint rules, import discipline |
 | `test` | `npm run test` | Unit, contract, and integration tests |
-| `build` | `npm run build` | Next.js production build, RSC correctness |
+| `build` | Private candidate build on validation pushes and PRs, admitted build on master pushes | Next.js production build, RSC correctness |
 | `e2e` | `npm run test:e2e` after build | Production desktop/mobile Chromium behavior and diagnostics |
 | `e2e-support` | `npm run test:e2e:lane -- support-only` | Support navigation and dialog acceptance using a controlled build and isolated browser contexts |
 | `e2e-provider` | `npm run test:e2e:lane -- <lane>` | AdSense, preview denial, support-provider suppression and enabled discovery |
@@ -166,7 +177,22 @@ Fails if:
 
 ### 3.4 Build
 
-Command: `npm run build` (Next.js production build)
+Command: `npm run build:private-candidate -- .` on validation pushes and pull
+requests. The build checks pinned inputs and records the output inventory.
+The build job runs `npm run build` on master pushes, with publication admission.
+`npm run verify` uses private qualification for its build step.
+
+Browser lanes compile their own private builds. Provider lanes pass
+`--browser-lane` to enable only the public switches needed by their isolated
+providers. Transition tests still build the historical release through its
+own command and qualify the current source separately.
+
+On Linux CI the container job packages the privately qualified standalone output
+into the same runtime base used by the production image and runs the existing
+container smoke suite. Run the private build first, then
+`npm run test:container -- --private-candidate` on a compatible Linux host.
+The default Docker target and master push container gate still build through
+publication admission.
 
 Fails if:
 
@@ -301,7 +327,7 @@ Rules:
 2. No hidden transitive reliance.
 3. No local path imports.
 4. No absolute filesystem assumptions.
-5. Avoid large dependencies — assume mobile plus slow network.
+5. Avoid large dependencies â€” assume mobile plus slow network.
 6. Prefer built-in browser capabilities over third-party libraries.
 
 ---
@@ -338,9 +364,11 @@ Do not weaken the guard.
 
 `validation/**` remains the GitHub Actions namespace for immutable candidate
 validation. The three Vercel source configs suppress automatic deployments for
-that namespace. Use `preview/full/**` when acceptance requires previews for all
-three applications. Ordinary previews use the existing platform default.
-Confirm this policy on all three hosted projects before relying on it.
+`master`, `validation/**` and `release/**`. Use `preview/full/**` when
+acceptance requires previews for all three applications. Ordinary previews use
+the platform default. Confirm effective branch isolation before merging the
+release PR. Production delivery promotes an admitted prebuilt artifact through
+the [controlled delivery procedure](DEPLOYMENT.md#controlled-production-delivery).
 Full-preview and validation-branch suppression were qualified during v0.6.1.
 Actual settings access limitations and deferred runtime acceptance are recorded
 in [deployment policy](DEPLOYMENT.md).

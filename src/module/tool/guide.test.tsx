@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ToolPageTemplate } from "@/component/tool/ToolPageTemplate";
-import { getToolGuide } from "./guide";
+import { getToolGuide, type ToolGuide } from "./guide";
 import { getAllTool, getToolBreadcrumb, getToolByIdList } from "./metadata";
+import { getImageCapability, type ExtendedFormat } from "./image/imageFormatCapabilities";
+import { HEIC_OUTPUT, isHeicPhotoOptions } from "./image/heicConverter";
 
 const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[]; related: string[] }> = {
     "password-generator": {
@@ -330,10 +332,74 @@ const INTEGRATED_GUIDE: Record<string, { instruction: string[]; heading: string[
     },
 };
 
+function guidanceIssues(tool: ReturnType<typeof getAllTool>[number], guide: ToolGuide | undefined) {
+    if (!guide?.instruction.length || !guide.section.length) return ["missing guidance"];
+    const issue = guide.relatedToolId.filter(id => id === tool.id || getToolByIdList([id]).length !== 1);
+    const covered = guide.section.flatMap(section => section.operationId ?? []);
+    if (tool.publicOperations.length > 1) {
+        for (const operation of tool.publicOperations) {
+            if (!covered.includes(operation.id)) issue.push(`missing operation: ${operation.id}`);
+        }
+    }
+    return issue;
+}
+
+it("detects missing guidance, unknown recommendations and undocumented new image operations", () => {
+    const tool = getAllTool().find(item => item.id === "image-converter")!;
+    const guide = getToolGuide(tool.id)!;
+    expect(guidanceIssues(tool, undefined)).toEqual(["missing guidance"]);
+    expect(guidanceIssues(tool, { ...guide, relatedToolId: ["unknown-tool"] })).toEqual(["unknown-tool"]);
+    const [first, ...rest] = tool.publicOperations;
+    expect(guidanceIssues({ ...tool, publicOperations: [first, ...rest, { ...first, id: "new-operation" }] }, guide)).toEqual(["missing operation: new-operation"]);
+});
+
+it("limits raster tracing to the formats accepted by the runtime capability matrix", () => {
+    const formats: ExtendedFormat[] = ["jpeg", "png", "webp", "svg", "ico", "bmp", "avif"];
+    const supported = formats.filter(source => getImageCapability({
+        operation: "converter-trace", source, target: "svg", kind: "still-raster", selectedItem: false,
+    }) === "allowed-by-contract");
+    function claimed(text: string) {
+        return [...(text.match(/Trace a still (.*?) to SVG/i)?.[1].toLowerCase().match(/[a-z]+/g) ?? [])]
+            .filter(word => word !== "or" && word !== "and");
+    }
+    const guide = getToolGuide("image-converter")!;
+    const trace = guide.section.find(section => section.operationId?.includes("trace"))!;
+    expect(claimed(trace.text)).toEqual(supported);
+    expect(claimed(trace.text.replace("JPEG or PNG", "JPEG, PNG or WebP"))).not.toEqual(supported);
+});
+
+it("keeps HEIC outputs and batch guidance within the supported contract", () => {
+    const guide = getToolGuide("heic-converter")!;
+    const tool = getAllTool().find(item => item.id === "heic-converter")!;
+    const format = ["jpeg", "png", "webp", "avif"];
+    const batchOutput = format.filter(target => isHeicPhotoOptions(target === "png" ? { target } : { target, quality: 90 }));
+    const outputMention = (text: string) => [...new Set(text.toLowerCase().match(/\b(?:jpeg|png|webp|avif)\b/g))];
+    const batch = guide.section.find(section => section.operationId?.includes("batch"))!;
+    expect(outputMention(guide.instruction[1])).toEqual(HEIC_OUTPUT);
+    expect(outputMention(batch.text)).toEqual(batchOutput);
+    expect(outputMention(tool.publicOperations.find(item => item.id === "single")!.condition!)).toEqual(HEIC_OUTPUT);
+    expect(outputMention(tool.publicOperations.find(item => item.id === "batch")!.condition!)).toEqual(batchOutput);
+    expect(outputMention(guide.instruction[1] + " or WebP")).not.toEqual(HEIC_OUTPUT);
+    expect(batch.text).toMatch(/up to 20 sources totaling 25 MiB/);
+});
+
+it("describes compression targets as conditional and distinguishes batch from Quality mode", () => {
+    const guide = getToolGuide("image-compressor")!;
+    const target = guide.section.find(section => section.operationId?.includes("target"))!;
+    const batch = guide.section.find(section => section.operationId?.includes("batch"))!;
+    const hasTargetCaveat = (text: string) => /can miss the target/i.test(text) && !/always meets|no target/i.test(text);
+    const hasBatchBound = (text: string) => /up to 20 sources/i.test(text) && !/only one|unlimited/i.test(text);
+    expect(hasTargetCaveat(target.text)).toBe(true);
+    expect(hasTargetCaveat(target.text + " It always meets the target.")).toBe(false);
+    expect(hasBatchBound(batch.text)).toBe(true);
+    expect(hasBatchBound(batch.text.replace("up to 20 sources", "unlimited sources"))).toBe(false);
+});
+
 describe("server guide and breadcrumb composition", () => {
     for (const tool of getAllTool()) {
         it(`renders truthful page content for ${tool.id}`, () => {
             const guide = getToolGuide(tool.id);
+            expect(guidanceIssues(tool, guide)).toEqual([]);
             const related = getToolByIdList(guide?.relatedToolId ?? []);
             const html = renderToStaticMarkup(<ToolPageTemplate tool={tool} toolUi={<div>Interactive workspace</div>} breadcrumb={getToolBreadcrumb(tool)} guide={guide} relatedTool={related} />);
             expect(html).toContain('aria-label="Breadcrumb"');

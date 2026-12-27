@@ -1,12 +1,32 @@
-import { readFile, stat } from "node:fs/promises";
+import { TOOL_SLUG } from "../acceptance/inventory";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./support/fixture";
+import { waitForHydration } from "./support/hydration";
 
 const syntheticSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1 40 20"><rect x="-2" y="-1" width="20" height="20" fill="#f00"/><rect x="18" y="-1" width="20" height="10" fill="#00f"/></svg>';
 const extendedMimes = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", svg: "image/svg+xml", ico: "image/x-icon", bmp: "image/bmp" };
 type ExtendedTestFormat = keyof typeof extendedMimes;
+
+async function writeCancellationFixture(filename: string, width: number, height: number): Promise<string> {
+    const pixels = Buffer.alloc(width * height * 4);
+    let seed = 79297715;
+    for (let index = 0; index < pixels.length; index += 4) {
+        seed ^= seed << 13;
+        seed ^= seed >>> 17;
+        seed ^= seed << 5;
+        pixels[index] = seed & 255;
+        pixels[index + 1] = (seed >>> 8) & 255;
+        pixels[index + 2] = (seed >>> 16) & 255;
+        pixels[index + 3] = 255;
+    }
+    const { default: sharp } = await import("sharp");
+    await mkdir(path.dirname(filename), { recursive: true });
+    await sharp(pixels, { raw: { width, height, channels: 4 } }).png().toFile(filename);
+    return filename;
+}
 
 function independentPng(size: number, color: readonly number[]) {
     const chunk = (type: string, content: Buffer) => {
@@ -119,6 +139,7 @@ for (const [source, targets] of extendedPairs) for (const target of targets) {
         const workers: string[] = [];
         page.on("worker", worker => workers.push(worker.url()));
         await page.goto("/tool/image-converter");
+        await waitForHydration(page);
         await page.getByRole("button", { name: "Extended formats", exact: true }).focus();
         await page.keyboard.press("Enter");
         const bytes = source === "svg" ? Buffer.from(syntheticSvg) : source === "ico" ? mixedIcon() :
@@ -264,6 +285,7 @@ test("I08a extended setting and mode changes revoke URLs and reject external SVG
         URL.revokeObjectURL = value => { tracked.r7Revoked.push(value); revoke(value); };
     });
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     const picker = page.getByLabel("Extended image file");
     await picker.setInputFiles({ name: "bounded.svg", mimeType: "image/svg+xml",
@@ -302,22 +324,10 @@ test("I08a extended cancel terminates its actual trace worker and allows a fresh
         };
     });
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
-    const random = await page.evaluate(async () => {
-        const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
-        const context = canvas.getContext("2d")!;
-        const noise = context.createImageData(512, 512);
-        let state = 91873313;
-        for (let i = 0; i < noise.data.length; i += 4) {
-            state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-            noise.data[i] = state & 255; noise.data[i + 1] = state >>> 8 & 255; noise.data[i + 2] = state >>> 16 & 255; noise.data[i + 3] = 255;
-        }
-        context.putImageData(noise, 0, 0);
-        const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), "image/png"));
-        return Array.from(new Uint8Array(await blob.arrayBuffer()));
-    });
     const picker = page.getByLabel("Extended image file");
-    await picker.setInputFiles({ name: "seeded.png", mimeType: "image/png", buffer: Buffer.from(random) });
+    await picker.setInputFiles(await writeCancellationFixture(testInfo.outputPath("trace-source.png"), 512, 512));
     await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
     await page.getByLabel("Output format").selectOption("svg");
     await page.getByLabel("Color count").fill("64");
@@ -398,16 +408,16 @@ async function inspectResult(page: Page) {
 
 test("Converter registry, SEO, category and discovery", async ({ page }) => {
     expect((await page.goto("/tool/image-converter"))?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1, name: "JPG / PNG / WebP Converter", exact: true })).toBeVisible();
-    await expect(page).toHaveTitle("JPG, PNG and WebP Converter - iworkhere");
+    await expect(page.getByRole("heading", { level: 1, name: "Image Converter", exact: true })).toBeVisible();
+    await expect(page).toHaveTitle("Image Converter - iworkhere");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tool\/image-converter$/);
     await page.goto("/category/image");
     const links = page.getByRole("main").locator('a[href^="/tool/"]');
     await expect(links).toHaveCount(7);
-    await expect(links).toContainText(["Image Resizer", "Image Compressor", "JPG / PNG / WebP Converter"]);
+    await expect(links).toContainText(["Image Resizer", "Image Compressor", "Image Converter"]);
     await page.goto("/discover");
-    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(45);
-    await page.getByRole("main").getByRole("link", { name: /JPG \/ PNG \/ WebP Converter/ }).click();
+    await expect(page.getByRole("main").locator('a[href^="/tool/"]')).toHaveCount(TOOL_SLUG.length);
+    await page.getByRole("main").getByRole("link", { name: /^Image Converter / }).click();
     await expect(page).toHaveURL(/\/tool\/image-converter$/);
 });
 
@@ -643,6 +653,7 @@ for (const format of ["jpeg", "png", "webp"] as const) {
         page.on("request", request => { if (request.url().includes("avif_enc")) wasm.push(request.url()); });
         await page.goto("/tool/image-converter");
         await expect(page.getByLabel("Choose image")).not.toHaveAttribute("accept", /avif/);
+        await waitForHydration(page);
         await page.getByRole("button", { name: "Extended formats", exact: true }).click();
         const picker = page.getByLabel("Extended image file");
         await picker.setInputFiles({ name: "misleading.png", mimeType: "image/png", buffer: independentAvif });
@@ -687,6 +698,7 @@ for (const format of ["jpeg", "png", "webp"] as const) {
         });
         await page.goto("/tool/image-converter");
         const route = page.url();
+        await waitForHydration(page);
         await page.getByRole("button", { name: "Extended formats", exact: true }).click();
         const picker = page.getByLabel("Extended image file");
         await picker.setInputFiles({ name: "local-only-fixture.bmp", mimeType: "image/bmp", buffer: await syntheticRaster(page, format) });
@@ -732,6 +744,7 @@ for (const format of ["jpeg", "png", "webp"] as const) {
 
 test("I08b refuses AVIF sequence, transforms and unqualified item types", async ({ page }) => {
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     for (const [find, replace] of [["mif1", "avis"], ["pixi", "irot"], ["pixi", "imir"], ["auxl", "thmb"]]) {
         const bytes = Buffer.from(independentAvif);
@@ -760,28 +773,21 @@ test("I08b cancels the active AVIF worker and releases URLs on reset and exit", 
         };
     });
     await page.goto("/tool/image-converter");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Extended formats", exact: true }).click();
     const picker = page.getByLabel("Extended image file");
     const input = await syntheticRaster(page, "png");
-    const large = Buffer.from(await page.evaluate(async () => {
-        const canvas = new OffscreenCanvas(1024, 512);
-        const ctx = canvas.getContext("2d")!;
-        const image = ctx.createImageData(canvas.width, canvas.height);
-        let state = 79297715;
-        for (let at = 0; at < image.data.length; at += 4) {
-            state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-            image.data.set([state & 255, (state >>> 8) & 255, (state >>> 16) & 255, 255], at);
-        }
-        ctx.putImageData(image, 0, 0);
-        return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
-    }));
     const select = page.getByLabel("Output format");
-    await picker.setInputFiles({ name: "cancel-fixture.png", mimeType: "image/png", buffer: large });
+    const fixture = await writeCancellationFixture(info.outputPath("avif-source.png"), 1024, 512);
+    await picker.setInputFiles(fixture);
+    await expect(page.getByRole("img", { name: "Selected extended source preview" })).toBeVisible();
     await select.selectOption("avif");
     const workerStarted = page.waitForEvent("worker");
     await page.getByRole("button", { name: "Convert image", exact: true }).click();
-    await workerStarted;
+    const worker = await workerStarted;
+    const workerClosed = worker.waitForEvent("close");
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await workerClosed;
     await expect(page.getByText("Conversion cancelled.", { exact: true })).toBeVisible();
     const link = page.getByRole("link", { name: "Download converted image", exact: true });
     await expect(link).toHaveCount(0);

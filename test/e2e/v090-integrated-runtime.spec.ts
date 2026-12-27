@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { isolatedTest as test, expect } from "./support/fixture";
 import { waitForHydration } from "./support/hydration";
-import { EXPECTED_COUNT, PUBLIC_PAGE_TITLE, TOOL_SLUG } from "../acceptance/inventory";
+import { PUBLIC_PATH, PUBLIC_PAGE_TITLE, TOOL_SLUG } from "../acceptance/inventory";
 
 const additions = [
     ["exif-viewer-remover", "image", "EXIF Viewer / Remover"],
@@ -17,7 +17,7 @@ test("production routes and discovery expose the exact integrated catalog", asyn
     test.setTimeout(120_000);
     const xml = await (await request.get("/sitemap.xml")).text();
     const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-    expect(new Set(listed).size).toBe(EXPECTED_COUNT.publicPath);
+    expect(new Set(listed).size).toBe(PUBLIC_PATH.length);
     expect(listed.sort()).toEqual(Object.keys(PUBLIC_PAGE_TITLE).map(path => origin + path).sort());
     for (const slug of TOOL_SLUG) {
         const path = `/tool/${slug}`;

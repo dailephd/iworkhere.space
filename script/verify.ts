@@ -19,7 +19,7 @@ export const VERIFY_STEPS: VerifyStep[] = [
   { name: "typecheck", command: "npm", args: ["run", "typecheck"] },
   { name: "lint", command: "npm", args: ["run", "lint"] },
   { name: "test", command: "npm", args: ["run", "test"] },
-  { name: "build", command: "npm", args: ["run", "build"] },
+  { name: "build", command: "npm", args: ["run", "build:private-candidate", "--", "."] },
 ];
 
 /** Node's default capture limit (1 MiB) kills a verbose child; whole command output is evidence. */

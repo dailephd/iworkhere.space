@@ -1,20 +1,71 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { lstat, readdir, readFile, realpath } from "node:fs/promises";
+import { lstat, readdir, readFile, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
-import { verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
+import { advancedUtilityNotice, advancedUtilityRuntimeAsset, ocrManifestPath, verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
 import retainedMaterials from "./distributionMaterials.json";
 import candidateMaterials from "./candidateDistributionMaterials.json";
 
-export const candidateRelease = "v0.11.0";
+export const historicalCandidateRelease = "v0.11.0";
 export const candidateInventoryFile = "candidate-distribution.json";
-const packageVersion = "0.11.0";
+export const vercelInventoryFile = ".vercel/distribution-inventory.json";
 const decoderVersion = "1.5.2-rebuild.2";
-const decoderPin = `file:vendor/heic-to/heic-to-${decoderVersion}.tgz`;
-const decoderIntegrity = "sha512-4zbLAlrK+WVYMp0HCyL4h5YbpsRh9fP68IyZgOAWuecH2JDbpWEkV6Dc5U4icMsr7CoXc8Ec/i6mXUuxlHDhKw==";
+const avifVersion = "2.1.1";
+const imageCodecContract = {
+    id: "avif-2.1.1-heic-rebuild.2",
+    decoderVersion,
+    decoderPin: `file:vendor/heic-to/heic-to-${decoderVersion}.tgz`,
+    decoderIntegrity: "sha512-4zbLAlrK+WVYMp0HCyL4h5YbpsRh9fP68IyZgOAWuecH2JDbpWEkV6Dc5U4icMsr7CoXc8Ec/i6mXUuxlHDhKw==",
+    avifVersion,
+    avifResolved: `https://registry.npmjs.org/@jsquash/avif/-/avif-${avifVersion}.tgz`,
+    avifIntegrity: "sha512-LMRxd0fMgfCLtobDh0/sFYJMMiRJTNYSEEWvRDKXlAeZ08t3gI5V+1thIT0XjXJ+SVG7Zug9B0XPyx0Ti5VRNA==",
+    material: [...retainedMaterials, ...candidateMaterials],
+};
+
+const releaseContract = {
+    [historicalCandidateRelease]: imageCodecContract,
+    "v0.11.1": imageCodecContract,
+} as const;
+
+export type CandidateRelease = keyof typeof releaseContract;
+
 const avifWasm = "node_modules/@jsquash/avif/codec/enc/avif_enc.wasm";
 export const applicationArchive = `public/licenses/heic-to-${decoderVersion}/production-application.tar.gz`;
 const decoderMarker = `heic-to:${decoderVersion}:top-level-item`;
+
+const sharedBuildFingerprintInput = [
+    "package.json", "package-lock.json", "THIRD_PARTY_NOTICES.md",
+    "script/distributionMaterials.json", "script/candidateDistributionMaterials.json",
+] as const;
+
+export function applicationArchiveForRelease(release: CandidateRelease): string {
+    return release === historicalCandidateRelease ? applicationArchive :
+        `public/licenses/heic-to-${decoderVersion}/production-application-${release}.tar.gz`;
+}
+
+export function buildFingerprintInput(release: CandidateRelease): readonly string[] {
+    return [...sharedBuildFingerprintInput, applicationArchiveForRelease(release)];
+}
+
+export const applicationIntegrationSource = candidateMaterials
+    .filter(entry => entry.path.startsWith("src/"))
+    .map(entry => entry.path);
+
+export const trackedDistributionInput = [...new Set([
+    ...imageCodecContract.material.map(entry => entry.path)
+        .filter(filename => !filename.startsWith("node_modules/")),
+    ...advancedUtilityRuntimeAsset.map(entry => entry.path),
+    ...advancedUtilityNotice, ocrManifestPath, ...buildFingerprintInput(historicalCandidateRelease),
+])];
+
+export async function resolveDistributionRelease(root: string): Promise<CandidateRelease> {
+    const { version }: PackagePins = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+    const release = `v${version}`;
+    if (!Object.hasOwn(releaseContract, release)) {
+        throw new Error(`Unsupported application distribution release: ${release}.`);
+    }
+    return release as CandidateRelease;
+}
 
 interface PackagePins {
     name?: string;
@@ -29,6 +80,28 @@ interface FileIdentity {
     path: string;
     bytes: number;
     sha256: string;
+}
+
+interface CandidateInventory {
+    schema: number;
+    project: string;
+    release: CandidateRelease;
+    contract?: string;
+    buildId: string;
+    heicChunks: string[];
+    avifWasm: string;
+    artifacts: FileIdentity[];
+}
+
+interface VercelFileIdentity extends FileIdentity {
+    executable: boolean;
+}
+
+interface VercelFunctionConfiguration {
+    handler?: string;
+    runtime?: string;
+    architecture?: string;
+    filePathMap?: Record<string, string>;
 }
 
 async function plainEntry(root: string, relative: string) {
@@ -83,35 +156,41 @@ async function listFiles(root: string, relative: string): Promise<string[]> {
     return files;
 }
 
-export async function verifyCandidateInputs(root: string): Promise<void> {
+export async function verifyCandidateInputs(root: string, historicalCorrespondence = false): Promise<CandidateRelease> {
+    const release = await resolveDistributionRelease(root);
+    const packageVersion = release.slice(1);
+    const { decoderPin, decoderVersion, decoderIntegrity, avifVersion, avifResolved, avifIntegrity, material } = releaseContract[release];
     const packageJson: PackagePins = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
     const lock: { version?: string; packages?: Record<string, PackagePins> } =
         JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
     const decoder = lock.packages?.["node_modules/heic-to"];
     const lockedApp = lock.packages?.[""];
+    const avif = lock.packages?.["node_modules/@jsquash/avif"];
     if (packageJson.name !== "iworkhere.space" || packageJson.version !== packageVersion || packageJson.private !== true ||
         lock.version !== packageVersion || lockedApp?.version !== packageVersion ||
         packageJson.dependencies?.["heic-to"] !== decoderPin || lockedApp.dependencies?.["heic-to"] !== decoderPin ||
         decoder?.version !== decoderVersion || decoder.resolved !== decoderPin || decoder.integrity !== decoderIntegrity ||
-        packageJson.dependencies?.["@jsquash/avif"] !== "2.1.1" || lockedApp.dependencies?.["@jsquash/avif"] !== "2.1.1" ||
-        lock.packages?.["node_modules/@jsquash/avif"]?.version !== "2.1.1") {
+        packageJson.dependencies?.["@jsquash/avif"] !== avifVersion || lockedApp.dependencies?.["@jsquash/avif"] !== avifVersion ||
+        avif?.version !== avifVersion || avif.resolved !== avifResolved || avif.integrity !== avifIntegrity) {
         throw new Error("Private candidate codec or application pin mismatch.");
     }
 
-    for (const entry of [...retainedMaterials, ...candidateMaterials]) {
-        await verifyRuntimeAsset(root, entry);
+    for (const entry of material) {
+        // Source fingerprints record the historical integration, while private qualification compiles current source.
+        if (!applicationIntegrationSource.includes(entry.path) || historicalCorrespondence) await verifyRuntimeAsset(root, entry);
     }
     await verifyAdvancedUtilityAssets(root);
-    if ((await identifyFile(root, applicationArchive)).bytes === 0) {
+    if (historicalCorrespondence && (await identifyFile(root, applicationArchive)).bytes === 0) {
         throw new Error("Missing production application correspondence archive.");
     }
+    return release;
 }
 
-export async function collectCandidateInventory(root: string) {
-    await verifyCandidateInputs(root);
+export async function collectCandidateInventory(root: string, historicalCorrespondence = false): Promise<CandidateInventory> {
+    const release = await verifyCandidateInputs(root, historicalCorrespondence);
     const files = new Set([
         "package.json", "package-lock.json", "THIRD_PARTY_NOTICES.md", ".next/BUILD_ID",
-        ...retainedMaterials.map(({ path }) => path), ...candidateMaterials.map(({ path }) => path),
+        ...releaseContract[release].material.map(({ path }) => path),
         ...await listFiles(root, ".next/standalone"), ...await listFiles(root, ".next/static"),
         ...await listFiles(root, "public"),
     ]);
@@ -142,7 +221,8 @@ export async function collectCandidateInventory(root: string) {
     return {
         schema: 1,
         project: "iworkhere.space",
-        release: candidateRelease,
+        release,
+        ...(release !== historicalCandidateRelease && { contract: releaseContract[release].id }),
         buildId,
         heicChunks,
         avifWasm: emittedAvif[0].path,
@@ -150,6 +230,175 @@ export async function collectCandidateInventory(root: string) {
     };
 }
 
-export async function candidateInventoryBytes(root: string): Promise<Buffer> {
-    return Buffer.from(`${JSON.stringify(await collectCandidateInventory(root), null, 2)}\n`);
+export async function candidateInventoryBytes(root: string, historicalCorrespondence = false): Promise<Buffer> {
+    return Buffer.from(`${JSON.stringify(await collectCandidateInventory(root, historicalCorrespondence), null, 2)}\n`);
+}
+
+const vercelOutput = ".vercel/output";
+const transformedFunctionFiles = new Set([
+    ".next/routes-manifest.json",
+    ".next/server/app-paths-manifest.json",
+    ".next/server/pages-manifest.json",
+]);
+
+async function inventoryVercelDirectory(root: string) {
+    const files: VercelFileIdentity[] = [];
+    const aliases: { path: string; target: string }[] = [];
+    async function visit(relative: string): Promise<void> {
+        if (!(await plainEntry(root, relative)).isDirectory()) {
+            throw new Error(`Missing Vercel output directory: ${relative}`);
+        }
+        const entries = await readdir(path.join(root, relative), { withFileTypes: true });
+        for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+            const filename = `${relative}/${entry.name}`;
+            if (entry.isDirectory()) {
+                await visit(filename);
+            } else if (entry.isFile()) {
+                const identity = await identifyFile(root, filename);
+                const mode = (await lstat(path.join(root, filename))).mode;
+                files.push({ ...identity, executable: Boolean(mode & 0o111) });
+            } else if (entry.isSymbolicLink() && filename.startsWith(`${vercelOutput}/functions/`) && filename.endsWith(".func")) {
+                const target = await readlink(path.join(root, filename));
+                const normalized = path.posix.normalize(`${path.posix.dirname(filename)}/${target}`);
+                if (path.isAbsolute(target) || target.includes("\\") ||
+                    !normalized.startsWith(`${vercelOutput}/functions/`) || !normalized.endsWith(".func") ||
+                    !(await plainEntry(root, normalized)).isDirectory()) {
+                    throw new Error(`Invalid Vercel function alias: ${filename}`);
+                }
+                aliases.push({ path: filename, target });
+            } else {
+                throw new Error(`Unexpected Vercel output entry: ${filename}`);
+            }
+        }
+    }
+    await visit(vercelOutput);
+    return { files, aliases };
+}
+
+export async function vercelInventoryBytes(root: string): Promise<Buffer> {
+    const build = await collectCandidateInventory(root);
+    if (build.release === historicalCandidateRelease) {
+        throw new Error("Retain the historical v0.11.0 inventory and deployment contract.");
+    }
+    const nextInventory = Buffer.from(`${JSON.stringify(build, null, 2)}\n`);
+    if (!nextInventory.equals(await readFile(path.join(root, ".next", candidateInventoryFile)))) {
+        throw new Error("Vercel output must correspond to the recorded Next.js inventory.");
+    }
+    const { files, aliases } = await inventoryVercelDirectory(root);
+    const byPath = new Map(files.map(file => [file.path, file]));
+    const correspondencePath = applicationArchiveForRelease(build.release);
+    if (!build.artifacts.some(file => file.path === correspondencePath && file.bytes > 0)) {
+        throw new Error("Vercel output requires successor production correspondence in the Next.js inventory.");
+    }
+
+    const unchanged: { source: string; output: string }[] = [];
+    for (const source of build.artifacts) {
+        let mapped: string;
+        if (source.path.startsWith("public/")) mapped = source.path.slice("public/".length);
+        else if (source.path.startsWith(".next/static/")) mapped = `_next/${source.path.slice(".next/".length)}`;
+        else continue;
+        const deployed = byPath.get(`${vercelOutput}/static/${mapped}`);
+        if (!deployed || source.sha256 !== deployed.sha256 || source.bytes !== deployed.bytes) {
+            throw new Error(`Vercel static file differs from the Next.js inventory: ${mapped}`);
+        }
+        unchanged.push({ source: source.path, output: deployed.path });
+    }
+    const checkedStatic = new Set(unchanged.map(file => file.output));
+    if (files.some(file => /^\.vercel\/output\/static\/(?:licenses\/|vendor\/|_next\/static\/(?:media|chunks)\/)/u.test(file.path) &&
+        !checkedStatic.has(file.path))) {
+        throw new Error("Vercel output includes unverified licensed or browser runtime files.");
+    }
+
+    const configPath = `${vercelOutput}/config.json`;
+    if (!byPath.has(configPath)) throw new Error("Vercel routing configuration is missing.");
+    const config = JSON.parse(await readFile(path.join(root, configPath), "utf8"));
+    if (config.version !== 3 || !Array.isArray(config.routes) || config.routes.length === 0) {
+        throw new Error("Vercel output requires a version 3 routing table.");
+    }
+    const functionConfigs = files.filter(file => file.path.startsWith(`${vercelOutput}/functions/`) &&
+        file.path.endsWith(".func/.vc-config.json"));
+    if (functionConfigs.length === 0) throw new Error("Vercel output contains no functions.");
+    const functionDirectories = new Set(functionConfigs.map(file => path.posix.dirname(file.path)));
+    for (const alias of aliases) {
+        if (!functionDirectories.has(path.posix.join(path.posix.dirname(alias.path), alias.target))) {
+            throw new Error(`Vercel function alias has no runtime configuration: ${alias.path}`);
+        }
+    }
+
+    const nextByPath = new Map(build.artifacts.map(file => [file.path, file]));
+    const platformTransforms: { source: string; output: string; sourceSha256: string }[] = [];
+    for (const file of functionConfigs) {
+        const handler: VercelFunctionConfiguration = JSON.parse(await readFile(path.join(root, file.path), "utf8"));
+        const directory = path.posix.dirname(file.path);
+        if (handler.runtime !== "nodejs24.x" || handler.architecture !== "x86_64" ||
+            typeof handler.handler !== "string" || !byPath.has(`${directory}/${handler.handler}`) ||
+            Object.keys(handler.filePathMap ?? {}).length > 0) {
+            throw new Error(`Expected a self-contained Linux x64 Node.js 24 Vercel function: ${directory}`);
+        }
+        for (const deployed of files) {
+            if (!deployed.path.startsWith(`${directory}/`)) continue;
+            const relative = deployed.path.slice(directory.length + 1);
+            if (relative === ".vc-config.json" || relative === handler.handler) continue;
+            const source = nextByPath.get(`.next/standalone/${relative}`) ?? await identifyFile(root, relative);
+            if (source.sha256 === deployed.sha256 && source.bytes === deployed.bytes) {
+                unchanged.push({ source: source.path, output: deployed.path });
+            } else if (transformedFunctionFiles.has(relative)) {
+                platformTransforms.push({ source: source.path, output: deployed.path, sourceSha256: source.sha256 });
+            } else {
+                throw new Error(`Vercel function runtime differs from its build input: ${deployed.path}`);
+            }
+        }
+    }
+
+    const routeManifest = ".next/standalone/.next/app-path-routes-manifest.json";
+    const entryManifest = ".next/standalone/.next/server/app-paths-manifest.json";
+    const routeByEntry: Record<string, string> = JSON.parse(await readFile(path.join(root, routeManifest), "utf8"));
+    const entrypoints: Record<string, string> = JSON.parse(await readFile(path.join(root, entryManifest), "utf8"));
+    const aliasByPath = new Map(aliases.map(alias => [alias.path, path.posix.join(path.posix.dirname(alias.path), alias.target)]));
+    const traces: FileIdentity[] = [];
+    async function verifyTrace(directory: string, filename: string, route: string): Promise<void> {
+        const tracePath = `${filename}.nft.json`;
+        traces.push(await identifyFile(root, tracePath));
+        const trace: { files: string[] } = JSON.parse(await readFile(path.join(root, tracePath), "utf8"));
+        const required = [filename, ...trace.files.map(dependency => path.posix.join(path.posix.dirname(tracePath), dependency))];
+        if (!functionDirectories.has(directory) || required.some(dependency => !byPath.has(`${directory}/${dependency}`))) {
+            throw new Error(`Vercel function is missing traced runtime files for ${route}.`);
+        }
+    }
+    const routeFunction = [];
+    for (const [entry, filename] of Object.entries(entrypoints).sort()) {
+        const route = routeByEntry[entry];
+        if (!route?.startsWith("/")) throw new Error(`Next.js route is missing for ${entry}.`);
+        const deploymentPath = `${vercelOutput}/functions${route === "/" ? "/index" : route}.func`;
+        const directory = aliasByPath.get(deploymentPath) ?? deploymentPath;
+        await verifyTrace(directory, `.next/server/${filename}`, route);
+        if (!byPath.has(`${directory}/.next/BUILD_ID`)) {
+            throw new Error(`Vercel function is missing its Next.js build identity for ${route}.`);
+        }
+        routeFunction.push({ route, directory });
+    }
+    if (routeFunction.length === 0) throw new Error("Next.js output contains no application routes.");
+    if (nextByPath.has(".next/standalone/.next/server/middleware.js")) {
+        if (!config.routes.some((route: { middlewarePath?: string }) => route.middlewarePath === "/_middleware")) {
+            throw new Error("Vercel routing configuration is missing the Next.js proxy.");
+        }
+        await verifyTrace(`${vercelOutput}/functions/_middleware.func`, ".next/server/middleware.js", "/_middleware");
+    }
+
+    const matched = new Set(unchanged.map(file => file.output));
+    return Buffer.from(`${JSON.stringify({
+        schema: 1,
+        project: build.project,
+        release: build.release,
+        buildId: build.buildId,
+        nextInventorySha256: createHash("sha256").update(nextInventory).digest("hex"),
+        correspondenceSha256: nextByPath.get(correspondencePath)?.sha256,
+        traces,
+        routeFunction,
+        unchanged,
+        platformTransforms,
+        platformOutput: files.filter(file => !matched.has(file.path)).map(file => file.path),
+        aliases,
+        files,
+    }, null, 2)}\n`);
 }

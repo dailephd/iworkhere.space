@@ -1,16 +1,22 @@
 # Roadmap
 
+## v0.11.1 application integrity maintenance
+
+This maintenance update reconciles existing capabilities with public guidance, validates the registered application, and preserves release source across checkout configurations. The development storage lifecycle applies to build outputs and validation material. v0.12.0 retains its animation and multipage image scope.
+
 ## Overview
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The application source version is `0.11.0` — Image Conversion and Photo
-Preparation. It contains 45 tools, eight categories, 13 converters, four
+The application source version is `0.11.1` — Application Integrity
+Maintenance. It contains 45 tools, eight categories, 13 converters, four
 operational workflows and 64 canonical sitemap URLs. The [existing-tool
 upgrade program](#existing-tool-upgrade-program) continues in v0.12.0–v0.19.0.
 The [scientific utility program](#scientific-utility-program) follows in v0.20.0–v0.24.0.
 
 Deployment and numbered GitHub Release publication are tracked separately.
+v0.11.0 was published on 2026-12-25. Its three Production deployments
+reached READY on the same date.
 v0.10.0 was published and deployed on 2026-12-21, v0.9.0 on 2026-12-17, and
 v0.8.0 on 2026-12-14,
 v0.7.0 on 2026-12-12,
@@ -925,7 +931,7 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: v0.10.0 platform prerequisite deployed. v0.11.0 release readiness passed. v0.12.0–v0.19.0 remain planned.**
+**Status: v0.11.0 published on 2026-12-25, followed in source by v0.11.1 maintenance. v0.12.0 is the next planned milestone.**
 The December 17 demand-led research supersedes the narrower future program introduced in
 [PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
 its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
@@ -1067,7 +1073,7 @@ remain separately authorized. No new utility feature ships in this version.
 
 ## Version 0.11.0 — Image Conversion and Photo Preparation
 
-**Status: Implemented.** See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
+**Status: Published on 2026-12-25.** See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
 
 ### Selected scope
 
@@ -1796,7 +1802,9 @@ v0.9.0  Advanced Utilities (released 2026-12-17; cleanup owner-confirmed complet
         ↓
 v0.10.0 Observability, Visitor Analytics and Advertising Review (released 2026-12-21)
         ↓
-v0.11.0 Image Conversion and Photo Preparation
+v0.11.0 Image Conversion and Photo Preparation (released 2026-12-25)
+        ↓
+v0.11.1 Application Integrity Maintenance
         ↓
 v0.12.0 Animation and Multipage Images (planned)
         ↓
@@ -1906,7 +1914,11 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-v0.11.0 Image Conversion and Photo Preparation has passed release readiness.
+v0.11.0 Image Conversion and Photo Preparation was published on 2026-12-25.
+The next planned version is v0.12.0 ? Animation and Multipage Images.
+Its selected scope is GIF/frame sequences, qualified animated WebP/APNG,
+selected MP4 clip-to-GIF qualification, and TIFF page conversion and multipage
+output. The existing catalog and all later version assignments remain in scope.
 The [45-tool decisions](UTILITY_UPGRADES.md)
 and [complete research](UTILITY_RESEARCH.md) retain the selected utility scope.
 The broader bidirectional image program is explicitly assigned across v0.11.0,

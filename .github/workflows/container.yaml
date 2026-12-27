@@ -32,6 +32,10 @@ jobs:
       - name: Docker availability
         run: docker version && docker compose version
 
+      - name: Qualify container inputs
+        if: github.event_name != 'push' || github.ref != 'refs/heads/master'
+        run: npm run build:private-candidate -- .
+
       - name: Container validation
         # GitHub-hosted runners have Docker Hub public-image pull exemptions.
         # The ECR Public mirror is a fallback for registry 429 only; both
@@ -41,8 +45,12 @@ jobs:
           CONTAINER_NODE_IMAGE: node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6
           ECR_NODE_FALLBACK_IMAGE: public.ecr.aws/docker/library/node@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6
         run: |
+          candidate=()
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/master ]]; then
+            candidate=(-- --private-candidate)
+          fi
           set +e
-          npm run test:container
+          npm run test:container "${candidate[@]}"
           primary_status=$?
           set -e
           if [ "$primary_status" -eq 0 ]; then
@@ -52,7 +60,7 @@ jobs:
             exit "$primary_status"
           fi
           echo "::warning::Registry throttled the pinned Node image; retrying once from ECR Public with the identical digest"
-          CONTAINER_NODE_IMAGE="$ECR_NODE_FALLBACK_IMAGE" npm run test:container
+          CONTAINER_NODE_IMAGE="$ECR_NODE_FALLBACK_IMAGE" npm run test:container "${candidate[@]}"
 
       - name: Upload container report
         if: always()

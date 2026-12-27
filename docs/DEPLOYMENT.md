@@ -480,27 +480,69 @@ outbox -> private GitHub issue -> Resend notification -> protected dashboard, in
 
 ## Branch and preview build selection
 
-The public, Dashboard and Reporting Vercel roots each use their own
-`vercel.json`. The branch-only policy disables automatic deployments for
-`validation/**`, explicitly enables `master` and `preview/full/**`,
-and leaves other branches on the platform default. Use `preview/full/**`
-when all three applications need preview acceptance. Manual deployments
-continue to follow the existing Vercel behavior. GitHub validation
-triggers, the public cron and deployment protection remain unchanged.
+The Public, Dashboard and Reporting projects each use the `vercel.json`
+at their project root. Git deployments are disabled for `master`,
+`validation/**` and `release/**`. Use `preview/full/**` for deliberate
+three-project preview acceptance. Other branches use Vercel's preview default.
+GitHub Actions runs the release PR and merged-master checks independently.
 
-Before hosted acceptance, confirm the effective project roots, Git
-bindings, production branches, Ignored Build Step settings and project
-overrides for all three projects. Reporting still requires access to its
-shared Dashboard source. With separate authorization, verify that a
-validation push runs GitHub CI with no automatic deployment and that a
-full-preview push creates all required previews. Verify production behavior
-on its authorized path. Per-application preview selection remains a
-separate optimization and has no active repository selector.
+Before merging, compare the three committed configurations with the effective
+Vercel project roots, Git bindings, production branches and Ignored Build Step
+settings. A project-level Ignored Build Step can enforce the same exclusions
+while the production branch still contains an older configuration. On an immutable
+validation ref, check deployment records for all three projects against the exact
+SHA and confirm that existing production aliases still resolve to their prior
+deployment IDs. Reporting requires access to the shared Dashboard source.
+
+## Controlled production delivery
+
+Use a supported Linux x64 environment, the locked dependencies and the exact
+reviewed Vercel CLI version. Confirm the authenticated team, project, root,
+runtime and effective production settings before building. Keep pulled
+environment files in the protected build workspace. Record the frozen Git
+source identity, project binding, CLI and runtime versions, lockfiles,
+correspondence and material fingerprints. Supply and check the intended source
+SHA and required build-time Vercel system context explicitly when the prebuilt
+runner lacks them.
+
+For each project, run `vercel pull --yes --environment=production` followed by
+`vercel build --prod --standalone` after the applicable build-input admission.
+Vercel CLI 62.2.0 supports `--standalone` to inline traced dependencies in the
+function directories. Use `npm run verify:distribution -- --record-vercel`
+to bind the public application's Next.js inventory to the self-contained
+`.vercel/output`. Use `npm run verify:distribution -- --output --vercel <decision-file>`
+with the publisher's exact Vercel inventory decision before uploading. Keep
+that decision outside the tracked source and deployable output so it can bind
+the final inventory. Retain all
+three output directories, the public Next.js inventory and its traced files,
+and record the routing configuration, static files, functions and bundled
+dependencies for each. Record platform packaging changes and provider-generated
+metadata separately from files verified byte for byte.
+
+After exact artifact admission and before uploading Public and Dashboard, verify
+protection for their generated staging URLs (including the generated Production
+alias), and record the existing production domain assignments. Dashboard
+requires All Deployments protection.
+
+Stage only the retained Public and Dashboard outputs using
+`vercel deploy --prebuilt --prod --skip-domain`. The flag skips custom domain
+assignment. Access protection and release authorization apply to the upload.
+Record the staged deployment ID, verify anonymous denial on protected URLs and
+test the exact deployment through authorized access. Confirm the prior production
+domain assignments again. After the GitHub release conditions and staged checks
+pass, run `vercel promote <verified-deployment-id>` for each staged project.
+
+Qualify Reporting's Production bundle locally. After the release gates pass,
+deploy the verified Reporting output directly with `vercel deploy --prebuilt --prod`.
+Keep `https://iworkhere-reporting.vercel.app/mcp` and its Live OAuth resource
+contract. Verify discovery, the anonymous bearer challenge, authenticated
+read-only reporting and runtime health. Retain the previous deployment ID for
+rollback. Verify the Public origin, delivered codec and license bytes, and
+Dashboard access against the same release evidence.
 
 ## Production configuration gate for release
 
-Before authorizing a production deployment or merging a release PR that
-triggers production deployment, inspect authoritative effective Production
+Before authorizing a production deployment, inspect authoritative effective Production
 metadata for `iworkhere-space`. Confirm complete inventory visibility with
 decryption disabled. These test and isolated-environment variables must be
 absent:
@@ -657,13 +699,14 @@ Verify the complete source and recipient downloads from the deployed origin
 against the admitted hashes. The previously published decoder has a separate
 historical remediation obligation. See the [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-## v0.11.0 image tool distribution
+## Image tool distribution
 
-The v0.11.0 production build verifies the owner-authorized material and
-rights records, the pinned AVIF encoder and HEIC decoder, and the exact
-corresponding application archive before compiling. It records the emitted
-inventory in `.next/candidate-distribution.json` after compilation. The
-legacy build retains the rebuild.1 gate.
+The application version selects an explicit distribution contract. Both
+v0.11.0 and v0.11.1 bind to the same pinned single-thread AVIF encoder and
+rebuild.2 HEIC decoder. Unconfigured versions fail admission. The rebuild.1
+materials remain available for historical verification. The production build
+checks release-specific build authorization, rights, and application
+correspondence before compiling and records the exact output afterward.
 
 The Global Planner recorded no known publisher-controlled AOM Necessary
 Claims or triggering litigation. The AOM license must accompany the
@@ -673,25 +716,43 @@ The planner identified no demonstrated additional paid license requirement
 for this offering and recorded residual patent uncertainty. See the
 [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-Run `npm run build:private-candidate -- <candidate-directory>` from the
-repository root for the staged v0.11.0 candidate. The directory must be an
-unused `candidate` workspace under the repository's private implementation
-directory. The command verifies the pinned inputs, runs the production compiler,
-and writes `candidate-distribution.json` once. It records the exact standalone
-output, static assets, public files and required source/recipient materials.
-Use loopback only for local verification.
+Run `npm run verify:distribution -- --local` to check package, lockfile,
+installed codec and delivery materials before local qualification. Use
+`npm run build:private-candidate -- .` to compile the primary checkout with
+provider integrations disabled and record `.next/candidate-distribution.json`.
+An unused private v0.11.0 candidate workspace remains supported and records
+`candidate-distribution.json` at its root. Serve private artifacts on loopback.
 
-Before any public promotion of that existing output, run
-`npm run verify:distribution -- --candidate <candidate-directory>`.
-The verifier checks the on-disk inventory against the current bytes, requires
-documented AOM and HEVC dispositions and production correspondence, and binds
-the owner decision to both the inventory and disposition digests. Keep those
-exact outputs for promotion. A fresh compilation creates a new build
-generation and requires a new inventory. The corresponding-application
-archive checksum is kept alongside the build inputs because the archive
-cannot contain its own checksum. Supply that file with the archive when
-rebuilding the corresponding application. Promotion requires verification
-against the exact output inventory covered by the release decision.
+Before freezing a candidate, compare its tracked source against the trusted
+source revision using
+`npx --no-install tsx script/releaseSource.ts <trusted-revision> <candidate-revision>`.
+The freeze must carry the complete tracked tree, including dotfiles,
+instructions, sanitized configuration, CI, distribution materials, tests and
+fixtures. Review intentional deletions in the trusted source revision before
+assembly. Untracked configuration, dependencies, caches and generated build
+output lie outside this source check. A distribution package can deliver
+public runtime assets alongside its source archive. The source and external
+asset inventory together must account for the corresponding application.
+
+For a successor release, prepare production correspondence from the final
+frozen source and lockfile and include the release in the first line of
+`PRODUCTION-APPLICATION.txt`, following the existing archive layout. Use a
+versioned archive name, such as `production-application-v0.11.1.tar.gz`, in
+the existing decoder license directory. Carry
+the exact package, lockfile and image integration members. Verify the archive
+and adjacent public assets against the application actually built, including
+rebuild and recipient delivery instructions. The publisher records the rights
+dispositions and owner authorization for those release-specific build inputs,
+including the correspondence archive SHA256. The historical authorization
+continues to apply to its original inputs and inventory.
+
+Before promotion, use
+`npm run verify:distribution -- --candidate <candidate-directory>` for an
+isolated artifact, or `npm run verify:distribution -- --output` in the primary
+checkout. The publisher decision must identify the release and bind the
+disposition and exact inventory digests. Keep the admitted output for
+promotion. Every fresh compilation creates a new build generation and
+requires its own inventory and output decision.
 
 - **AVIF** ships only the pinned single-thread JS and WASM encoder. The installed
   browser provides decoding. Serve the [encoder license index](../public/licenses/jsquash-avif-2.1.1/NOTICE.html)

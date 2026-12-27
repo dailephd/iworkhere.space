@@ -83,12 +83,13 @@ test("initial server HTML, stable public metadata and crawl endpoints", async ({
         expect(html).toContain('name="twitter:card" content="summary"');
         expect(html).not.toContain('content="noindex');
         if (imageTool.some(tool => route === `/tool/${tool.slug}`)) {
-            expect(html).toContain("Supported images and limits");
+            expect(html).toContain("Details and limits");
+            expect(html).toContain("data-tool-operation=");
             expect(html).toContain("25 MiB"); expect(html).toContain("30 megapixels");
             expect(html).toContain("Related tools");
             expect(html).toContain('aria-label="Breadcrumb"');
         }
-        if (route.startsWith("/tool/calculator")) expect(html).not.toContain("Supported images and limits");
+        if (route.startsWith("/tool/calculator")) expect(html).not.toContain("data-tool-operation=");
     }
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);

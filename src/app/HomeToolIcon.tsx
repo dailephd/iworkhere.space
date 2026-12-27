@@ -1,11 +1,26 @@
-import type { ReactNode } from "react"
+import type { ReactElement, ReactNode } from "react"
+import type { RegisteredToolId } from "@/module/tool/registry"
 
 /*
  * Presentation-only line icons for the homepage catalog, keyed by the canonical tool slug.
  * No tool name, description or category lives here, and the registry carries no icon metadata.
- * A slug without an entry gets the generic tile, so a newly registered tool never renders without an icon.
+ * The registered IDs require dedicated glyphs. Unknown identities use the generic tile.
  */
-const ICON_SHAPE: Record<string, ReactNode> = {
+export const ICON_SHAPE = {
+    "password-generator": <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></>,
+    "uuid-generator": <><path d="M9 3H5L3 5v4m12-6h4l2 2v4M3 15v4l2 2h4m12-6v4l-2 2h-4M7 9h4m2 0h4M7 15h3m4 0h3M10 12h4" /></>,
+    "base64-encoder-decoder": <><path d="M3 5h13m-3-3 3 3-3 3M21 19H8m3-3-3 3 3 3" /><path d="M8 9H5v6h3v-3H5m10 0V9m0 3h4m0-3v6" /></>,
+    "url-encoder-decoder": <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 8h18m-6 3-6 6" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="16" r="1" /></>,
+    "jwt-decoder": <><path d="M4 4h16v12H4zM4 8h16M8 12h3m3 0h2M9 16l-2 5 5-2 5 2-2-5" /></>,
+    "regex-tester": <><path d="M5 5v14m-2 0h4m14-14v14m-2 0h4M14 8v8m-3-6 6 4m0-4-6 4" /><circle cx="9" cy="15" r=".55" /></>,
+    "hash-generator": <><path d="M10 3 7 21m10-18-3 18M4 9h16M3 15h16" /></>,
+    "text-diff": <><path d="M3 6h8M3 12h6M3 18h8m4-12h6m-3-3v6m-3 9h6" /></>,
+    "markdown-to-html": <><path d="M3 16V8l4 4 4-4v8m6-8v8m-3-3 3 3 3-3" /></>,
+    "exif-viewer-remover": <><path d="M3 7h4l2-3h5l2 3h5v13H3z" /><circle cx="11" cy="13" r="3" /><path d="M17 10h1" /></>,
+    "image-to-text": <><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M8 9h8m-4 0v7" /></>,
+    "background-remover": <><path strokeDasharray="2 2" d="M3 3h18v18H3z" /><path d="M6 17l4-5 3 3 2-2 3 4z" /><circle cx="15" cy="8" r="1.5" /></>,
+    "currency-converter": <><path d="M3 7h17m-3-3 3 3-3 3M21 17H4m3-3-3 3 3 3M12 10v4" /><circle cx="12" cy="12" r="4" /></>,
+
     // stacked pages
     "merge-pdf": <><rect x="8" y="3" width="12" height="14" rx="2" /><path d="M16 21H7a3 3 0 0 1-3-3V8" /><path d="M12 8h4M12 12h4" /></>,
     // separated pages
@@ -68,7 +83,7 @@ const ICON_SHAPE: Record<string, ReactNode> = {
     "json-formatter": <><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3" /><path d="M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3" /></>,
     // QR matrix
     "qr-code-generator": <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM19 14h2M14 20h2M19 19v2M17 17h2" /></>,
-}
+} satisfies Record<RegisteredToolId, ReactElement>
 
 const FALLBACK_SHAPE: ReactNode = <rect x="4" y="4" width="16" height="16" rx="3" />
 
@@ -77,7 +92,7 @@ export interface HomeToolIconProp {
 }
 
 export function HomeToolIcon({ slug }: HomeToolIconProp) {
-    const shape = ICON_SHAPE[slug]
+    const shape = Object.hasOwn(ICON_SHAPE, slug) ? ICON_SHAPE[slug as RegisteredToolId] : undefined
     return (
         <svg
             aria-hidden="true"

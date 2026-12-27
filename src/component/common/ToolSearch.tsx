@@ -3,15 +3,9 @@
 import type { ReactNode } from "react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { searchToolItem } from "./toolSearchMatch"
+import { searchToolItem, type ToolSearchMatchItem } from "./toolSearchMatch"
 
-export interface ToolSearchItem {
-    slug: string
-    name: string
-    description: string
-    category: string
-    /** Canonical category title shown on the result badge; never the raw category id. */
-    categoryLabel: string
+export interface ToolSearchItem extends ToolSearchMatchItem {
     tag?: string[]
 }
 

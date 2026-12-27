@@ -34,8 +34,8 @@ export const PUBLIC_PAGE_TITLE: Readonly<Record<string, string>> = {
     "/tool/time-arithmetic": "Add and Subtract Time - iworkhere",
     "/tool/image-resizer": "Image Resizer - iworkhere",
     "/tool/image-compressor": "Image Compressor - iworkhere",
-    "/tool/image-converter": "JPG, PNG and WebP Converter - iworkhere",
-    "/tool/heic-converter": "HEIC to JPG and PNG Converter - iworkhere",
+    "/tool/image-converter": "Image Converter - iworkhere",
+    "/tool/heic-converter": "HEIC Converter - iworkhere",
     "/tool/json-formatter": "JSON Formatter and Validator - iworkhere",
     "/tool/word-character-counter": "Word and Character Counter - iworkhere",
     "/tool/qr-code-generator": "QR Code Generator - iworkhere",
@@ -85,7 +85,6 @@ export const CATEGORY_ID: readonly string[] = slugUnder("/category/");
 /** Four operational workflows. */
 export const WORKFLOW_SLUG: readonly string[] = slugUnder("/workflows/");
 
-export const EXPECTED_COUNT = { publicPath: 64, tool: 45, category: 8, workflow: 4, adIneligibleTool: 27, appearance: 13 } as const;
 
 /** Utilities that process sensitive input and must never render advertising. */
 export const AD_INELIGIBLE_TOOL_SLUG: readonly string[] = [

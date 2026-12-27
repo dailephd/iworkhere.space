@@ -8,7 +8,7 @@ import { BOUNDARY_HEADER, CANARY_HOST, boundaryLaunchProxy, readBoundaryAttempts
 import { classifyProviderUrl, controlledProviderRequests, createProviderIsolation, installProviderIsolation, laneDoubles, unexpectedProviderRequests } from "./support/providerIsolation";
 import { expectedServedIdentity, readServedIdentity, resolveProviderLane, servedIdentityMismatch, type ProviderLane, type ProviderLaneId, type VariableMap } from "./support/providerLane";
 import { TURNSTILE_WIDGET_SCRIPT } from "./support/turnstileWidget";
-import { AD_INELIGIBLE_TOOL_SLUG, EXPECTED_COUNT, PUBLIC_PATH, TOOL_SLUG } from "../acceptance/inventory";
+import { AD_INELIGIBLE_TOOL_SLUG, PUBLIC_PATH, TOOL_SLUG } from "../acceptance/inventory";
 
 /*
  * v0.6.1 M2-R2 (DEF-28): executable negative and positive controls for the E2E provider isolation
@@ -369,7 +369,7 @@ test("all registered tools render only their permitted controlled advertising", 
     expect([...tools].sort()).toEqual(TOOL_SLUG.map(slug => `/tool/${slug}`).sort());
     const denied = TOOL_DENIED.map(slug => `/tool/${slug}`);
     const evidence = [];
-    expect(new Set(denied).size).toBe(EXPECTED_COUNT.adIneligibleTool);
+    expect(new Set(denied).size).toBe(AD_INELIGIBLE_TOOL_SLUG.length);
     for (const path of denied) expect(tools).toContain(path);
     for (const path of tools) {
         const start = providerIsolation.record.length;

@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { candidateInventoryBytes, candidateInventoryFile } from "./candidateDistribution";
+import { parseContainerSmokeArgs } from "./containerSmokeArgs";
 import { hasExpectedPublicSitemapUrls } from "./publicRouteInventory";
 import { advancedUtilityNotice, advancedUtilityRuntimeAsset, assertRuntimeAssetBytes } from "./advancedUtilityAssets";
 
@@ -17,7 +19,6 @@ const imageName = `iworkhere-space:container-test-${runId}`;
 const containerName = `iworkhere-container-test-${runId}`;
 const nodeBaseImage = process.env.CONTAINER_NODE_IMAGE?.trim() || "node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6";
 const buildResource = (process.env.CONTAINER_TEST_BUILD_RESOURCES ?? "").split(",").map(value => value.trim()).filter(Boolean);
-const browserArg = process.argv.slice(2);
 const summary: Record<string, unknown> = {
   CONTAINER_RUN_ID: runId,
   startingSha: "unavailable",
@@ -111,10 +112,8 @@ async function waitForHealth(url: string): Promise<number> {
 }
 
 try {
-  if (browserArg.length > 1 || browserArg.some(arg => !/^--workers=[1-4]$/.test(arg))) {
-    throw new Error("Expected an optional --workers argument from 1 through 4.");
-  }
-  summary.containerE2eWorkerOverride = browserArg[0] ?? null;
+  const { privateCandidate, workerArg } = parseContainerSmokeArgs(process.argv.slice(2));
+  summary.containerE2eWorkerOverride = workerArg ?? null;
   const clientVersion = await runChecked("docker", ["--version"]);
   summary.dockerClientVersion = clientVersion.stdout.trim();
   const dockerVersion = await runChecked("docker", ["version", "--format", "{{json .}}"]);
@@ -123,7 +122,16 @@ try {
   summary.dockerServerVersion = versions.Server?.Version ?? null;
 
   await runChecked("docker", ["compose", "config"]);
-  const build = await command("docker", ["build", "--pull", ...buildResource.flatMap(value => ["--resource", value]), "--build-arg", `NODE_BASE_IMAGE=${nodeBaseImage}`, "--build-arg", "NEXT_PUBLIC_ADSENSE_ENABLED=false", "--build-arg", "NEXT_PUBLIC_OBSERVABILITY_ENABLED=false", "--build-arg", "NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED=false", "--tag", imageName, "--file", "Dockerfile", "."]);
+  if (privateCandidate) {
+    if (process.platform !== "linux") throw new Error("Private container validation requires a Linux build host.");
+    const inventory = await readFile(path.join(".next", candidateInventoryFile));
+    if (!inventory.equals(await candidateInventoryBytes(process.cwd()))) {
+      throw new Error("Private container inputs differ from the qualified inventory.");
+    }
+    await writeFile(path.join(reportDir, candidateInventoryFile), inventory);
+  }
+  const target = privateCandidate ? ["--target", "validation-runner", "--build-context", "qualified=.next"] : [];
+  const build = await command("docker", ["build", "--pull", ...buildResource.flatMap(value => ["--resource", value]), "--build-arg", `NODE_BASE_IMAGE=${nodeBaseImage}`, "--build-arg", "NEXT_PUBLIC_ADSENSE_ENABLED=false", "--build-arg", "NEXT_PUBLIC_OBSERVABILITY_ENABLED=false", "--build-arg", "NEXT_PUBLIC_VERCEL_ANALYTICS_ENABLED=false", ...target, "--tag", imageName, "--file", "Dockerfile", "."]);
   await writeFile(path.join(reportDir, "docker-build.log"), `${build.stdout}\n${build.stderr}`, "utf8");
   if (build.code !== 0) throw new Error(`Docker build failed (${build.code}).`);
   imageCreated = true;
@@ -222,7 +230,7 @@ try {
   summary.containerE2eRunId = e2eRunId;
   const e2eEnv = { ...process.env, E2E_BASE_URL: baseUrl, E2E_RUN_ID: e2eRunId };
   const npmExecPath = process.env.npm_execpath;
-  const e2eArgs = ["run", "test:e2e", ...(browserArg.length ? ["--", ...browserArg] : [])];
+  const e2eArgs = ["run", "test:e2e", ...(workerArg ? ["--", workerArg] : [])];
   const e2e = npmExecPath
     ? await command(process.execPath, [npmExecPath, ...e2eArgs], e2eEnv)
     : await command("npm", e2eArgs, e2eEnv);

@@ -15,7 +15,7 @@ describe("tool metadata index", () => {
     it("derives Image Resizer SEO and the populated image category from the registry", () => {
         expect(getToolSeoBySlug("image-resizer")).toEqual({
             title: "Image Resizer",
-            description: "Resize JPEG, PNG, and WebP images locally in your browser.",
+            description: "Resize, fit, crop or pad JPEG, PNG and WebP images, or export size variants as a ZIP.",
             canonicalPath: "/tool/image-resizer",
         })
         expect(getAvailableCategory()).toContain("image")
@@ -35,14 +35,14 @@ describe("tool metadata index", () => {
     it("derives Image Compressor SEO from the registry", () => {
         expect(getToolSeoBySlug("image-compressor")).toEqual({
             title: "Image Compressor",
-            description: "Compress JPEG, PNG, and WebP images locally in your browser.",
+            description: "Reduce image file size with quality or target-size controls, compare JPEG, WebP and eligible AVIF output, or compress in batches.",
             canonicalPath: "/tool/image-compressor",
         })
     })
 
     it("derives Converter SEO from the registry", () => {
         expect(getToolSeoBySlug("image-converter")).toEqual({
-            title: "JPG, PNG and WebP Converter", description: "Convert JPEG, PNG, and WebP images locally in your browser.", canonicalPath: "/tool/image-converter",
+            title: "Image Converter", description: "Convert JPEG, PNG and WebP, with source-dependent options for SVG, ICO, BMP and AVIF.", canonicalPath: "/tool/image-converter",
         })
     })
 

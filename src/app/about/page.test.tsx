@@ -13,7 +13,7 @@ describe("about page", () => {
     it("explains local processing without duplicating paragraphs", () => {
         const paragraph = [...page.querySelectorAll("p")].map(element => element.textContent);
         expect(new Set(paragraph).size).toBe(paragraph.length);
-        expect(html).toContain("stay on your device");
+        expect(paragraph.some(text => /process files on your device.*calculator.*shareable URL/.test(text ?? ""))).toBe(true);
     });
 
     it("has one article, exactly one H1 and exactly the three approved H2 headings in order", () => {

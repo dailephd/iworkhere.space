@@ -1,6 +1,6 @@
 # Bioinformatics and scientific tools — research, methodology and licensing
 
-**Status: planned product direction, 2026-12-22.** No scientific utility, dependency, data subscription, advertisement or deployment is implemented or admitted by this document. [ROADMAP.md](ROADMAP.md#scientific-utility-program) owns version-level scope. The current application remains v0.10.0 with 45 tools; the existing v0.11.0–v0.19.0 upgrade program is unchanged. The five scientific milestones name 24 prospective tools (69 total only if all are delivered with distinct registered identities). No release dates are promised.
+**Status: planned product direction, 2026-12-22.** No scientific utility, dependency, data subscription, advertisement or deployment is implemented or admitted by this document. [ROADMAP.md](ROADMAP.md#scientific-utility-program) owns version-level scope. The published v0.11.0 application has 45 tools; the existing upgrade program continues in v0.12.0–v0.19.0 before the scientific milestones. The five scientific milestones name 24 prospective tools (69 total only if all are delivered with distinct registered identities). No release dates are promised.
 
 ## Demand and product positioning
 

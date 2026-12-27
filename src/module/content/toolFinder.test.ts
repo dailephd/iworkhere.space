@@ -13,11 +13,10 @@ function childId(one: GuideNode): string[] {
 }
 
 describe("guide graph contract (TST-001)", () => {
-    it("has 57 unique nodes: one root, seven task questions and 49 recommendations", () => {
-        expect(node).toHaveLength(57);
-        expect(new Set(node.map(one => one.id)).size).toBe(57);
+    it("has unique nodes and one recommendation per registered outcome", () => {
+        expect(new Set(node.map(one => one.id)).size).toBe(node.length);
         expect(question.map(one => one.id)).toEqual(["start", "image-task", "pdf-task", "text-task", "converter-task", "developer-task", "time-task", "math-task"]);
-        expect(recommendation).toHaveLength(49);
+        expect(recommendation).toHaveLength(getAllTool().length + getAllOperationalWorkflow().length);
         expect(GUIDE_ROOT_NODE_ID).toBe("start");
     });
 
@@ -76,12 +75,12 @@ describe("guide graph contract (TST-001)", () => {
             for (const next of current ? childId(current) : []) visit(next, [...ancestor, nodeId]);
         }
         visit(GUIDE_ROOT_NODE_ID, []);
-        expect(visited.size).toBe(57);
+        expect(visited.size).toBe(node.length);
     });
 
     it("gives every recommendation one target, a one-sentence rationale and an id derived from that target", () => {
         const rationale = recommendation.map(one => one.rationale);
-        expect(new Set(rationale).size).toBe(49);
+        expect(new Set(rationale).size).toBe(recommendation.length);
         for (const one of recommendation) {
             expect(one.id).toBe(one.target.kind === "tool" ? `recommend-tool-${one.target.toolId}` : `recommend-workflow-${one.target.workflowSlug}`);
             expect(one.rationale.endsWith("."), one.id).toBe(true);
@@ -103,23 +102,21 @@ describe("guide graph contract (TST-001)", () => {
         }
         expect(() => { (getAllGuideNode() as GuideNode[]).pop(); }).toThrow(TypeError);
         expect(getGuideNode("start")).toBe(root);
-        expect(getAllGuideNode()).toHaveLength(57);
+        expect(getAllGuideNode()).toEqual(node);
     });
 });
 
 describe("guide targets resolve through the registries (TST-002)", () => {
-    it("covers each of the 45 registered tools exactly once", () => {
+    it("covers each registered tool exactly once and detects an omitted outcome", () => {
         const toolTarget = recommendation.flatMap(one => one.target.kind === "tool" ? [one.target.toolId] : []);
-        expect(toolTarget).toHaveLength(45);
-        expect(new Set(toolTarget).size).toBe(45);
-        expect([...toolTarget].sort()).toEqual(getAllTool().map(tool => tool.id).sort());
+        const registered = getAllTool().map(tool => tool.id).sort();
+        expect([...toolTarget].sort()).toEqual(registered);
+        expect(toolTarget.slice(1).sort()).not.toEqual(registered);
     });
 
     it("covers each of the four operational workflows exactly once and none is unavailable", () => {
         const workflowTarget = recommendation.flatMap(one => one.target.kind === "workflow" ? [one.target.workflowSlug] : []);
-        expect(workflowTarget).toHaveLength(4);
-        expect([...workflowTarget].sort()).toEqual(getAllWorkflow().map(workflow => workflow.slug).sort());
-        expect(getAllOperationalWorkflow()).toHaveLength(4);
+        expect([...workflowTarget].sort()).toEqual(getAllOperationalWorkflow().map(workflow => workflow.slug).sort());
         for (const workflow of getAllWorkflow()) {
             expect(workflow.status).toBe("operational");
             expect(workflow.canonicalPath).toBe(`/workflows/${workflow.slug}`);

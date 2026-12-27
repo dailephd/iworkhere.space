@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 it.each([".", "dashboard", "reporting"])("uses branch-only automatic deployment policy in %s", root => {
     const config = JSON.parse(readFileSync(path.join(root, "vercel.json"), "utf8"));
     expect(config.git).toEqual({
-        deploymentEnabled: { "validation/**": false, master: true, "preview/full/**": true },
+        deploymentEnabled: { master: false, "validation/**": false, "release/**": false, "preview/full/**": true },
     });
     expect(config).not.toHaveProperty("ignoreCommand");
     expect(config).not.toHaveProperty("github");

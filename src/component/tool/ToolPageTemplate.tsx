@@ -49,7 +49,7 @@ export function ToolPageTemplate({
                         {example && <ToolExamplePanel example={example} />}
                         {guide.section.length > 0 && <section aria-labelledby="tool-reference-title" data-tool-reference className="min-w-0 space-y-4 section-island rounded-xl border p-4 sm:p-6">
                             <h2 id="tool-reference-title" className="text-xl font-semibold">Details and limits</h2>
-                            {guide.section.map(section => <section key={section.heading} className="space-y-2">
+                            {guide.section.map(section => <section key={section.heading} data-tool-operation={section.operationId?.join(" ")} className="space-y-2">
                                 <h3 className="text-lg font-semibold">{section.heading}</h3>
                                 <p className="max-w-[75ch] text-text-muted">{section.text}</p>
                                 {section.link && <a className="inline-block underline underline-offset-4" href={section.link.href}>{section.link.label}</a>}

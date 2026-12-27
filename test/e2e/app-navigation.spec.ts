@@ -62,7 +62,7 @@ test("shared search filters registered tags and destinations remain links", asyn
     const results = page.getByRole("main").locator('a[href^="/tool/"]');
     await expect(results).toHaveCount(1);
     await expect(results).toHaveAttribute("href", "/tool/heic-converter");
-    await expect(results).toHaveText(/HEIC → JPG \/ PNG Converter/);
+    await expect(results).toContainText("HEIC Converter");
 });
 
 test("text category lists its five registered text tools", async ({ page }) => {

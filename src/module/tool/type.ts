@@ -30,6 +30,17 @@ export interface ToolStatePolicy {
     defaultQuery?: Record<string, string>;
 }
 
+interface PublicOperationBase {
+    id: string;
+    label: string;
+    searchTerms: readonly string[];
+}
+
+export type PublicOperation = PublicOperationBase & (
+    { availability: "supported"; condition?: never } |
+    { availability: "conditional"; condition: string }
+);
+
 export interface ToolDefinition {
     id: ToolId;
     slug: ToolSlug;
@@ -39,6 +50,7 @@ export interface ToolDefinition {
     category: ToolCategory;
 
     seo: ToolSeo;
+    publicOperations: readonly [PublicOperation, ...PublicOperation[]];
     capability: ToolCapability[];
 
     tag?: string[];

@@ -7,7 +7,7 @@ const FEATURED = [
     { slug: "pdf-to-image", name: "PDF to JPG / PNG" },
     { slug: "images-to-pdf", name: "Images to PDF" },
     { slug: "image-resizer", name: "Image Resizer" },
-    { slug: "image-converter", name: "JPG / PNG / WebP Converter" },
+    { slug: "image-converter", name: "Image Converter" },
 ] as const;
 const CATEGORY = ["document", "text", "math", "converter", "time", "image", "media", "developer"] as const;
 const TOOL_COUNT = 45;
