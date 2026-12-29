@@ -73,9 +73,29 @@ describe("acceptance inventory", () => {
         };
         visit(GUIDE_ROOT_NODE_ID);
         expect(getAllGuideNode().filter(node => !reached.has(node.id))).toEqual([]);
-        const target = getAllGuideNode().flatMap(node => node.kind === "recommendation" ? [node.target] : []);
+        const recommendation = getAllGuideNode().filter(node => node.kind === "recommendation");
+        const target = recommendation.map(node => node.target);
         const toolIdToSlug = new Map(getAllTool().map(tool => [tool.id, tool.slug]));
-        expect(sorted(target.flatMap(value => value.kind === "tool" ? [toolIdToSlug.get(value.toolId)!] : []))).toEqual(sorted(TOOL_SLUG));
+        const imageConverterNode = recommendation.filter(node =>
+            node.target.kind === "tool" && toolIdToSlug.get(node.target.toolId) === "image-converter");
+        expect(sorted(imageConverterNode.map(node => node.id))).toEqual(sorted([
+            "recommend-tool-image-converter",
+            "recommend-tool-image-converter-extended-formats",
+            "recommend-tool-image-converter-extract-animation-frames",
+            "recommend-tool-image-converter-create-animation",
+            "recommend-tool-image-converter-convert-animation",
+            "recommend-tool-image-converter-edit-animation",
+            "recommend-tool-image-converter-mp4-to-gif",
+            "recommend-tool-image-converter-extract-tiff-pages",
+            "recommend-tool-image-converter-create-tiff",
+        ]));
+        const otherToolSlug = target.flatMap(value => {
+            if (value.kind !== "tool") return [];
+            const slug = toolIdToSlug.get(value.toolId);
+            expect(slug, value.toolId).toBeDefined();
+            return slug === "image-converter" ? [] : [slug!];
+        });
+        expect(sorted(otherToolSlug)).toEqual(sorted(TOOL_SLUG.filter(slug => slug !== "image-converter")));
         expect(sorted(target.flatMap(value => value.kind === "workflow" ? [value.workflowSlug] : []))).toEqual(sorted(WORKFLOW_SLUG));
     });
 

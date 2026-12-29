@@ -3,7 +3,16 @@
 Browser tools for files, images, text, calculations and conversions.
 See [Getting Started](#getting-started) to run the application locally.
 
-The application source version is **v0.11.1 — Application Integrity Maintenance**. It updates catalog discovery, image guidance, application regression coverage and release-source integrity. The next planned milestone is [v0.12.0 — Animation and Multipage Images](docs/ROADMAP.md#version-0120--animation-and-multipage-images).
+The published application baseline is **v0.11.1 — Application Integrity Maintenance**, released on 2026-12-27. It updates catalog discovery, image guidance, application regression coverage and release-source integrity. See [project status](docs/project-status.md#v0111-application-integrity-maintenance).
+
+The unreleased [v0.12.0 — Animation and Multipage Images](docs/ROADMAP.md#version-0120--animation-and-multipage-images) implementation extends Image Converter with GIF editing and extraction, qualified APNG and animated WebP interchange, TIFF page operations and MP4 clip-to-GIF. See the [Image Converter format limits](docs/modules/ImageConverter.md).
+
+The same update adds worked examples and output checks to all four workflows.
+PDF pages for slides can save verified PNG or JPEG images together in a ZIP. The
+Guide finder starts with eight categories and recommends tools by the
+operation you want to perform. Its recommendations and browse sections share the
+same practical instructions. File processing stays in the browser. See the
+[Workflow and Guide instructions](docs/modules/TaskGuide.md#workflow-and-guide-instructions-in-v0120).
 
 [GitHub Release v0.11.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.0) was published on 2026-12-25. It expands Image Converter, Image Resizer, Image Compressor, HEIC Converter
 and Background Remover with additional formats, sizing and compression controls,

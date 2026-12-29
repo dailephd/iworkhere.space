@@ -1,0 +1,4 @@
+MP4Box.js 2.6.0
+Copyright (c) 2012. Telecom ParisTech/TSI/MM/GPAC Cyril Concolato
+See LICENSE.txt for the BSD 3-Clause terms.
+https://github.com/gpac/mp4box.js

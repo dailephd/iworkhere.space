@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUIDE_ROOT_NODE_ID, getAllGuideNode, getGuideNode } from "./toolFinder";
+import { GUIDE_ROOT_NODE_ID, GUIDE_TOPIC, getAllGuideNode, getGuideNode } from "./toolFinder";
 import type { GuideNode } from "./toolFinder";
 import { getAllTool } from "@/module/tool/metadata";
 import { getAllOperationalWorkflow, getAllWorkflow } from "@/module/workflow/registry";
@@ -13,10 +13,11 @@ function childId(one: GuideNode): string[] {
 }
 
 describe("guide graph contract (TST-001)", () => {
-    it("has unique nodes and one recommendation per registered outcome", () => {
+    it("has unique nodes and the expected operation-specific recommendations", () => {
         expect(new Set(node.map(one => one.id)).size).toBe(node.length);
-        expect(question.map(one => one.id)).toEqual(["start", "image-task", "pdf-task", "text-task", "converter-task", "developer-task", "time-task", "math-task"]);
-        expect(recommendation).toHaveLength(getAllTool().length + getAllOperationalWorkflow().length);
+        expect(question.map(one => one.id)).toEqual(["start", "image-task", "image-conversion-task", "media-task", "pdf-task", "text-task", "converter-task", "developer-task", "time-task", "math-task"]);
+        expect(node).toHaveLength(67);
+        expect(recommendation).toHaveLength(57);
         expect(GUIDE_ROOT_NODE_ID).toBe("start");
     });
 
@@ -30,7 +31,7 @@ describe("guide graph contract (TST-001)", () => {
             { id: "pdf", label: "PDF", nextNodeId: "pdf-task" },
             { id: "text", label: "Text", nextNodeId: "text-task" },
             { id: "converter", label: "Converters", nextNodeId: "converter-task" },
-            { id: "media", label: "Media", nextNodeId: "recommend-tool-mp4-to-mp3" },
+            { id: "media", label: "Media", nextNodeId: "media-task" },
             { id: "developer", label: "Developer", nextNodeId: "developer-task" },
             { id: "math", label: "Math", nextNodeId: "math-task" },
             { id: "time", label: "Time", nextNodeId: "time-task" },
@@ -41,6 +42,8 @@ describe("guide graph contract (TST-001)", () => {
         const summary = Object.fromEntries(question.slice(1).map(one => [one.id, [one.prompt, one.choice.map(choice => choice.id)]]));
         expect(summary).toEqual({
             "image-task": ["What do you want to do with an image?", ["change-format", "change-dimensions", "reduce-bytes", "convert-heic", "meet-upload-rules", "heic-photos-pdf", "jpeg-metadata", "recognize-text", "remove-background"]],
+            "image-conversion-task": ["Which image conversion or operation do you need?", ["convert-still-image", "convert-extended-format", "extract-animation-frames", "create-animation", "convert-animation", "edit-animation", "mp4-to-gif", "extract-tiff-pages", "create-tiff"]],
+            "media-task": ["What output do you want from your MP4?", ["mp4-to-mp3", "mp4-to-gif"]],
             "pdf-task": ["What do you want to do with a PDF?", ["join-whole-pdfs", "extract-pages", "export-page-images", "images-into-pdf", "shrink-pdf", "assemble-pages", "slides"]],
             "text-task": ["What text task do you need?", ["url-slug", "html-text", "count-text", "diff", "markdown"]],
             "converter-task": ["What do you want to convert?", ["length", "weight", "temperature", "volume", "area", "speed", "data-storage", "pressure", "energy", "power", "fuel-economy", "angle", "currency"]],
@@ -62,27 +65,35 @@ describe("guide graph contract (TST-001)", () => {
         }
     });
 
-    it("reaches every node from the root exactly via authored edges, with no cycle and one parent per node", () => {
+    it("reaches every node without cycles and shares only the MP4-to-GIF recommendation", () => {
         const parentCount = new Map<string, number>();
         for (const one of node) for (const next of childId(one)) parentCount.set(next, (parentCount.get(next) ?? 0) + 1);
-        for (const one of node) expect(parentCount.get(one.id) ?? 0, one.id).toBe(one.id === GUIDE_ROOT_NODE_ID ? 0 : 1);
+        expect(parentCount.has(GUIDE_ROOT_NODE_ID)).toBe(false);
+        expect([...parentCount].filter(([, count]) => count > 1)).toEqual([["recommend-tool-image-converter-mp4-to-gif", 2]]);
 
         const visited = new Set<string>();
+        let pathCount = 0;
         function visit(nodeId: string, ancestor: readonly string[]) {
             expect(ancestor.includes(nodeId), `cycle at ${nodeId}`).toBe(false);
             visited.add(nodeId);
             const current = getGuideNode(nodeId);
+            if (current?.kind === "recommendation") pathCount++;
             for (const next of current ? childId(current) : []) visit(next, [...ancestor, nodeId]);
         }
         visit(GUIDE_ROOT_NODE_ID, []);
         expect(visited.size).toBe(node.length);
+        expect(pathCount).toBe(58);
     });
 
     it("gives every recommendation one target, a one-sentence rationale and an id derived from that target", () => {
         const rationale = recommendation.map(one => one.rationale);
         expect(new Set(rationale).size).toBe(recommendation.length);
         for (const one of recommendation) {
-            expect(one.id).toBe(one.target.kind === "tool" ? `recommend-tool-${one.target.toolId}` : `recommend-workflow-${one.target.workflowSlug}`);
+            if (one.target.kind === "tool" && one.target.toolId === "image-converter") {
+                expect(one.id).toMatch(/^recommend-tool-image-converter(?:-[a-z0-9-]+)?$/);
+            } else {
+                expect(one.id).toBe(one.target.kind === "tool" ? `recommend-tool-${one.target.toolId}` : `recommend-workflow-${one.target.workflowSlug}`);
+            }
             expect(one.rationale.endsWith("."), one.id).toBe(true);
             expect(one.rationale.slice(0, -1)).not.toMatch(/[.!?]/);
             expect(Object.keys(one.target).sort()).toEqual(one.target.kind === "tool" ? ["kind", "toolId"] : ["kind", "workflowSlug"]);
@@ -107,11 +118,13 @@ describe("guide graph contract (TST-001)", () => {
 });
 
 describe("guide targets resolve through the registries (TST-002)", () => {
-    it("covers each registered tool exactly once and detects an omitted outcome", () => {
+    it("covers all 45 registered tools with additional paths only for Image Converter", () => {
         const toolTarget = recommendation.flatMap(one => one.target.kind === "tool" ? [one.target.toolId] : []);
         const registered = getAllTool().map(tool => tool.id).sort();
-        expect([...toolTarget].sort()).toEqual(registered);
-        expect(toolTarget.slice(1).sort()).not.toEqual(registered);
+        expect(registered).toHaveLength(45);
+        expect([...new Set(toolTarget)].sort()).toEqual(registered);
+        expect(toolTarget.filter(id => id === "image-converter")).toHaveLength(9);
+        expect(toolTarget.filter(id => id !== "image-converter")).toHaveLength(44);
     });
 
     it("covers each of the four operational workflows exactly once and none is unavailable", () => {
@@ -172,17 +185,19 @@ describe("one-choice recommendations (TST-003)", () => {
         expect(age?.kind === "recommendation" && age.rationale).toBe("Calculates Gregorian calendar age, completed periods and the next birthday from two dates.");
     });
 
-    it("needs at most two questions to reach any recommendation", () => {
+    it("needs at most three choices to reach any recommendation", () => {
         function depth(nodeId: string): number {
             const current = getGuideNode(nodeId);
             if (!current || current.kind === "recommendation") return 0;
             return 1 + Math.max(...current.choice.map(choice => depth(choice.nextNodeId)));
         }
-        expect(depth(GUIDE_ROOT_NODE_ID)).toBe(2);
+        expect(depth(GUIDE_ROOT_NODE_ID)).toBe(3);
     });
 
-    it("reaches each recommendation within one task choice after the family", () => {
-        expect(pathTo("image", "change-format")).toBe("recommend-tool-image-converter");
+    it("preserves direct tasks and opens the refined image and media branches", () => {
+        expect(pathTo("image", "change-format")).toBe("image-conversion-task");
+        expect(pathTo("media", "mp4-to-mp3")).toBe("recommend-tool-mp4-to-mp3");
+        expect(pathTo("media", "mp4-to-gif")).toBe("recommend-tool-image-converter-mp4-to-gif");
         expect(pathTo("image", "change-dimensions")).toBe("recommend-tool-image-resizer");
         expect(pathTo("image", "reduce-bytes")).toBe("recommend-tool-image-compressor");
         expect(pathTo("image", "convert-heic")).toBe("recommend-tool-heic-converter");
@@ -202,6 +217,33 @@ describe("one-choice recommendations (TST-003)", () => {
         expect(pathTo("converter", "weight")).toBe("recommend-tool-weight-converter");
         expect(pathTo("developer", "json")).toBe("recommend-tool-json-formatter");
         expect(pathTo("developer", "qr")).toBe("recommend-tool-qr-code-generator");
+    });
+
+    it("binds the nine image operations to the right modes and complete practical guidance", () => {
+        const image = getGuideNode("image-conversion-task");
+        if (image?.kind !== "question") throw Error("Missing image operation question");
+        const expected = [
+            ["", "Basic conversion"], ["-extended-formats", "Extended formats"],
+            ["-extract-animation-frames", "Animation"], ["-create-animation", "Animation"],
+            ["-convert-animation", "Animation"], ["-edit-animation", "Animation"],
+            ["-mp4-to-gif", "Animation"], ["-extract-tiff-pages", "Multipage images"],
+            ["-create-tiff", "Multipage images"],
+        ];
+        expect(image.choice.map(choice => {
+            const next = getGuideNode(choice.nextNodeId);
+            if (next?.kind !== "recommendation") throw Error(choice.id);
+            expect(next.target).toEqual({ kind: "tool", toolId: "image-converter" });
+            return [next.id.replace(/^recommend-tool-image-converter/, ""), next.guidance?.mode];
+        })).toEqual(expected);
+        const guidance = recommendation.flatMap(node => node.guidance ? [node.guidance] : []);
+        expect(guidance).toHaveLength(10);
+        expect([...new Set(guidance.map(item => item.topic))].sort()).toEqual(Object.keys(GUIDE_TOPIC).sort());
+        for (const item of guidance) {
+            expect(item.step.length).toBeGreaterThanOrEqual(2);
+            expect([item.title, item.example, item.check, item.limit, ...item.step].every(text => text.trim())).toBe(true);
+            expect(Object.isFrozen(item)).toBe(true);
+            expect(Object.isFrozen(item.step)).toBe(true);
+        }
     });
 
     it("has no question whose choices all lead to the same single recommendation", () => {

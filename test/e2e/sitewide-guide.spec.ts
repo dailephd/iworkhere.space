@@ -8,7 +8,7 @@ import { getAllTool } from "../../src/module/tool/metadata";
 import { getAllOperationalWorkflow } from "../../src/module/workflow/registry";
 import { tool_category_definition_list } from "../../src/module/tool/category";
 
-interface Outcome { family: string; task?: string; href: string; workflowTitle?: string }
+interface Outcome { family: string; task?: string; operation?: string; nodeId?: string; href: string; workflowTitle?: string }
 
 const tool = getAllTool();
 const workflow = getAllOperationalWorkflow();
@@ -16,16 +16,16 @@ const WORKFLOW_SLUG = workflow.map(item => item.slug);
 
 function outcomes(nodeId: string, path: readonly string[] = []): Outcome[] {
     const node = getGuideNode(nodeId);
-    if (!node || path.length > 2) throw Error(`Invalid Guide path to ${nodeId}`);
+    if (!node || path.length > 3) throw Error(`Invalid Guide path to ${nodeId}`);
     if (node.kind === "question") {
         return node.choice.flatMap(item => outcomes(item.nextNodeId, [...path, item.label]));
     }
-    const [family, task] = path;
+    const [family, task, operation] = path;
     const target = node.target;
     if (target.kind === "tool") {
         const item = tool.find(item => item.id === target.toolId);
         if (!item) throw Error(`Invalid Guide tool ${target.toolId}`);
-        return [{ family, task, href: item.seo.canonicalPath }];
+        return [{ family, task, operation, nodeId, href: item.seo.canonicalPath }];
     }
     const item = workflow.find(item => item.slug === target.workflowSlug);
     if (!item) throw Error(`Invalid Guide workflow ${target.workflowSlug}`);
@@ -43,7 +43,22 @@ const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.
 async function chooseOutcome(page: Page, outcome: Outcome) {
     await choice(page, outcome.family).click();
     if (outcome.task) await choice(page, outcome.task).click();
+    if (outcome.operation) await choice(page, outcome.operation).click();
 }
+
+const converterOperation: Record<string, { mode: string; control: string; option?: string }> = {
+    "recommend-tool-image-converter": { mode: "Basic conversion", control: "Output format" },
+    "recommend-tool-image-converter-extended-formats": { mode: "Extended formats", control: "Extended image file" },
+    "recommend-tool-image-converter-extract-animation-frames": { mode: "Animation", option: "Inspect / extract animation", control: "Displayed frame" },
+    "recommend-tool-image-converter-create-animation": { mode: "Animation", option: "Create or edit animation", control: "Ordered still images" },
+    "recommend-tool-image-converter-convert-animation": { mode: "Animation", option: "Create or edit animation", control: "Animation output format" },
+    "recommend-tool-image-converter-edit-animation": { mode: "Animation", option: "Create or edit animation", control: "Animation to edit (GIF, APNG or WebP)" },
+    "recommend-tool-image-converter-mp4-to-gif": { mode: "Animation", option: "MP4 clip to GIF", control: "MP4 video" },
+    "recommend-tool-image-converter-extract-tiff-pages": { mode: "Multipage images", option: "Inspect / extract TIFF", control: "TIFF file" },
+    "recommend-tool-image-converter-create-tiff": { mode: "Multipage images", option: "Create multipage TIFF", control: "Add images" },
+};
+
+const imageConversion = "Convert images, work with animations or TIFF pages, or make a GIF from MP4";
 
 test.describe("legacy guide redirects (TST-006)", () => {
     for (const slug of WORKFLOW_SLUG) {
@@ -126,10 +141,11 @@ test.describe("hub metadata, sitemap and direct links (TST-007)", () => {
 test.describe("finder behavior (TST-003, TST-005)", () => {
     test("the browser journey inventory covers every registered outcome", () => {
         const expected = [...tool.map(item => item.seo.canonicalPath), ...workflow.map(item => item.canonicalPath)];
-        expect(OUTCOME.map(item => item.href).sort()).toEqual(expected.sort());
+        expect([...new Set(OUTCOME.map(item => item.href))].sort()).toEqual(expected.sort());
+        expect(OUTCOME).toHaveLength(58);
     });
     for (const outcome of OUTCOME) {
-        test(`${outcome.family}${outcome.task ? ` > ${outcome.task}` : ""} recommends ${outcome.href} and Open reaches a working page`, async ({ page, request }) => {
+        test(`${[outcome.family, outcome.task, outcome.operation].filter(Boolean).join(" > ")} recommends ${outcome.href} and Open reaches a working page`, async ({ page, request }) => {
             await page.goto("/guide");
             await chooseOutcome(page, outcome);
             const recommendation = page.locator("[data-guide-recommendation]");
@@ -144,24 +160,67 @@ test.describe("finder behavior (TST-003, TST-005)", () => {
             expect(await recommendation.getByRole("link").count(), "exactly one link").toBe(1);
             expect((await request.get(outcome.href, { maxRedirects: 0 })).status()).toBe(200);
             expect(page.url(), "no URL state or automatic navigation").toMatch(/\/guide$/);
+            const operation = converterOperation[outcome.nodeId ?? ""];
+            if (operation) {
+                await expect(recommendation.getByText(`Mode ${operation.mode}`, { exact: true })).toBeVisible();
+                if (operation.option) await expect(recommendation.getByText(operation.option, { exact: false }).first()).toBeVisible();
+            }
 
             await open.click();
             await expect(page).toHaveURL(new RegExp(`${outcome.href}$`));
             await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
             if (outcome.workflowTitle) await expect(page).toHaveTitle(`${outcome.workflowTitle} - iworkhere`);
+            if (operation) {
+                await expect(page.getByRole("heading", { name: "Conversion settings", exact: true })).toBeVisible();
+                if (operation.mode !== "Basic conversion") await page.getByRole("button", { name: operation.mode, exact: true }).click();
+                if (operation.option && operation.mode === "Animation") {
+                    await page.getByLabel("Animation operation").selectOption({ label: operation.option });
+                }
+                if (operation.option && operation.mode === "Multipage images") {
+                    await page.getByRole("button", { name: operation.option, exact: true }).click();
+                }
+                await expect(page.getByLabel(operation.control)).toBeVisible();
+                if (outcome.nodeId === "recommend-tool-image-converter-create-tiff") {
+                    await page.getByRole("button", { name: "Create single-page TIFF", exact: true }).click();
+                    await expect(page.getByLabel("Add images", { exact: true })).toBeVisible();
+                }
+            }
+            if (outcome.nodeId === "recommend-tool-mp4-to-mp3") await expect(page.getByLabel("Choose MP4 file")).toBeVisible();
         });
     }
 
-    test("multi-tool branches offer their exact task counts and Media recommends its only tool directly", async ({ page }) => {
+    test("branches offer their exact task counts, including both Media outcomes and nine Image Converter operations", async ({ page }) => {
         await page.goto("/guide");
-        for (const [family, count] of [["Image", 9], ["PDF", 7], ["Text", 5], ["Converters", 13], ["Developer", 9], ["Math", 2], ["Time", 3]] as const) {
+        for (const [family, count] of [["Image", 9], ["PDF", 7], ["Text", 5], ["Converters", 13], ["Media", 2], ["Developer", 9], ["Math", 2], ["Time", 3]] as const) {
             await choice(page, family).click();
             await expect(finder(page).locator("[data-guide-choice]")).toHaveCount(count);
             await expect(page.locator("[data-guide-recommendation]")).toHaveCount(0);
             await finder(page).getByRole("button", { name: "Start over" }).click();
         }
+        await choice(page, "Image").click();
+        await choice(page, imageConversion).click();
+        await expect(finder(page).locator("[data-guide-choice]")).toHaveCount(9);
+    });
+
+    test("practical topics expose the same instructions and canonical links as the finder", async ({ page }) => {
+        await page.goto("/guide");
+        const browse = page.getByRole("region", { name: "Practical guides" });
+        await expect(browse.getByRole("heading", { level: 3 })).toHaveText([
+            "Image formats and conversion", "Animation and frame operations", "Multipage TIFF images", "MP4 audio or GIF output",
+        ]);
+        const detail = browse.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Create an animated GIF from MP4" }) });
+        const summary = detail.locator("summary");
+        expect((await summary.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+        await summary.focus();
+        await page.keyboard.press("Enter");
+        const browseLink = detail.getByRole("link");
+        await expect(browseLink).toBeVisible();
+        await expect(browseLink).toHaveAttribute("href", "/tool/image-converter");
         await choice(page, "Media").click();
-        await expect(page.locator("[data-guide-open]")).toHaveAttribute("href", "/tool/mp4-to-mp3");
+        await choice(page, "Create an animated GIF from an MP4 clip").click();
+        const recommendation = page.locator("[data-guide-recommendation]");
+        expect(await detail.locator("ol").innerText()).toBe(await recommendation.locator("ol").innerText());
+        await expect(browseLink).toHaveText(await recommendation.getByRole("link").innerText());
     });
 });
 
@@ -182,11 +241,19 @@ test.describe("state, keyboard and accessibility (TST-004)", () => {
         await finder(page).getByRole("button", { name: "Back" }).click();
         await expect(finder(page).locator("h2")).toHaveText("What do you need to do?");
         await choice(page, "Image").click();
-        await choice(page, "Change format, trace an SVG or make an icon").click();
+        await choice(page, imageConversion).click();
+        await choice(page, "Inspect an animation or extract its frames").click();
+        await expect(finder(page).locator("h2")).toBeFocused();
+        await finder(page).getByRole("button", { name: "Back" }).click();
+        await expect(finder(page).locator("h2")).toBeFocused();
+        await expect(finder(page).locator("[data-guide-chosen]")).toHaveText(`You chose: Image > ${imageConversion}`);
+        await choice(page, "Inspect or extract pages from a TIFF").click();
+        await expect(finder(page).getByText("Mode Multipage images", { exact: true })).toBeVisible();
         await finder(page).getByRole("button", { name: "Start over" }).click();
         await expect(finder(page).locator("h2")).toHaveText("What do you need to do?");
         await expect(page.locator("[data-guide-recommendation]")).toHaveCount(0);
         await expect(finder(page).locator("[data-guide-chosen]")).toHaveCount(0);
+        await expect(finder(page).locator("[data-guide-choice]")).toHaveCount(8);
         await page.reload();
         await expect(finder(page).locator("h2")).toHaveText("What do you need to do?");
     });
@@ -258,6 +325,23 @@ test.describe("state, keyboard and accessibility (TST-004)", () => {
             await page.evaluate(() => window.scrollTo(0, 0));
             const clearance = await page.evaluate(() => document.querySelector("h1")!.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom);
             expect(clearance).toBeGreaterThanOrEqual(-1);
+            await finder(page).getByRole("button", { name: "Start over" }).click();
+            await choice(page, "Image").click();
+            await choice(page, imageConversion).click();
+            const longChoice = choice(page, "Use extended formats, rasterize SVG, trace an image or make an icon");
+            await expect(longChoice).toBeInViewport();
+            const labelSize = await longChoice.evaluate(button => {
+                const label = document.createRange();
+                label.selectNodeContents(button);
+                const style = getComputedStyle(button);
+                const offset = label.getBoundingClientRect().left - button.getBoundingClientRect().left;
+                return { height: button.clientHeight, width: button.clientWidth, scrollWidth: button.scrollWidth,
+                    alignment: offset - parseFloat(style.paddingLeft) - parseFloat(style.borderLeftWidth) };
+            });
+            expect(labelSize.height).toBeGreaterThanOrEqual(42);
+            expect(labelSize.scrollWidth).toBeLessThanOrEqual(labelSize.width);
+            expect(Math.abs(labelSize.alignment)).toBeLessThanOrEqual(2);
+            expect(await noOverflow(page), "image operation choices").toBe(true);
         });
     }
 });
@@ -270,7 +354,7 @@ test.describe("privacy and preservation (TST-008)", () => {
         const storage = () => page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
         const before = await storage();
         const mark = request.length;
-        for (const outcome of OUTCOME.slice(0, 8)) {
+        for (const outcome of OUTCOME.filter(item => item.operation || item.family === "Media")) {
             await chooseOutcome(page, outcome);
             await finder(page).getByRole("button", { name: "Start over" }).click();
         }
@@ -412,6 +496,7 @@ test.describe("appearances: computed contrast, reading and screenshots (TST-009)
 
             const recommendationRow: ContrastRow[] = [];
             const result: Array<[Outcome, string]> = [
+                [{ family: "Image", task: imageConversion, operation: "Inspect an animation or extract its frames", href: "" }, "animation-result"],
                 [{ family: "Math", task: "Evaluate an arithmetic expression", href: "" }, "math-result"],
                 [{ family: "Time", task: "Convert Unix timestamps and dates", href: "" }, "time-result"],
                 [{ family: "Image", task: "Meet format, dimensions and maximum-byte rules", href: "" }, "workflow-prepare-image-result"],
@@ -422,7 +507,7 @@ test.describe("appearances: computed contrast, reading and screenshots (TST-009)
             for (const [outcome, state] of result) {
                 await chooseOutcome(page, outcome);
                 await expect(page.locator("[data-guide-recommendation]")).toBeVisible();
-                if (state === "math-result") recommendationRow.push(...await measureContrast(page, RECOMMENDATION_TARGET));
+                if (state === "math-result" || state === "animation-result") recommendationRow.push(...await measureContrast(page, RECOMMENDATION_TARGET));
                 if (captureThis) await capture(page, state, appearance.id);
                 expect(await noOverflow(page), `${state} overflow`).toBe(true);
                 await finder(page).getByRole("button", { name: "Start over" }).click();

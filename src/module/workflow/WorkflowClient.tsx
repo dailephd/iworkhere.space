@@ -9,6 +9,7 @@ import { PdfPagesForSlidesForm } from "./PdfPagesForSlidesForm";
 import { getOperationalWorkflow, getWorkflow } from "./registry";
 import { trackEvent } from "@/module/observability";
 import { inspectWorkflowSource, runWorkflow } from "./runner.client";
+import { prepareSlideArchive, SLIDE_ARCHIVE_FILENAME, slideArchiveLimit } from "./slideArchive.client";
 import type {
     WorkflowArtifact,
     WorkflowCheck,
@@ -294,11 +295,12 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
     });
     const targetLabel = FORMAT_LABEL[targetFormat];
     const statusText = busy
-        ? (latest ? `${STAGE_LABEL[latest.stage]}: ${latest.description} (${latest.completed} of ${latest.total} stages finished)` : "Starting.")
-        : phase === "success" && result ? `Done. The prepared image passed ${result.checkList.length} checks.`
+        ? (latest ? `${STAGE_LABEL[latest.stage]}: ${latest.description} (${latest.completed} of ${latest.total} stages finished)` : "Starting workflow.")
+        : phase === "success" && result ? `Verified. The prepared image passed ${result.checkList.length} checks.`
             : phase === "cancelled" ? "Cancelled. No file was produced."
                 : phase === "failure" ? "The run stopped without producing a file."
-                    : "Nothing has run yet. Choose an image, set your requirements and select Process image.";
+                    : source ? "Nothing has run yet. Review your settings, then select Process image."
+                        : "Nothing has run yet. Choose an image and set your requirements.";
 
     return (
         <div className="min-w-0 space-y-4" data-workflow={slug}>
@@ -416,6 +418,10 @@ function PrepareImageWorkflow({ slug }: WorkflowClientProp) {
 
 /* ---------- Multi-file workflows: HEIC photos to PDF, PDF packet, PDF pages for slides ---------- */
 
+type ArchiveView =
+    | { status: "preparing" | "cancelling" | "cancelled" | "unavailable" | "failed" }
+    | { status: "ready"; url: string };
+
 type FileSetSlug = Exclude<WorkflowSlug, "prepare-image-for-upload">;
 
 interface FileSetCopy {
@@ -487,18 +493,23 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
     const [latest, setLatest] = useState<WorkflowProgress | null>(null);
     const [result, setResult] = useState<OutputSetView | null>(null);
     const [failure, setFailure] = useState<WorkflowFailure | null>(null);
+    const [archive, setArchive] = useState<ArchiveView | null>(null);
 
     const generation = useRef(0);
     const running = useRef(false);
     const controller = useRef<AbortController | null>(null);
     const urlList = useRef<string[]>([]);
+    const archiveController = useRef<AbortController | null>(null);
 
     const handleDraft = useCallback((next: WorkflowDraft) => setDraft(next), []);
 
     function releaseResult() {
+        archiveController.current?.abort();
+        archiveController.current = null;
         for (const url of urlList.current) URL.revokeObjectURL(url);
         urlList.current = [];
         setResult(null);
+        setArchive(null);
     }
 
     function abandonRun() {
@@ -519,6 +530,7 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
     useEffect(() => () => {
         generation.current += 1;
         controller.current?.abort();
+        archiveController.current?.abort();
         for (const url of urlList.current) URL.revokeObjectURL(url);
         urlList.current = [];
     }, []);
@@ -602,18 +614,61 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
         }
     }
 
+    async function prepareArchive() {
+        if (slug !== "pdf-pages-for-slides" || phase !== "success" || !result ||
+            archiveController.current || archive?.status === "ready" ||
+            !urlList.current.includes(result.outputList[0]?.url)) return;
+        const output = result.outputList.map(({ artifact: { name, blob } }) => ({ name, blob }));
+        if (slideArchiveLimit(output)) return;
+
+        const token = generation.current;
+        const operation = new AbortController();
+        archiveController.current = operation;
+        setArchive({ status: "preparing" });
+        try {
+            const prepared = await prepareSlideArchive(output, operation.signal);
+            if (token !== generation.current || archiveController.current !== operation) return;
+            if (operation.signal.aborted) {
+                setArchive({ status: "cancelled" });
+            } else if (prepared.status === "ready") {
+                const url = URL.createObjectURL(prepared.blob);
+                urlList.current.push(url);
+                setArchive({ status: "ready", url });
+            } else {
+                setArchive({ status: prepared.status });
+            }
+        } catch {
+            if (token === generation.current && archiveController.current === operation) {
+                setArchive({ status: operation.signal.aborted ? "cancelled" : "failed" });
+            }
+        } finally {
+            if (archiveController.current === operation) archiveController.current = null;
+        }
+    }
+
+    function cancelArchive() {
+        const operation = archiveController.current;
+        if (!operation) return;
+        operation.abort();
+        setArchive({ status: "cancelling" });
+    }
+
     const busy = phase === "running";
+    const ready = draft.request !== null && draft.request.slug === slug;
+    const archiveBusy = archive?.status === "preparing" || archive?.status === "cancelling";
+    const archiveLimit = slug === "pdf-pages-for-slides" && result
+        ? slideArchiveLimit(result.outputList.map(({ artifact }) => artifact))
+        : null;
     const stepperItem: StageStepperItem[] = stageIdList.map(id => {
         const view = stageView[id];
         return { id, label: STAGE_LABEL[id], state: view?.state ?? "pending", description: view?.description ?? PENDING_DESCRIPTION };
     });
     const statusText = busy
-        ? (latest ? `${STAGE_LABEL[latest.stage]}: ${latest.description} (${latest.completed} of ${latest.total} stages finished)` : "Starting.")
-        : phase === "success" && result ? `Done. ${result.outputList.length === 1 ? "The file passed" : `All ${result.outputList.length} files passed`} ${result.checkList.length} ${result.checkList.length === 1 ? "check" : "checks"}.`
+        ? (latest ? `${STAGE_LABEL[latest.stage]}: ${latest.description} (${latest.completed} of ${latest.total} stages finished)` : "Starting workflow.")
+        : phase === "success" && result ? `Verified. ${result.outputList.length === 1 ? "The file passed" : `All ${result.outputList.length} files passed`} ${result.checkList.length} ${result.checkList.length === 1 ? "check" : "checks"}.`
             : phase === "cancelled" ? "Cancelled. No file was produced."
                 : phase === "failure" ? "The run stopped without producing a file."
-                    : copy.idleStatus;
-    const ready = draft.request !== null && draft.request.slug === slug;
+                    : ready ? `Nothing has run yet. Review your settings, then select ${copy.processLabel}.` : copy.idleStatus;
 
     return (
         <div className="min-w-0 space-y-4" data-workflow={slug}>
@@ -664,7 +719,7 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
                             {slug === "pdf-pages-for-slides" ? (
                                 <ol data-workflow-output-list aria-label="Slide images in output order" className="grid min-w-0 gap-3 sm:grid-cols-2">
                                     {result.outputList.map((output, index) => (
-                                        <li key={output.artifact.name} data-workflow-output className="min-w-0 space-y-2 rounded border border-[var(--card-border)] p-2">
+                                        <li key={output.url} data-workflow-output className="min-w-0 space-y-2 rounded border border-[var(--card-border)] p-2">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img src={output.url} alt={`Slide ${index + 1}: PDF page ${output.artifact.sourcePageNumber}`} className="block max-h-48 max-w-full object-contain" />
                                             <p className="break-words text-sm">
@@ -693,6 +748,39 @@ function FileSetWorkflow({ slug }: { slug: FileSetSlug }) {
                                     <li key={check.name}>{check.passed ? "Passed" : "Failed"}: {check.name}. Expected {check.expected}, observed {check.observed}.</li>
                                 ))}
                             </ul>
+                            {slug === "pdf-pages-for-slides" && (
+                                <div className="space-y-2">
+                                    {archiveLimit || archive?.status === "unavailable" ? (
+                                        <p className="text-sm text-text-muted">
+                                            ZIP unavailable. {archiveLimit ?? "The archive exceeds 25 MiB."} Download the images individually above.
+                                        </p>
+                                    ) : archive?.status === "ready" ? (
+                                        <a href={archive.url} download={SLIDE_ARCHIVE_FILENAME} className="tool-action-primary"
+                                            onClick={event => {
+                                                if (!urlList.current.includes(archive.url)) event.preventDefault();
+                                                downloadCurrent(archive.url, event.defaultPrevented);
+                                            }}>Download ZIP</a>
+                                    ) : (
+                                        <div className="flex flex-wrap gap-3">
+                                            <button type="button" disabled={archiveBusy} onClick={prepareArchive} className="tool-action-secondary">
+                                                {archive?.status === "failed" || archive?.status === "cancelled" ? "Retry ZIP" : "Prepare ZIP"}
+                                            </button>
+                                            {archiveBusy && (
+                                                <button type="button" disabled={archive?.status === "cancelling"} onClick={cancelArchive} className="tool-action-secondary">
+                                                    Cancel ZIP
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                    {archiveBusy && <p role="status" className="text-sm">{archive?.status === "cancelling" ? "Cancelling ZIP preparation…" : "Preparing and verifying ZIP…"}</p>}
+                                    {archive?.status === "cancelled" && <p role="status" className="text-sm">ZIP preparation cancelled. Individual images are ready to download.</p>}
+                                    {archive?.status === "failed" && (
+                                        <p role="alert" data-tone="error" className="tool-feedback text-sm">
+                                            The ZIP could not be prepared and verified. Retry ZIP or download the individual images.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         </ToolSurface>
                     )}
                 </div>

@@ -253,3 +253,105 @@ license requirement for this offering, and recorded residual patent
 uncertainty. The owner authorized v0.11.0 with AVIF and HEIC. Exact artifact
 verification and matching delivery of LGPL source, notices and recipient
 materials remain required.
+
+## Animated GIF decoding
+
+Image Converter uses [omggif 1.0.10](https://github.com/deanm/omggif) in its local GIF worker. The package has no runtime dependencies.
+
+[License and copyright notice](public/licenses/omggif-1.0.10/LICENSE.txt)
+
+```text
+(c) Dean McNamee <dean@gmail.com>, 2013.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
+```
+
+## GIF encoding
+
+Image Converter uses [gifenc 1.0.3](https://github.com/mattdesl/gifenc) in its local GIF encoder worker. The package has no runtime dependencies. Its quantizer credits Mark Tyler, Dmitry Groshev and Miller Cy Chan. The distribution also credits the contributors to its adapted LZW implementation in `src/lzwEncode.js`.
+
+The quantizer adapts [PnnQuant.js](https://github.com/mcychan/PnnQuant.js), whose source is available under the [Mozilla Public License 2.0](https://www.mozilla.org/en-US/MPL/2.0/). The exact [gifenc 1.0.3 source package](https://registry.npmjs.org/gifenc/-/gifenc-1.0.3.tgz) includes the adapted quantizer as `src/pnnquant2.js` and preserves its copyright credits.
+
+The LZW implementation also credits [GIF.js](https://github.com/jnordberg/gif.js/blob/master/LICENSE) (MIT, copyright © 2013–2018 Johan Nordberg).
+
+The source archive includes the distributed quantizer adaptation and the
+package build commands. See the [corresponding source](public/licenses/gifenc-1.0.3/corresponding-source.tar.gz),
+[MIT license](public/licenses/gifenc-1.0.3/LICENSE.txt), [notices](public/licenses/gifenc-1.0.3/NOTICE.txt)
+and [MPL 2.0 license](public/licenses/gifenc-1.0.3/MPL-2.0.txt).
+
+```text
+The MIT License (MIT)
+Copyright (c) 2017 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## MP4 clip container parsing
+
+Image Converter uses [MP4Box.js 2.6.0](https://github.com/gpac/mp4box.js) in its
+local MP4 worker for container parsing and sample extraction. The package is
+distributed under BSD-3-Clause and has no runtime dependencies. H.264 decoding
+uses the host browser’s WebCodecs implementation.
+
+See the [package license](public/licenses/mp4box-2.6.0/LICENSE.txt) and
+[copyright notice](public/licenses/mp4box-2.6.0/NOTICE.txt). The separate
+MP4 to MP3 tool continues to use the audio-only FFmpeg build documented above.
+
+```text
+Copyright (c) 2012. Telecom ParisTech/TSI/MM/GPAC Cyril Concolato
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the copyright holder nor the
+      names of its contributors may be used to endorse or promote products
+      derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL <COPYRIGHT HOLDER> BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```

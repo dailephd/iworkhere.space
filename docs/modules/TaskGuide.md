@@ -4,6 +4,25 @@
 
 **Kind:** Module
 
+## Workflow and Guide instructions in v0.12.0
+
+The unreleased application serves four operational workflows under
+`/workflows/<slug>`. Each gives steps, a worked example, an independent
+output check and limits alongside its browser-local controls. PDF pages for
+slides checks the selected PNG or JPEG files before offering individual
+downloads. A separate Prepare ZIP action reads the archive back to check
+member names, order and bytes before enabling Download ZIP. The ZIP accepts up
+to 20 images and 25 MiB of image bytes. Individual downloads remain available
+when an archive exceeds those limits.
+
+The finder at `/guide` starts with eight categories and reaches all 45 tools
+and all four workflows. Image Converter has nine operation-specific intents.
+Media offers separate paths for extracting MP3 audio and making a GIF from a
+video clip. The recommendation and browse sections share practical
+instructions, including how to check the output and which limits apply.
+
+## Original manual-guide contract
+
 ## Representative File
 
 `src/module/content/taskGuide.ts`

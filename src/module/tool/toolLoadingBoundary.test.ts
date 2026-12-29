@@ -94,7 +94,18 @@ describe("tool loading boundary", () => {
         const entry = metadataOnlyEntry(known)
         expect(entry).toEqual(expect.arrayContaining(["src/app/page.tsx", "src/app/layout.tsx", "src/app/sitemap.ts", "src/module/tool/registry.ts", "src/module/tool/metadata.ts", "script/reportingIdentity.ts"]))
         expect(entry).not.toContain(TOOL_ROUTE)
-        expect([...known.keys()].filter(file => IMPLEMENTATION.test(file))).toHaveLength(45)
+        const converterMode = [
+            "src/module/tool/image/ImageAnimationConverterTool.tsx",
+            "src/module/tool/image/ImageMultipageConverterTool.tsx",
+        ]
+        const implementation = [...known.keys()].filter(file => IMPLEMENTATION.test(file))
+        expect(implementation).toEqual(expect.arrayContaining(converterMode))
+        expect(implementation.filter(file => !converterMode.includes(file))).toHaveLength(45)
+        for (const mode of converterMode) {
+            const importer = [...known.entries()].filter(([file, source]) =>
+                importTarget(source).some(specifier => resolveTarget(file, specifier, known) === mode))
+            expect(importer.map(([file]) => file)).toEqual(["src/module/tool/image/ImageConverterTool.tsx"])
+        }
         expect(known.has("src/module/tool/converter/PressureConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/EnergyConverterTool.tsx")).toBe(true)
         expect(known.has("src/module/tool/converter/PowerConverterTool.tsx")).toBe(true)

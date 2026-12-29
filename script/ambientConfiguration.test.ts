@@ -35,11 +35,12 @@ describe("unit environment hermeticity (DEF-27)", () => {
     it("removes inherited application configuration and nothing else", () => {
         const environment: Record<string, string | undefined> = {
             PATH: "p", TEMP: "t", VITEST_RUN_ID: "r", NODE_ENV: "test", npm_config_cache: "c",
+            IWORKHERE_TEST_SCRATCH_ROOT: "scratch",
             VERCEL: "1", VERCEL_ENV: "preview", CONTACT_TO_EMAIL: "a", RESEND_API_KEY: "k", CRON_SECRET: "s",
             NEXT_PUBLIC_ADSENSE_ENABLED: "true",
         };
         removeAmbientConfiguration(environment);
-        expect(Object.keys(environment).sort()).toEqual(["NODE_ENV", "PATH", "TEMP", "VITEST_RUN_ID", "npm_config_cache"]);
+        expect(Object.keys(environment).sort()).toEqual(["IWORKHERE_TEST_SCRATCH_ROOT", "NODE_ENV", "PATH", "TEMP", "VITEST_RUN_ID", "npm_config_cache"]);
     });
 
     it("has already applied in this test process", () => {

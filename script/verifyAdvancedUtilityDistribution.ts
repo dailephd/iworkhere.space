@@ -4,7 +4,7 @@ import { createReadStream } from "node:fs";
 import { readFile, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
-import { applicationArchiveForRelease, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, candidateInventoryFile, historicalCandidateRelease, resolveCandidateWorkspace, resolveDistributionRelease, vercelInventoryBytes, vercelInventoryFile, verifyCandidateInputs, type CandidateRelease } from "./candidateDistribution";
+import { animationCandidateRelease, animationReleaseSource, applicationArchiveForRelease, applicationIntegrationSource, buildFingerprintInput, candidateInventoryBytes, candidateInventoryFile, historicalCandidateRelease, resolveCandidateWorkspace, resolveDistributionRelease, vercelInventoryBytes, vercelInventoryFile, verifyCandidateInputs, type CandidateRelease } from "./candidateDistribution";
 import candidateDecision from "./candidateDistributionDecision.json";
 import candidateBuildAuthorization from "../public/licenses/heic-to-1.5.2-rebuild.2/build-authorization.json";
 import successorBuildEvidence from "../public/licenses/heic-to-1.5.2-rebuild.2/build-authorization-v0.11.1.json";
@@ -62,6 +62,8 @@ interface CandidateDecision {
         aomDefensiveTermination: RightsDisposition | null;
         hevcApplicabilityAndCoverage: RightsDisposition | null;
         productionCorrespondenceAndDelivery: RightsDisposition | null;
+        animationDependencyNoticesAndSource?: RightsDisposition | null;
+        avcApplicabilityAndCoverage?: RightsDisposition | null;
     };
 }
 
@@ -143,7 +145,7 @@ export async function assertCandidateOutputAdmitted(
         !authorization.owner?.trim() || !authorization.scope?.trim()) {
         throw new Error(`PUBLIC RELEASE BLOCKED: missing explicit owner authorization for the ${release} candidate.`);
     }
-    assertCandidateRights(publication.rights, authorization.rightsSha256);
+    assertCandidateRights(release, publication.rights, authorization.rightsSha256);
     if (release !== historicalCandidateRelease) {
         await assertCandidateBuildAdmitted(root, buildAuthorization, publication);
     }
@@ -174,11 +176,16 @@ async function admitVercelOutput(root: string, decisionFile?: string): Promise<v
     await assertCandidateOutputAdmitted(root, publication, vercelInventoryFile);
 }
 
-function assertCandidateRights(rights: CandidateDecision["rights"] | undefined, expectedSha256: string): void {
+function assertCandidateRights(release: CandidateRelease, rights: CandidateDecision["rights"] | undefined, expectedSha256: string): void {
     const { aomNecessaryClaims, aomDefensiveTermination, hevcApplicabilityAndCoverage,
         productionCorrespondenceAndDelivery } = rights ?? {};
     const required = { aomNecessaryClaims, aomDefensiveTermination, hevcApplicabilityAndCoverage,
-        productionCorrespondenceAndDelivery };
+        productionCorrespondenceAndDelivery,
+        ...(release === animationCandidateRelease && {
+            animationDependencyNoticesAndSource: rights?.animationDependencyNoticesAndSource,
+            avcApplicabilityAndCoverage: rights?.avcApplicabilityAndCoverage,
+        }),
+    };
     for (const [condition, record] of Object.entries(required)) {
         if (record?.disposition !== "satisfied" || !record.evidence?.trim()) {
             throw new Error(`PUBLIC RELEASE BLOCKED: missing rights disposition or evidence for ${condition}.`);
@@ -205,7 +212,10 @@ async function assertProductionCorrespondence(root: string, release: CandidateRe
     if (readMember("PRODUCTION-APPLICATION.txt").toString("utf8").split(/\r?\n/u, 1)[0] !== expected) {
         throw new Error("PUBLIC RELEASE BLOCKED: production application correspondence identifies a different release.");
     }
-    for (const file of ["package.json", "package-lock.json", ...applicationIntegrationSource]) {
+    const integrationSource = release === animationCandidateRelease
+        ? [...applicationIntegrationSource, ...animationReleaseSource()]
+        : applicationIntegrationSource;
+    for (const file of ["package.json", "package-lock.json", ...integrationSource]) {
         if (!readMember(file).equals(await readFile(path.join(root, file)))) {
             throw new Error(`PUBLIC RELEASE BLOCKED: production application correspondence differs at ${file}.`);
         }
@@ -225,7 +235,7 @@ export async function assertCandidateBuildAdmitted(
         !authorization.owner.trim() || !authorization.scope.trim()) {
         throw new Error(`PUBLIC RELEASE BLOCKED: missing owner authorization for the ${release} build inputs.`);
     }
-    assertCandidateRights((releaseDecision ?? evidence?.publication)?.rights, authorization.rightsSha256);
+    assertCandidateRights(release, (releaseDecision ?? evidence?.publication)?.rights, authorization.rightsSha256);
     await verifyCandidateInputs(root, release === historicalCandidateRelease);
     const fingerprints = [];
     for (const file of buildFingerprintInput(release)) {

@@ -17,6 +17,8 @@ import type { VerifiedArtifact } from "./imageOutputVerification.client";
 import type { SourceDescriptor } from "./imageSourceAdmission.client";
 import { inspectSafeSvg } from "./imageSvgRaster.client";
 import type { SvgTraceOptions } from "./imageSvgTrace.workerType";
+import { ImageAnimationConverterTool } from "./ImageAnimationConverterTool";
+import { ImageMultipageConverterTool } from "./ImageMultipageConverterTool";
 
 type ImageConverterState = "idle" | "selected" | "processing" | "success" | "validation failure" | "processing failure";
 interface ImageConverterSource extends ImageFileDimension { file: File; format: ImageFileFormat; url: string }
@@ -29,22 +31,30 @@ interface ConverterModeProp extends ToolComponentProp {
 }
 
 export function ImageConverterTool({ toolId }: ToolComponentProp) {
-    const [{ extended, previousWork }, setMode] = useState(() => ({ extended: false, previousWork: Promise.resolve() }));
+    type Mode = "basic" | "extended" | "animation" | "multipage";
+    const [{ mode, previousWork }, setMode] = useState<{ mode: Mode; previousWork: Promise<void> }>(
+        () => ({ mode: "basic", previousWork: Promise.resolve() }),
+    );
     const work = useRef(new Set<Promise<void>>());
     function ownWork(pending: Promise<void>) {
         work.current.add(pending);
         void pending.then(() => work.current.delete(pending), () => work.current.delete(pending));
     }
-    function switchMode() {
+    function switchMode(next: Mode) {
         const pending = Promise.allSettled([...work.current]).then(() => undefined);
-        setMode(mode => ({ extended: !mode.extended, previousWork: pending }));
+        setMode({ mode: next, previousWork: pending });
     }
     return <div className="min-w-0 space-y-4">
-        <button type="button" className="tool-action-secondary" onClick={switchMode}>
-            {extended ? "Basic conversion" : "Extended formats"}
-        </button>
-        {extended ? <ExtendedConverter toolId={toolId} previousWork={previousWork} ownWork={ownWork} />
-            : <BasicConverter toolId={toolId} previousWork={previousWork} ownWork={ownWork} />}
+        <div className="flex flex-wrap gap-3" role="group" aria-label="Image Converter mode">
+            {mode !== "basic" && <button type="button" className="tool-action-secondary" onClick={() => switchMode("basic")}>Basic conversion</button>}
+            {mode !== "extended" && <button type="button" className="tool-action-secondary" onClick={() => switchMode("extended")}>Extended formats</button>}
+            {mode !== "animation" && <button type="button" className="tool-action-secondary" onClick={() => switchMode("animation")}>Animation</button>}
+            {mode !== "multipage" && <button type="button" className="tool-action-secondary" onClick={() => switchMode("multipage")}>Multipage images</button>}
+        </div>
+        {mode === "basic" && <BasicConverter toolId={toolId} previousWork={previousWork} ownWork={ownWork} />}
+        {mode === "extended" && <ExtendedConverter toolId={toolId} previousWork={previousWork} ownWork={ownWork} />}
+        {mode === "animation" && <ImageAnimationConverterTool toolId={toolId} previousWork={previousWork} ownWork={ownWork} />}
+        {mode === "multipage" && <ImageMultipageConverterTool toolId={toolId} previousWork={previousWork} ownWork={ownWork} />}
     </div>;
 }
 

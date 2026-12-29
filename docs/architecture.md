@@ -486,8 +486,22 @@ presentation-only `component/tool/image/ImageSourcePanel.tsx`, which receives
 display-ready props and imports no module-domain behavior (see
 `modules/ImageSourcePanel.md`). All keep operation encoders, React state,
 controls/results, object URL ownership and execution telemetry local.
-This adds no route, server or generic
-processing framework owner.
+
+The unreleased v0.12.0 Image Converter coordinates Basic, Extended, Animation
+and Multipage images within the existing tool route. The two new workspaces own
+their settings, revisions, cancellation and preview URLs. The coordinator waits
+for retired work before the next workspace starts processing. Format-specific
+module workers own GIF decoding and encoding, native animation decoding, TIFF
+reading and writing, and MP4 preparation. Local artifact verification checks
+emitted content before its workspace can publish a download. See the
+[Image Converter contract](modules/ImageConverter.md).
+
+The Guide finder resolves operation intents through the existing tool and
+workflow contracts. Its recommendation and browse views render shared
+instruction content. The workflow result view prepares the PDF pages for
+slides ZIP on demand and reuses the existing archive writer and independent
+readback. The action uses already verified result blobs, with its lifecycle
+tied to the current workflow result.
 
 HEIC Converter introduces a dedicated image worker boundary (see
 `modules/HeicConverter.md`). Only `heicConverter.worker.ts` imports

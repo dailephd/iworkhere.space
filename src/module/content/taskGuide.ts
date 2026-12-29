@@ -17,6 +17,13 @@ export interface TaskGuideStep {
     toolId?: ToolId;
 }
 
+export interface OperationalWorkflowGuidance {
+    step: string[];
+    example: string;
+    verification: string[];
+    limitation: string[];
+}
+
 export interface TaskGuide {
     slug: TaskGuideSlug;
     title: string;
@@ -28,6 +35,8 @@ export interface TaskGuide {
     verification: string[];
     limitation: string[];
     relatedToolId: ToolId[];
+    /** The in-browser workflow for this same task. The manual notes above remain useful for individual tools. */
+    workflow: OperationalWorkflowGuidance;
     /** The date the content was last checked against the working tools, as YYYY-MM-DD. It is not an update timer. */
     reviewedOn: string;
 }
@@ -59,6 +68,22 @@ const TASK_GUIDE: TaskGuide[] = [
             "This is page assembly, not editing. It cannot redact content, remove a signature or convert Office documents.",
         ],
         relatedToolId: ["split-pdf", "images-to-pdf", "merge-pdf", "compress-pdf"],
+        workflow: {
+            step: [
+                "Add the PDFs, JPEGs or PNGs that belong in the packet. Choose a source, then add its page numbers. A JPEG or PNG contributes a single page each time you add it.",
+                "Use the packet page list to set the final order. To repeat a page, add it again. Choose Try lossless compression if you want to try reducing the finished packet's size.",
+                "Select Assemble packet. Review the verified page count and the compression result, if requested, then download the PDF.",
+            ],
+            example: "Add a PDF with at least three pages and a JPEG receipt. Add pages 3 and 1 from the PDF, add the receipt, then add page 3 again. The packet should contain four pages in that order.",
+            verification: [
+                "Open the downloaded PDF and count the pages, including repeats.",
+                "Compare each page with the corresponding original. Check the page order, orientation and legibility, especially around repeated pages and images.",
+            ],
+            limitation: [
+                "The inputs can total up to 25 MiB and the packet can contain up to 100 pages. The workflow accepts unencrypted PDFs and JPEG or PNG images.",
+                "The packet contains static pages. Signatures, bookmarks, form fields, metadata and accessibility tags may be lost. Compression may leave the size unchanged.",
+            ],
+        },
         reviewedOn: "2026-10-27",
     },
     {
@@ -69,7 +94,7 @@ const TASK_GUIDE: TaskGuide[] = [
         expectedOutcome: "A downloaded image that you checked against all three limits, or a clear statement of which limit it still misses and what to try next.",
         step: [
             { heading: "Write down the rule and measure the original", explanation: "Note the required format, the largest allowed width and height, and the byte limit. Look at the properties of your file to learn its current format, pixel size and byte size so you know which limit actually needs work." },
-            { heading: "Change the format only if it is wrong", explanation: "If the file is not a JPEG, convert it. JPEG cannot store transparency, so transparent areas are filled with white. Skip this step when the file is already a JPEG, and download the result if you used it.", toolId: "image-converter" },
+            { heading: "Change the format only if it is wrong", explanation: "For a supported animation, open Animation and export the displayed frame you want as a PNG first. To extract a page from an existing TIFF, open Multipage images and choose Inspect / extract TIFF. Choose PNG, JPEG or WebP for the extracted page. JPEG fills transparent areas with the chosen background. If an upload accepts GIF and you have a supported H.264 MP4, choose MP4 clip to GIF in Animation. Set the clip and sampling rate, then prepare and export it. Download the result before moving on.", toolId: "image-converter" },
             { heading: "Resize to fit inside the pixel limits", explanation: "Skip resizing if the source already fits. Otherwise open Advanced resize, choose Fit and enter both maximum dimensions. This keeps the aspect ratio and fits the whole image into the box. Check the output dimensions before downloading.", toolId: "image-resizer" },
             { heading: "Try the upload byte limit as a target", explanation: "Select the JPEG, open Target size and choose JPEG as the output format. Enter the upload limit in Maximum output bytes. If the reported candidate size is above the limit, try a smaller frame or a lower minimum quality.", toolId: "image-compressor" },
             { heading: "Check the final file against the rule", explanation: "Open the final file's properties, read its format, pixel size and byte count, and compare each with the written rule. If one limit is missed, go back one step with a smaller width or a lower quality instead of changing the rule." },
@@ -87,6 +112,22 @@ const TASK_GUIDE: TaskGuide[] = [
             "Each image is handled one at a time, up to 25 MiB and 30 megapixels. Metadata is not guaranteed to be preserved.",
         ],
         relatedToolId: ["image-converter", "image-resizer", "image-compressor", "exif-viewer-remover", "background-remover"],
+        workflow: {
+            step: [
+                "Choose one JPEG, PNG or WebP image and set the output format, maximum width and height, and maximum file size in whole bytes. Use the limits supplied by your upload destination.",
+                "Select Process image. If resizing is needed, the workflow fits the whole image inside both dimensions, preserves its aspect ratio and keeps the original size or scales down.",
+                "Compare the source and prepared image, review the checks and download the verified file. If the byte cap cannot be met, try smaller maximum dimensions when the destination allows it.",
+            ],
+            example: "For a sample upload rule, choose JPEG with maximum dimensions of 800 × 600 pixels and a maximum file size of 100,000 bytes. Use these values to try the workflow, then check the actual requirements of the site where you will upload.",
+            verification: [
+                "Open the downloaded file in an image viewer or inspector. Read the detected format from the file properties and confirm it matches the requested format.",
+                "Check both pixel dimensions and the exact byte count against your limits. Look at the image at the size it will be displayed.",
+            ],
+            limitation: [
+                "JPEG fills transparent areas with white. Choose PNG or WebP when you need transparency and the destination accepts that format.",
+                "Re-encoding can lower image quality, and a small byte cap may be unreachable. The workflow accepts one image up to 25 MiB and 30 megapixels.",
+            ],
+        },
         reviewedOn: "2026-10-27",
     },
     {
@@ -114,6 +155,22 @@ const TASK_GUIDE: TaskGuide[] = [
             "This guide assembles image pages without text recognition. HEIC batch conversion accepts up to 20 sources and 25 MiB together. The PDF assembly step separately accepts up to 20 JPEG or PNG files totaling 25 MiB.",
         ],
         relatedToolId: ["heic-converter", "images-to-pdf"],
+        workflow: {
+            step: [
+                "Add HEIC or HEIF photos and use the move controls to put them in PDF page order.",
+                "Choose JPEG or PNG for the images inside the PDF. Use the quality control for JPEG, or choose PNG for lossless image encoding.",
+                "Select Create PDF. Check the verified page count and download the PDF.",
+            ],
+            example: "Add two HEIC photos of a receipt and its cover sheet. Move the cover sheet first, select JPEG at 85% quality and create the PDF. The cover sheet should be page 1 and the receipt should be page 2.",
+            verification: [
+                "Open the downloaded PDF and confirm there is one page per photo in the order you set.",
+                "Compare the visible content and orientation of each page with the original photos. Check that small details are legible.",
+            ],
+            limitation: [
+                "Use up to 20 photos, totaling at most 25 MiB. Each decoded photo can contain up to 30 megapixels. A photo in an unreadable or unsupported HEIC or HEIF variant can stop the run.",
+                "The PDF contains image pages. JPEG encoding can reduce visible quality and the original photo metadata and auxiliary images may be lost.",
+            ],
+        },
         reviewedOn: "2026-10-27",
     },
     {
@@ -142,6 +199,24 @@ const TASK_GUIDE: TaskGuide[] = [
             "The slide size used here is only an example for checking; your presentation program decides how an image is placed.",
         ],
         relatedToolId: ["pdf-to-image", "image-resizer"],
+        workflow: {
+            step: [
+                "Choose a PDF and add the pages in the order you want the images. Use each page once, and use the move controls to adjust the order.",
+                "Choose PNG or JPEG and select 72, 150 or 300 DPI. For JPEG, choose a quality. If needed, enter a maximum size in bytes per image.",
+                "Select Export slide images. Review the previews and checks. Download each image separately or select Prepare ZIP, then Download ZIP after verification.",
+            ],
+            example: "From a PDF with at least three distinguishable pages, add 3,1 and export as PNG at 150 DPI. The first image should show page 3 and the second should show page 1.",
+            verification: [
+                "Open the images and compare them with the selected PDF pages in order. Check the visible orientation and text at the size it will have on the slide.",
+                "Read the format, dimensions in pixels and exact byte count from the downloaded files. Compare each with the selected settings and any byte cap.",
+                "If you download the ZIP, open or extract it and confirm it contains one image per selected page. Use the workflow's output list for slide order, since some archive viewers sort by filename.",
+            ],
+            limitation: [
+                "Use one unencrypted PDF of up to 10 MiB and 100 pages. Select up to 20 pages. Each image can have up to 4,096 pixels per side and 16 megapixels.",
+                "The byte cap is checked after rendering. If an image exceeds the cap, try a lower DPI, a lower JPEG quality or a higher cap and rerun.",
+                "ZIP packages the verified image bytes, with a limit of 20 images and 25 MiB for both the combined image payload and the archive. Individual downloads remain available when the ZIP exceeds its limit.",
+            ],
+        },
         reviewedOn: "2026-10-27",
     },
 ];

@@ -4,9 +4,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { inspectWorkflowSource, runWorkflow } from "./runner.client";
 import { WorkflowClient } from "./WorkflowClient";
+import { prepareSlideArchive, type SlideArchiveResult } from "./slideArchive.client";
 import type { WorkflowRequest, WorkflowRunOption, WorkflowRunResult, WorkflowSlug } from "./type";
 
 vi.mock("./runner.client", () => ({ inspectWorkflowSource: vi.fn(), runWorkflow: vi.fn() }));
+vi.mock("./slideArchive.client", async importOriginal => ({
+    ...await importOriginal<typeof import("./slideArchive.client")>(),
+    prepareSlideArchive: vi.fn(),
+}));
 
 let host: HTMLDivElement;
 let root: Root;
@@ -194,7 +199,7 @@ describe("HEIC photos to PDF client", () => {
         expect(link.getAttribute("download")).toBe("heic-photos.pdf");
         expect(host.querySelectorAll("[data-workflow-download]")).toHaveLength(1);
         expect(host.querySelector("[data-workflow-output]")?.textContent).toContain("heic-photos.pdf: 2 pages, 5 bytes");
-        expect(statusText()).toBe("Done. The file passed 1 check.");
+        expect(statusText()).toBe("Verified. The file passed 1 check.");
         expect(buttons().filter(button => button.textContent === "Create PDF")).toHaveLength(1);
     });
 
@@ -425,6 +430,93 @@ describe("PDF pages for slides client", () => {
         checks: pages.map((page, index) => ({ name: `Slide ${index + 1}: page, format and size`, expected: `page ${page}`, observed: `page ${page}`, passed: true })),
     });
 
+    const archiveLink = () => host.querySelector<HTMLAnchorElement>('a[download="pdf-pages-for-slides.zip"]');
+    const archiveResult = (): SlideArchiveResult => ({
+        status: "ready",
+        blob: new Blob(["verified"], { type: "application/zip" }),
+    });
+
+    async function runSlideFixture(outcome: WorkflowRunResult = slideResult([3, 1])) {
+        vi.mocked(runWorkflow).mockResolvedValue(outcome);
+        await render("pdf-pages-for-slides");
+        await pickFiles("slides-file", [pdf()]);
+        await typeInto("slides-add-pages", "3,1");
+        await click(buttonNamed("Add page"));
+        await click(processButton("Export slide images"));
+    }
+
+    it("blocks overlapping packaging, cancels, and retries after failure without rerunning slides", async () => {
+        const first = defer<SlideArchiveResult>();
+        vi.mocked(prepareSlideArchive).mockReturnValueOnce(first.promise)
+            .mockRejectedValueOnce(new Error("packaging failed")).mockResolvedValueOnce(archiveResult());
+        await runSlideFixture();
+        const prepare = buttonNamed("Prepare ZIP")!;
+        await act(async () => {
+            prepare.click();
+            prepare.click();
+        });
+        expect(prepareSlideArchive).toHaveBeenCalledTimes(1);
+        expect(archiveLink()).toBeNull();
+        const [output, signal] = vi.mocked(prepareSlideArchive).mock.calls[0];
+        expect(output.map(image => image.name)).toEqual(["deck-page-003.png", "deck-page-001.png"]);
+
+        await click(buttonNamed("Cancel ZIP"));
+        expect(signal.aborted).toBe(true);
+        await act(async () => first.resolve(archiveResult()));
+        expect(archiveLink()).toBeNull();
+        expect(host.textContent).toContain("ZIP preparation cancelled");
+        await click(buttonNamed("Retry ZIP"));
+        expect(host.querySelector('[role="alert"]')?.textContent).toContain("The ZIP could not be prepared and verified");
+        expect(host.querySelectorAll("[data-workflow-download]")).toHaveLength(2);
+
+        await click(buttonNamed("Retry ZIP"));
+        expect(archiveLink()?.getAttribute("href")).toBe("blob:multi-3");
+        expect(runWorkflow).toHaveBeenCalledTimes(1);
+        await choose("slides-dpi", "72");
+        expect(archiveLink()).toBeNull();
+        expect(revokeObjectURL).toHaveBeenCalledWith("blob:multi-3");
+    });
+
+    it("withholds ZIP for an over-limit result and retains the individual links", async () => {
+        const result = slideResult([3, 1]);
+        if (!result.ok) throw new Error("Expected verified slides");
+        Object.defineProperty(result.outputs[0].blob, "size", { value: 25 * 1024 * 1024 });
+        await runSlideFixture(result);
+        expect(buttonNamed("Prepare ZIP")).toBeUndefined();
+        expect(host.textContent).toContain("ZIP supports up to 25 MiB of slide images.");
+        expect(host.querySelectorAll("[data-workflow-download]")).toHaveLength(2);
+        expect(prepareSlideArchive).not.toHaveBeenCalled();
+    });
+
+    it("discards late ZIPs on supersession and unmount and revokes current ZIP URLs on unmount", async () => {
+        const stale = defer<SlideArchiveResult>();
+        const unmounted = defer<SlideArchiveResult>();
+        vi.mocked(prepareSlideArchive).mockReturnValueOnce(stale.promise).mockResolvedValueOnce(archiveResult())
+            .mockReturnValueOnce(unmounted.promise);
+        await runSlideFixture();
+        await click(buttonNamed("Prepare ZIP"));
+        const staleSignal = vi.mocked(prepareSlideArchive).mock.calls[0][1];
+        await click(processButton("Export slide images"));
+        expect(staleSignal.aborted).toBe(true);
+        await act(async () => stale.resolve(archiveResult()));
+        expect(archiveLink()).toBeNull();
+        expect(createObjectURL).toHaveBeenCalledTimes(4);
+
+        await click(buttonNamed("Prepare ZIP"));
+        expect(archiveLink()?.getAttribute("href")).toBe("blob:multi-5");
+        await render("heic-photos-to-pdf");
+        expect(revokeObjectURL).toHaveBeenCalledWith("blob:multi-5");
+
+        await runSlideFixture();
+        await click(buttonNamed("Prepare ZIP"));
+        const unmountedSignal = vi.mocked(prepareSlideArchive).mock.calls[2][1];
+        await render("assemble-pdf-packet");
+        expect(unmountedSignal.aborted).toBe(true);
+        await act(async () => unmounted.resolve(archiveResult()));
+        expect(archiveLink()).toBeNull();
+        expect(createObjectURL).toHaveBeenCalledTimes(7);
+    });
+
     it("starts with Process disabled and a reason, with every field labelled and no JPEG quality for PNG", async () => {
         await render("pdf-pages-for-slides");
         expect(runWorkflow).not.toHaveBeenCalled();
@@ -545,7 +637,7 @@ describe("PDF pages for slides client", () => {
         expect(links.map(link => link.getAttribute("download"))).toEqual(["deck-page-003.png", "deck-page-001.png"]);
         expect(links.map(link => link.getAttribute("href"))).toEqual(["blob:multi-1", "blob:multi-2"]);
         expect(outputs[0].textContent).toContain("page 3, 612 x 792 px, 3 bytes");
-        expect(statusText()).toBe("Done. All 2 files passed 2 checks.");
+        expect(statusText()).toBe("Verified. All 2 files passed 2 checks.");
         await click(buttonNamed("Reset"));
         expect(revokeObjectURL).toHaveBeenCalledWith("blob:multi-1");
         expect(revokeObjectURL).toHaveBeenCalledWith("blob:multi-2");
