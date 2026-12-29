@@ -282,6 +282,10 @@ describe("release transition with the admitted codec materials", () => {
         };
         await expect(assertCandidateBuildAdmitted(root, await pack("v0.11.1"), decision))
             .rejects.toThrow("correspondence identifies a different release");
-        await expect(assertCandidateBuildAdmitted(root, await pack(target), decision)).resolves.toBe(target);
+        const build = await pack(target);
+        await expect(assertCandidateBuildAdmitted(root, build, decision)).resolves.toBe(target);
+        await write("public/licenses/heic-to-1.5.2-rebuild.2/build-authorization-v0.12.0.json", JSON.stringify({ build, rights }));
+        await expect(assertPublicDistributionAdmitted(root)).resolves.toBe(target);
+        await expect(assertCandidateOutputAdmitted(root)).rejects.toThrow("missing explicit owner authorization for the v0.12.0");
     }, 60_000);
 });

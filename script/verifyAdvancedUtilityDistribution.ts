@@ -48,6 +48,11 @@ interface CandidateReleaseEvidence {
     publication: CandidateDecision;
 }
 
+interface AnimationBuildEvidence {
+    build: BuildAuthorization;
+    rights: CandidateDecision["rights"];
+}
+
 interface CandidateDecision {
     ownerAuthorization: {
         project: string;
@@ -229,7 +234,18 @@ export async function assertCandidateBuildAdmitted(
 ): Promise<CandidateRelease> {
     const root = await realpath(projectRoot);
     const release = await resolveDistributionRelease(root);
-    const evidence = releaseEvidence[release];
+    let evidence = releaseEvidence[release];
+    if (release === animationCandidateRelease && buildAuthorization === undefined) {
+        const filename = "public/licenses/heic-to-1.5.2-rebuild.2/build-authorization-v0.12.0.json";
+        const body = await readFile(path.join(root, filename), "utf8").catch((error: NodeJS.ErrnoException) => {
+            if (error.code === "ENOENT") return null;
+            throw error;
+        });
+        if (body !== null) {
+            const { build, rights }: AnimationBuildEvidence = JSON.parse(body);
+            evidence = { build, publication: { ownerAuthorization: null, rights } };
+        }
+    }
     const authorization = buildAuthorization === undefined ? evidence?.build : buildAuthorization;
     if (authorization?.project !== "iworkhere.space" || authorization.release !== release ||
         !authorization.owner.trim() || !authorization.scope.trim()) {
