@@ -192,6 +192,18 @@ async function checkFocus(appearance: string, viewport: string, check: string, l
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const resultLink = (page: Page) => page.locator("main .ds-results li a");
 const statusText = (page: Page) => page.locator('main [role="status"]').first();
+
+const resizeImageResult = ["/tool/image-resizer", "/tool/image-converter"];
+
+async function expectResizeImageResults(page: Page) {
+    const links = resultLink(page);
+    await expect(page.locator(".ds-results")).toHaveCount(1);
+    await expect(links).toHaveCount(resizeImageResult.length);
+    for (const [index, href] of resizeImageResult.entries()) {
+        await expect(links.nth(index)).toHaveAttribute("href", href);
+    }
+    await expect(statusText(page)).toHaveText("2 tools found");
+}
 const search = (page: Page) => page.getByLabel("Search", { exact: true });
 
 async function shot(page: Page, state: string, appearance: string, viewport: string): Promise<void> {
@@ -218,13 +230,10 @@ test.describe("natural-language search behaviour", () => {
     test("Home: a query swaps the category entries and catalog for ONE filtered list, and clearing restores them", async ({ page }) => {
         await page.goto("/");
         await search(page).fill("resize image");
-        await expect(page.locator(".ds-results")).toHaveCount(1);
-        await expect(resultLink(page)).toHaveCount(1);
-        await expect(resultLink(page).first()).toHaveAttribute("href", "/tool/image-resizer");
+        await expectResizeImageResults(page);
         await expect(page.locator("[data-home-board]")).toHaveCount(0);
         await expect(page.locator("#home-categories-title")).toHaveCount(0);
-        await expect(page.locator('main a[href^="/tool/"]')).toHaveCount(1);
-        await expect(statusText(page)).toHaveText("1 tool found");
+        await expect(page.locator('main a[href^="/tool/"]')).toHaveCount(resizeImageResult.length);
         await expect(resultLink(page).first()).toContainText("Image Tools");
         await search(page).fill("");
         await expect(page.locator(".ds-results")).toHaveCount(0);
@@ -452,7 +461,7 @@ test.describe("thirteen appearances: contrast, boundaries, focus and screenshots
                 await checkText(page, appearance.id, viewport.id, "category overview", "#discover-category-title, #discover-category-title ~ ul h3", 2);
 
                 await search(page).fill("resize image");
-                await expect(statusText(page)).toHaveText("1 tool found");
+                await expectResizeImageResults(page);
                 await shot(page, "discover-multi", appearance.id, viewport.id);
                 await checkText(page, appearance.id, viewport.id, "multi-term result", ".ds-results li a div", 3);
                 await search(page).focus();
@@ -469,7 +478,7 @@ test.describe("thirteen appearances: contrast, boundaries, focus and screenshots
                 if (withShots) {
                     await page.goto("/");
                     await search(page).fill("resize image");
-                    await expect(statusText(page)).toHaveText("1 tool found");
+                    await expectResizeImageResults(page);
                     await shot(page, "home-search", appearance.id, viewport.id);
                     await checkText(page, appearance.id, viewport.id, "home result", ".ds-results li a div", 3);
                 }

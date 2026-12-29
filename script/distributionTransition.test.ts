@@ -19,6 +19,15 @@ describe("release transition with the admitted codec materials", () => {
     const archiveHeader = "PRODUCTION-APPLICATION.txt";
     const historical = "0.11.0";
     const successor = "0.11.1";
+    const successorArchive = applicationArchiveForRelease("v0.11.1");
+    const inventoryPath = ".next/candidate-distribution.json";
+    const imageChunk = ".next/static/chunks/image.js";
+    const admittedChunk = "// heic-to:1.5.2-rebuild.2:top-level-item\n";
+    const disposition = { disposition: "satisfied", evidence: "SYNTHETIC TEST EVIDENCE ONLY" };
+    const rights = { aomNecessaryClaims: disposition, aomDefensiveTermination: disposition,
+        hevcApplicabilityAndCoverage: disposition, productionCorrespondenceAndDelivery: disposition };
+    const approval = { project: "iworkhere.space", release: "v0.11.1", owner: "Synthetic test owner",
+        scope: "Synthetic test scope only", rightsSha256: sha256(JSON.stringify(rights)) };
     const projectRoot = process.cwd();
     let root: string;
     let historicalRoot: string;
@@ -39,6 +48,19 @@ describe("release transition with the admitted codec materials", () => {
         if (dependency === "avif") lock.packages["node_modules/@jsquash/avif"].integrity = "changed";
         await write("package.json", JSON.stringify(app));
         await write("package-lock.json", JSON.stringify(lock));
+    };
+
+    const packSuccessorCorrespondence = async (version: string) => {
+        await write(archiveHeader, `iworkhere.space v${version} production application correspondence\nSynthetic fixture only.\n`);
+        execFileSync("tar", ["-czf", successorArchive, archiveHeader, "package.json", "package-lock.json",
+            ...applicationIntegrationSource], { cwd: root, windowsHide: true });
+    };
+
+    const authorizeSuccessorBuild = async () => {
+        const digests = await Promise.all(buildFingerprintInput("v0.11.1").map(
+            async filename => sha256(await readFile(path.join(root, filename))),
+        ));
+        return { ...approval, correspondenceSha256: digests.at(-1), materialsSha256: sha256(JSON.stringify(digests)) };
     };
 
     beforeAll(async () => {
@@ -62,7 +84,7 @@ describe("release transition with the admitted codec materials", () => {
         await write(".next/BUILD_ID", "synthetic-build-id\n");
         await write(".next/standalone/.next/BUILD_ID", "synthetic-build-id\n");
         await write(".next/standalone/server.js", "// synthetic output\n");
-        await write(".next/static/chunks/image.js", "// heic-to:1.5.2-rebuild.2:top-level-item\n");
+        await write(imageChunk, admittedChunk);
         await write(".next/static/media/avif_enc.fixture.wasm", await readFile(avifWasm));
     }, 60_000);
 
@@ -121,36 +143,18 @@ describe("release transition with the admitted codec materials", () => {
 
     it("requires successor-specific rights, correspondence and exact publisher-authorized output", async () => {
         await release(successor);
-        const disposition = { disposition: "satisfied", evidence: "SYNTHETIC TEST EVIDENCE ONLY" };
-        const rights = { aomNecessaryClaims: disposition, aomDefensiveTermination: disposition,
-            hevcApplicabilityAndCoverage: disposition, productionCorrespondenceAndDelivery: disposition };
-        const rightsSha256 = sha256(JSON.stringify(rights));
-        const approval = { project: "iworkhere.space", release: "v0.11.1", owner: "Synthetic test owner",
-            scope: "Synthetic test scope only", rightsSha256 };
-        const successorArchive = applicationArchiveForRelease("v0.11.1");
-        const pack = async (version: string) => {
-            await write(archiveHeader, `iworkhere.space v${version} production application correspondence\nSynthetic fixture only.\n`);
-            execFileSync("tar", ["-czf", successorArchive, archiveHeader, "package.json", "package-lock.json",
-                ...applicationIntegrationSource], { cwd: root, windowsHide: true });
-        };
-        const authorizeBuild = async () => ({
-            ...approval, correspondenceSha256: sha256(await readFile(path.join(root, successorArchive))),
-            materialsSha256: sha256(JSON.stringify(await Promise.all(buildFingerprintInput("v0.11.1").map(
-                async filename => sha256(await readFile(path.join(root, filename))),
-            )))),
-        });
-        await pack(historical);
-        await expect(assertCandidateBuildAdmitted(root, await authorizeBuild(), { rights, ownerAuthorization: null }))
+        await packSuccessorCorrespondence(historical);
+        const wrongCorrespondence = await readFile(path.join(root, successorArchive));
+        await expect(assertCandidateBuildAdmitted(root, await authorizeSuccessorBuild(), { rights, ownerAuthorization: null }))
             .rejects.toThrow("correspondence identifies a different release");
         await release(successor, historical);
-        await pack(successor);
+        await packSuccessorCorrespondence(successor);
         await release(successor);
-        await expect(assertCandidateBuildAdmitted(root, await authorizeBuild(), { rights, ownerAuthorization: null }))
+        await expect(assertCandidateBuildAdmitted(root, await authorizeSuccessorBuild(), { rights, ownerAuthorization: null }))
             .rejects.toThrow("correspondence differs at package-lock.json");
-        await pack(successor);
-        const build = await authorizeBuild();
+        await packSuccessorCorrespondence(successor);
+        const build = await authorizeSuccessorBuild();
         const inventory = await candidateInventoryBytes(root);
-        const inventoryPath = ".next/candidate-distribution.json";
         await write(inventoryPath, inventory);
         const ownerAuthorization = { ...approval, inventorySha256: sha256(inventory) };
         const decision = { ownerAuthorization, rights };
@@ -163,7 +167,20 @@ describe("release transition with the admitted codec materials", () => {
             ...decision, rights: { ...rights, productionCorrespondenceAndDelivery: null },
         })).rejects.toThrow("missing rights disposition");
         await expect(assertCandidateOutputAdmitted(root, decision, inventoryPath, build)).resolves.toBeUndefined();
+        await write(imageChunk, "// changed output\n" + admittedChunk);
+        try {
+            await expect(assertCandidateOutputAdmitted(root, decision, inventoryPath, build)).rejects.toThrow("artifacts do not match");
+        } finally {
+            await write(imageChunk, admittedChunk);
+        }
+        await write(successorArchive, wrongCorrespondence);
+        await expect(assertCandidateOutputAdmitted(root, decision, inventoryPath, build)).rejects.toThrow("correspondence does not match");
+    }, 60_000);
 
+    it("requires a separately authorized Vercel inventory with the exact static and traced runtime files", async () => {
+        await release(successor);
+        await packSuccessorCorrespondence(successor);
+        const build = await authorizeSuccessorBuild();
         const bundle = ".vercel/output";
         const handler = `${bundle}/functions/index.func`;
         const dependency = "node_modules/example/runtime.js";
@@ -173,7 +190,9 @@ describe("release transition with the admitted codec materials", () => {
         await write(`${entry}.nft.json`, JSON.stringify({ files: [`../../../${dependency}`] }));
         await write(`.next/standalone/${entry}`, "// route output");
         await write(`.next/standalone/${dependency}`, "// runtime dependency");
-        await write(inventoryPath, await candidateInventoryBytes(root));
+        const inventory = await candidateInventoryBytes(root);
+        await write(inventoryPath, inventory);
+        const decision = { rights, ownerAuthorization: { ...approval, inventorySha256: sha256(inventory) } };
         await cp(path.join(root, "public"), path.join(root, bundle, "static"), { recursive: true });
         await cp(path.join(root, ".next/static"), path.join(root, bundle, "static/_next/static"), { recursive: true });
         await write(`${bundle}/config.json`, JSON.stringify({ version: 3, routes: [{ src: "/", dest: "/index" }] }));
@@ -199,15 +218,10 @@ describe("release transition with the admitted codec materials", () => {
         await write(`${bundle}/static/_next/static/chunks/image.js`, "// changed browser worker");
         await expect(assertCandidateOutputAdmitted(root, vercelDecision, vercelInventoryFile, build))
             .rejects.toThrow("static file differs");
-        await write(inventoryPath, inventory);
         await rm(path.join(root, ".next/standalone/.next/app-path-routes-manifest.json"));
         await rm(path.join(root, ".next/standalone/.next/server/app-paths-manifest.json"));
         await rm(path.join(root, ".next/standalone", entry));
         await rm(path.join(root, ".next/standalone", dependency));
-        await write(".next/static/chunks/image.js", "// changed output; heic-to:1.5.2-rebuild.2:top-level-item\n");
-        await expect(assertCandidateOutputAdmitted(root, decision, inventoryPath, build)).rejects.toThrow("artifacts do not match");
-        await pack(historical);
-        await expect(assertCandidateOutputAdmitted(root, decision, inventoryPath, build)).rejects.toThrow("correspondence does not match");
     }, 60_000);
 
     it("binds the animation release to its own pins, source materials, correspondence and authorization", async () => {

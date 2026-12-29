@@ -41,6 +41,9 @@ jobs:
       - name: Build
         run: npm run build:private-candidate -- .
 
+      - name: Prepare pinned native media oracle
+        run: npx --no-install tsx test/e2e/support/nativeMediaOracle.ts --prepare
+
       - name: E2E
         run: npm run test:e2e
 

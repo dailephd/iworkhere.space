@@ -1,6 +1,7 @@
 import { videoFixture, videoFixtureColor } from "../../src/module/tool/image/imageMp4.testFixture";
 import { tiffFixture } from "../../src/module/tool/image/imageTiff.testFixture";
 import { TOOL_SLUG } from "../acceptance/inventory";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, stat } from "node:fs/promises";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import path from "node:path";
@@ -953,11 +954,125 @@ async function gifEditorViewport(page: Page, mobile: boolean, theme: "light" | "
     }, { theme, palette });
 }
 
+interface AnimationWorkerPacket {
+    type: string;
+    id?: number;
+    sourceId?: string;
+    revision?: number;
+    sessionId?: string;
+    operation?: string;
+    format?: string;
+    purpose?: string;
+    width?: number;
+    height?: number;
+    frames?: number;
+    bytes?: number;
+    ordinal?: number;
+}
+
+interface AnimationWorkerObservation {
+    url: string;
+    request: AnimationWorkerPacket[];
+    response: AnimationWorkerPacket[];
+    terminated: boolean;
+}
+
+async function observeAnimationWorker(page: Page) {
+    const nativeWorker = new Map<string, number>();
+    page.on("worker", worker => nativeWorker.set(worker.url(), (nativeWorker.get(worker.url()) ?? 0) + 1));
+    await page.addInitScript(() => {
+        const observations: AnimationWorkerObservation[] = [];
+        Object.defineProperty(window, "__animationWorkerWitness", { value: observations });
+        type Message = Omit<AnimationWorkerPacket, "bytes"> & {
+            bytes?: ArrayBuffer;
+            file?: Blob;
+            sequence?: { frames: unknown[] };
+            inventory?: { width: number; height: number; format: string; frames: unknown[] };
+            rgba?: ArrayBuffer;
+        };
+        function summarize(data: Message): AnimationWorkerPacket {
+            return {
+                type: data.type, id: data.id, sourceId: data.sourceId, revision: data.revision, sessionId: data.sessionId,
+                operation: data.operation, format: data.format ?? data.inventory?.format, purpose: data.purpose,
+                width: data.width ?? data.inventory?.width, height: data.height ?? data.inventory?.height,
+                frames: data.inventory?.frames.length ?? data.sequence?.frames.length,
+                bytes: data.file?.size ?? (data.bytes instanceof ArrayBuffer ? data.bytes.byteLength : data.rgba?.byteLength),
+                ordinal: data.ordinal,
+            };
+        }
+        window.Worker = new Proxy(window.Worker, {
+            construct(target, args, newTarget) {
+                const worker: Worker = Reflect.construct(target, args, newTarget);
+                const seen: AnimationWorkerObservation = {
+                    url: new URL(String(args[0]), location.href).href, request: [], response: [], terminated: false,
+                };
+                observations.push(seen);
+                const post = worker.postMessage.bind(worker);
+                const terminate = worker.terminate.bind(worker);
+                worker.postMessage = (data, options) => {
+                    if (typeof data?.type === "string") seen.request.push(summarize(data));
+                    post(data, Array.isArray(options) ? { transfer: options } : options);
+                };
+                worker.addEventListener("message", event => {
+                    if (event.isTrusted && typeof event.data?.type === "string") seen.response.push(summarize(event.data));
+                });
+                worker.terminate = () => { seen.terminated = true; terminate(); };
+                return worker;
+            },
+        });
+    });
+    return {
+        nativeWorker,
+        read: () => page.evaluate(() => (window as unknown as {
+            __animationWorkerWitness: AnimationWorkerObservation[];
+        }).__animationWorkerWitness),
+    };
+}
+
+function expectWorkerReply(seen: AnimationWorkerObservation, ...responses: Partial<AnimationWorkerPacket>[]) {
+    const { id, sourceId, revision, sessionId, operation } = seen.request[0];
+    expect(sourceId).toBeTruthy();
+    expect(seen.response).toHaveLength(responses.length);
+    for (const [index, response] of responses.entries()) {
+        expect(seen.response[index]).toMatchObject({ id, sourceId, revision, sessionId, operation, ...response });
+    }
+}
+
+async function expectAnimationWorkerDelivery(page: Page, nativeWorker: Map<string, number>, observed: AnimationWorkerObservation[]) {
+    const origin = new URL(page.url()).origin;
+    const assets = new Map<string, string>();
+    for (const seen of observed) {
+        expect(nativeWorker.get(seen.url) ?? 0).toBeGreaterThanOrEqual(observed.filter(item => item.url === seen.url).length);
+        const entry = new URL(seen.url);
+        expect(entry.origin).toBe(origin);
+        const params = new URLSearchParams(entry.hash.slice(1)).get("params");
+        const dependency: unknown = params === null ? [] : JSON.parse(params)[0];
+        expect(Array.isArray(dependency)).toBe(true);
+        if (!Array.isArray(dependency)) throw new Error("Invalid worker dependency list");
+        if (params !== null) expect(dependency.length).toBeGreaterThan(0);
+        for (const file of [entry.pathname + entry.search, ...dependency]) {
+            expect(typeof file).toBe("string");
+            const asset = new URL(file, origin);
+            expect(asset.origin).toBe(origin);
+            expect(asset.pathname).toMatch(/^\/_next\/static\//);
+            if (assets.has(asset.href)) continue;
+            const response = await page.request.get(asset.href, { maxRedirects: 0 });
+            expect(response.status(), asset.pathname).toBe(200);
+            expect(response.headers()["content-type"], asset.pathname).toMatch(/javascript/i);
+            const bytes = await response.body();
+            expect(bytes.length, asset.pathname).toBeGreaterThan(0);
+            assets.set(asset.href, createHash("sha256").update(bytes).digest("hex"));
+        }
+    }
+    await test.info().attach("operation-worker-evidence", {
+        contentType: "application/json", body: JSON.stringify({ observed, assets: Object.fromEntries(assets) }),
+    });
+}
+
 for (const theme of ["light", "dark"] as const) {
     test("I08d creates an animated GIF from ordered still images" + ` (${theme})`, async ({ page }, info) => {
         await gifEditorViewport(page, info.project.name.includes("mobile"), theme);
-        const workerUrls: string[] = [];
-        page.on("worker", worker => workerUrls.push(worker.url()));
+        const witness = await observeAnimationWorker(page);
         const input = await newGifInput(page, "animated");
         await input.setInputFiles([gifStill("red.png", gifRed), gifStill("green.png", gifGreen), gifStill("blue.png", gifBlue)]);
         await expect(page.getByRole("region", { name: "Frame timeline" }).locator("img")).toHaveCount(3);
@@ -1002,7 +1117,18 @@ for (const theme of ["light", "dark"] as const) {
         await page.getByRole("button", { name: "Export animated GIF" }).click();
         const result = await exportedGif(page, "animated", [10, 43], 1, [gifGreen, gifRed]);
         expect([result.data.width, result.data.height]).toEqual([8, 8]);
-        expect(workerUrls.filter(url => url.includes("imageGif"))).toHaveLength(2);
+        const observed = (await witness.read()).filter(({ request: [start] }) =>
+            start?.type === "verify" && start.operation === "verify" || start?.type === "start" && start.frames !== undefined);
+        expect(observed).toHaveLength(2);
+        const [encoder, verifier] = observed;
+        expect(encoder.request[0]).toMatchObject({ type: "start", frames: 2 });
+        expect(encoder.request.map(request => request.type)).toEqual(["start", "frame", "frame"]);
+        expectWorkerReply(encoder, { type: "ready" }, { type: "accepted", ordinal: 0 },
+            { type: "encoded", ordinal: 1, bytes: result.bytes.length });
+        expect(verifier.request).toEqual([expect.objectContaining({ type: "verify", operation: "verify", bytes: result.bytes.length })]);
+        expectWorkerReply(verifier, { type: "verified" });
+        expect(observed.every(worker => worker.terminated)).toBe(true);
+        await expectAnimationWorkerDelivery(page, witness.nativeWorker, observed);
         await expect(page.getByRole("img", { name: "Verified GIF output" })).toHaveCount(0);
         await page.getByRole("button", { name: "Preview exported GIF" }).click();
         await expect(page.getByRole("img", { name: "Verified GIF output" })).toBeVisible();
@@ -1048,6 +1174,7 @@ test("I08d creates and downloads a one-frame static GIF", async ({ page }, info)
 
 test("I08d edits an existing GIF and preserves original pixels, delays and loop information", async ({ page }, info) => {
     await gifEditorViewport(page, info.project.name.includes("mobile"), "dark", "oxblood");
+    const witness = await observeAnimationWorker(page);
     await newGifInput(page, "animated");
     await page.getByLabel("Animation to edit (GIF, APNG or WebP)").setInputFiles({ name: "source.gif", mimeType: "image/gif", buffer: gifWitness });
     await expect(page.getByLabel("Total plays")).toHaveValue("3");
@@ -1073,12 +1200,18 @@ test("I08d edits an existing GIF and preserves original pixels, delays and loop 
     await expect(page.getByRole("list", { name: "Source inventory" }).getByText(/source.gif/)).toBeVisible();
     await page.getByLabel("Loop playback").selectOption("single");
     await expect(page.getByRole("region", { name: "Frame timeline" }).locator("img")).toHaveCount(4);
-    const playbackWorker: string[] = [];
-    page.on("worker", worker => playbackWorker.push(worker.url()));
+    const priorWorkers = (await witness.read()).length;
     await page.getByRole("button", { name: "Play", exact: true }).click();
     await expect(page.getByText("Playback complete · 1 play")).toBeVisible();
     await expect(page.getByRole("img", { name: "Output frame 4" })).toBeVisible();
-    expect(playbackWorker.filter(url => url.includes("imageGif"))).toHaveLength(1);
+    const playbackWorker = async () => (await witness.read()).slice(priorWorkers).filter(({ request: [start] }) =>
+        start?.type === "start" && start.operation === "sequence" && start.bytes === gifWitness.length);
+    await expect.poll(async () => (await playbackWorker()).map(worker => worker.terminated)).toEqual([true]);
+    const [playback] = await playbackWorker();
+    expect(playback.request.map(request => request.type)).toEqual(["start", "next", "next", "next"]);
+    expectWorkerReply(playback, ...[0, 1, 2, 3].map(ordinal =>
+        ({ type: "frame", ordinal, width: 3, height: 1, bytes: 12 })));
+    await expectAnimationWorkerDelivery(page, witness.nativeWorker, [playback]);
 });
 
 test("I08d rejects mismatched, animated and excessive sources and accepts JPEG and still WebP", async ({ page }) => {
@@ -1969,9 +2102,8 @@ for (const format of ["apng", "webp"] as const) {
 for (const format of ["apng", "webp"] as const) {
     test(`B4 T63 ${format} preserves original frame numbering and ordered PNG ZIP pixels`, async ({ page }) => {
         const api: string[] = [];
-        const workers: string[] = [];
+        const witness = await observeAnimationWorker(page);
         page.on("request", request => { if (new URL(request.url()).pathname.startsWith("/api/")) api.push(request.postData() ?? request.url()); });
-        page.on("worker", worker => workers.push(worker.url()));
         const input = await animationInput(page);
         const { buffer, mimeType, pixels } = interchangeSources[format];
         const name = "private-animation-b4." + format;
@@ -1994,7 +2126,17 @@ for (const format of ["apng", "webp"] as const) {
         for (const [index, { member }] of members.entries()) {
             expect((await readAnimationPixels(page, member, "image/png", 1, false))[0].pixels).toEqual(pixels[index]);
         }
-        expect(workers.some(url => new URL(url).origin === new URL(page.url()).origin && url.includes("imageAnimationDecode"))).toBe(true);
+        const observed = (await witness.read()).filter(({ request: [open] }) =>
+            open?.type === "open" && open.purpose === "admit" && open.format === format);
+        expect(observed).toHaveLength(1);
+        const [admission] = observed;
+        expect(admission.request.map(request => request.type)).toEqual(["open", "close"]);
+        expect(admission.request[0]).toMatchObject({ bytes: buffer.length });
+        expect(admission.request[1]).toMatchObject({
+            sourceId: admission.request[0].sourceId, sessionId: admission.request[0].sessionId,
+        });
+        expectWorkerReply(admission, { type: "ready", format, frames: pixels.length });
+        await expectAnimationWorkerDelivery(page, witness.nativeWorker, observed);
         expect(api.join(" ")).not.toContain(name);
         expect(page.url()).not.toContain(name);
         expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(name);
@@ -2828,6 +2970,47 @@ async function videoClipInput(page: Page) {
     return page.getByLabel("MP4 video");
 }
 
+test("B7 reports unavailable native AVC without preparing, downloading or requesting a fallback", async ({ page }, info) => {
+    const errors: string[] = [];
+    const requested: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("request", request => requested.push(request.url()));
+    const input = await videoClipInput(page);
+    await page.evaluate(() => {
+        const post = Worker.prototype.postMessage;
+        Worker.prototype.postMessage = function (packet, options) {
+            const send = () => post.call(this, packet, Array.isArray(options) ? { transfer: options } : options);
+            if (packet?.type === "inspect" && packet.file?.type === "video/mp4" && packet.sessionId) {
+                Worker.prototype.postMessage = post;
+                document.addEventListener("release-avc-inspection", send, { once: true });
+                document.documentElement.dataset.avcInspectionHeld = "true";
+            } else send();
+        };
+    });
+    const pending = page.waitForEvent("worker");
+    await input.setInputFiles({ name: "avc-capability.mp4", mimeType: "video/mp4", buffer: videoFixture("cfr") });
+    const worker = await pending;
+    await expect(page.locator("html")).toHaveAttribute("data-avc-inspection-held", "true");
+    const simulated = await worker.evaluate(() => {
+        if (typeof VideoDecoder !== "function") return false;
+        VideoDecoder.isConfigSupported = async config => ({ supported: false, config });
+        return true;
+    });
+    const closed = new Promise<void>(resolve => worker.once("close", () => resolve()));
+    await page.evaluate(() => document.dispatchEvent(new Event("release-avc-inspection")));
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("needs native H.264 decoding in a WebCodecs worker");
+    await closed;
+    await expect(page.getByRole("button", { name: "Prepare clip" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Download GIF" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
+    expect(errors).toEqual([]);
+    expect(requested.filter(url => !url.startsWith("blob:")).every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
+    await info.attach("AVC unsupported capability", { contentType: "application/json", body: JSON.stringify({
+        browser: await page.evaluate(() => navigator.userAgent), platform: process.platform, arch: process.arch,
+        worker: worker.url(), state: simulated ? "forced-negative-native-config-probe" : "native-api-absent",
+    }) });
+});
+
 const b7ClipCase = [
     { id: "cfr", start: "0.15", end: "0.47", pictures: [1, 2, 2, 3, 3, 4, 4], delays: [5, 5, 5, 5, 5, 5, 2], theme: "light", palette: "original" },
     { id: "vfr", start: "0.15", end: "0.38", pictures: [1, 1, 1, 3, 3], delays: [5, 5, 5, 5, 3], theme: "dark", palette: "original" },
@@ -2904,6 +3087,12 @@ for (const fixture of b7ClipCase) {
             }
             expect(mismatched, "composited pixel mismatches for GIF frame " + ordinal).toBe(0);
         }
+        await info.attach("AVC positive native output", { contentType: "application/json", body: JSON.stringify({
+            browser: await page.evaluate(() => navigator.userAgent), platform: process.platform, arch: process.arch,
+            fixture: fixture.id, start: fixture.start, end: fixture.end, fps: 20,
+            state: "native-decode-and-output-verified", sha256: createHash("sha256").update(bytes).digest("hex"),
+            width: facts.width, height: facts.height, loop: facts.loop, delays: facts.frames.map(frame => frame.delay),
+        }) });
         const verified = page.getByRole("img", { name: "Verified GIF output" });
         await expect(verified).toBeVisible();
         await expect(timeline.locator("img")).toHaveCount(fixture.pictures.length);

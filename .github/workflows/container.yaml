@@ -36,6 +36,9 @@ jobs:
         if: github.event_name != 'push' || github.ref != 'refs/heads/master'
         run: npm run build:private-candidate -- .
 
+      - name: Prepare pinned native media oracle
+        run: npx --no-install tsx test/e2e/support/nativeMediaOracle.ts --prepare
+
       - name: Container validation
         # GitHub-hosted runners have Docker Hub public-image pull exemptions.
         # The ECR Public mirror is a fallback for registry 429 only; both

@@ -50,6 +50,10 @@ async function decode(session: Mp4Identity, video: Awaited<ReturnType<typeof ins
     const selected = new Set(plan.frames.map(frame => frame.sample));
     const range = samples.slice(plan.decodeStart, plan.decodeEnd);
     const timestamp = new Map(range.map(sample => [sample.timestamp, sample]));
+    // Chromium's software AVC decoder can expose buffer padding beyond the SPS height:
+    // 32-row alignment plus two chroma overread rows. The visible raster must still
+    // match the admitted picture exactly, and decode budgets use the admitted SPS area.
+    const maxDecoderHeight = Math.ceil(codedHeight / 32) * 32 + 2;
     const canvas = new OffscreenCanvas(width, height);
     const context = canvas.getContext("2d", { alpha: false, colorSpace: "srgb", willReadFrequently: true });
     if (!context) throw new Mp4Failure("runtime-unavailable");
@@ -81,11 +85,12 @@ async function decode(session: Mp4Identity, video: Awaited<ReturnType<typeof ins
         output(frame) {
             const sample = timestamp.get(frame.timestamp);
             const color = frame.colorSpace;
+            const visible = frame.visibleRect;
             const valid = sample && sample.index < submitted && frame.timestamp > lastTimestamp &&
                 frame.displayWidth === width && frame.displayHeight === height &&
                 frame.codedWidth >= width && frame.codedWidth <= codedWidth &&
-                frame.codedHeight >= height && frame.codedHeight <= codedHeight &&
-                frame.visibleRect?.x === 0 && frame.visibleRect?.y === 0 &&
+                frame.codedHeight >= height && frame.codedHeight <= maxDecoderHeight &&
+                visible?.x === 0 && visible.y === 0 && visible.width === width && visible.height === height &&
                 color.primaries === "bt709" && color.transfer === "bt709" && color.matrix === "bt709" && color.fullRange === false;
             decoded++;
             if (!valid || decoded > range.length || decoded > mp4Limit.decoded ||
