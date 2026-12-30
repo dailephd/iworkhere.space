@@ -3,9 +3,9 @@
 Browser tools for files, images, text, calculations and conversions.
 See [Getting Started](#getting-started) to run the application locally.
 
-The published application baseline is **v0.11.1 — Application Integrity Maintenance**, released on 2026-12-27. It updates catalog discovery, image guidance, application regression coverage and release-source integrity. See [project status](docs/project-status.md#v0111-application-integrity-maintenance).
+The application source is **v0.12.0 — Animation and Multipage Images**. See [project status](docs/project-status.md#v0120-animation-and-multipage-images).
 
-The unreleased [v0.12.0 — Animation and Multipage Images](docs/ROADMAP.md#version-0120--animation-and-multipage-images) implementation extends Image Converter with GIF editing and extraction, qualified APNG and animated WebP interchange, TIFF page operations and MP4 clip-to-GIF. See the [Image Converter format limits](docs/modules/ImageConverter.md).
+[v0.12.0 — Animation and Multipage Images](docs/ROADMAP.md#version-0120--animation-and-multipage-images) extends Image Converter with GIF editing and extraction, qualified APNG and animated WebP interchange, TIFF page operations and MP4 clip-to-GIF. See the [Image Converter format limits](docs/modules/ImageConverter.md).
 
 The same update adds worked examples and output checks to all four workflows.
 PDF pages for slides can save verified PNG or JPEG images together in a ZIP. The

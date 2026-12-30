@@ -6,7 +6,7 @@
 
 ## Workflow and Guide instructions in v0.12.0
 
-The unreleased application serves four operational workflows under
+The application serves four operational workflows under
 `/workflows/<slug>`. Each gives steps, a worked example, an independent
 output check and limits alongside its browser-local controls. PDF pages for
 slides checks the selected PNG or JPEG files before offering individual

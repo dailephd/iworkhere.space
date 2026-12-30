@@ -249,9 +249,8 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The published baseline is v0.11.1 Application Integrity Maintenance, released
-on 2026-12-27. The [unreleased Image Converter changes](modules/ImageConverter.md)
-cover v0.12.0 Animation and Multipage Images. The [Workflow and Guide
+The application source is v0.12.0 Animation and Multipage Images. The
+[Image Converter documentation](modules/ImageConverter.md) covers its formats and limits. The [Workflow and Guide
 instructions](modules/TaskGuide.md#workflow-and-guide-instructions-in-v0120)
 describe the four operational workflows, PDF pages for slides ZIP limits and
 operation-specific finder navigation.

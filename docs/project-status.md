@@ -1,8 +1,18 @@
 # PROJECT STATUS
 
+## v0.12.0 Animation and Multipage Images
+
+The root application package is v0.12.0. Dashboard and Reporting are at v0.1.0.
+
+Image Converter supports Animation, Multipage images and qualified AVC MP4
+clip-to-GIF. This version improves the four operational workflows, adds verified
+ZIP export to PDF pages for slides, and adds operation-specific discovery and
+shared practical instructions to the Guide. The catalog has 45 tools. See the
+[Image Converter contract](modules/ImageConverter.md) and [workflow guidance](modules/TaskGuide.md).
+
 ## v0.11.1 application integrity maintenance
 
-**Published on 2026-12-27 at 17:29:03 UTC.** The v0.11.1 tag points to
+**Published on 2026-12-27 at 17:29:03 UTC.** The annotated v0.11.1 tag (`311d44b9e8589b6a0756a6b9c625f99b7422e128`) points to
 `fa309622f202ec37522366b11403c40263eb63d4`, the merge of [PR #102](https://github.com/dailephd/iworkhere.space/pull/102).
 See the [GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.1).
 
@@ -12,16 +22,9 @@ failed on master. On 2026-12-27, Vercel reported READY deployments
 `dpl_h8ZHmi3GJpNiRUSJGauTasK9EjC9` for Public, `dpl_GbXRq8HZNPJCcg6XBMzX54Ay9S4e`
 for Dashboard and `dpl_D1zZEsngQwhGVxYrd73stvB9iPyx` for Reporting. Those
 deployments reference release head `ebc39a41c895cc92f8d68ac8c72467d55280da26`,
-which has the same Git tree as the merge commit.
+which has the same Git tree (`0a75a4f14f68f8e273f85bc88acf1db0fc0e69e5`) as the merge commit.
 
-The maintenance scope covers catalog icons, capability search, guidance and application validation, alongside checkout byte preservation and release-source validation. The root application package is v0.11.1. Dashboard and Reporting remain at v0.1.0.
-
-The unreleased v0.12.0 implementation extends Image Converter with Animation,
-Multipage images and qualified AVC MP4 clip-to-GIF. It improves the four
-operational workflows, adds verified ZIP export to PDF pages for slides, and
-adds operation-specific discovery and shared practical instructions to the
-Guide. The catalog remains at 45 tools. See the [Image Converter contract](modules/ImageConverter.md)
-and [workflow guidance](modules/TaskGuide.md).
+The maintenance scope covers catalog icons, capability search, guidance and application validation, alongside checkout byte preservation and release-source validation. The root application package for that release was v0.11.1.
 
 > Commit hashes recorded before 2026-12-13 belong to the history that existed then.
 > See [the history rewrite record](reports/HISTORY_REWRITE_2026-12-13.md).

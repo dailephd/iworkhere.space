@@ -8,7 +8,7 @@ Published on 2026-12-27. This maintenance update reconciles existing capabilitie
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The published baseline is v0.11.1 — Application Integrity Maintenance.
+The application source is v0.12.0 — Animation and Multipage Images.
 The application contains 45 tools, eight categories, 13 converters, four
 operational workflows and 64 canonical sitemap URLs. The [existing-tool
 upgrade program](#existing-tool-upgrade-program) continues in v0.12.0–v0.19.0.
@@ -931,7 +931,7 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: v0.11.0 published on 2026-12-25 and v0.11.1 on 2026-12-27. The v0.12.0 implementation is unreleased.**
+**Status: v0.11.0 published on 2026-12-25 and v0.11.1 on 2026-12-27. The application source implements v0.12.0.**
 The December 17 demand-led research supersedes the narrower future program introduced in
 [PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
 its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
@@ -1117,7 +1117,7 @@ No universal RAW/PSD claim or automatic cross-origin resource fetching is includ
 
 ## Version 0.12.0 — Animation and Multipage Images
 
-**Status: unreleased Image Converter continuation.**
+**Status: implemented Image Converter continuation.**
 
 ### Selected scope
 
@@ -1813,7 +1813,7 @@ v0.11.0 Image Conversion and Photo Preparation (released 2026-12-25)
         ↓
 v0.11.1 Application Integrity Maintenance (released 2026-12-27)
         ↓
-v0.12.0 Animation and Multipage Images (unreleased)
+v0.12.0 Animation and Multipage Images
         ↓
 v0.13.0 Documents, Scans and OCR (planned)
         ↓
@@ -1922,7 +1922,7 @@ Where a version has unresolved planning decisions, resolve them before its imple
 ## Next planning action
 
 v0.11.0 Image Conversion and Photo Preparation was published on 2026-12-25.
-The v0.12.0 Animation and Multipage Images implementation is unreleased.
+The application implements v0.12.0 Animation and Multipage Images.
 Its selected scope is GIF/frame sequences, qualified animated WebP/APNG,
 selected MP4 clip-to-GIF qualification, and TIFF page conversion and multipage
 output. The existing catalog and all later version assignments remain in scope.

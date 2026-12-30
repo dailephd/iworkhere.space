@@ -487,7 +487,7 @@ display-ready props and imports no module-domain behavior (see
 `modules/ImageSourcePanel.md`). All keep operation encoders, React state,
 controls/results, object URL ownership and execution telemetry local.
 
-The unreleased v0.12.0 Image Converter coordinates Basic, Extended, Animation
+The v0.12.0 Image Converter coordinates Basic, Extended, Animation
 and Multipage images within the existing tool route. The two new workspaces own
 their settings, revisions, cancellation and preview URLs. The coordinator waits
 for retired work before the next workspace starts processing. Format-specific

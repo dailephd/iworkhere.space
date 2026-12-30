@@ -4,8 +4,7 @@ Extended formats belong to the [v0.11.0 release](../project-status.md#v0110-imag
 
 Catalog search and public guidance distinguish common still-image conversion from SVG tracing and rasterization, ICO creation and frame extraction, BMP conversion, and qualified AVIF conversion. The tool registry owns the operation names and availability conditions. The guide companion explains the source-dependent choices.
 
-Animation and Multipage images are part of the unreleased v0.12.0 implementation.
-The published application baseline is v0.11.1.
+Animation and Multipage images are available in v0.12.0.
 
 ## Animation
 

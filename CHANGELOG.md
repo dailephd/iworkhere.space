@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.12.0 — Animation and Multipage Images — Unreleased
+## v0.12.0 — Animation and Multipage Images
 
 - Inspect GIFs with disposal-aware previews and download selected frames as PNG or an ordered ZIP. Create static GIFs and edit animated GIFs with frame ordering, delays, loops, geometry and palette controls.
 - Extract frames from qualified APNG and animated WebP sources and convert among GIF, APNG and animated WebP with timing-loss feedback.
