@@ -4,6 +4,13 @@
 
 Native tests compare the live catalog with independent acceptance inventories and check operation metadata, search, icons, guidance and Guide reachability. The CI contract ties browser journeys to existing ordinary-lane specifications. Each public operation requires an existing browser case that exercises it. Add operation coverage when adding a public capability. Browser reports provide the execution evidence for these cases.
 
+`sitewide-guide.spec.ts`, `task-guides.spec.ts` and
+`sitewide-workflow.spec.ts` exercise finder routes, destination controls and
+browser-local file operations. The PDF pages for slides ZIP test compares
+members with the individually downloaded PNG or JPEG files. Run production
+robots and final script delivery assertions against the compiled application.
+Wrapped Guide choices check the label position against the control's content edge.
+
 ## v0.11.0 integrated acceptance
 
 At the historical private-candidate checkpoint, the sealed standalone candidate passed 73 targeted browser checks and 193 focused unit tests. Earlier evidence covered unchanged behavior. The checkpoint required a later 12 MP editable process working-set measurement; backing-buffer and undo accounting do not establish working set. This checkpoint alone does not establish the measurement outcome. The v0.11.0 release was published on 2026-12-25; see [project status](project-status.md#v0110-image-conversion-and-photo-preparation) for exact-commit hosted validation and deployment records.
@@ -291,6 +298,30 @@ runtime smokes. The M2 rules below still apply, with these additions:
   PDF.js and text workers run their existing journeys.
 - **Before M2-R1.** On the M2 configuration, 14 of these tests fail (lane
   `v061-M2-R1-baseline`).
+
+## Image Converter animation and multipage regression
+
+`test/e2e/image-converter.spec.ts` covers Basic conversion, Extended formats,
+Animation and Multipage images through the existing provider-isolated fixture.
+Its downloads are checked with independent frame, pixel, timing, page or
+archive readers as appropriate. The image unit suites cover admitted containers,
+limits, timing, sample layout and worker-message contracts. The Image Resizer
+browser suite protects shared geometry and source behavior. Default-state
+Observer captures document rendered structure. Interactive Playwright assertions
+exercise themes, downloads and cancellation.
+
+For local browser tests against a running development server, set
+`E2E_BASE_URL` to its loopback origin and set a unique `E2E_RUN_ID` before
+running the Converter and Resizer specs. The provider-isolation fixture still
+applies. Production CSP, emitted assets and offline operation use separate
+production-runtime checks.
+
+`VITEST_RUN_ID` selects the public app's report directory under `test-report/`.
+Vitest generates an ID when the variable is unset. The QPDF warning case records
+its evidence in the same campaign under `qpdf/warning-evidence.json`.
+`IWORKHERE_TEST_SCRATCH_ROOT` optionally directs temporary module copies to
+a directory inside `.my-dev-kit-workflow/tmp/`. The default QPDF module copy
+lives under `.my-dev-kit-workflow/tmp/test-runs/<run-id>/qpdf/`.
 
 ## v0.6.1 M2 response security headers (DEF-02)
 

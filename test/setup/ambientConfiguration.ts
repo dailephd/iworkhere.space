@@ -14,6 +14,7 @@ export const AMBIENT_PREFIX: readonly string[] = [
 export const AMBIENT_NAME: readonly string[] = ["CRON_SECRET", "NEXT_RUNTIME"];
 
 export function isAmbientConfiguration(name: string): boolean {
+    if (name === "IWORKHERE_TEST_SCRATCH_ROOT") return false;
     return AMBIENT_NAME.includes(name) || AMBIENT_PREFIX.some(prefix => name.startsWith(prefix));
 }
 

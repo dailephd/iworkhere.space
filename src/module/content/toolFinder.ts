@@ -1,7 +1,7 @@
 import type { ToolId } from "@/module/tool/type";
 import type { WorkflowSlug } from "@/module/workflow/type";
 
-/* Authored decision graph for the Guide finder. It stores only references (ToolId, WorkflowSlug), questions, choice labels and rationales.
+/* Authored decision graph for the Guide finder. It stores registry references, questions, choices and practical guidance.
    Names, canonical paths and availability are resolved from the tool and workflow registries by the caller. */
 
 export type GuideTarget =
@@ -14,9 +14,26 @@ export interface GuideChoice {
     nextNodeId: string;
 }
 
+export const GUIDE_TOPIC = {
+    formats: "Image formats and conversion",
+    animation: "Animation and frame operations",
+    multipage: "Multipage TIFF images",
+    media: "MP4 audio or GIF output",
+} as const;
+
+export interface GuidePracticalGuidance {
+    topic: keyof typeof GUIDE_TOPIC;
+    title: string;
+    mode?: string;
+    step: readonly string[];
+    example: string;
+    check: string;
+    limit: string;
+}
+
 export type GuideNode =
     | { id: string; kind: "question"; prompt: string; choice: readonly GuideChoice[] }
-    | { id: string; kind: "recommendation"; target: GuideTarget; rationale: string };
+    | { id: string; kind: "recommendation"; target: GuideTarget; rationale: string; guidance?: GuidePracticalGuidance };
 
 export const GUIDE_ROOT_NODE_ID = "start" as const;
 
@@ -28,8 +45,9 @@ function question(id: string, prompt: string, choiceList: readonly GuideChoice[]
     return { id, kind: "question", prompt, choice: choiceList };
 }
 
-function toolRecommendation(toolId: ToolId, rationale: string): GuideNode {
-    return { id: `recommend-tool-${toolId}`, kind: "recommendation", target: { kind: "tool", toolId }, rationale };
+function toolRecommendation(toolId: ToolId, rationale: string, guidance?: GuidePracticalGuidance, operation?: string): GuideNode {
+    const id = operation ? `recommend-tool-${toolId}-${operation}` : `recommend-tool-${toolId}`;
+    return { id, kind: "recommendation", target: { kind: "tool", toolId }, rationale, guidance };
 }
 
 function workflowRecommendation(workflowSlug: WorkflowSlug, rationale: string): GuideNode {
@@ -42,6 +60,10 @@ function freezeNode(node: GuideNode): GuideNode {
         Object.freeze(node.choice);
     } else {
         Object.freeze(node.target);
+        if (node.guidance) {
+            Object.freeze(node.guidance.step);
+            Object.freeze(node.guidance);
+        }
     }
     return Object.freeze(node);
 }
@@ -52,13 +74,13 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
         choice("pdf", "PDF", "pdf-task"),
         choice("text", "Text", "text-task"),
         choice("converter", "Converters", "converter-task"),
-        choice("media", "Media", "recommend-tool-mp4-to-mp3"),
+        choice("media", "Media", "media-task"),
         choice("developer", "Developer", "developer-task"),
         choice("math", "Math", "math-task"),
         choice("time", "Time", "time-task"),
     ]),
     question("image-task", "What do you want to do with an image?", [
-        choice("change-format", "Change format, trace an SVG or make an icon", "recommend-tool-image-converter"),
+        choice("change-format", "Convert images, work with animations or TIFF pages, or make a GIF from MP4", "image-conversion-task"),
         choice("change-dimensions", "Resize, crop, pad or make size variants", "recommend-tool-image-resizer"),
         choice("reduce-bytes", "Reduce file size, try a byte target or compress a batch", "recommend-tool-image-compressor"),
         choice("convert-heic", "Convert HEIC or HEIF photos", "recommend-tool-heic-converter"),
@@ -67,6 +89,21 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
         choice("jpeg-metadata", "Inspect or remove JPEG metadata", "recommend-tool-exif-viewer-remover"),
         choice("recognize-text", "Extract printed English text", "recommend-tool-image-to-text"),
         choice("remove-background", "Remove backgrounds or refine a cutout", "recommend-tool-background-remover"),
+    ]),
+    question("image-conversion-task", "Which image conversion or operation do you need?", [
+        choice("convert-still-image", "Convert between ordinary JPG, PNG and WebP still images", "recommend-tool-image-converter"),
+        choice("convert-extended-format", "Use extended formats, rasterize SVG, trace an image or make an icon", "recommend-tool-image-converter-extended-formats"),
+        choice("extract-animation-frames", "Inspect an animation or extract its frames", "recommend-tool-image-converter-extract-animation-frames"),
+        choice("create-animation", "Create an animation from ordered still images", "recommend-tool-image-converter-create-animation"),
+        choice("convert-animation", "Convert among GIF, APNG and animated WebP", "recommend-tool-image-converter-convert-animation"),
+        choice("edit-animation", "Edit animation timing, loops, geometry or quality", "recommend-tool-image-converter-edit-animation"),
+        choice("mp4-to-gif", "Create an animated GIF from an MP4 clip", "recommend-tool-image-converter-mp4-to-gif"),
+        choice("extract-tiff-pages", "Inspect or extract pages from a TIFF", "recommend-tool-image-converter-extract-tiff-pages"),
+        choice("create-tiff", "Create a TIFF from ordered still images", "recommend-tool-image-converter-create-tiff"),
+    ]),
+    question("media-task", "What output do you want from your MP4?", [
+        choice("mp4-to-mp3", "Extract MP3 audio from MP4", "recommend-tool-mp4-to-mp3"),
+        choice("mp4-to-gif", "Create an animated GIF from an MP4 clip", "recommend-tool-image-converter-mp4-to-gif"),
     ]),
     question("pdf-task", "What do you want to do with a PDF?", [
         choice("join-whole-pdfs", "Join entire PDF documents", "recommend-tool-merge-pdf"),
@@ -119,14 +156,101 @@ const guide_node_list: readonly GuideNode[] = Object.freeze([
         choice("arithmetic", "Evaluate an arithmetic expression", "recommend-tool-calculator"),
         choice("percentage", "Calculate percentages", "recommend-tool-percentage-calculator"),
     ]),
-    toolRecommendation("image-converter", "Converts between JPEG, PNG and WebP and offers source-dependent SVG, ICO, BMP and AVIF conversions."),
+    toolRecommendation("image-converter", "Converts one still image to another common format at the same dimensions.", {
+        topic: "formats",
+        title: "Convert ordinary still images",
+        mode: "Basic conversion",
+        step: ["Open the converter in its default Basic conversion mode and choose a still JPEG, PNG or WebP.", "Choose a different Output format, adjust Quality if available, then convert and download."],
+        example: "Choose a JPEG and convert it to PNG.",
+        check: "Compare the preview with the original and confirm the output format and dimensions.",
+        limit: "Up to 25 MiB and 30 megapixels. JPEG fills transparency with white. Source metadata may be lost.",
+    }),
+    toolRecommendation("image-converter", "Offers supported still-image conversions, static SVG rasterization, tracing and PNG-backed icon creation.", {
+        topic: "formats",
+        title: "Work with SVG, ICO and other extended formats",
+        mode: "Extended formats",
+        step: ["Select Extended formats and choose a source. For an ICO source, select the frame to convert.", "Choose an available Output format. Set raster dimensions for SVG, choose icon sizes for ICO, or choose SVG to trace a supported PNG or JPEG. Select Convert image."],
+        example: "Open a static SVG made of simple shapes and export a 256 × 256 PNG.",
+        check: "Check the converted preview, dimensions and format before downloading. Compare traced edges and colors with the source.",
+        limit: "SVG support is limited to static markup without fonts, external assets or filters. Tracing approximates shapes and accepts up to 262,144 pixels. ICO input requires supported PNG frames. AVIF choices depend on browser support.",
+    }, "extended-formats"),
+    toolRecommendation("image-converter", "Shows composited animation frames and exports them as still PNGs.", {
+        topic: "animation",
+        title: "Inspect and extract animation frames",
+        mode: "Animation",
+        step: ["Select Animation, then Inspect / extract animation. Choose a supported GIF, APNG or animated WebP.", "Set Displayed frame and Export selection. Export one PNG or choose an inclusive range and export a PNG ZIP."],
+        example: "Display frame 2 of a short GIF and export it as a PNG.",
+        check: "Match the downloaded PNG to the displayed frame. For a range, check the first and last PNGs and the number of files.",
+        limit: "Exported PNGs are still images. A separate APNG poster is outside the frame list. APNG and animated WebP require a compatible browser image decoder. Source size, canvas and frame limits apply.",
+    }, "extract-animation-frames"),
+    toolRecommendation("image-converter", "Combines supported still images into an animation with an editable timeline.", {
+        topic: "animation",
+        title: "Create an animation from still images",
+        mode: "Animation",
+        step: ["Select Animation, then Create or edit animation. Add files through Ordered still images.", "Check the Frame timeline and move frames into order. Set delays, choose an output format and export. Set a common output size for mixed dimensions."],
+        example: "Add two same-size PNGs, give each a 500 ms delay and export an animated GIF.",
+        check: "Play the exported preview and confirm the frame order, duration and dimensions before downloading.",
+        limit: "Use 2–20 still JPEG, PNG or WebP files totaling up to 25 MiB. GIF can reduce colors and transparency. Playback controls only affect the preview.",
+    }, "create-animation"),
+    toolRecommendation("image-converter", "Re-encodes the displayed frames of supported animations as GIF, APNG or animated WebP.", {
+        topic: "animation",
+        title: "Convert between animated formats",
+        mode: "Animation",
+        step: ["Select Animation, then Create or edit animation. Load the source through Animation to edit (GIF, APNG or WebP).", "Set Animation output format. Review and confirm timing changes if prompted, then export."],
+        example: "Load a short supported GIF and export APNG.",
+        check: "Compare frame count, order, loop behavior and duration with the original. Check the download in the intended viewer.",
+        limit: "GIF rounds delays to hundredths of a second and uses palette colors and binary transparency. APNG retains normalized RGBA, while browser WebP encoding can change colors even at high quality. Output is capped at 25 MiB.",
+    }, "convert-animation"),
+    toolRecommendation("image-converter", "Edits the exported animation’s frame timing, loop, framing and encoding settings.", {
+        topic: "animation",
+        title: "Edit animation timing, loops or appearance",
+        mode: "Animation",
+        step: ["Select Animation, then Create or edit animation. Load an Animation to edit and select the frame to change.", "Edit its delay, set Loop playback and adjust Geometry if needed. GIF offers palette settings and WebP offers Quality. Export the result."],
+        example: "Give the first frame a 500 ms delay and set Loop playback to Play once before exporting.",
+        check: "Check the exported delay, loop, dimensions and preview. Very short encoded delays can play differently in different viewers.",
+        limit: "Geometry resamples or reframes pixels. Palette reduction and lossy encoding can change the image. Play and Pause control the preview only.",
+    }, "edit-animation"),
+    toolRecommendation("image-converter", "Samples the picture from a supported MP4 clip and exports it as an animated GIF.", {
+        topic: "media",
+        title: "Create an animated GIF from MP4",
+        mode: "Animation",
+        step: ["Select Animation, then MP4 clip to GIF, and choose the MP4 video.", "Set Clip start, Clip end and the sampling rate. Select Prepare clip, review the frames, then select Export GIF."],
+        example: "From a compatible clip, sample 0.00–2.00 seconds at 5 fps for 10 frames.",
+        check: "Review the sample order, duration and size in the exported preview, then play the downloaded GIF. GIF output is silent.",
+        limit: "Requires browser worker WebCodecs with H.264 decoding and a supported unencrypted, nonfragmented MP4 with one progressive square-pixel SDR H.264 video track. Up to 25 MiB and 120 seconds for the source, 30 seconds and 2–120 frames per clip, with additional pixel and decoding limits.",
+    }, "mp4-to-gif"),
+    toolRecommendation("image-converter", "Previews pages of a supported TIFF and exports selected pages as separate still images.", {
+        topic: "multipage",
+        title: "Inspect and extract TIFF pages",
+        mode: "Multipage images",
+        step: ["Select Multipage images, then Inspect / extract TIFF. Choose a TIFF and preview its numbered pages.", "Include the pages you need, set their export order with Move up or Move down, choose Output format, and select Extract selected pages."],
+        example: "Select page 3 of a scan and extract it as PNG.",
+        check: "Confirm the download shows the intended page, orientation and dimensions. The filename uses the original page number.",
+        limit: "Up to 25 MiB and 20 pages. Supported classic TIFFs use 8-bit grayscale or RGB strips, with supported straight alpha and uncompressed, PackBits, LZW or Deflate data. BigTIFF, tiled and RAW layouts are outside this subset.",
+    }, "extract-tiff-pages"),
+    toolRecommendation("image-converter", "Writes one TIFF containing the still image pages you arrange, with each page keeping its normalized dimensions.", {
+        topic: "multipage",
+        title: "Create a single-page or multipage TIFF",
+        mode: "Multipage images",
+        step: ["Select Multipage images, then Create single-page TIFF for one still image or Create multipage TIFF for 2–20.", "Use Add images to load still JPEG, PNG or WebP files. Arrange the pages, choose Uncompressed or Deflate (lossless), and select Create TIFF."],
+        example: "Add two PNGs, move the cover to the first position, and create an Uncompressed TIFF.",
+        check: "Check the verified page previews, order and dimensions, then download the TIFF.",
+        limit: "Inputs combined and output are each capped at 25 MiB, with additional page and pixel limits. Deflate requires browser compression support. Lossless compression preserves normalized pixels, and source metadata is omitted.",
+    }, "create-tiff"),
     toolRecommendation("image-resizer", "Resizes, crops or pads an image and can export several sizes from the same source."),
     toolRecommendation("image-compressor", "Adjusts quality, tries a byte target, compares formats or compresses a batch without guaranteeing a specific file size."),
     toolRecommendation("heic-converter", "Converts supported HEIC or HEIF photos to JPEG or PNG and offers WebP in batch mode."),
     toolRecommendation("exif-viewer-remover", "Shows supported JPEG metadata and creates a copy with removable metadata stripped."),
     toolRecommendation("image-to-text", "Recognizes printed English text in JPEG, PNG and WebP images."),
     toolRecommendation("background-remover", "Creates transparent PNGs with options to refine a mask or frame a batch of cutouts."),
-    toolRecommendation("mp4-to-mp3", "Extracts the first AAC audio track of a supported MP4 as MP3."),
+    toolRecommendation("mp4-to-mp3", "Extracts the first AAC audio track of a supported MP4 as MP3.", {
+        topic: "media",
+        title: "Extract MP3 audio from MP4",
+        step: ["Use Choose MP4 file to open a local MP4 with an AAC audio track.", "Select Convert, then Download MP3 when it is ready."],
+        example: "Extract a short spoken recording from an MP4 with one AAC audio track.",
+        check: "Play the downloaded MP3 and verify it contains the intended audio from beginning to end.",
+        limit: "Up to 25 MiB and 20 minutes of audio. The first audio stream must be AAC and decodable by your browser. The MP3 contains audio only.",
+    }),
     toolRecommendation("currency-converter", "Estimates conversions using available ECB reference rates for information only."),
     workflowRecommendation("prepare-image-for-upload", "Checks the format, the maximum dimensions and the byte cap you set, and reports honestly which requirement is still unmet."),
     workflowRecommendation("heic-photos-to-pdf", "Processes your selected HEIC photos in the order you choose and builds them into one PDF."),

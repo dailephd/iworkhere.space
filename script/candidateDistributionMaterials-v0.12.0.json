@@ -1,0 +1,182 @@
+[
+    {
+        "path": "node_modules/gifenc/dist/gifenc.esm.js",
+        "bytes": 9098,
+        "sha256": "217761244379253ba5815510d3048a4fb1f4c4dbe9fb51a5cfbfe26f34eec093"
+    },
+    {
+        "path": "node_modules/gifenc/dist/gifenc.esm.js.map",
+        "bytes": 45589,
+        "sha256": "e38adbb2f7c90725fe9a61bb7ebcaa6917ef1107e6d6bf3df0566ce27743882a"
+    },
+    {
+        "path": "node_modules/gifenc/dist/gifenc.js",
+        "bytes": 22617,
+        "sha256": "ab1ff6a05a05ddb85f642ae4c3f96d9e69e56fcfc472982172b088344e0fdb59"
+    },
+    {
+        "path": "node_modules/gifenc/dist/gifenc.js.map",
+        "bytes": 47882,
+        "sha256": "8f68cd681ccc35468de940fe892079b1f064480f5166fba13140d7225f98e650"
+    },
+    {
+        "path": "node_modules/gifenc/package.json",
+        "bytes": 1435,
+        "sha256": "4f2e8d4abc4e3f421211778eb43f915da3a8330cbe607dba8b7004357e08bfc9"
+    },
+    {
+        "path": "node_modules/gifenc/src/color.js",
+        "bytes": 1467,
+        "sha256": "41a914e3a2502ea3529414a730d6f9776f9e7f60aa2fba7c0459ccdaa8e5732c"
+    },
+    {
+        "path": "node_modules/gifenc/src/constants.js",
+        "bytes": 782,
+        "sha256": "ebbc17a4b34af7f141285bca39ad533fab33ca40a54f1ed024435421c58a2103"
+    },
+    {
+        "path": "node_modules/gifenc/src/index.js",
+        "bytes": 7049,
+        "sha256": "cabba5e290b21e40611f1cb972c1e6fee912139b727a254aacb05605cbd61c5c"
+    },
+    {
+        "path": "node_modules/gifenc/src/lzwEncode.js",
+        "bytes": 5971,
+        "sha256": "f25e485eda237d20c7780f1cd456c4b346b6dbff8e3f5215fb4ee5b32793b33a"
+    },
+    {
+        "path": "node_modules/gifenc/src/palettize.js",
+        "bytes": 5612,
+        "sha256": "70f8e191d8f6f6e51bc6fc853a51f1b008c0a2fe144c4a3390b6342aaa9857bb"
+    },
+    {
+        "path": "node_modules/gifenc/src/pnnquant2.js",
+        "bytes": 7761,
+        "sha256": "267a6034fee19ccf783a6ca6dc32bdb2ffea637e633abb6fd9929f8692ec932a"
+    },
+    {
+        "path": "node_modules/gifenc/src/rgb-packing.js",
+        "bytes": 783,
+        "sha256": "ff33b1c5fee53b07089109b12d828e2c039b38ad50976665b25637ea906d2f53"
+    },
+    {
+        "path": "node_modules/gifenc/src/stream.js",
+        "bytes": 1907,
+        "sha256": "31f4a64498ff8bcd5d69c04f8c0dc7e07f235e4708bd52472981266201f83f41"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.all.cjs",
+        "bytes": 104483,
+        "sha256": "868f32e1bba13bc67a55eccb803ad94d2fcd6007200f4e05fd785301a9bc0a55"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.all.cjs.map",
+        "bytes": 192663,
+        "sha256": "756391ac1829c86f644152efc5da77daf235a98d9eee35ee39d9f6cd2453aa28"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.all.mjs",
+        "bytes": 102351,
+        "sha256": "9aecb7d7d6f0b089614469bf94f54616cbf09c9925657366983f4dc932bc46d6"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.all.mjs.map",
+        "bytes": 190831,
+        "sha256": "2438bbccd1547ae153d042a9141be394cda1b99786872323ec5a21e18658dd7c"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.simple.cjs",
+        "bytes": 2947,
+        "sha256": "18116fab576ac42d7aee0df59d2a2bf3415d8d671d74e7a5b22e14ed355abe39"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.simple.cjs.map",
+        "bytes": 989,
+        "sha256": "07c153960b414da378e6a5b896df16b1817730f9518f8f7d51eb3c30ff89c9ff"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.simple.mjs",
+        "bytes": 2809,
+        "sha256": "e8b9dafe7df72c6e2d6ce6939d447fd8c4ce5d4308e3ea437fb29abfe21d16e0"
+    },
+    {
+        "path": "node_modules/mp4box/dist/mp4box.simple.mjs.map",
+        "bytes": 971,
+        "sha256": "d4619efb2b601fd5e412f37cc0104a4a1817d0e788044f9db198188108310dfb"
+    },
+    {
+        "path": "node_modules/mp4box/dist/rolldown-runtime-CNh9ExCG.mjs",
+        "bytes": 357,
+        "sha256": "be065d52a250755063b5b89dfa6786ad988b57ba020cb91c415afd1b15fdf635"
+    },
+    {
+        "path": "node_modules/mp4box/dist/styp-BbiO7KT1.mjs",
+        "bytes": 259706,
+        "sha256": "7c3390228027d284cee2f66129de83214a05cd6ed4db262af7aae6e9d49be9a0"
+    },
+    {
+        "path": "node_modules/mp4box/dist/styp-BbiO7KT1.mjs.map",
+        "bytes": 515323,
+        "sha256": "7d9ce532343900f22d47931d70f7cc30d54c966a01d4925556e7803b7e414a8c"
+    },
+    {
+        "path": "node_modules/mp4box/dist/styp-D7aw6jKG.cjs",
+        "bytes": 277956,
+        "sha256": "93f8e2caf511e4a3b53d9f623ce645105bfbdb71c408262ef806c4ae9112fed9"
+    },
+    {
+        "path": "node_modules/mp4box/dist/styp-D7aw6jKG.cjs.map",
+        "bytes": 515339,
+        "sha256": "dc4340efab0abb0fa8d2fb214459413f2e878d74174d44db76773128a401af55"
+    },
+    {
+        "path": "node_modules/mp4box/package.json",
+        "bytes": 2512,
+        "sha256": "deb7b8b9f3f5356afcc08990b06250cce04827d2195ca1c21bed3dff6af7fad5"
+    },
+    {
+        "path": "node_modules/omggif/omggif.js",
+        "bytes": 31826,
+        "sha256": "bd898d5b7e43038c7b4c26bf1e1057fe23a44f90312469d802a4e7caf3ae3b12"
+    },
+    {
+        "path": "node_modules/omggif/package.json",
+        "bytes": 273,
+        "sha256": "983217c91f356a00dd70c89760776ae53414649472596cd3cac101d0908ef2de"
+    },
+    {
+        "path": "public/licenses/gifenc-1.0.3/LICENSE.txt",
+        "bytes": 1083,
+        "sha256": "47bc590c39d8ccccfc544875a9faebf44bafa828ef20315b396b5d0629f0cfd6"
+    },
+    {
+        "path": "public/licenses/gifenc-1.0.3/MPL-2.0.txt",
+        "bytes": 16726,
+        "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+    },
+    {
+        "path": "public/licenses/gifenc-1.0.3/NOTICE.txt",
+        "bytes": 1824,
+        "sha256": "a645b958580f0f914ee264d69c81c636dadd5205de13855b4fb0db8cd866adf1"
+    },
+    {
+        "path": "public/licenses/gifenc-1.0.3/corresponding-source.tar.gz",
+        "bytes": 21190,
+        "sha256": "429c46525318209b58f71e4802e8fb26a160986dac6cc4eb7c670c969efa6090"
+    },
+    {
+        "path": "public/licenses/mp4box-2.6.0/LICENSE.txt",
+        "bytes": 1534,
+        "sha256": "ebad0332150a08f37389158289d93ab2f70b0ee8717d1db9b3d002febc6c5047"
+    },
+    {
+        "path": "public/licenses/mp4box-2.6.0/NOTICE.txt",
+        "bytes": 160,
+        "sha256": "c2083aad500395afb5789a075b99dcd5d8feb34e115abdd4f5942c4e68f815dd"
+    },
+    {
+        "path": "public/licenses/omggif-1.0.10/LICENSE.txt",
+        "bytes": 1098,
+        "sha256": "21a8135357a06e41be96cf9e44720c45038c5e4483e57984ffba36902602e924"
+    }
+]

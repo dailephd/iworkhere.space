@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getAllTaskGuide, getTaskGuide, getTaskGuideForTool } from "./taskGuide";
 import { tool_definition_list } from "@/module/tool/registry";
 import { getAllValueExample } from "@/module/tool/valueExamples";
+import { getAllOperationalWorkflow } from "@/module/workflow/registry";
 
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: unknown }) => createElement("a", { href }, children as never) }));
 
@@ -12,6 +13,19 @@ const TITLE = ["Assemble an Ordered PDF Packet", "Prepare an Image for an Upload
 const toolId = new Set(tool_definition_list.map(tool => tool.id));
 
 describe("task guide records", () => {
+    it("supplies distinct operational instructions and a worked example for every live workflow slug", () => {
+        const example = new Set<string>();
+        for (const { slug } of getAllOperationalWorkflow()) {
+            const guidance = getTaskGuide(slug)?.workflow;
+            expect(guidance, slug).toBeDefined();
+            if (!guidance) continue;
+            expect(guidance.step).toHaveLength(3);
+            expect(guidance.verification.length).toBeGreaterThanOrEqual(2);
+            expect(guidance.limitation.length).toBeGreaterThanOrEqual(2);
+            example.add(guidance.example);
+        }
+        expect(example.size).toBe(4);
+    });
     it("describes the manual HEIC batch handoff and the upload byte target", () => {
         const heic = getTaskGuide("heic-photos-to-pdf")!;
         expect(heic.step.find(step => step.toolId === "heic-converter")?.explanation).toMatch(/Batch conversion.*JPEG.*PNG/);

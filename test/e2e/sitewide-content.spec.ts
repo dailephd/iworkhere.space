@@ -400,11 +400,19 @@ test.describe("workflow links and Guide recommendation (Prompt 7 carry-forward)"
             range.selectNodeContents(button);
             const left = range.getBoundingClientRect().left - button.getBoundingClientRect().left;
             const content = parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
-            return { justify: style.justifyContent, text: style.textAlign, offset: Math.round((left - content) * 10) / 10 };
+            return {
+                direction: style.direction,
+                flexDirection: style.flexDirection,
+                justify: style.justifyContent,
+                text: style.textAlign,
+                offset: Math.round((left - content) * 10) / 10,
+            };
         }));
         expect(alignment.length).toBeGreaterThan(3);
         for (const item of alignment) {
-            expect(item.justify).toBe("flex-start");
+            expect(item.direction).toBe("ltr");
+            expect(item.flexDirection).toBe("row");
+            expect(["flex-start", "flow-start"]).toContain(item.justify);
             expect(["left", "start"]).toContain(item.text);
             expect(Math.abs(item.offset), "label starts at the content edge").toBeLessThanOrEqual(2);
         }

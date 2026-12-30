@@ -1,6 +1,17 @@
 # Changelog
 
-## v0.11.1 — Application integrity maintenance
+## v0.12.0 — Animation and Multipage Images
+
+- Inspect GIFs with disposal-aware previews and download selected frames as PNG or an ordered ZIP. Create static GIFs and edit animated GIFs with frame ordering, delays, loops, geometry and palette controls.
+- Extract frames from qualified APNG and animated WebP sources and convert among GIF, APNG and animated WebP with timing-loss feedback.
+- Inspect qualified TIFFs and export selected pages to PNG, JPEG or WebP. Create single-page and multipage TIFFs with uncompressed or lossless Deflate strips.
+- Prepare clips from qualified AVC MP4 files and export sampled GIFs in browsers with the required native decoder.
+- Add practical steps, examples, output checks and limits to the four browser-local workflows. PDF pages for slides can package verified PNG or JPEG results in a ZIP of up to 20 images and 25 MiB of image bytes.
+- Start the Guide finder with eight categories, distinguish MP4 audio extraction from clip-to-GIF, and link to nine separate Image Converter operations. Browse and recommendations share practical instructions.
+
+## v0.11.1 — Application integrity maintenance — 2026-12-27
+
+Published as [GitHub Release v0.11.1](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.1). See [project status](docs/project-status.md#v0111-application-integrity-maintenance) for deployment and validation records.
 
 - Restore dedicated catalog icons and make public operations searchable.
 - Align image tool, category, workflow and Guide instructions with available controls and results.

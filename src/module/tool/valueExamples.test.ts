@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readFile, readdir, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { inflateSync } from "node:zlib";
@@ -184,8 +185,7 @@ describe("Compress PDF example", () => {
         expect(getValueExample("compress-pdf")!.outcome).toContain(`${(source.length - processed.length).toLocaleString("en-US")} bytes`);
     });
     it("reproduces processed.pdf byte for byte with the pinned QPDF and the production arguments", async () => {
-        const directory = path.resolve(".my-dev-kit-workflow", `value-example-qpdf-${process.pid}-${Date.now()}`);
-        await mkdir(directory, { recursive: true });
+        const directory = await mkdtemp(path.join(tmpdir(), "value-example-qpdf-"));
         try {
             const glue = path.join(directory, "qpdf.mjs");
             await copyFile("public/vendor/qpdf/12.4.2/qpdf.js", glue);

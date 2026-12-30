@@ -24,6 +24,13 @@ it("I03-T04 independently reads archive format and the expected member digests",
     expect(await verifyImageOutput({ artifactId: "zip", sourceId: "source", blob, filename: "output.zip",
         expected: { kind: "archive", format: "zip", entries: entries.slice(0, 1) }, losses: [], signal }, readImageArchiveOutput))
         .toMatchObject({ ok: false, code: "verification-failed" });
+    expect(await verifyImageOutput({ artifactId: "zip", sourceId: "source", blob, filename: "output.zip",
+        expected: { kind: "archive", format: "zip", entries: [...entries].reverse() }, losses: [], signal }, readImageArchiveOutput))
+        .toMatchObject({ ok: false, code: "verification-failed" });
+    const truncated = blob.slice(0, -1, "application/zip");
+    expect(await verifyImageOutput({ artifactId: "zip", sourceId: "source", blob: truncated, filename: "output.zip",
+        expected: { kind: "archive", format: "zip", entries }, losses: [], signal }, readImageArchiveOutput))
+        .toMatchObject({ ok: false, code: "verification-failed" });
 });
 
 it("I03-T04 rejects corruption, duplicate names, offsets, flags, trailing bytes and wrong MIME", async () => {

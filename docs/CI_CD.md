@@ -4,6 +4,11 @@
 
 The existing native test job executes the catalog, guidance, browser ownership, repository safeguard and distribution contract checks. The existing provider-isolated browser lanes execute the associated journeys and retain native reports. Local distribution verification checks material identity before a private candidate build. Publication also requires release-specific correspondence and an exact artifact decision.
 
+The distribution checks cover release-specific dependency pins and material
+bytes, including the GIF encoder source archive and GIF and MP4 notices for
+v0.12.0. The existing browser lanes cover operation-specific Guide navigation,
+workflow output readback and production metadata.
+
 This document defines the CI discipline for this Next.js project.
 
 CI is not optional.
@@ -19,6 +24,12 @@ then passed again on that exact master SHA before final production acceptance.
 Detailed launch/runtime evidence is owned by
 [the v0.3.1 launch report](reports/V0_3_1_VERCEL_WEB_ANALYTICS_LAUNCH_REPORT.md).
 Historical hosted evidence below remains version-specific.
+
+The distribution transition regression exercises the published v0.11.0
+build authorization using byte-exact inputs from its retained application
+archive. Separate successor fixtures exercise release-specific authorization,
+correspondence and artifact-inventory checks. This suite runs in a shallow
+checkout with the retained materials present.
 
 For v0.11.0, [PR #99](https://github.com/dailephd/iworkhere.space/pull/99)
 merged to master at `4abb48e57ef260d7a4f121e6525a29b9fde9f5a1` on

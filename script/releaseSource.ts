@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
-import { trackedDistributionInput } from "./candidateDistribution";
+import {
+    animationCandidateRelease, animationReleaseSource, applicationArchiveForRelease, trackedDistributionInput,
+} from "./candidateDistribution";
 
 function git(root: string, args: string[], input?: string): string {
     return execFileSync("git", args, { cwd: root, encoding: "utf8", input, maxBuffer: 8 * 1024 * 1024 });
@@ -24,7 +27,10 @@ export function assertReleaseSourceComplete(expected: readonly string[], actual:
 }
 
 export async function verifyCandidateSource(repository: string, candidate: string): Promise<void> {
-    const expected = [...new Set([...trackedSource(repository, "HEAD"), ...trackedSource(repository)])];
+    const tracked = trackedSource(repository);
+    const required = animationCheckoutPaths(candidate);
+    assertReleaseSourceComplete(required, tracked);
+    const expected = [...new Set([...trackedSource(repository, "HEAD"), ...tracked])];
     const included = await Promise.all(expected.map(async filename => {
         const file = path.join(candidate, filename);
         try {
@@ -38,10 +44,18 @@ export async function verifyCandidateSource(repository: string, candidate: strin
     assertReleaseSourceComplete(expected, included.filter(filename => filename !== null));
 }
 
+function animationCheckoutPaths(root: string): readonly string[] {
+    const { version }: { version?: string } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+    return `v${version}` === animationCandidateRelease
+        ? [...animationReleaseSource(), applicationArchiveForRelease(animationCandidateRelease)]
+        : [];
+}
+
 export function distributionCheckoutPaths(root: string): string[] {
     const tracked = trackedSource(root);
-    assertReleaseSourceComplete(trackedDistributionInput, tracked);
-    return [...new Set([...trackedDistributionInput, ...tracked.filter(file => file.startsWith("public/"))])].sort();
+    const required = [...trackedDistributionInput, ...animationCheckoutPaths(root)];
+    assertReleaseSourceComplete(required, tracked);
+    return [...new Set([...required, ...tracked.filter(file => file.startsWith("public/"))])].sort();
 }
 
 export function assertDistributionCheckoutAttributes(root: string): string[] {

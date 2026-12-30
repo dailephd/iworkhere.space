@@ -1,12 +1,11 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test } from "vitest";
 
 test("root ignore policy works with an empty repository-local exclude file", () => {
-    const report = resolve("test-report");
-    mkdirSync(report, { recursive: true });
-    const root = mkdtempSync(join(report, "safeguard-fixture-"));
+    const root = mkdtempSync(join(tmpdir(), "safeguard-fixture-"));
     try {
         execFileSync("git", ["init", "--quiet", "--template="], { cwd: root });
         copyFileSync(".gitignore", join(root, ".gitignore"));

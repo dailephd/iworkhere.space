@@ -59,6 +59,7 @@ const intent: Record<RegisteredToolId, string> = {
 
 const auditIntent = {
     avif: "image-converter", bmp: "image-converter", ico: "image-converter", svg: "image-converter",
+    "animated GIF": "image-converter", "mp4 to gif": "image-converter", "png to tiff": "image-converter", "create multipage tiff": "image-converter",
     batch: "image-compressor", zip: "heic-converter", crop: "image-resizer", rotate: "image-to-text",
     "lossless png": "image-compressor", "target size": "image-compressor", mask: "background-remover",
     brush: "background-remover", restore: "background-remover", variants: "image-resizer",
@@ -108,8 +109,13 @@ test.each(capabilityCase)("search %s includes %s", (query, id) => {
 
 test("deferred operations stay undiscoverable and aliases do not become tag filters", () => {
     const items = getCatalogSearchItem();
-    for (const query of ["animated GIF", "HEIC output", "manual rotation", "SVG animation", "JPEG XL"]) {
+    for (const query of ["HEIC output", "manual rotation", "JPEG XL"]) {
         expect(searchToolItem(items, query), query).toEqual([]);
+    }
+    // The tool-wide matcher can combine SVG and animation terms from separate supported operations.
+    const converter = items.find(item => item.slug === "image-converter")!;
+    for (const operation of converter.publicOperations) {
+        expect(searchToolItem([{ ...converter, description: "", publicOperations: [operation] }], "SVG animation")).toEqual([]);
     }
     expect(searchToolItem(items, "mask editor", "mask editor")).toEqual([]);
 });

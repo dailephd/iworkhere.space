@@ -12,6 +12,7 @@ import { encodeNativeRaster, readNativeRasterOutput, type RasterFrame } from "./
 import { admitImageSource, type FormatInspector, type SourceDescriptor } from "./imageSourceAdmission.client";
 import { inspectSafeSvg, inspectSvgSource, rasterizeSafeSvg, readTracedSvgOutput } from "./imageSvgRaster.client";
 import { traceRasterToSvg } from "./imageSvgTrace.client";
+import { validGifCanvas } from "./imageAnimation";
 
 export type ExtendedConversionRequest = Readonly<{ artifactId: string; sourceId: string; file: File;
     descriptor: SourceDescriptor; itemId?: string; settings: ConverterSettings; signal: AbortSignal }>;
@@ -44,7 +45,9 @@ function stillPng(bytes: Uint8Array): boolean {
     return false;
 }
 
-function stillWebp(bytes: Uint8Array): boolean {
+type CheckEncodedAxes = (width: number, height: number) => void;
+
+function stillWebp(bytes: Uint8Array, checkAxes?: CheckEncodedAxes): boolean {
     if (bytes.length < 20) return false;
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     if (view.getUint32(4, true) !== bytes.length - 8) return false;
@@ -57,8 +60,18 @@ function stillWebp(bytes: Uint8Array): boolean {
         if (padded > bytes.length - at - 8 || (padded !== length && bytes[at + 8 + length] !== 0)) return false;
         if (type === "VP8X") {
             if (at !== 12 || length !== 10 || (bytes[at + 8] & 0x02)) return false;
+            if (checkAxes) checkAxes(1 + (view.getUint32(at + 12, true) & 0xffffff),
+                1 + view.getUint16(at + 15, true) + bytes[at + 17] * 65536);
         } else if (type === "VP8 " || type === "VP8L") {
             if (imageData || length === 0) return false;
+            if (checkAxes && type === "VP8L") {
+                if (length < 5 || bytes[at + 8] !== 0x2f) return false;
+                const packed = view.getUint32(at + 9, true);
+                checkAxes(1 + (packed & 0x3fff), 1 + ((packed >>> 14) & 0x3fff));
+            } else if (checkAxes) {
+                if (length < 10) return false;
+                checkAxes(view.getUint16(at + 14, true) & 0x3fff, view.getUint16(at + 16, true) & 0x3fff);
+            }
             imageData = true;
         } else if (type !== "ALPH" && type !== "ICCP" && type !== "EXIF" && type !== "XMP ") return false;
         at += 8 + padded;
@@ -66,7 +79,7 @@ function stillWebp(bytes: Uint8Array): boolean {
     return at === bytes.length && imageData;
 }
 
-function stillJpeg(bytes: Uint8Array): boolean {
+function stillJpeg(bytes: Uint8Array, checkAxes?: CheckEncodedAxes): boolean {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     let frameHeader = false;
     let scanned = false;
@@ -85,6 +98,10 @@ function stillJpeg(bytes: Uint8Array): boolean {
         if (marker === 0xe2 && length >= 6 && fourCC(bytes, at + 2) === "MPF\0") return false;
         if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xcc) {
             if (frameHeader || (marker !== 0xc0 && marker !== 0xc1 && marker !== 0xc2)) return false;
+            if (checkAxes) {
+                if (length < 8) return false;
+                checkAxes(view.getUint16(at + 5), view.getUint16(at + 3));
+            }
             frameHeader = true;
         }
         if (marker === 0xda) {
@@ -120,21 +137,39 @@ async function rasterPixels(bitmap: ImageBitmap, signal: AbortSignal): Promise<I
     }
 }
 
-const inspectNative: FormatInspector = async (file, signal) => {
+async function inspectNative(file: File, signal: AbortSignal, boundedGif = false): ReturnType<FormatInspector> {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (signal.aborted) return fail("cancelled");
     const format = detectImageFileFormat(bytes);
     if (!format) return fail("unsupported-format");
-    if (!(format === "png" ? stillPng(bytes) : format === "jpeg" ? stillJpeg(bytes) : stillWebp(bytes))) {
+    let fits = true;
+    const checkAxes: CheckEncodedAxes | undefined = boundedGif ? (width, height) => {
+        fits &&= validGifCanvas(width, height);
+    } : undefined;
+    if (!(format === "png" ? stillPng(bytes) : format === "jpeg" ? stillJpeg(bytes, checkAxes) : stillWebp(bytes, checkAxes))) {
         return fail("unsupported-representation");
     }
+    if (checkAxes && format === "png") {
+        const header = new DataView(bytes.buffer);
+        checkAxes(header.getUint32(16), header.getUint32(20));
+    }
+    if (!fits) return fail("resource-limit");
     const bitmap = await decodeImageFile(file);
     try {
         if (signal.aborted) return fail("cancelled");
         return { ok: true, value: { format, kind: "still-raster", dimensions: { width: bitmap.width, height: bitmap.height },
             orientation: "normalized", alpha: format === "jpeg" ? "absent" : "unknown", warnings: [] } };
     } finally { bitmap.close(); }
-};
+}
+
+export async function inspectGifStillSource(file: File, sourceId: string, signal: AbortSignal): Promise<ImageResult<SourceDescriptor>> {
+    const inspect: FormatInspector = (candidate, abort) => inspectNative(candidate, abort, true);
+    const result = await admitImageSource({ sourceId, file, signal, operation: "converter-create-gif" },
+        { jpeg: inspect, png: inspect, webp: inspect });
+    if (signal.aborted) return fail("cancelled");
+    if (result.ok) files.set(result.value, file);
+    return result;
+}
 
 export async function inspectExtendedConverterSource(file: File, sourceId: string, signal: AbortSignal): Promise<ImageResult<SourceDescriptor>> {
     if (signal.aborted) return fail("cancelled");
@@ -168,6 +203,16 @@ async function decode(file: File, descriptor: SourceDescriptor, itemId: string |
         return fail("invalid-source", "decode");
     }
     return result;
+}
+
+export async function decodeGifStillSource(file: File, descriptor: SourceDescriptor, signal: AbortSignal): Promise<ImageResult<RasterFrame>> {
+    if (!bound(file, descriptor) || descriptor.kind !== "still-raster" ||
+        (descriptor.format !== "jpeg" && descriptor.format !== "png" && descriptor.format !== "webp")) return fail("invalid-source", "decode");
+    try {
+        return await decode(file, descriptor, undefined, signal);
+    } catch {
+        return fail(signal.aborted ? "cancelled" : "decode-failed", "decode");
+    }
 }
 
 async function previewPng(frame: RasterFrame, signal: AbortSignal): Promise<ImageResult<Blob>> {

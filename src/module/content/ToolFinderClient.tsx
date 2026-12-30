@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { GUIDE_ROOT_NODE_ID, GuideChoice, GuideNode } from "@/module/content/toolFinder";
+import { GuideInstructions } from "@/component/content/GuideInstructions";
+import type { GUIDE_ROOT_NODE_ID, GuideChoice, GuideNode, GuidePracticalGuidance } from "@/module/content/toolFinder";
 
 export interface GuideResolvedTarget {
     nodeId: string;
@@ -10,6 +11,7 @@ export interface GuideResolvedTarget {
     label: string;
     href: string;
     rationale: string;
+    guidance?: GuidePracticalGuidance;
 }
 
 export interface ToolFinderClientProp {
@@ -90,6 +92,7 @@ export function ToolFinderClient({ node, resolvedTarget }: ToolFinderClientProp)
                         <>
                             <h2 id="guide-node-heading" ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-xl font-semibold text-text">Recommended: {target.label}</h2>
                             <p className="text-text-muted">{target.rationale}</p>
+                            {target.guidance && <GuideInstructions guidance={target.guidance} />}
                             <p>
                                 <Link href={target.href} prefetch={false} data-guide-open className="tool-action-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Open {target.label}</Link>
                             </p>

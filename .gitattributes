@@ -24,6 +24,8 @@ package-lock.json -text
 THIRD_PARTY_NOTICES.md -text
 script/distributionMaterials.json -text
 script/candidateDistributionMaterials.json -text
+script/candidateDistributionMaterials-v0.12.0.json -text
+public/licenses/gifenc-1.0.3/corresponding-source.tar.gz binary
 script/qpdf/build.sh text eol=lf
 test/fixtures/pdf/*.pdf binary
 test/fixtures/currency-rates/*.bin binary

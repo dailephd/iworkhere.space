@@ -231,7 +231,7 @@ test.describe("prepare-image-for-upload: one-click processing with verified down
         }
         await expect(page.locator("[data-workflow-check-list] li")).toHaveCount(7);
         await expect(page.locator("[data-workflow-check-list]")).not.toContainText("Failed:");
-        await expect(page.locator("[data-workflow-status]")).toContainText("Done.");
+        await expect(page.locator("[data-workflow-status]")).toHaveText(/^Verified\. The prepared image passed \d+ checks\.$/);
         await expectNoHorizontalOverflow(page, "success");
     });
 
@@ -734,7 +734,7 @@ test.describe("heic-photos-to-pdf: real HEIC conversion into one PDF", () => {
         await expect(page.locator("[data-workflow-output]")).toContainText(`heic-photos.pdf: 1 page, ${output.bytes.length.toLocaleString("en-US")} bytes`);
         await expect(page.locator("[data-workflow-check-list]")).toContainText("Passed: Page count. Expected 1, observed 1.");
         await expect(page.locator("[data-workflow-check-list]")).not.toContainText("Failed:");
-        await expect(page.locator("[data-workflow-status]")).toContainText("Done.");
+        await expect(page.locator("[data-workflow-status]")).toHaveText(/^Verified\. The file passed \d+ checks\.$/);
     });
 
     test("builds one page per selected photo, in the displayed order, for JPEG and PNG, and JPEG quality changes the PDF size", async ({ page }) => {
@@ -1143,7 +1143,7 @@ for (const flow of FLOW) {
             await releaseWorkerGate(page);
             await expect(page.locator("[data-workflow-download]").first()).toBeVisible({ timeout: 90_000 });
             await expect(page.locator('[data-stage][data-state="passed"]')).toHaveCount(flow.stage - (flow.slug === "assemble-pdf-packet" ? 1 : 0));
-            await expect(page.locator("[data-workflow-status]")).toContainText("Done.");
+            await expect(page.locator("[data-workflow-status]")).toHaveText(/^Verified\. (?:The file|All \d+ files) passed \d+ checks?\.$/);
         });
 
         test("cancel discards the run, creates no output URL, and a retry then succeeds", async ({ page }) => {
@@ -1342,3 +1342,128 @@ test.describe("multi-file workflows: appearance, screenshots and computed contra
         }
     }
 });
+
+
+/** Independent stored-ZIP reader for the browser download witness. */
+function readSlideZip(bytes: Buffer) {
+    const end = bytes.length - 22;
+    expect(bytes.readUInt32LE(end)).toBe(0x06054b50);
+    expect(bytes.readUInt16LE(end + 20)).toBe(0);
+    const count = bytes.readUInt16LE(end + 10);
+    const directory = bytes.readUInt32LE(end + 16);
+    expect(directory + bytes.readUInt32LE(end + 12)).toBe(end);
+    let central = directory;
+    let local = 0;
+    const members: { name: string; bytes: Buffer }[] = [];
+    for (let index = 0; index < count; index += 1) {
+        expect(bytes.readUInt32LE(central)).toBe(0x02014b50);
+        expect(bytes.readUInt32LE(central + 42)).toBe(local);
+        expect(bytes.readUInt32LE(local)).toBe(0x04034b50);
+        expect(bytes.readUInt16LE(local + 8)).toBe(0);
+        const size = bytes.readUInt32LE(central + 24);
+        const nameLength = bytes.readUInt16LE(central + 28);
+        const name = bytes.toString("utf8", central + 46, central + 46 + nameLength);
+        expect(name).toMatch(/^[^/\\]+\.(png|jpg)$/);
+        expect(bytes.toString("utf8", local + 30, local + 30 + nameLength)).toBe(name);
+        const start = local + 30 + nameLength + bytes.readUInt16LE(local + 28);
+        members.push({ name, bytes: bytes.subarray(start, start + size) });
+        local = start + size;
+        central += 46 + nameLength + bytes.readUInt16LE(central + 30) + bytes.readUInt16LE(central + 32);
+    }
+    expect(local).toBe(directory);
+    expect(central).toBe(end);
+    expect(new Set(members.map(member => member.name)).size).toBe(members.length);
+    return members;
+}
+
+for (const format of ["png", "jpeg"] as const) {
+    test(`WG-T08: downloads a ZIP of the exact verified ${format.toUpperCase()} files in output order`, async ({ page }, testInfo) => {
+        await useAppearance(page, { palette: "signal", mode: format === "png" ? "light" : "dark" });
+        await page.goto(SLIDES_ROUTE);
+        await page.getByLabel(SLIDES_FILE_LABEL).setInputFiles(pdfFixture("ordering"));
+        await addSlidePage(page, "3,1");
+        await page.getByLabel("Image format", { exact: true }).selectOption(format);
+        await runButton(page, "Export slide images").click();
+        await expect(page.locator("[data-workflow-download]")).toHaveCount(2, { timeout: 90_000 });
+        const images = await saveAll(page);
+        const prepare = page.getByRole("button", { name: "Prepare ZIP", exact: true });
+        await page.locator("[data-workflow-download]").last().focus();
+        await page.keyboard.press("Tab");
+        await expect(prepare).toBeFocused();
+        expect(await prepare.evaluate(element => element.matches(":focus-visible"))).toBe(true);
+        expect((await prepare.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+        await prepare.press("Enter");
+
+        const link = page.getByRole("link", { name: "Download ZIP", exact: true });
+        const zip = await saveLink(page, link);
+        expect(zip.name).toBe("pdf-pages-for-slides.zip");
+        expect(readSlideZip(zip.bytes)).toEqual(images);
+        await testInfo.attach("verified-download", { body: zip.bytes, contentType: "application/zip" });
+        await expect(page.locator("[data-workflow-download]")).toHaveCount(2);
+        await page.getByLabel("Resolution").selectOption("72");
+        await expect(link).toHaveCount(0);
+    });
+}
+
+test("WG-T01 WG-T02 WG-T12: navigates through the workflow hub, workspaces and practical guidance", async ({ page }) => {
+    await page.goto("/");
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("link", { name: "Workflows", exact: true }).first().click();
+    await expect(page).toHaveURL(/\/workflows$/);
+    await expect(page.locator("main h1")).toHaveText("Workflows");
+    await expect(page.getByText(/^Workflows combine tools/)).toBeVisible();
+    const examples = [
+        { slug: "prepare-image-for-upload", text: /800 × 600.*100,000 bytes/, related: "/tool/image-resizer" },
+        { slug: "heic-photos-to-pdf", text: /cover sheet.*85% quality/, related: "/tool/heic-converter" },
+        { slug: "assemble-pdf-packet", text: /receipt.*page 3 again/, related: "/tool/merge-pdf" },
+        { slug: "pdf-pages-for-slides", text: /3,1.*150 DPI/, related: "/tool/pdf-to-image" },
+    ];
+    await expect(page.locator("[data-available-workflow]")).toHaveCount(examples.length);
+    for (const example of examples) {
+        await page.locator(`[data-available-workflow="${example.slug}"] a`).click();
+        await expect(page).toHaveURL(`/workflows/${example.slug}`);
+        const guidance = page.getByRole("region", { name: "How to use this workflow" });
+        await expect(guidance.getByRole("heading", { name: "Worked example" })).toBeVisible();
+        await expect(guidance.getByText(example.text)).toBeVisible();
+        await expect(guidance.getByRole("heading", { name: "How to verify the output" })).toBeVisible();
+        await expect(guidance.getByRole("heading", { name: "Limits to keep in mind" })).toBeVisible();
+        await expect(guidance.locator(`a[href="${example.related}"]`)).toBeVisible();
+        expect(await page.locator("[data-workflow]").evaluate(
+            node => Boolean(node.compareDocumentPosition(document.getElementById("workflow-guidance-title")!) & Node.DOCUMENT_POSITION_FOLLOWING),
+        )).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(await page.evaluate(() => innerWidth));
+        if (example.slug === "pdf-pages-for-slides") {
+            await guidance.locator(`a[href="${example.related}"]`).click();
+            await expect(page).toHaveURL(example.related);
+            await page.goBack();
+            await expect(page).toHaveURL(`/workflows/${example.slug}`);
+            await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Workflows" }).click();
+        } else {
+            await page.goBack();
+        }
+        await expect(page).toHaveURL(/\/workflows$/);
+    }
+});
+
+for (const id of ["original-light", "original-dark", "signal-light", "signal-dark", "onedark"]) {
+    test(`WG-T11: workflow guidance is readable and reachable in ${id}`, async ({ page }, testInfo) => {
+        const appearance = APPEARANCE.find(value => value.id === id)!;
+        await useAppearance(page, appearance);
+        await page.setViewportSize(testInfo.project.name.startsWith("mobile") ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+        await page.goto(SLIDES_ROUTE);
+        await expect(page.locator("html")).toHaveAttribute("data-palette", appearance.palette);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", appearance.mode);
+        const guidance = page.getByRole("region", { name: "How to use this workflow" });
+        const related = guidance.getByRole("link").first();
+        await related.scrollIntoViewIfNeeded();
+        await expect(related).toBeInViewport();
+        expect((await related.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+        const [heading, copy] = await measureContrast(page, [
+            { name: "heading", selector: "#workflow-guidance-title", kind: "text", minimum: 4.5 },
+            { name: "instructions", selector: 'section[aria-labelledby="workflow-guidance-title"] ol li', kind: "text", minimum: 4.5 },
+        ]);
+        expect(heading.passed, JSON.stringify(heading)).toBe(true);
+        expect(copy.passed, JSON.stringify(copy)).toBe(true);
+    });
+}

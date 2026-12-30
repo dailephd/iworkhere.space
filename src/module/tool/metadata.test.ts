@@ -8,10 +8,81 @@ import {
     getAllTag,
     getToolByTag,
     getToolByPopularity,
+    getCatalogSearchItem,
 } from "./metadata"
+import { getToolGuide } from "./guide"
 import { tool_definition_list } from "./registry"
 
 describe("tool metadata index", () => {
+    it("exposes GIF frame extraction under the existing converter and guide", () => {
+        const converter = getCatalogSearchItem().find(item => item.slug === "image-converter")
+        expect(converter?.publicOperations).toContainEqual(expect.objectContaining({
+            id: "gif-frames", searchTerms: expect.arrayContaining(["gif to png", "gif frame zip"]),
+        }))
+        expect(getToolGuide("image-converter")?.section).toContainEqual(expect.objectContaining({
+            operationId: ["gif-frames"], heading: "Animated GIF frame extraction",
+        }))
+        expect(getToolCount()).toBe(45)
+    })
+
+    it("discovers static and animated GIF creation as distinct operations of Image Converter", () => {
+        const converter = getCatalogSearchItem().find(item => item.slug === "image-converter")
+        const guide = getToolGuide("image-converter")
+        expect(converter?.publicOperations).toEqual(expect.arrayContaining([
+            expect.objectContaining({ id: "gif-static", searchTerms: expect.arrayContaining(["png to gif"]) }),
+            expect.objectContaining({ id: "gif-animated", searchTerms: expect.arrayContaining(["make animated gif", "edit gif"]) }),
+        ]))
+        expect(guide?.section).toEqual(expect.arrayContaining([
+            expect.objectContaining({ operationId: ["gif-static"] }),
+            expect.objectContaining({ operationId: ["gif-animated"] }),
+        ]))
+    })
+    it("discovers animation interchange and extraction on the existing Image Converter route", () => {
+        const converter = getCatalogSearchItem().find(item => item.slug === "image-converter")
+        expect(converter?.publicOperations).toEqual(expect.arrayContaining([
+            expect.objectContaining({ id: "animation-interchange", searchTerms: expect.arrayContaining(["apng to gif", "animated webp to apng"]) }),
+            expect.objectContaining({ id: "animation-frames", searchTerms: expect.arrayContaining(["apng frames to png", "animated webp frames to png"]) }),
+        ]))
+        const guide = getToolGuide("image-converter")
+        expect(guide?.section).toEqual(expect.arrayContaining([
+            expect.objectContaining({ operationId: ["animation-interchange"] }),
+            expect.objectContaining({ operationId: ["animation-frames"] }),
+        ]))
+        expect(getToolCount()).toBe(45)
+    })
+
+    it("discovers supported MP4 clips under the existing Image Converter operation and guide", () => {
+        const converter = getCatalogSearchItem().find(item => item.slug === "image-converter")
+        expect(converter?.publicOperations).toContainEqual(expect.objectContaining({
+            id: "video-clip-gif", availability: "conditional", searchTerms: ["mp4 to gif", "video clip to gif", "sample video frames"],
+        }))
+        expect(getToolGuide("image-converter")?.section).toContainEqual(expect.objectContaining({
+            operationId: ["video-clip-gif"], text: expect.stringContaining("GIF contains no audio"),
+        }))
+        expect(getToolCount()).toBe(45)
+    })
+
+    it("discovers TIFF page extraction on the existing Converter route", () => {
+        const converter = getCatalogSearchItem().find(item => item.slug === "image-converter")
+        expect(converter?.publicOperations).toContainEqual(expect.objectContaining({
+            id: "tiff-pages", searchTerms: expect.arrayContaining(["multipage tiff", "tiff to png", "tiff to jpg", "tiff to webp"]),
+        }))
+        expect(getToolGuide("image-converter")?.section).toContainEqual(expect.objectContaining({ operationId: ["tiff-pages"] }))
+        expect(getToolCount()).toBe(45)
+    })
+
+    it("discovers both TIFF creation operations on the existing Converter route", () => {
+        const converter = getCatalogSearchItem().find(item => item.slug === "image-converter")
+        expect(converter?.publicOperations).toEqual(expect.arrayContaining([
+            expect.objectContaining({ id: "tiff-single", searchTerms: expect.arrayContaining(["png to tiff"]) }),
+            expect.objectContaining({ id: "tiff-multipage", searchTerms: expect.arrayContaining(["create multipage tiff"]) }),
+        ]))
+        expect(getToolGuide("image-converter")?.section).toContainEqual(expect.objectContaining({
+            operationId: ["tiff-single", "tiff-multipage"],
+        }))
+        expect(getToolCount()).toBe(45)
+    })
+
     it("derives Image Resizer SEO and the populated image category from the registry", () => {
         expect(getToolSeoBySlug("image-resizer")).toEqual({
             title: "Image Resizer",

@@ -703,7 +703,11 @@ historical remediation obligation. See the [third-party notices](../THIRD_PARTY_
 
 The application version selects an explicit distribution contract. Both
 v0.11.0 and v0.11.1 bind to the same pinned single-thread AVIF encoder and
-rebuild.2 HEIC decoder. Unconfigured versions fail admission. The rebuild.1
+rebuild.2 HEIC decoder. v0.12.0 retains those pins and also verifies the
+animation dependency pins, notices, source materials and production
+correspondence. Its build reads `build-authorization-v0.12.0.json` beside the
+rebuild.2 notices. The exact-output decision is a separate input.
+Unconfigured versions fail admission. The rebuild.1
 materials remain available for historical verification. The production build
 checks release-specific build authorization, rights, and application
 correspondence before compiling and records the exact output afterward.

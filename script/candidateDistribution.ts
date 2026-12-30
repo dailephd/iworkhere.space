@@ -5,8 +5,10 @@ import path from "node:path";
 import { advancedUtilityNotice, advancedUtilityRuntimeAsset, ocrManifestPath, verifyAdvancedUtilityAssets, verifyRuntimeAsset } from "./advancedUtilityAssets";
 import retainedMaterials from "./distributionMaterials.json";
 import candidateMaterials from "./candidateDistributionMaterials.json";
+import animationMaterials from "./candidateDistributionMaterials-v0.12.0.json";
 
 export const historicalCandidateRelease = "v0.11.0";
+export const animationCandidateRelease = "v0.12.0";
 export const candidateInventoryFile = "candidate-distribution.json";
 export const vercelInventoryFile = ".vercel/distribution-inventory.json";
 const decoderVersion = "1.5.2-rebuild.2";
@@ -22,9 +24,30 @@ const imageCodecContract = {
     material: [...retainedMaterials, ...candidateMaterials],
 };
 
+const animationMaterialManifest = "script/candidateDistributionMaterials-v0.12.0.json";
+const animationDependency = [
+    {
+        name: "omggif", version: "1.0.10",
+        integrity: "sha512-LMJTtvgc/nugXj0Vcrrs68Mn2D1r0zf630VNtqtpI1FEO7e+O9FP4gqs9AcnBaSEeoHIPm28u6qgPR0oyEpGSw==",
+    },
+    {
+        name: "gifenc", version: "1.0.3",
+        integrity: "sha512-xdr6AdrfGBcfzncONUOlXMBuc5wJDtOueE3c5rdG0oNgtINLD+f2iFZltrBRZYzACRbKr+mSVU/x98zv2u3jmw==",
+    },
+    {
+        name: "mp4box", version: "2.6.0",
+        integrity: "sha512-qsq+0GXcZfbrDpG6CrSsooha4R9+lMBnYGaaIjKgD/7dSddyERe9Q2FaGceXFvGfRLuAJkFrbI6MOZZInAVpGQ==",
+    },
+] as const;
+
 const releaseContract = {
     [historicalCandidateRelease]: imageCodecContract,
     "v0.11.1": imageCodecContract,
+    [animationCandidateRelease]: {
+        ...imageCodecContract,
+        id: "avif-2.1.1-heic-rebuild.2-animation-multipage",
+        material: [...imageCodecContract.material, ...animationMaterials],
+    },
 } as const;
 
 export type CandidateRelease = keyof typeof releaseContract;
@@ -44,6 +67,9 @@ export function applicationArchiveForRelease(release: CandidateRelease): string 
 }
 
 export function buildFingerprintInput(release: CandidateRelease): readonly string[] {
+    if (release === animationCandidateRelease) {
+        return [...sharedBuildFingerprintInput, animationMaterialManifest, applicationArchiveForRelease(release)];
+    }
     return [...sharedBuildFingerprintInput, applicationArchiveForRelease(release)];
 }
 
@@ -57,6 +83,13 @@ export const trackedDistributionInput = [...new Set([
     ...advancedUtilityRuntimeAsset.map(entry => entry.path),
     ...advancedUtilityNotice, ocrManifestPath, ...buildFingerprintInput(historicalCandidateRelease),
 ])];
+
+export function animationReleaseSource(): readonly string[] {
+    return [
+        animationMaterialManifest,
+        ...animationMaterials.map(entry => entry.path).filter(filename => !filename.startsWith("node_modules/")),
+    ];
+}
 
 export async function resolveDistributionRelease(root: string): Promise<CandidateRelease> {
     const { version }: PackagePins = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
@@ -175,6 +208,21 @@ export async function verifyCandidateInputs(root: string, historicalCorresponden
         throw new Error("Private candidate codec or application pin mismatch.");
     }
 
+    if (release === animationCandidateRelease) {
+        for (const { name, version, integrity } of animationDependency) {
+            const installed = lock.packages?.[`node_modules/${name}`];
+            if (packageJson.dependencies?.[name] !== version || lockedApp.dependencies?.[name] !== version ||
+                installed?.version !== version || installed.integrity !== integrity ||
+                installed.resolved !== `https://registry.npmjs.org/${name}/-/${name}-${version}.tgz`) {
+                throw new Error(`Private candidate dependency pin mismatch: ${name}.`);
+            }
+        }
+        const manifest: unknown = JSON.parse(await readFile(path.join(root, animationMaterialManifest), "utf8"));
+        if (JSON.stringify(manifest) !== JSON.stringify(animationMaterials)) {
+            throw new Error("Private candidate animation material manifest differs from the selected contract.");
+        }
+    }
+
     for (const entry of material) {
         // Source fingerprints record the historical integration, while private qualification compiles current source.
         if (!applicationIntegrationSource.includes(entry.path) || historicalCorrespondence) await verifyRuntimeAsset(root, entry);
@@ -194,6 +242,7 @@ export async function collectCandidateInventory(root: string, historicalCorrespo
         ...await listFiles(root, ".next/standalone"), ...await listFiles(root, ".next/static"),
         ...await listFiles(root, "public"),
     ]);
+    if (release === animationCandidateRelease) files.add(animationMaterialManifest);
     const artifacts: FileIdentity[] = [];
     for (const filename of [...files].sort()) {
         artifacts.push(await identifyFile(root, filename));
