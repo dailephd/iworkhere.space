@@ -2613,6 +2613,130 @@ function tiffDirectoryFacts(bytes: Buffer) {
 const b6Gray = independentPng(7, [91, 91, 91, 255]);
 const b6Transparent = independentPng(9, [255, 0, 255, 128]);
 
+async function holdTiffSourceDecode(page: Page, filename: string, call = 1) {
+    const gate = await page.evaluateHandle(({ filename, call }) => {
+        const original = window.createImageBitmap;
+        const entered = Promise.withResolvers<void>();
+        const resume = Promise.withResolvers<void>();
+        let remaining = call;
+        window.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => {
+            const source = args[0];
+            if (!(source instanceof File) || source.name !== filename || --remaining !== 0) {
+                return Reflect.apply(original, window, args) as Promise<ImageBitmap>;
+            }
+            window.createImageBitmap = original;
+            entered.resolve();
+            return resume.promise.then(() => Reflect.apply(original, window, args) as Promise<ImageBitmap>);
+        }) as typeof createImageBitmap;
+        return { entered: entered.promise, release: resume.resolve };
+    }, { filename, call });
+    return {
+        entered: () => gate.evaluate(pending => pending.entered),
+        release: async () => {
+            await gate.evaluate(pending => pending.release());
+            await gate.dispose();
+        },
+    };
+}
+
+test("TIFF-R01 R02 retains pending admission across compression and downloads the latest TIFF", async ({ page }, info) => {
+    const input = await tiffCreationInput(page, "single-page");
+    const compression = page.getByLabel("Compression");
+    const create = page.getByRole("button", { name: "Create TIFF", exact: true });
+    const gate = await holdTiffSourceDecode(page, "pending.png");
+    await input.setInputFiles({ name: "pending.png", mimeType: "image/png", buffer: b6Transparent });
+    await gate.entered();
+    await expect(page.getByRole("status")).toContainText("Checking still images");
+    await expect(create).toBeDisabled();
+    await compression.selectOption("8");
+    const progress = await page.getByRole("status").textContent();
+    await gate.release();
+
+    await expect(page.getByRole("list", { name: "TIFF creation page order" }).getByRole("listitem")).toHaveCount(1);
+    expect(progress).toContain("Checking still images");
+    await expect(compression).toHaveValue("8");
+    await expect(create).toBeEnabled();
+    await create.click();
+    const bytes = await createdTiffDownload(page, "pending-converted.tiff");
+    expect(tiffDirectoryFacts(bytes)).toEqual([[9, 9, 8, 2, 4, 2, 2]]);
+    const decoded = await independentTiffPage(bytes, 0);
+    expect([decoded.info.width, decoded.info.height]).toEqual([9, 9]);
+    expect(decoded.data).toEqual(b6NormalizedSamples(9, [255, 0, 255, 128]));
+    await info.attach("pending-converted.tiff", { body: bytes, contentType: "image/tiff" });
+});
+
+test("TIFF-R03 R04 keeps the latest compression and ordered sources across initial and appended admission", async ({ page }) => {
+    const input = await tiffCreationInput(page, "multipage");
+    const compression = page.getByLabel("Compression");
+    const order = page.getByRole("list", { name: "TIFF creation page order" }).getByRole("listitem");
+    const images = ["first.png", "second.png", "third.png", "fourth.png"].map(name => ({
+        name, mimeType: "image/png", buffer: b6Gray,
+    }));
+    const first = await holdTiffSourceDecode(page, "second.png");
+    await input.setInputFiles(images.slice(0, 2));
+    await first.entered();
+    for (const setting of ["8", "1", "8"]) await compression.selectOption(setting);
+    await first.release();
+    await expect(order).toHaveText([/first\.png/, /second\.png/]);
+    await expect(compression).toHaveValue("8");
+
+    const appended = await holdTiffSourceDecode(page, "fourth.png");
+    await input.setInputFiles(images.slice(2));
+    await appended.entered();
+    for (const setting of ["1", "8", "1"]) await compression.selectOption(setting);
+    await expect(order).toHaveText([/first\.png/, /second\.png/]);
+    await expect(page.getByRole("status")).toContainText("Checking still images");
+    await appended.release();
+    await expect(order).toHaveText([/first\.png/, /second\.png/, /third\.png/, /fourth\.png/]);
+    await expect(compression).toHaveValue("1");
+    await expect(page.getByRole("button", { name: "Create TIFF", exact: true })).toBeEnabled();
+});
+
+test("TIFF-R05 keeps in-flight source previews and thumbnails across compression edits", async ({ page }) => {
+    const input = await tiffCreationInput(page, "single-page");
+    const compression = page.getByLabel("Compression");
+    const preview = page.getByRole("img", { name: "Source page 1 preview" });
+    const thumbnail = page.getByRole("button", { name: "Preview page 1" }).locator("img");
+    const heldPreview = await holdTiffSourceDecode(page, "preview.png", 2);
+    await input.setInputFiles({ name: "preview.png", mimeType: "image/png", buffer: b6Transparent });
+    await heldPreview.entered();
+    await compression.selectOption("8");
+    const heldThumbnail = await holdTiffSourceDecode(page, "preview.png");
+    await heldPreview.release();
+    await heldThumbnail.entered();
+    await expect(preview).toBeVisible();
+    const previewUrl = await preview.getAttribute("src");
+    await compression.selectOption("1");
+    await expect(page.getByRole("status")).toContainText("Preparing thumbnails");
+    await heldThumbnail.release();
+    await expect(thumbnail).toBeVisible();
+    await expect(preview).toHaveAttribute("src", previewUrl!);
+    await expect(page.getByText("1 page", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Create TIFF", exact: true })).toBeEnabled();
+});
+
+test("TIFF-R07 discards pending admission after cancellation, reset, operation change and mode exit", async ({ page }) => {
+    const input = await tiffCreationInput(page, "single-page");
+    const create = page.getByRole("button", { name: "Create TIFF", exact: true });
+    const order = page.getByRole("list", { name: "TIFF creation page order" }).getByRole("listitem");
+    for (const action of ["Cancel", "Reset", "Inspect / extract TIFF", "Basic conversion"]) {
+        const gate = await holdTiffSourceDecode(page, "obsolete.png");
+        await input.setInputFiles({ name: "obsolete.png", mimeType: "image/png", buffer: b6Gray });
+        await gate.entered();
+        await page.getByRole("button", { name: action, exact: true }).click();
+        await gate.release();
+        if (action === "Basic conversion") await page.getByRole("button", { name: "Multipage images", exact: true }).click();
+        if (action === "Basic conversion" || action === "Inspect / extract TIFF") {
+            await page.getByRole("button", { name: "Create single-page TIFF", exact: true }).click();
+        }
+        await input.setInputFiles({ name: "current.png", mimeType: "image/png", buffer: b6Transparent });
+        await expect(order).toHaveText([/current\.png/]);
+        await expect(create).toBeEnabled();
+        await expect(page.getByRole("link", { name: "Download TIFF", exact: true })).toHaveCount(0);
+        await page.getByRole("button", { name: "Reset", exact: true }).click();
+    }
+});
+
 test("B6 T105 creates single-page TIFF downloads from JPEG and transparent PNG", async ({ page }, info) => {
     const input = await tiffCreationInput(page, "single-page");
     const { default: sharp } = await import("sharp");
@@ -2904,6 +3028,12 @@ test("B6 T103 T104 terminates held work and retires downloads when edits, Reset 
     await page.getByLabel("Compression").selectOption("1");
     await expect(page.locator("html")).toHaveAttribute("data-b6-terminated", "readback");
     await expect(link).toHaveCount(0);
+
+    // TIFF-R06: after invalidating an obsolete generation, publish only the latest settings.
+    await create.click();
+    const latest = await createdTiffDownload(page, "held-converted.tiff");
+    expect(tiffDirectoryFacts(latest)).toEqual([[9, 9, 1, 2, 4, 1, 2]]);
+    expect((await independentTiffPage(latest, 0)).data).toEqual(b6NormalizedSamples(9, [255, 0, 255, 128]));
 
     await page.getByLabel("Compression").selectOption("8");
     await page.evaluate(() => {

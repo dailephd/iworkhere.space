@@ -21,7 +21,7 @@ interface MultipageModeProp extends ToolComponentProp {
 }
 interface DownloadLink { artifact: VerifiedArtifact; url: string }
 interface ResultPreview { url: string; ordinal: number }
-type Phase = "admission" | "preview" | "thumbnails" | "export" | "create";
+type Phase = "admission" | "preview" | "thumbnails" | "export" | "create" | "result-preview";
 
 function creationFeedback(result: Extract<ImageResult<unknown>, { ok: false }>): string {
     if (result.code === "resource-limit") {
@@ -270,6 +270,18 @@ export function ImageMultipageConverterTool({ toolId, previousWork, ownWork }: M
         return revised;
     }
 
+    function changeCreationCompression(compression: TiffCreationCompression) {
+        if (!creation || compression === creation.compression) return;
+        if (phase === "create" || phase === "result-preview") {
+            controller.current?.abort();
+            setPhase(undefined);
+            setStatus("");
+        }
+        if (!phase || phase === "create" || phase === "result-preview") setError("");
+        clearDownloads();
+        setCreation(current => current && { ...current, compression, revision: current.revision + 1 });
+    }
+
     async function showCreationPages(pages: readonly TiffCreationSource[], id: string, pageGroup: number, signal: AbortSignal) {
         const displayed = pages.find(page => page.id === id);
         if (displayed && !urls.current.preview) {
@@ -305,7 +317,8 @@ export function ImageMultipageConverterTool({ toolId, previousWork, ownWork }: M
             if (signal.aborted) return;
             if (!result.ok) { setError(creationFeedback(result)); return; }
             const id = creationPreviewId || result.value[0].id;
-            setCreation({ ...next, pages: result.value });
+            // The admission signal owns page validity. Compression may revise the output while it runs.
+            setCreation(current => current?.id === next.id ? { ...current, pages: result.value } : current);
             setCreationPreviewId(id);
             measure.ready();
             await showCreationPages(result.value, id, group, signal);
@@ -399,8 +412,7 @@ export function ImageMultipageConverterTool({ toolId, previousWork, ownWork }: M
                     <ToolSurface kind="work" title="TIFF output settings" className="order-4 min-w-0 lg:order-none">
                         <label className="block space-y-2"><span className="block font-medium">Compression</span>
                             <select className="tool-control" value={creation.compression} onChange={event => {
-                                const compression: TiffCreationCompression = event.currentTarget.value === "8" ? 8 : 1;
-                                if (compression !== creation.compression) reviseCreation({ ...creation, compression });
+                                changeCreationCompression(event.currentTarget.value === "8" ? 8 : 1);
                             }}>
                                 <option value="1">Uncompressed</option>
                                 <option value="8">Deflate (lossless)</option>
@@ -451,7 +463,7 @@ export function ImageMultipageConverterTool({ toolId, previousWork, ownWork }: M
                             {inventory.pages.map(page => <li key={page.id} className="flex flex-wrap items-center gap-2">
                                 <button type="button" className="tool-action-secondary aria-pressed:outline-2 aria-pressed:-outline-offset-2 aria-pressed:outline-accent"
                                     aria-pressed={resultPreview?.ordinal === page.ordinal}
-                                    onClick={() => schedule("preview", "Preparing verified TIFF preview…",
+                                    onClick={() => schedule("result-preview", "Preparing verified TIFF preview…",
                                         signal => showVerifiedPreview(verified.artifact, page.ordinal, signal))}>Preview output page {page.ordinal + 1}</button>
                                 <span className="text-sm">{page.original.width} × {page.original.height} px · {page.alpha === "straight" ? "RGBA8"
                                     : page.color === "black-is-zero" ? "Gray8" : "RGB8"}</span>
