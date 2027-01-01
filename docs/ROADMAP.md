@@ -980,7 +980,7 @@ there are no invented delivery dates or effort estimates. Age shares the date/ti
 | v0.10.0 — Observability, Visitor Analytics and Advertising Review | Separate internal/test activity from measured external traffic and unknown activity; resolve reporting gaps and review existing ad eligibility | 0; platform work |
 | v0.11.0 — Image Conversion and Photo Preparation | SVG tracing/rasterization, AVIF/ICO/BMP, useful image batches and editable cutouts | 5 |
 | v0.12.0 — Animation and Multipage Images | GIF/frame sequences, WebP/APNG animation, TIFF pages and qualified clip-to-GIF | 0; explicit Image Converter continuation |
-| v0.13.0 — Molecular Biology and Sequence Essentials | Seven new browser-local scientific tools; see the scientific utility program | 0; catalog expansion |
+| v0.13.0 — Molecular Biology and Sequence Essentials | Six new browser-local scientific tools; see the scientific utility program | 0; catalog expansion |
 | v0.14.0 — Documents, Scans and OCR | Real PDF optimization, searchable PDFs, reviewed tables and practical document assembly/extraction | 6 |
 | v0.15.0 — Text, QR and Structured Data | QR reading, JSON exploration/interchange and useful writing/document transformations | 7 |
 | v0.16.0 — Calculation, Time and Geometry | Scientific/fraction/ratio/graphing modes, named zones, date/time jobs and shape calculations | 7 |
@@ -1161,11 +1161,11 @@ not a claim of initial support. No unlimited animation or universal TIFF promise
 ## Scientific utility program
 
 **Status: planned; scientific program defined 2026-12-22, delivery order revised 2027-01-01.**
-The Bioinformatics Tools track begins in v0.13.0 with seven prospective tools,
+The Bioinformatics Tools track begins in v0.13.0 with six prospective tools,
 before the remaining existing-tool upgrades in v0.14.0–v0.20.0. The other
 scientific milestones retain v0.21.0–v0.24.0. The published v0.12.0 catalog has
-45 tools across eight categories; 52 after the first scientific milestone and
-69 after all 24 prospective scientific tools are conditional catalog totals.
+45 tools across eight categories; 51 after the first scientific milestone and
+68 after all 23 prospective scientific tools are conditional catalog totals.
 The [scientific tool research, methodology and licensing companion](BIOINFORMATICS.md)
 records each tool's primary papers or authoritative standards, candidate
 implementation, demand evidence and advertising classification.
@@ -1188,7 +1188,6 @@ assignments and defer detailed implementation plans until each version begins.
 ### Selected scope
 
 - **Molarity Calculator** — Mass, molar mass, amount, concentration and volume; unit conversion; explicit solute identity/purity assumptions.
-- **Dilution Calculator** — Single-step and serial dilution with final versus added volume distinguished; conservation of amount, compatible units and explicit assumptions.
 - **Reverse Complement** — DNA/RNA complement and reverse complement, IUPAC ambiguity symbols, bounded sequence batches.
 - **DNA/RNA Translator** — Selected genetic code, explicit reading frame and strand, stop/ambiguous/incomplete-codon handling; bounded records.
 - **Protein Analyzer** — Amino-acid composition, theoretical mass, pI, hydropathy and extinction coefficient; disclose model, termini, cysteine assumption and unsupported residues/modifications.
@@ -1197,7 +1196,7 @@ assignments and defer detailed implementation plans until each version begins.
 
 ### Qualification and acceptance
 
-Deliver seven bounded browser-local scientific jobs. Independently verify units, ambiguity handling, genetic-code release, molecular-property constants, numerical assumptions, record parsing and downloads. No server processing or unqualified external sequence lookup. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
+Deliver six bounded browser-local scientific jobs. Independently verify units, ambiguity handling, genetic-code release, molecular-property constants, numerical assumptions, record parsing and downloads. No server processing or unqualified external sequence lookup. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
 
 ## Version 0.14.0 — Documents, Scans and OCR
 
@@ -1936,7 +1935,7 @@ page/multipage milestone. The preceding v0.11.0 and v0.11.1 releases were
 published on 2026-12-25 and 2026-12-27 respectively.
 
 The next planned feature release is [v0.13.0 — Molecular Biology and Sequence Essentials](#version-0130--molecular-biology-and-sequence-essentials).
-Define the implementation plan for all seven scientific tools, including exact
+Define the implementation plan for all six scientific tools, including exact
 methods, units, ambiguity and error handling, independent numerical verification,
 browser-local privacy, licensing, category integration and reproducible exports.
 The [methodology companion](BIOINFORMATICS.md) records the tool-specific

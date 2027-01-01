@@ -14,7 +14,7 @@ operation you want to perform. Its recommendations and browse sections share the
 same practical instructions. File processing stays in the browser. See the
 [Workflow and Guide instructions](docs/modules/TaskGuide.md#workflow-and-guide-instructions-in-v0120).
 
-The next planned release is [v0.13.0 — Molecular Biology and Sequence Essentials](docs/ROADMAP.md#version-0130--molecular-biology-and-sequence-essentials), introducing seven scientific utilities. The remaining general-purpose upgrade milestones follow in v0.14.0–v0.20.0.
+The next planned release is [v0.13.0 — Molecular Biology and Sequence Essentials](docs/ROADMAP.md#version-0130--molecular-biology-and-sequence-essentials), introducing six scientific utilities. The remaining general-purpose upgrade milestones follow in v0.14.0–v0.20.0.
 
 [GitHub Release v0.11.1](https://github.com/dailephd/iworkhere.space/releases/tag/v0.11.1), published on 2026-12-27, improves catalog discovery, application guidance and release-source integrity.
 

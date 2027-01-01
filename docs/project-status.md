@@ -23,7 +23,7 @@ ZIP export to PDF pages for slides, and adds operation-specific discovery and
 shared practical instructions to the Guide. The catalog has 45 tools. See the
 [Image Converter contract](modules/ImageConverter.md) and [workflow guidance](modules/TaskGuide.md).
 
-The next planned release is [v0.13.0 — Molecular Biology and Sequence Essentials](ROADMAP.md#version-0130--molecular-biology-and-sequence-essentials), covering seven new scientific utilities. The published catalog remains at 45 tools until new utilities are implemented and released.
+The next planned release is [v0.13.0 — Molecular Biology and Sequence Essentials](ROADMAP.md#version-0130--molecular-biology-and-sequence-essentials), covering six new scientific utilities. The published catalog remains at 45 tools until new utilities are implemented and released.
 
 ## v0.11.1 application integrity maintenance
 
@@ -80,7 +80,7 @@ See [distribution and delivery](DEPLOYMENT.md#v0110-image-tool-distribution).
 
 The [scientific utility program](BIOINFORMATICS.md), originally planned after
 the existing-tool upgrades in December 2026, now begins with v0.13.0 under the
-January 1, 2027 scheduling revision. The 24 prospective tools retain their
+January 1, 2027 scheduling revision. The 23 prospective tools retain their
 method citations, independent scientific validation, licensing and privacy
 qualification requirements; the four later scientific milestones remain in
 v0.21.0–v0.24.0. See the current [roadmap](ROADMAP.md#scientific-utility-program).
