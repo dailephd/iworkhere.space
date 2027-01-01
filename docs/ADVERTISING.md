@@ -16,7 +16,7 @@ activation each require separate evidence.
 ## Planned scientific tool eligibility
 
 The [scientific utility program](BIOINFORMATICS.md) defines provisional tool-by-tool
-classes: six candidates (four conditional general-purpose statistics tools),
+classes: five candidates (four conditional general-purpose statistics tools),
 eleven requiring privacy review and seven ad-free by default. These are internal
 planning classifications, not Google approval or runtime eligibility. All new
 scientific tools default to ad-ineligible until separately qualified; sensitive

@@ -2,13 +2,28 @@
 
 ## v0.12.0 Animation and Multipage Images
 
+**Published on 2026-12-30 at 19:27:54 UTC.** [PR #105](https://github.com/dailephd/iworkhere.space/pull/105) merged to `master` at `285cef429c341381233ed3bd594e6e54cb5e72d4`. The annotated tag `v0.12.0` (`33bd4f262ecd9f948cb62a4c0803f9e4928bf247`) peels to that commit. See the [GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.12.0).
+
 The root application package is v0.12.0. Dashboard and Reporting are at v0.1.0.
+All 17 application checks and three CodeQL language analyses passed on the release head and merged master. Seven separate operational `collect` check runs on the merge commit had failed as of 2027-01-01; their cause and monitoring coverage are not established by the application validation.
+
+Vercel lists these READY production deployments, created on 2026-12-30:
+
+| Application | Deployment | Reported source commit |
+| --- | --- | --- |
+| Public | `dpl_HFYrYdGTqm8KnWtGeir4E6ymhsii` | `920b7b12c52fb2df2ff093951e5b6df7797e0c94` |
+| Dashboard | `dpl_8o7tziGWqj6T8purrFSaPyS82MH1` | `d80b7bb47480d2d77d1218a1048f3bde0dacdef5` |
+| Reporting | `dpl_6B9FjnaDmdAkbSbjESp7BMtFwN2R` | `d80b7b12c52fb2df2ff093951e5b6df7797e0c94` |
+
+The Public source commit has the same Git tree (`7c27701d41275d85092cb9a697f4be7d5c2a46b8`) as the release tag. The Dashboard and Reporting source commit is an earlier ancestor; the changes from it to the tag are confined to application documentation and production correspondence/build-authorization materials. READY records and source comparisons are not independent proof of live hostname routing, runtime acceptance, or deployed artifact-byte equivalence.
 
 Image Converter supports Animation, Multipage images and qualified AVC MP4
 clip-to-GIF. This version improves the four operational workflows, adds verified
 ZIP export to PDF pages for slides, and adds operation-specific discovery and
 shared practical instructions to the Guide. The catalog has 45 tools. See the
 [Image Converter contract](modules/ImageConverter.md) and [workflow guidance](modules/TaskGuide.md).
+
+The next planned release is [v0.13.0 — Molecular Biology and Sequence Essentials](ROADMAP.md#version-0130--molecular-biology-and-sequence-essentials), covering six new scientific utilities. The published catalog remains at 45 tools until new utilities are implemented and released.
 
 ## v0.11.1 application integrity maintenance
 
@@ -63,10 +78,12 @@ optimization and the alternative automatic cutout model are deferred.
 Historical HEIC source correspondence remains a separate obligation.
 See [distribution and delivery](DEPLOYMENT.md#v0110-image-tool-distribution).
 
-The planned [scientific utility program](BIOINFORMATICS.md) covers 24 tools
-across v0.20.0–v0.24.0 with method citations, independent scientific validation,
-licensing and privacy qualification. The milestones follow the existing
-v0.11.0–v0.19.0 assignments.
+The [scientific utility program](BIOINFORMATICS.md), originally planned after
+the existing-tool upgrades in December 2026, now begins with v0.13.0 under the
+January 1, 2027 scheduling revision. The 23 prospective tools retain their
+method citations, independent scientific validation, licensing and privacy
+qualification requirements; the four later scientific milestones remain in
+v0.21.0–v0.24.0. See the current [roadmap](ROADMAP.md#scientific-utility-program).
 
 The sections below are dated records. Their present-tense statements describe
 the date of each record.
@@ -161,6 +178,10 @@ follows in v0.11.0; calculation/time/geometry moves to v0.15.0. The full image
 direction matrix, including real tracing, animation, TIFF/TGA/PSD/JPEG XL and a
 HEIC-encoding decision, remains assigned across v0.11.0, v0.12.0 and v0.19.0.
 All 45 tools retain upgrades; research candidates are not all shipping promises.
+These version assignments describe the December 18 decision; the January 1,
+2027 [roadmap revision](ROADMAP.md#scientific-utility-program) moves the first
+scientific milestone to v0.13.0 and shifts the remaining existing-tool upgrades
+by one version, without changing their scope.
 The site is already live; no artificial v1.0.0 milestone is scheduled.
 Production migration, deployment, measurement cutover and monitoring acceptance
 remain separately verified operations.

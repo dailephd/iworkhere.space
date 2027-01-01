@@ -8,13 +8,16 @@ Published on 2026-12-27. This maintenance update reconciles existing capabilitie
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The application source is v0.12.0 — Animation and Multipage Images.
+The latest numbered GitHub Release is v0.12.0 — Animation and Multipage Images, published on 2026-12-30.
 The application contains 45 tools, eight categories, 13 converters, four
 operational workflows and 64 canonical sitemap URLs. The [existing-tool
-upgrade program](#existing-tool-upgrade-program) continues in v0.12.0–v0.19.0.
-The [scientific utility program](#scientific-utility-program) follows in v0.20.0–v0.24.0.
+upgrade program](#existing-tool-upgrade-program) resumes in v0.14.0–v0.20.0.
+The [scientific utility program](#scientific-utility-program) begins next in
+v0.13.0 and continues in v0.21.0–v0.24.0.
 
 Deployment and numbered GitHub Release publication are tracked separately.
+v0.12.0 was published on 2026-12-30 and v0.11.1 on 2026-12-27.
+See [project status](project-status.md#v0120-animation-and-multipage-images) for the corresponding validation and deployment records.
 v0.11.0 was published on 2026-12-25. Its three Production deployments
 reached READY on the same date.
 v0.10.0 was published and deployed on 2026-12-21, v0.9.0 on 2026-12-17, and
@@ -931,13 +934,13 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: v0.11.0 published on 2026-12-25 and v0.11.1 on 2026-12-27. The application source implements v0.12.0.**
+**Status: v0.11.0 published on 2026-12-25, v0.11.1 on 2026-12-27 and v0.12.0 on 2026-12-30. The next feature release is v0.13.0 Molecular Biology and Sequence Essentials; the next existing-tool upgrade milestone is v0.14.0.**
 The December 17 demand-led research supersedes the narrower future program introduced in
 [PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
 its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
 then richer existing file and data tools. Historical releases, selected utility
-scope and unrelated operational work remain unchanged. No upgrade below is shipped
-by this documentation change.
+scope and unrelated operational work remain unchanged. The published versions
+are identified separately from the remaining planned upgrades.
 
 The [45-tool decision inventory](UTILITY_UPGRADES.md) selects useful additions
 from the [research companion](UTILITY_RESEARCH.md). Every existing tool has a
@@ -951,8 +954,10 @@ recommendations remain explicitly different evidence classes.
 Observability and advertising review precede the utility upgrades. The v0.10.0
 measurement contract distinguishes marked internal activity from ordinary production events.
 Historical totals retain their original coverage and unknown provenance.
-Image conversion is the first utility upgrade, followed by animation, documents,
-and text/structured data. Calculation and time retain their strong direct
+The first utility upgrades were image conversion and animation. On January 1,
+2027, molecular biology and sequence essentials were moved ahead of the
+remaining upgrades; documents and text/structured data follow in the previously
+selected relative order. Calculation and time retain their strong direct
 new-task signals for graphing, named time zones, scientific calculation, ratios,
 fractions and date arithmetic, but follow those file/data improvements.
 Image conversion is broadened to the entire requested
@@ -975,15 +980,16 @@ there are no invented delivery dates or effort estimates. Age shares the date/ti
 | v0.10.0 — Observability, Visitor Analytics and Advertising Review | Separate internal/test activity from measured external traffic and unknown activity; resolve reporting gaps and review existing ad eligibility | 0; platform work |
 | v0.11.0 — Image Conversion and Photo Preparation | SVG tracing/rasterization, AVIF/ICO/BMP, useful image batches and editable cutouts | 5 |
 | v0.12.0 — Animation and Multipage Images | GIF/frame sequences, WebP/APNG animation, TIFF pages and qualified clip-to-GIF | 0; explicit Image Converter continuation |
-| v0.13.0 — Documents, Scans and OCR | Real PDF optimization, searchable PDFs, reviewed tables and practical document assembly/extraction | 6 |
-| v0.14.0 — Text, QR and Structured Data | QR reading, JSON exploration/interchange and useful writing/document transformations | 7 |
-| v0.15.0 — Calculation, Time and Geometry | Scientific/fraction/ratio/graphing modes, named zones, date/time jobs and shape calculations | 7 |
-| v0.16.0 — Audio Conversion and Editing | Common audio directions, segments/tracks, output controls and batch delivery | 1 |
-| v0.17.0 — Applied Measurement and Dated Rates | Recipes, mixed measurements, pace, energy/electrical/trip jobs and historical currency | 11; Volume cooking continuation |
-| v0.18.0 — Developer Inspection and Verification | Passphrases, binary Base64, UUID modes, URL/JWT/regex diagnosis and file checksums | 7 |
-| v0.19.0 — Specialized Image Formats and Metadata | TGA/PSD/JXL, wider metadata transformations, and explicit HEIC/PSD-output decisions | 1; Image Converter and HEIC continuations |
+| v0.13.0 — Molecular Biology and Sequence Essentials | Six new browser-local scientific tools; see the scientific utility program | 0; catalog expansion |
+| v0.14.0 — Documents, Scans and OCR | Real PDF optimization, searchable PDFs, reviewed tables and practical document assembly/extraction | 6 |
+| v0.15.0 — Text, QR and Structured Data | QR reading, JSON exploration/interchange and useful writing/document transformations | 7 |
+| v0.16.0 — Calculation, Time and Geometry | Scientific/fraction/ratio/graphing modes, named zones, date/time jobs and shape calculations | 7 |
+| v0.17.0 — Audio Conversion and Editing | Common audio directions, segments/tracks, output controls and batch delivery | 1 |
+| v0.18.0 — Applied Measurement and Dated Rates | Recipes, mixed measurements, pace, energy/electrical/trip jobs and historical currency | 11; Volume cooking continuation |
+| v0.19.0 — Developer Inspection and Verification | Passphrases, binary Base64, UUID modes, URL/JWT/regex diagnosis and file checksums | 7 |
+| v0.20.0 — Specialized Image Formats and Metadata | TGA/PSD/JXL, wider metadata transformations, and explicit HEIC/PSD-output decisions | 1; Image Converter and HEIC continuations |
 
-All **45 current tools** receive a first assignment. Repeat assignments identify
+All **45 tools in the v0.12.0 catalog** receive a first assignment. Repeat assignments identify
 substantial follow-ons, not duplicate tool identities. The comprehensive research
 lists more possibilities than the selected shipping scope; a candidate's presence
 there does not silently commit the whole candidate table to one release.
@@ -1117,7 +1123,7 @@ No universal RAW/PSD claim or automatic cross-origin resource fetching is includ
 
 ## Version 0.12.0 — Animation and Multipage Images
 
-**Status: implemented Image Converter continuation.**
+**Status: published 2026-12-30 as [GitHub Release v0.12.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.12.0).**
 
 ### Selected scope
 
@@ -1152,7 +1158,47 @@ decoder or animated-AVIF experiment does not remove the selected GIF/PNG sequenc
 or TIFF deliverables. Animated AVIF is an explicit later admission candidate,
 not a claim of initial support. No unlimited animation or universal TIFF promise.
 
-## Version 0.13.0 — Documents, Scans and OCR
+## Scientific utility program
+
+**Status: planned; scientific program defined 2026-12-22, delivery order revised 2027-01-01.**
+The Bioinformatics Tools track begins in v0.13.0 with six prospective tools,
+before the remaining existing-tool upgrades in v0.14.0–v0.20.0. The other
+scientific milestones retain v0.21.0–v0.24.0. The published v0.12.0 catalog has
+45 tools across eight categories; 51 after the first scientific milestone and
+68 after all 23 prospective scientific tools are conditional catalog totals.
+The [scientific tool research, methodology and licensing companion](BIOINFORMATICS.md)
+records each tool's primary papers or authoritative standards, candidate
+implementation, demand evidence and advertising classification.
+
+Scientific acceptance requires exact methodology references on every public
+scientific tool page, independent numerical verification, versioned reference
+data, reproducible parameters/results, original explanatory content and explicit
+scientific limitations. Qualify commercial and distribution rights for exact
+dependencies, data, figures, fonts and fixtures before admission. Prefer browser-local
+independent or permissively licensed implementations; new WASM engines must meet
+existing distribution, CSP and resource contracts. No advertising or external
+data processing is authorized. [Advertising policy](ADVERTISING.md#planned-scientific-tool-eligibility)
+owns the default-deny sensitive-data boundary. Preserve all existing utility
+assignments and defer detailed implementation plans until each version begins.
+
+## Version 0.13.0 — Molecular Biology and Sequence Essentials
+
+**Status: planned.**
+
+### Selected scope
+
+- **Molarity Calculator** — Mass, molar mass, amount, concentration and volume; unit conversion; explicit solute identity/purity assumptions.
+- **Reverse Complement** — DNA/RNA complement and reverse complement, IUPAC ambiguity symbols, bounded sequence batches.
+- **DNA/RNA Translator** — Selected genetic code, explicit reading frame and strand, stop/ambiguous/incomplete-codon handling; bounded records.
+- **Protein Analyzer** — Amino-acid composition, theoretical mass, pI, hydropathy and extinction coefficient; disclose model, termini, cysteine assumption and unsupported residues/modifications.
+- **DNA Sequence Analyzer** — Length, base composition, GC percentage, per-record and aggregate distributions; explicit ambiguous-base denominator.
+- **FASTA Editor** — Validate, reformat, rename, filter, split, deduplicate and summarize bounded DNA/protein records; preserve original files and headers unless expressly changed.
+
+### Qualification and acceptance
+
+Deliver six bounded browser-local scientific jobs. Independently verify units, ambiguity handling, genetic-code release, molecular-property constants, numerical assumptions, record parsing and downloads. No server processing or unqualified external sequence lookup. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
+
+## Version 0.14.0 — Documents, Scans and OCR
 
 **Status: planned.**
 
@@ -1198,7 +1244,7 @@ Languages are admitted on representative fixtures and resource results; a librar
 language list alone is not acceptance. No universal handwriting, math recognition,
 perfect layout recovery or full PDF editor is implied.
 
-## Version 0.14.0 — Text, QR and Structured Data
+## Version 0.15.0 — Text, QR and Structured Data
 
 **Status: planned.**
 
@@ -1231,7 +1277,7 @@ math/diagram renderers, optional logo overlays and additional barcode symbologie
 independently. No hosted redirect account, cloud editor, arbitrary evaluation,
 automatic remote import or silent content rewriting is included.
 
-## Version 0.15.0 — Calculation, Time and Geometry
+## Version 0.16.0 — Calculation, Time and Geometry
 
 **Status: planned.**
 
@@ -1256,7 +1302,7 @@ timestamp behavior stay available.
 
 Area gains shapes, composite rooms/walls and cutouts, plus entered material
 coverage/waste/cost. Volume gains dimensions-to-capacity for box/cylinder and
-admitted additional shapes. Cooking/ingredient conversion follows in v0.17.0.
+admitted additional shapes. Cooking/ingredient conversion follows in v0.18.0.
 
 ### Qualification and acceptance
 
@@ -1272,7 +1318,7 @@ deadlines. Verify each shape's dimensions and units, invalid domains, composite
 subtractions and purchase rounding. No symbolic algebra suite, financial advice,
 labor-law engine, legal-age ruling or surveying claim is implied.
 
-## Version 0.16.0 — Audio Conversion and Editing
+## Version 0.17.0 — Audio Conversion and Editing
 
 **Status: planned.**
 
@@ -1298,7 +1344,7 @@ Stream copy must be labeled differently from transcoding. Changed artifacts
 require matching delivery materials; preserve accepted unchanged bytes.
 No URL download, DRM bypass, streaming-site acquisition or arbitrary command UI.
 
-## Version 0.17.0 — Applied Measurement and Dated Rates
+## Version 0.18.0 — Applied Measurement and Dated Rates
 
 **Status: planned.**
 
@@ -1337,7 +1383,7 @@ provider coverage receives a separate decision. No installation/electrical advic
 medical dosing, diet recommendation, tax/payroll law, live pump/tariff service,
 financial trade execution or inferred location is included.
 
-## Version 0.18.0 — Developer Inspection and Verification
+## Version 0.19.0 — Developer Inspection and Verification
 
 **Status: planned.**
 
@@ -1365,7 +1411,7 @@ Large-file hashing requires a qualified incremental implementation; calling
 Web Crypto digest alone does not establish streaming. No arbitrary scripts,
 credential testing, token signing service, account storage or remote-file fetch.
 
-## Version 0.19.0 — Specialized Image Formats and Metadata
+## Version 0.20.0 — Specialized Image Formats and Metadata
 
 **Status: planned.**
 
@@ -1399,45 +1445,6 @@ separate from this new feature. Reorder these targets earlier if comparable dema
 or a concrete user workflow warrants it; record that decision rather than quietly
 changing the matrix.
 
-
-## Scientific utility program
-
-**Status: planned, 2026-12-22.** Add a distinct Bioinformatics Tools product
-track after the existing v0.11.0–v0.19.0 program. The current catalog remains
-45 tools across eight categories. These five milestones identify 24 prospective
-tools; 69 is the conditional future catalog total, not a current inventory.
-The [scientific tool research, methodology and licensing companion](BIOINFORMATICS.md)
-records each tool's primary papers or authoritative standards, candidate
-implementation, demand evidence and advertising classification.
-
-Scientific acceptance requires exact methodology references on every public
-scientific tool page, independent numerical verification, versioned reference
-data, reproducible parameters/results, original explanatory content and explicit
-scientific limitations. Qualify commercial and distribution rights for exact
-dependencies, data, figures, fonts and fixtures before admission. Prefer browser-local
-independent or permissively licensed implementations; new WASM engines must meet
-existing distribution, CSP and resource contracts. No advertising or external
-data processing is authorized. [Advertising policy](ADVERTISING.md#planned-scientific-tool-eligibility)
-owns the default-deny sensitive-data boundary. Preserve all existing utility
-assignments and defer detailed implementation plans until each version begins.
-
-## Version 0.20.0 — Molecular Biology and Sequence Essentials
-
-**Status: planned.**
-
-### Selected scope
-
-- **Molarity Calculator** — Mass, molar mass, amount, concentration and volume; unit conversion; explicit solute identity/purity assumptions.
-- **Dilution Calculator** — Single-step and serial dilution with final versus added volume distinguished; conservation of amount, compatible units and explicit assumptions.
-- **Reverse Complement** — DNA/RNA complement and reverse complement, IUPAC ambiguity symbols, bounded sequence batches.
-- **DNA/RNA Translator** — Selected genetic code, explicit reading frame and strand, stop/ambiguous/incomplete-codon handling; bounded records.
-- **Protein Analyzer** — Amino-acid composition, theoretical mass, pI, hydropathy and extinction coefficient; disclose model, termini, cysteine assumption and unsupported residues/modifications.
-- **DNA Sequence Analyzer** — Length, base composition, GC percentage, per-record and aggregate distributions; explicit ambiguous-base denominator.
-- **FASTA Editor** — Validate, reformat, rename, filter, split, deduplicate and summarize bounded DNA/protein records; preserve original files and headers unless expressly changed.
-
-### Qualification and acceptance
-
-Deliver seven bounded browser-local scientific jobs. Independently verify units, ambiguity handling, genetic-code release, molecular-property constants, numerical assumptions, record parsing and downloads. No server processing or unqualified external sequence lookup. See [methodology and references](BIOINFORMATICS.md#scientific-tool-inventory-and-references) for each tool.
 
 ## Version 0.21.0 — Sequence Comparison and Visualization
 
@@ -1813,23 +1820,24 @@ v0.11.0 Image Conversion and Photo Preparation (released 2026-12-25)
         ↓
 v0.11.1 Application Integrity Maintenance (released 2026-12-27)
         ↓
-v0.12.0 Animation and Multipage Images
+v0.12.0 Animation and Multipage Images (released 2026-12-30)
         ↓
-v0.13.0 Documents, Scans and OCR (planned)
+v0.13.0 Molecular Biology and Sequence Essentials (planned)
         ↓
-v0.14.0 Text, QR and Structured Data (planned)
+v0.14.0 Documents, Scans and OCR (planned)
         ↓
-v0.15.0 Calculation, Time and Geometry (planned)
+v0.15.0 Text, QR and Structured Data (planned)
         ↓
-v0.16.0 Audio Conversion and Editing (planned)
+v0.16.0 Calculation, Time and Geometry (planned)
         ↓
-v0.17.0 Applied Measurement and Dated Rates (planned)
+v0.17.0 Audio Conversion and Editing (planned)
         ↓
-v0.18.0 Developer Inspection and Verification (planned)
+v0.18.0 Applied Measurement and Dated Rates (planned)
         ↓
-v0.19.0 Specialized Image Formats and Metadata (planned)
+v0.19.0 Developer Inspection and Verification (planned)
         ↓
-v0.20.0 Molecular Biology and Sequence Essentials (planned)
+v0.20.0 Specialized Image Formats and Metadata (planned)
+
         ↓
 v0.21.0 Sequence Comparison and Visualization (planned)
         ↓
@@ -1921,15 +1929,24 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-v0.11.0 Image Conversion and Photo Preparation was published on 2026-12-25.
-The application implements v0.12.0 Animation and Multipage Images.
-Its selected scope is GIF/frame sequences, qualified animated WebP/APNG,
-selected MP4 clip-to-GIF qualification, and TIFF page conversion and multipage
-output. The existing catalog and all later version assignments remain in scope.
+The published v0.12.0 Animation and Multipage Images release completes the
+GIF/frame sequence, qualified animated WebP/APNG, MP4 clip-to-GIF and TIFF
+page/multipage milestone. The preceding v0.11.0 and v0.11.1 releases were
+published on 2026-12-25 and 2026-12-27 respectively.
+
+The next planned feature release is [v0.13.0 — Molecular Biology and Sequence Essentials](#version-0130--molecular-biology-and-sequence-essentials).
+Define the implementation plan for all six scientific tools, including exact
+methods, units, ambiguity and error handling, independent numerical verification,
+browser-local privacy, licensing, category integration and reproducible exports.
+The [methodology companion](BIOINFORMATICS.md) records the tool-specific
+references and qualification requirements. Documents, Scans and OCR follows in
+v0.14.0; all seven remaining existing-tool upgrade milestones retain their scope
+and relative order through v0.20.0. The later scientific milestones retain
+v0.21.0–v0.24.0.
 The [45-tool decisions](UTILITY_UPGRADES.md)
 and [complete research](UTILITY_RESEARCH.md) retain the selected utility scope.
 The broader bidirectional image program is explicitly assigned across v0.11.0,
-v0.12.0 and v0.19.0; it is not reduced to SVG/ICO or an undated qualification list.
+v0.12.0 and v0.20.0; it is not reduced to SVG/ICO or an undated qualification list.
 Future utility capabilities remain subject to their own implementation and qualification.
 
 Previous checkpoint: v0.8.0 delivered the second converter wave (40 tools,
