@@ -1,6 +1,6 @@
 # Bioinformatics and scientific tools — research, methodology and licensing
 
-**Status: planned product direction, 2026-12-22.** No scientific utility, dependency, data subscription, advertisement or deployment is implemented or admitted by this document. [ROADMAP.md](ROADMAP.md#scientific-utility-program) owns version-level scope. The published v0.12.0 application (2026-12-30) has 45 tools. The remaining existing-tool upgrades precede the scientific milestones. The five scientific milestones name 24 prospective tools (69 total only if all are delivered with distinct registered identities). No release dates are promised.
+**Status: planned product direction, 2026-12-22; delivery order revised 2027-01-01.** No scientific utility, dependency, data subscription, advertisement or deployment is implemented or admitted by this document. [ROADMAP.md](ROADMAP.md#scientific-utility-program) owns version-level scope. The published v0.12.0 application (2026-12-30) has 45 tools. The first scientific milestone is v0.13.0, with seven prospective tools (52 total if delivered as separate registered identities). The remaining existing-tool upgrades follow in v0.14.0–v0.20.0; the four later scientific milestones retain v0.21.0–v0.24.0. The five scientific milestones name 24 prospective tools (69 total only if all are delivered with distinct registered identities). No release dates are promised.
 
 ## Demand and product positioning
 
@@ -14,7 +14,7 @@
 
 Each row provides the method or format reference, intended outcome, candidate implementation route and provisional internal advertising class. References are bibliographic starting points, not permission to reuse source code, copied prose, figures, data or tables. The implementation plan must confirm exact applicability, formulas, numerical constants, algorithm variant and source identity before editing. For elementary calculations use an authoritative definition rather than inventing a research paper.
 
-### v0.20.0 — Molecular Biology and Sequence Essentials
+### v0.13.0 — Molecular Biology and Sequence Essentials
 
 | Tool | Selected outcomes and boundaries | Methodology and format references | Candidate implementation / rights boundary | Advertising class |
 | --- | --- | --- | --- | --- |

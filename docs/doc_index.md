@@ -14,10 +14,13 @@ For planned improvements to all 45 existing tools, start with the
 [complete research](UTILITY_RESEARCH.md). These are public product
 scope and research; version implementation plans remain private.
 
-For planned bioinformatics and scientific utilities, see the [scientific utility
-program](ROADMAP.md#scientific-utility-program) and [BIOINFORMATICS.md](BIOINFORMATICS.md)
-for all 24 tool-level methodology references, commercial/redistribution screening,
-reference data and advertising privacy requirements.
+For planned bioinformatics and scientific utilities, start with the next release,
+[v0.13.0 — Molecular Biology and Sequence Essentials](ROADMAP.md#version-0130--molecular-biology-and-sequence-essentials).
+See the [scientific utility program](ROADMAP.md#scientific-utility-program) and
+[BIOINFORMATICS.md](BIOINFORMATICS.md) for all 24 tool-level methodology references,
+commercial/redistribution screening, reference data and advertising privacy
+requirements. The remaining existing-tool upgrades follow in v0.14.0–v0.20.0;
+later scientific releases remain v0.21.0–v0.24.0.
 
 ### docs/modules/CalendarDate.md
 

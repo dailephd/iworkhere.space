@@ -23,6 +23,8 @@ ZIP export to PDF pages for slides, and adds operation-specific discovery and
 shared practical instructions to the Guide. The catalog has 45 tools. See the
 [Image Converter contract](modules/ImageConverter.md) and [workflow guidance](modules/TaskGuide.md).
 
+The next planned release is [v0.13.0 — Molecular Biology and Sequence Essentials](ROADMAP.md#version-0130--molecular-biology-and-sequence-essentials), covering seven new scientific utilities. The published catalog remains at 45 tools until new utilities are implemented and released.
+
 ## v0.11.1 application integrity maintenance
 
 **Published on 2026-12-27 at 17:29:03 UTC.** The annotated v0.11.1 tag (`311d44b9e8589b6a0756a6b9c625f99b7422e128`) points to
@@ -76,10 +78,12 @@ optimization and the alternative automatic cutout model are deferred.
 Historical HEIC source correspondence remains a separate obligation.
 See [distribution and delivery](DEPLOYMENT.md#v0110-image-tool-distribution).
 
-The planned [scientific utility program](BIOINFORMATICS.md) covers 24 tools
-across v0.20.0–v0.24.0 with method citations, independent scientific validation,
-licensing and privacy qualification. The milestones follow the existing
-v0.11.0–v0.19.0 assignments.
+The [scientific utility program](BIOINFORMATICS.md), originally planned after
+the existing-tool upgrades in December 2026, now begins with v0.13.0 under the
+January 1, 2027 scheduling revision. The 24 prospective tools retain their
+method citations, independent scientific validation, licensing and privacy
+qualification requirements; the four later scientific milestones remain in
+v0.21.0–v0.24.0. See the current [roadmap](ROADMAP.md#scientific-utility-program).
 
 The sections below are dated records. Their present-tense statements describe
 the date of each record.
@@ -174,6 +178,10 @@ follows in v0.11.0; calculation/time/geometry moves to v0.15.0. The full image
 direction matrix, including real tracing, animation, TIFF/TGA/PSD/JPEG XL and a
 HEIC-encoding decision, remains assigned across v0.11.0, v0.12.0 and v0.19.0.
 All 45 tools retain upgrades; research candidates are not all shipping promises.
+These version assignments describe the December 18 decision; the January 1,
+2027 [roadmap revision](ROADMAP.md#scientific-utility-program) moves the first
+scientific milestone to v0.13.0 and shifts the remaining existing-tool upgrades
+by one version, without changing their scope.
 The site is already live; no artificial v1.0.0 milestone is scheduled.
 Production migration, deployment, measurement cutover and monitoring acceptance
 remain separately verified operations.
