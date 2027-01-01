@@ -8,13 +8,15 @@ Published on 2026-12-27. This maintenance update reconciles existing capabilitie
 
 `iworkhere.space` is a documentation-first, registry-driven utility-tool platform built with Next.js, React, and TypeScript.
 
-The application source is v0.12.0 — Animation and Multipage Images.
+The latest numbered GitHub Release is v0.12.0 — Animation and Multipage Images, published on 2026-12-30.
 The application contains 45 tools, eight categories, 13 converters, four
 operational workflows and 64 canonical sitemap URLs. The [existing-tool
-upgrade program](#existing-tool-upgrade-program) continues in v0.12.0–v0.19.0.
+upgrade program](#existing-tool-upgrade-program) continues in v0.13.0–v0.19.0.
 The [scientific utility program](#scientific-utility-program) follows in v0.20.0–v0.24.0.
 
 Deployment and numbered GitHub Release publication are tracked separately.
+v0.12.0 was published on 2026-12-30 and v0.11.1 on 2026-12-27.
+See [project status](project-status.md#v0120-animation-and-multipage-images) for the corresponding validation and deployment records.
 v0.11.0 was published on 2026-12-25. Its three Production deployments
 reached READY on the same date.
 v0.10.0 was published and deployed on 2026-12-21, v0.9.0 on 2026-12-17, and
@@ -931,13 +933,13 @@ Independent utility, integration and runtime evidence is recorded in [TESTING.md
 
 ## Existing-tool upgrade program
 
-**Status: v0.11.0 published on 2026-12-25 and v0.11.1 on 2026-12-27. The application source implements v0.12.0.**
+**Status: v0.11.0 published on 2026-12-25, v0.11.1 on 2026-12-27 and v0.12.0 on 2026-12-30. The next planned upgrade milestone is v0.13.0.**
 The December 17 demand-led research supersedes the narrower future program introduced in
 [PR #87](https://github.com/dailephd/iworkhere.space/pull/87). The owner revised
 its delivery order on December 18, 2026 to prioritize trustworthy traffic evidence,
 then richer existing file and data tools. Historical releases, selected utility
-scope and unrelated operational work remain unchanged. No upgrade below is shipped
-by this documentation change.
+scope and unrelated operational work remain unchanged. The published versions
+are identified separately from the remaining planned upgrades.
 
 The [45-tool decision inventory](UTILITY_UPGRADES.md) selects useful additions
 from the [research companion](UTILITY_RESEARCH.md). Every existing tool has a
@@ -1117,7 +1119,7 @@ No universal RAW/PSD claim or automatic cross-origin resource fetching is includ
 
 ## Version 0.12.0 — Animation and Multipage Images
 
-**Status: implemented Image Converter continuation.**
+**Status: published 2026-12-30 as [GitHub Release v0.12.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.12.0).**
 
 ### Selected scope
 
@@ -1813,7 +1815,7 @@ v0.11.0 Image Conversion and Photo Preparation (released 2026-12-25)
         ↓
 v0.11.1 Application Integrity Maintenance (released 2026-12-27)
         ↓
-v0.12.0 Animation and Multipage Images
+v0.12.0 Animation and Multipage Images (released 2026-12-30)
         ↓
 v0.13.0 Documents, Scans and OCR (planned)
         ↓
@@ -1921,11 +1923,16 @@ Where a version has unresolved planning decisions, resolve them before its imple
 
 ## Next planning action
 
-v0.11.0 Image Conversion and Photo Preparation was published on 2026-12-25.
-The application implements v0.12.0 Animation and Multipage Images.
-Its selected scope is GIF/frame sequences, qualified animated WebP/APNG,
-selected MP4 clip-to-GIF qualification, and TIFF page conversion and multipage
-output. The existing catalog and all later version assignments remain in scope.
+The published v0.12.0 Animation and Multipage Images release completes the
+GIF/frame sequence, qualified animated WebP/APNG, MP4 clip-to-GIF and TIFF
+page/multipage milestone. The preceding v0.11.0 and v0.11.1 releases were
+published on 2026-12-25 and 2026-12-27 respectively.
+
+The next planned feature release is [v0.13.0 — Documents, Scans and OCR](#version-0130--documents-scans-and-ocr).
+Define its version-specific implementation plan around document assembly and
+extraction, actual PDF image optimization, searchable documents and reviewed
+table extraction, including the named PDF-to-Word discovery/admission decision.
+The existing catalog and all later version assignments remain in scope.
 The [45-tool decisions](UTILITY_UPGRADES.md)
 and [complete research](UTILITY_RESEARCH.md) retain the selected utility scope.
 The broader bidirectional image program is explicitly assigned across v0.11.0,

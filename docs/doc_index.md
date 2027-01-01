@@ -249,7 +249,7 @@ production-license release gate. The generated positive fixture is within the fr
 
 ## 1. Overview
 
-The application source is v0.12.0 Animation and Multipage Images. The
+The latest numbered release is v0.12.0 Animation and Multipage Images, published on 2026-12-30. See [project status](project-status.md#v0120-animation-and-multipage-images) for separate deployment and validation records. The
 [Image Converter documentation](modules/ImageConverter.md) covers its formats and limits. The [Workflow and Guide
 instructions](modules/TaskGuide.md#workflow-and-guide-instructions-in-v0120)
 describe the four operational workflows, PDF pages for slides ZIP limits and
@@ -257,7 +257,7 @@ operation-specific finder navigation.
 It has 45 tools, eight categories, 13 converters, four operational workflows
 and 64 canonical sitemap URLs. The five image-tool upgrades were published on 2026-12-25.
 See [project status](project-status.md#v0110-image-conversion-and-photo-preparation).
-GitHub Release and deployment records are verified separately. v0.10.0 was
+GitHub Release and deployment records are verified separately. v0.11.1 was published on 2026-12-27. v0.10.0 was
 published on 2026-12-21. v0.8.0 was published on 2026-12-14 and v0.7.0
 on 2026-12-12. v0.6.1 was published on 2026-12-09 and its
 closeout completed on 2026-12-10 with documented limitations; v0.6.0 was

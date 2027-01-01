@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.12.0 — Animation and Multipage Images
+## v0.12.0 — Animation and Multipage Images — 2026-12-30
+
+Published as [GitHub Release v0.12.0](https://github.com/dailephd/iworkhere.space/releases/tag/v0.12.0). See [project status](docs/project-status.md#v0120-animation-and-multipage-images) for validation and deployment records.
 
 - Inspect GIFs with disposal-aware previews and download selected frames as PNG or an ordered ZIP. Create static GIFs and edit animated GIFs with frame ordering, delays, loops, geometry and palette controls.
 - Extract frames from qualified APNG and animated WebP sources and convert among GIF, APNG and animated WebP with timing-loss feedback.

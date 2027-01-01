@@ -31,6 +31,10 @@ archive. Separate successor fixtures exercise release-specific authorization,
 correspondence and artifact-inventory checks. This suite runs in a shallow
 checkout with the retained materials present.
 
+For v0.12.0, [PR #105](https://github.com/dailephd/iworkhere.space/pull/105) merged to master at `285cef429c341381233ed3bd594e6e54cb5e72d4` on 2026-12-30. All 17 application checks and three CodeQL language analyses succeeded on both the release head and the merge commit. Seven separate operational `collect` check runs on the merge commit had failed as of 2027-01-01. See [project status](project-status.md#v0120-animation-and-multipage-images); passing application checks do not establish monitoring health.
+
+For v0.11.1, [PR #102](https://github.com/dailephd/iworkhere.space/pull/102) merged to master at `fa309622f202ec37522366b11403c40263eb63d4` on 2026-12-27. As recorded in [project status](project-status.md#v0111-application-integrity-maintenance), the 17 application checks and three CodeQL analyses passed on the release head and merged master; a separate operational collection check failed on master.
+
 For v0.11.0, [PR #99](https://github.com/dailephd/iworkhere.space/pull/99)
 merged to master at `4abb48e57ef260d7a4f121e6525a29b9fde9f5a1` on
 2026-12-25. The merged commit's 17 application check runs and three CodeQL

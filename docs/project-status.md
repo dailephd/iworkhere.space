@@ -2,7 +2,20 @@
 
 ## v0.12.0 Animation and Multipage Images
 
+**Published on 2026-12-30 at 19:27:54 UTC.** [PR #105](https://github.com/dailephd/iworkhere.space/pull/105) merged to `master` at `285cef429c341381233ed3bd594e6e54cb5e72d4`. The annotated tag `v0.12.0` (`33bd4f262ecd9f948cb62a4c0803f9e4928bf247`) peels to that commit. See the [GitHub Release](https://github.com/dailephd/iworkhere.space/releases/tag/v0.12.0).
+
 The root application package is v0.12.0. Dashboard and Reporting are at v0.1.0.
+All 17 application checks and three CodeQL language analyses passed on the release head and merged master. Seven separate operational `collect` check runs on the merge commit had failed as of 2027-01-01; their cause and monitoring coverage are not established by the application validation.
+
+Vercel lists these READY production deployments, created on 2026-12-30:
+
+| Application | Deployment | Reported source commit |
+| --- | --- | --- |
+| Public | `dpl_HFYrYdGTqm8KnWtGeir4E6ymhsii` | `920b7b12c52fb2df2ff093951e5b6df7797e0c94` |
+| Dashboard | `dpl_8o7tziGWqj6T8purrFSaPyS82MH1` | `d80b7bb47480d2d77d1218a1048f3bde0dacdef5` |
+| Reporting | `dpl_6B9FjnaDmdAkbSbjESp7BMtFwN2R` | `d80b7b12c52fb2df2ff093951e5b6df7797e0c94` |
+
+The Public source commit has the same Git tree (`7c27701d41275d85092cb9a697f4be7d5c2a46b8`) as the release tag. The Dashboard and Reporting source commit is an earlier ancestor; the changes from it to the tag are confined to application documentation and production correspondence/build-authorization materials. READY records and source comparisons are not independent proof of live hostname routing, runtime acceptance, or deployed artifact-byte equivalence.
 
 Image Converter supports Animation, Multipage images and qualified AVC MP4
 clip-to-GIF. This version improves the four operational workflows, adds verified
